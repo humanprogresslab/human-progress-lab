@@ -1,4 +1,13 @@
-"""SQLite access, schema initialization, and safe migrations.
+"""Database access, schema initialization, and safe migrations.
+
+SQLite is the zero-config default. When ``DATABASE_URL`` or ``POSTGRES_URL`` is
+set, the same helpers talk to PostgreSQL through a small adapter (no ORM):
+
+* ``?`` placeholders are rewritten to ``%s`` without touching string literals.
+* ``INSERT`` statements expose ``lastrowid`` on both engines (``RETURNING id``
+  on Postgres).
+* ``INSERT OR IGNORE`` becomes ``ON CONFLICT DO NOTHING`` on Postgres.
+* Rows support key access (``row["col"]``) and positional access (``row[0]``).
 
 The migration strategy is additive and idempotent:
 
@@ -11,6 +20,8 @@ The migration strategy is additive and idempotent:
 * Indexes are created with ``CREATE INDEX IF NOT EXISTS``.
 * Sample data is seeded only once (tracked in ``schema_meta``) and never
   overwrites user data.
+* Postgres schema creation and seeding take a transaction-scoped advisory
+  lock so concurrent serverless cold starts cannot double-insert.
 """
 from __future__ import annotations
 
@@ -23,7 +34,10 @@ from pathlib import Path
 import click
 from flask import current_app, g
 
+from .config import is_postgres_url, normalize_database_url, redact_database_url
+
 SCHEMA_VERSION = 3
+PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
 STAGE_FOR_STATUS = {
@@ -184,6 +198,136 @@ CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id);
 CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id);
 """
 
+PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
+
+PG_SCHEMA_STATEMENTS = [
+    f"""
+    CREATE TABLE IF NOT EXISTS problems (
+        id          SERIAL PRIMARY KEY,
+        slug        TEXT UNIQUE,
+        title       TEXT NOT NULL CHECK (length(trim(title)) > 0),
+        description TEXT NOT NULL DEFAULT '',
+        domain      TEXT NOT NULL DEFAULT 'General',
+        status      TEXT NOT NULL DEFAULT 'Open',
+        priority    TEXT NOT NULL DEFAULT 'Medium',
+        stage       TEXT,
+        progress    INTEGER,
+        created_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        updated_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS research_notes (
+        id          SERIAL PRIMARY KEY,
+        problem_id  INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        title       TEXT NOT NULL CHECK (length(trim(title)) > 0),
+        note_type   TEXT NOT NULL DEFAULT 'Research Note',
+        content     TEXT NOT NULL DEFAULT '',
+        source_url  TEXT,
+        author      TEXT,
+        created_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        updated_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS users (
+        id            SERIAL PRIMARY KEY,
+        email         TEXT NOT NULL,
+        handle        TEXT NOT NULL,
+        display_name  TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        role_type     TEXT NOT NULL DEFAULT 'curious'
+                      CHECK (role_type IN ('researcher', 'builder', 'funder', 'curious', 'journalist')),
+        affiliation   TEXT,
+        created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        updated_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS threads (
+        id            SERIAL PRIMARY KEY,
+        problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        thread_type   TEXT NOT NULL DEFAULT 'discussion'
+                      CHECK (thread_type IN ('progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion')),
+        title         TEXT NOT NULL CHECK (length(trim(title)) > 0),
+        body          TEXT NOT NULL DEFAULT '',
+        source_url    TEXT,
+        score         INTEGER NOT NULL DEFAULT 0,
+        comment_count INTEGER NOT NULL DEFAULT 0,
+        created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        updated_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        deleted_at    TEXT
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS comments (
+        id         SERIAL PRIMARY KEY,
+        thread_id  INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+        user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        parent_id  INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+        body       TEXT NOT NULL CHECK (length(trim(body)) > 0),
+        created_at TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        updated_at TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        deleted_at TEXT
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS reactions (
+        id            SERIAL PRIMARY KEY,
+        user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        target_type   TEXT NOT NULL CHECK (target_type IN ('thread', 'comment')),
+        target_id     INTEGER NOT NULL,
+        reaction_type TEXT NOT NULL DEFAULT 'upvote',
+        created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        UNIQUE (user_id, target_type, target_id, reaction_type)
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS email_subscribers (
+        id          SERIAL PRIMARY KEY,
+        email       TEXT NOT NULL,
+        role_type   TEXT,
+        source_page TEXT,
+        created_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS schema_meta (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )
+    """,
+]
+
+PG_INDEX_STATEMENTS = [
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_problems_slug ON problems(slug)",
+    "CREATE INDEX IF NOT EXISTS idx_problems_status ON problems(status)",
+    "CREATE INDEX IF NOT EXISTS idx_problems_domain ON problems(domain)",
+    "CREATE INDEX IF NOT EXISTS idx_problems_priority ON problems(priority)",
+    "CREATE INDEX IF NOT EXISTS idx_notes_problem ON research_notes(problem_id)",
+    "CREATE INDEX IF NOT EXISTS idx_notes_type ON research_notes(note_type)",
+    "CREATE INDEX IF NOT EXISTS idx_problems_stage ON problems(stage)",
+    "CREATE INDEX IF NOT EXISTS idx_threads_problem ON threads(problem_id, thread_type)",
+    "CREATE INDEX IF NOT EXISTS idx_threads_score ON threads(problem_id, score)",
+    "CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id)",
+    "CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
+]
+
+TABLES_WITH_ID = {
+    "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
+}
+
+_INSERT_TABLE_RE = re.compile(
+    r"^\s*INSERT\s+(?:OR\s+IGNORE\s+)?INTO\s+([A-Za-z_][A-Za-z0-9_]*)",
+    re.IGNORECASE,
+)
+_INSERT_OR_IGNORE_RE = re.compile(r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\s+", re.IGNORECASE)
+
 
 def utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -195,9 +339,211 @@ def slugify(text: str) -> str:
     return text[:80] or "problem"
 
 
+def _integrity_error_types():
+    types: list[type[BaseException]] = [sqlite3.IntegrityError]
+    try:
+        import psycopg
+        types.append(psycopg.IntegrityError)
+    except ImportError:  # pragma: no cover - dependency is declared, kept for safety
+        pass
+    return tuple(types)
+
+
+IntegrityError = _integrity_error_types()
+
+
+# ---------------------------------------------------------------- SQL helpers
+
+def qmark_to_percent(sql: str) -> str:
+    """Convert SQLite ``?`` placeholders to psycopg ``%s``.
+
+    Question marks inside single- or double-quoted string literals are left
+    unchanged. Literal ``%`` characters are doubled so psycopg does not treat
+    them as placeholders.
+    """
+    out: list[str] = []
+    i = 0
+    n = len(sql)
+    in_single = False
+    in_double = False
+    while i < n:
+        ch = sql[i]
+        nxt = sql[i + 1] if i + 1 < n else ""
+        if in_single:
+            out.append(ch)
+            if ch == "'" and nxt == "'":
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == "'":
+                in_single = False
+            elif ch == "%":
+                out.append("%")
+            i += 1
+            continue
+        if in_double:
+            out.append(ch)
+            if ch == '"' and nxt == '"':
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            elif ch == "%":
+                out.append("%")
+            i += 1
+            continue
+        if ch == "'":
+            in_single = True
+            out.append(ch)
+        elif ch == '"':
+            in_double = True
+            out.append(ch)
+        elif ch == "?":
+            out.append("%s")
+        elif ch == "%":
+            out.append("%%")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def rewrite_insert_or_ignore(sql: str) -> str:
+    """Turn ``INSERT OR IGNORE`` into Postgres ``ON CONFLICT DO NOTHING``."""
+    if not _INSERT_OR_IGNORE_RE.search(sql):
+        return sql
+    rewritten = _INSERT_OR_IGNORE_RE.sub("INSERT INTO ", sql, count=1).rstrip().rstrip(";")
+    if re.search(r"\bON\s+CONFLICT\b", rewritten, re.IGNORECASE):
+        return rewritten
+    return rewritten + " ON CONFLICT DO NOTHING"
+
+
+def adapt_sql(sql: str, engine: str = "postgres") -> str:
+    """Rewrite SQLite dialect SQL so the same statement runs on Postgres."""
+    if engine != "postgres":
+        return sql
+    adapted = rewrite_insert_or_ignore(sql)
+    adapted = re.sub(
+        r"ORDER BY\s+domain\s+COLLATE\s+NOCASE",
+        "ORDER BY LOWER(domain)",
+        adapted,
+        flags=re.IGNORECASE,
+    )
+    adapted = re.sub(r"\s+COLLATE\s+NOCASE", "", adapted, flags=re.IGNORECASE)
+    adapted = re.sub(r"\bLIKE\b", "ILIKE", adapted, flags=re.IGNORECASE)
+    adapted = re.sub(r"\bIS NOT\s+\?", "IS DISTINCT FROM ?", adapted, flags=re.IGNORECASE)
+    return adapted
+
+
+def prepare_postgres_sql(sql: str) -> tuple[str, bool]:
+    """Return ``(sql, wants_lastrowid)`` ready for psycopg."""
+    adapted = adapt_sql(sql, "postgres")
+    wants_id = False
+    match = _INSERT_TABLE_RE.match(adapted)
+    if match and match.group(1).lower() in TABLES_WITH_ID:
+        if not re.search(r"\bRETURNING\b", adapted, re.IGNORECASE):
+            adapted = adapted.rstrip().rstrip(";") + " RETURNING id"
+            wants_id = True
+        else:
+            wants_id = True
+    return qmark_to_percent(adapted), wants_id
+
+
+def split_sql_script(script: str) -> list[str]:
+    statements = []
+    for part in script.split(";"):
+        stmt = part.strip()
+        if stmt:
+            statements.append(stmt)
+    return statements
+
+
 # ---------------------------------------------------------------- connections
 
-def connect(path: str) -> sqlite3.Connection:
+class PgRow(dict):
+    """Dict row that also supports sqlite3.Row-style positional access."""
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return list(self.values())[key]
+        return super().__getitem__(key)
+
+
+def pg_row_factory(cursor):
+    from psycopg.rows import dict_row
+
+    make_dict = dict_row(cursor)
+
+    def make_row(values):
+        mapping = make_dict(values)
+        if mapping is None:
+            return None
+        return PgRow(mapping)
+
+    return make_row
+
+
+class PgCursor:
+    def __init__(self, cursor, lastrowid=None):
+        self._cursor = cursor
+        self.lastrowid = lastrowid
+        self.rowcount = cursor.rowcount
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def fetchall(self):
+        return self._cursor.fetchall()
+
+    def __iter__(self):
+        return iter(self._cursor)
+
+
+class PgConnection:
+    """Minimal psycopg wrapper that matches the sqlite3 connection API used by routes."""
+
+    engine = "postgres"
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, params=()):
+        prepared, wants_id = prepare_postgres_sql(sql)
+        cur = self._conn.execute(prepared, params or None)
+        lastrowid = None
+        if wants_id:
+            row = cur.fetchone()
+            if row is not None:
+                lastrowid = row["id"] if "id" in row else row[0]
+        return PgCursor(cur, lastrowid=lastrowid)
+
+    def executescript(self, script: str):
+        for statement in split_sql_script(script):
+            self.execute(statement)
+        return self
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self.commit()
+        else:
+            self.rollback()
+        return False
+
+
+def connect_sqlite(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path, timeout=5)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -206,7 +552,26 @@ def connect(path: str) -> sqlite3.Connection:
     return conn
 
 
-def get_db() -> sqlite3.Connection:
+def connect_postgres(url: str) -> PgConnection:
+    import psycopg
+
+    normalized = normalize_database_url(url) or url
+    conn = psycopg.connect(normalized, row_factory=pg_row_factory)
+    return PgConnection(conn)
+
+
+def connect(target: str):
+    if is_postgres_url(target):
+        return connect_postgres(target)
+    return connect_sqlite(target)
+
+
+def database_engine(target: str | None = None) -> str:
+    value = target if target is not None else current_app.config["DATABASE"]
+    return "postgres" if is_postgres_url(value) else "sqlite"
+
+
+def get_db():
     if "db" not in g:
         g.db = connect(current_app.config["DATABASE"])
     return g.db
@@ -227,16 +592,32 @@ def init_app(app) -> None:
 def init_db_command():
     """Create or migrate the database (safe to run repeatedly)."""
     report = init_db()
-    click.echo(f"Database ready: {current_app.config['DATABASE']} ({report})")
+    click.echo(f"Database ready: {redact_database_url(current_app.config['DATABASE'])} ({report})")
 
 
 # ---------------------------------------------------------------- migration
 
+def _is_postgres(conn) -> bool:
+    return isinstance(conn, PgConnection)
+
+
 def _tables(conn) -> set[str]:
+    if _is_postgres(conn):
+        rows = conn.execute(
+            "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"
+        ).fetchall()
+        return {r[0] for r in rows}
     return {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
 
 def _columns(conn, table: str) -> set[str]:
+    if _is_postgres(conn):
+        rows = conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema = 'public' AND table_name = ?",
+            (table,),
+        ).fetchall()
+        return {r[0] for r in rows}
     return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
 
 
@@ -251,42 +632,23 @@ def unique_slug(conn, title: str, problem_id: int | None = None) -> str:
     return slug
 
 
-def migrate(conn: sqlite3.Connection) -> list[str]:
-    """Bring any existing database up to the current schema without data loss."""
+def _ensure_problem_columns(conn, legacy_cols: set[str]) -> list[str]:
     actions: list[str] = []
-    tables = _tables(conn)
-
-    # Very old layouts might have used a singular table name.
-    if "problems" not in tables and "problem" in tables:
-        conn.execute("ALTER TABLE problem RENAME TO problems")
-        actions.append("renamed table problem -> problems")
-
-    had_problems = "problems" in _tables(conn)
-    legacy_cols = _columns(conn, "problems") if had_problems else set()
-
-    conn.executescript(SCHEMA_SQL)
-
     current_cols = _columns(conn, "problems")
+    postgres = _is_postgres(conn)
     for col, definition in PROBLEM_COLUMNS.items():
         if col not in current_cols:
-            conn.execute(f"ALTER TABLE problems ADD COLUMN {col} {definition}")
+            if postgres:
+                conn.execute(f"ALTER TABLE problems ADD COLUMN IF NOT EXISTS {col} {definition}")
+            else:
+                conn.execute(f"ALTER TABLE problems ADD COLUMN {col} {definition}")
             if legacy_cols:
                 actions.append(f"added problems.{col}")
+    return actions
 
-    legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
-    if legacy_domain and "domain" not in legacy_cols:
-        conn.execute(
-            f"UPDATE problems SET domain = trim({legacy_domain}) "
-            f"WHERE {legacy_domain} IS NOT NULL AND trim({legacy_domain}) != ''"
-        )
-        actions.append(f"copied problems.{legacy_domain} -> domain")
-    legacy_desc = next((c for c in ("details", "summary", "body") if c in legacy_cols), None)
-    if legacy_desc and "description" not in legacy_cols:
-        conn.execute(f"UPDATE problems SET description = COALESCE({legacy_desc}, '')")
-        actions.append(f"copied problems.{legacy_desc} -> description")
-    if "created" in legacy_cols and "created_at" not in legacy_cols:
-        conn.execute("UPDATE problems SET created_at = created WHERE created IS NOT NULL")
 
+def _backfill_problems(conn) -> list[str]:
+    actions: list[str] = []
     now = utcnow()
     conn.execute("UPDATE problems SET description = '' WHERE description IS NULL")
     conn.execute("UPDATE problems SET domain = 'General' WHERE domain IS NULL OR trim(domain) = ''")
@@ -336,7 +698,40 @@ def migrate(conn: sqlite3.Connection) -> list[str]:
     conn.execute("UPDATE problems SET progress = 0 WHERE progress IS NULL")
     conn.execute("UPDATE problems SET progress = 0 WHERE progress < 0")
     conn.execute("UPDATE problems SET progress = 100 WHERE progress > 100")
+    return actions
 
+
+def migrate_sqlite(conn: sqlite3.Connection) -> list[str]:
+    """Bring any existing SQLite database up to the current schema without data loss."""
+    actions: list[str] = []
+    tables = _tables(conn)
+
+    # Very old layouts might have used a singular table name.
+    if "problems" not in tables and "problem" in tables:
+        conn.execute("ALTER TABLE problem RENAME TO problems")
+        actions.append("renamed table problem -> problems")
+
+    had_problems = "problems" in _tables(conn)
+    legacy_cols = _columns(conn, "problems") if had_problems else set()
+
+    conn.executescript(SCHEMA_SQL)
+    actions += _ensure_problem_columns(conn, legacy_cols)
+
+    legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
+    if legacy_domain and "domain" not in legacy_cols:
+        conn.execute(
+            f"UPDATE problems SET domain = trim({legacy_domain}) "
+            f"WHERE {legacy_domain} IS NOT NULL AND trim({legacy_domain}) != ''"
+        )
+        actions.append(f"copied problems.{legacy_domain} -> domain")
+    legacy_desc = next((c for c in ("details", "summary", "body") if c in legacy_cols), None)
+    if legacy_desc and "description" not in legacy_cols:
+        conn.execute(f"UPDATE problems SET description = COALESCE({legacy_desc}, '')")
+        actions.append(f"copied problems.{legacy_desc} -> description")
+    if "created" in legacy_cols and "created_at" not in legacy_cols:
+        conn.execute("UPDATE problems SET created_at = created WHERE created IS NOT NULL")
+
+    actions += _backfill_problems(conn)
     conn.executescript(INDEX_SQL)
     conn.execute(
         "INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?) "
@@ -345,6 +740,33 @@ def migrate(conn: sqlite3.Connection) -> list[str]:
     )
     conn.commit()
     return actions
+
+
+def migrate_postgres(conn: PgConnection) -> list[str]:
+    """Create or update the Postgres schema idempotently."""
+    actions: list[str] = []
+    had_problems = "problems" in _tables(conn)
+    legacy_cols = _columns(conn, "problems") if had_problems else set()
+
+    for statement in PG_SCHEMA_STATEMENTS:
+        conn.execute(statement)
+    actions += _ensure_problem_columns(conn, legacy_cols)
+    actions += _backfill_problems(conn)
+    for statement in PG_INDEX_STATEMENTS:
+        conn.execute(statement)
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (str(SCHEMA_VERSION),),
+    )
+    return actions
+
+
+def migrate(conn) -> list[str]:
+    """Bring any existing database up to the current schema without data loss."""
+    if _is_postgres(conn):
+        return migrate_postgres(conn)
+    return migrate_sqlite(conn)
 
 
 def _meta(conn, key):
@@ -360,7 +782,7 @@ def _set_meta(conn, key, value):
     )
 
 
-def seed(conn: sqlite3.Connection, seed_demo_users: bool = True) -> list[str]:
+def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     """Seed sample problems (fresh DB only) and starter research notes (once)."""
     from .seed_data import SAMPLE_NOTES, SAMPLE_PROBLEMS
 
@@ -406,11 +828,12 @@ def seed(conn: sqlite3.Connection, seed_demo_users: bool = True) -> list[str]:
             actions.append(f"seeded {inserted} research notes")
     if seed_demo_users:
         actions += seed_community(conn)
-    conn.commit()
+    if commit:
+        conn.commit()
     return actions
 
 
-def seed_community(conn: sqlite3.Connection) -> list[str]:
+def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
 
@@ -472,6 +895,41 @@ def seed_community(conn: sqlite3.Connection) -> list[str]:
     return actions
 
 
+def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = connect_sqlite(path)
+    try:
+        actions = migrate_sqlite(conn)
+        if seed_samples:
+            actions += seed(conn, seed_demo_users=seed_demo_users)
+            # Seeded problems are inserted after migrate(), so run the idempotent
+            # backfill again to fill slug, stage and progress on a fresh database.
+            actions += migrate_sqlite(conn)
+    finally:
+        conn.close()
+    return ", ".join(actions) if actions else "no changes"
+
+
+def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
+    conn = connect_postgres(url)
+    try:
+        # Session-level work happens inside one transaction so the advisory lock
+        # is held until schema + seed complete. Concurrent serverless cold starts
+        # wait here instead of racing CREATE TABLE / INSERT.
+        conn.execute("SELECT pg_advisory_xact_lock(?)", (PG_INIT_LOCK_KEY,))
+        actions = migrate_postgres(conn)
+        if seed_samples:
+            actions += seed(conn, seed_demo_users=seed_demo_users, commit=False)
+            actions += migrate_postgres(conn)
+        conn.commit()
+        return ", ".join(actions) if actions else "no changes"
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def init_db(path: str | None = None, seed_samples: bool | None = None,
             seed_demo_users: bool | None = None) -> str:
     path = path or current_app.config["DATABASE"]
@@ -479,15 +937,6 @@ def init_db(path: str | None = None, seed_samples: bool | None = None,
         seed_samples = current_app.config.get("SEED_SAMPLE_DATA", True)
     if seed_demo_users is None:
         seed_demo_users = current_app.config.get("SEED_DEMO_USERS", True)
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = connect(path)
-    try:
-        actions = migrate(conn)
-        if seed_samples:
-            actions += seed(conn, seed_demo_users=seed_demo_users)
-            # Seeded problems are inserted after migrate(), so run the idempotent
-            # backfill again to fill slug, stage and progress on a fresh database.
-            actions += migrate(conn)
-    finally:
-        conn.close()
-    return ", ".join(actions) if actions else "no changes"
+    if is_postgres_url(path):
+        return _init_postgres(path, seed_samples, seed_demo_users)
+    return _init_sqlite(path, seed_samples, seed_demo_users)

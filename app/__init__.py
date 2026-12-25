@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from flask import Flask, g, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import Config, dev_secret_key
+from .config import Config, dev_secret_key, is_postgres_url, is_serverless, redact_database_url
 
 
 class JsonFormatter(logging.Formatter):
@@ -61,6 +61,25 @@ def resolve_secret_key(app) -> None:
         app.logger.warning("SECRET_KEY is not set; using the development key in instance/.secret_key.")
 
 
+def _ensure_runtime_dirs(app) -> None:
+    """Create local SQLite directories. Never write instance/ on serverless Postgres."""
+    target = str(app.config.get("DATABASE") or "")
+    if is_postgres_url(target):
+        return
+    db_dir = os.path.dirname(os.path.abspath(target))
+    try:
+        os.makedirs(db_dir, exist_ok=True)
+        os.makedirs(app.instance_path, exist_ok=True)
+    except OSError:
+        if is_serverless() or app.config.get("SERVERLESS"):
+            # Read-only project filesystem: SQLite belongs in /tmp.
+            fallback = "/tmp/hpl.db"
+            app.config["DATABASE"] = fallback
+            os.makedirs("/tmp", exist_ok=True)
+            return
+        raise
+
+
 def create_app(config_object=Config, **overrides):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object)
@@ -72,9 +91,7 @@ def create_app(config_object=Config, **overrides):
     if app.config.get("BEHIND_PROXY"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
-    os.makedirs(app.instance_path, exist_ok=True)
-    db_dir = os.path.dirname(os.path.abspath(app.config["DATABASE"]))
-    os.makedirs(db_dir, exist_ok=True)
+    _ensure_runtime_dirs(app)
 
     from . import db
     db.init_app(app)
@@ -97,7 +114,7 @@ def create_app(config_object=Config, **overrides):
     # Create or migrate the schema on startup (idempotent, never drops data).
     with app.app_context():
         report = db.init_db()
-        app.logger.info("Database ready at %s: %s", app.config["DATABASE"], report)
+        app.logger.info("Database ready at %s: %s", redact_database_url(app.config["DATABASE"]), report)
 
     return app
 

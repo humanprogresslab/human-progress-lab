@@ -2,12 +2,10 @@
 from __future__ import annotations
 
 import re
-import sqlite3
-
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import ROLE_TYPES, get_db, utcnow
+from .db import ROLE_TYPES, IntegrityError, get_db, utcnow
 from .security import safe_next
 
 bp = Blueprint("auth", __name__)
@@ -82,7 +80,7 @@ def signup():
              data["role_type"], data["affiliation"], now, now),
         )
         db.commit()
-    except sqlite3.IntegrityError:
+    except IntegrityError:
         db.rollback()
         flash("An account with that email or handle already exists.", "error")
         return _render_signup(data, 400)
