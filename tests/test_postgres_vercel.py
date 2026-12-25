@@ -158,34 +158,60 @@ def test_postgres_ddl_uses_serial_and_constraints():
     assert "LOWER(email)" in indexes
 
 
-def test_vercel_json_routes_to_api_index():
-    payload = json.loads((ROOT / "vercel.json").read_text())
+def test_vercel_config_does_not_rewrite_path_info():
+    """Rewriting to /api/index overwrites PATH_INFO and 404s every Flask route."""
+    vercel_json = ROOT / "vercel.json"
+    if not vercel_json.exists():
+        return
+    payload = json.loads(vercel_json.read_text())
     rewrites = payload.get("rewrites") or []
-    assert any(rule.get("destination") == "/api/index" for rule in rewrites)
+    routes = payload.get("routes") or []
+    for rule in list(rewrites) + list(routes):
+        destination = str(rule.get("destination") or rule.get("dest") or "")
+        assert "/api/index" not in destination
 
 
-def test_api_index_wsgi_import(tmp_path, monkeypatch):
-    db_file = tmp_path / "vercel.db"
+def _load_wsgi_entry(module_name, tmp_path, monkeypatch):
+    db_file = tmp_path / f"{module_name.replace('.', '_')}.db"
     from app.config import Config
 
     monkeypatch.setattr(Config, "DATABASE", str(db_file))
     monkeypatch.setattr(Config, "SECRET_KEY", "vercel-test-secret")
     monkeypatch.setattr(Config, "PRODUCTION", False)
-    monkeypatch.setattr(Config, "SEED_SAMPLE_DATA", False)
+    monkeypatch.setattr(Config, "SEED_SAMPLE_DATA", True)
     monkeypatch.setattr(Config, "SEED_DEMO_USERS", False)
-    sys.modules.pop("api.index", None)
-    sys.modules.pop("api", None)
-    entry = importlib.import_module("api.index")
+    sys.modules.pop(module_name, None)
+    if module_name.startswith("api."):
+        sys.modules.pop("api", None)
+    return importlib.import_module(module_name)
+
+
+def _assert_flask_paths_preserved(entry):
     assert hasattr(entry, "app")
     client = entry.app.test_client()
     health = client.get("/health")
     assert health.status_code == 200
     assert health.get_json() == {"status": "ok", "database": "ok"}
-    static = client.get("/static/style.css")
-    assert static.status_code == 200
-    assert b"site-header" in static.data or b"Problem" in client.get("/").data
     home = client.get("/")
     assert home.status_code == 200
+    assert b"Problems worth solving" in home.data
+    assert b"/api/index" not in home.data
+    assert client.get("/login").status_code == 200
+    assert client.get("/signup").status_code == 200
+    assert client.get("/problems/1").status_code == 200
+    static = client.get("/static/style.css")
+    assert static.status_code == 200
+    assert b"site-header" in static.data
+
+
+def test_wsgi_entrypoint_preserves_flask_paths(tmp_path, monkeypatch):
+    entry = _load_wsgi_entry("wsgi", tmp_path, monkeypatch)
+    _assert_flask_paths_preserved(entry)
+
+
+def test_api_index_wsgi_import(tmp_path, monkeypatch):
+    entry = _load_wsgi_entry("api.index", tmp_path, monkeypatch)
+    _assert_flask_paths_preserved(entry)
 
 
 def test_serverless_secret_falls_back_to_tmp(monkeypatch, tmp_path):

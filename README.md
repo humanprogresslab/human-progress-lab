@@ -44,9 +44,8 @@ human-progress-lab/
 ├── tests/                 # pytest suite
 ├── instance/              # local SQLite database and dev secret (git-ignored)
 ├── run.py                 # development server
-├── wsgi.py                # gunicorn entry point (Render and other hosts)
-├── api/index.py           # Vercel serverless WSGI entry point
-├── vercel.json            # routes every request to api/index.py
+├── wsgi.py                # gunicorn entry point; Vercel Flask preset loads this
+├── api/index.py           # optional secondary WSGI export of the same app
 ├── requirements.txt
 ├── render.yaml            # Render Blueprint
 ├── Procfile
@@ -149,7 +148,7 @@ Without the Blueprint, create a Web Service manually:
 Vercel runs the Flask app as a Python serverless function. The project filesystem is read-only outside `/tmp`, so production on Vercel needs PostgreSQL.
 
 1. Create a Postgres database (Vercel Postgres, Neon, or another host) and copy its URL.
-2. Import this repository in Vercel. `vercel.json` rewrites every request, including `/static/*` and Flask routes, to `api/index.py`.
+2. Import this repository in Vercel with the Flask framework preset. Vercel loads `wsgi.py` (`app = create_app()`) and preserves the original request path for `/`, `/health`, `/problems/1`, `/static/style.css`, and every other Flask route. Do not rewrite traffic to `/api/index`; that replaces `PATH_INFO` and makes every route 404.
 3. Set environment variables:
    - `SECRET_KEY` — required
    - `DATABASE_URL` or `POSTGRES_URL` — required for persistent data

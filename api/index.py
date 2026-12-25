@@ -1,7 +1,9 @@
-"""Vercel serverless entry point.
+"""Optional Vercel WSGI export.
 
-Vercel loads the top-level ``app`` WSGI object from this module. All routes,
-including ``/static/*``, are handled by the Flask application.
+The Flask preset loads ``wsgi.py`` at the project root and preserves the
+original request path. This module remains as a secondary export of the same
+application. Do not rewrite requests to ``/api/index``: that overwrites
+``PATH_INFO`` and makes every Flask route 404.
 """
 from __future__ import annotations
 

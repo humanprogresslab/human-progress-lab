@@ -24,7 +24,7 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 - `app/security.py`: loads `g.user`, CSRF check on POST/PUT/PATCH/DELETE, `safe_next()`, `curator_required`.
 - Blueprints: `problems.py` (`main`), `auth.py`, `threads.py`, `newsletter.py`.
 - Templates in `app/templates/`, CSS in `app/static/style.css`. Jinja autoescaping is on.
-- `wsgi.py`: gunicorn entry point for Render. `api/index.py` + `vercel.json`: Vercel serverless.
+- `wsgi.py`: gunicorn entry point for Render and Vercel's Flask preset (`app = create_app()`). The preset preserves the original request path.
 
 ## Conventions
 
@@ -44,7 +44,7 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 ## Deploy
 
 - Render: `render.yaml`, gunicorn via `wsgi:app`. SQLite on the persistent disk, or `DATABASE_URL` for Postgres.
-- Vercel: set `SECRET_KEY` and `DATABASE_URL`/`POSTGRES_URL`. `vercel.json` sends all routes to `api/index.py`.
+- Vercel: set `SECRET_KEY` and `DATABASE_URL`/`POSTGRES_URL`. Use the Flask preset so `wsgi.py` handles every route. Do not rewrite requests to `/api/index`.
 
 ## Phase 2
 
