@@ -1,0 +1,493 @@
+"""SQLite access, schema initialization, and safe migrations.
+
+The migration strategy is additive and idempotent:
+
+* Tables are created with ``CREATE TABLE IF NOT EXISTS``.
+* Missing columns on an existing ``problems`` table are added with
+  ``ALTER TABLE ... ADD COLUMN`` (existing rows are kept).
+* Legacy column names (e.g. ``category``) are copied into the new columns
+  only where the new column is still empty.
+* Legacy status/priority values are normalized to the canonical vocabulary.
+* Indexes are created with ``CREATE INDEX IF NOT EXISTS``.
+* Sample data is seeded only once (tracked in ``schema_meta``) and never
+  overwrites user data.
+"""
+from __future__ import annotations
+
+import re
+import sqlite3
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+import click
+from flask import current_app, g
+
+SCHEMA_VERSION = 3
+
+STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
+STAGE_FOR_STATUS = {
+    "Open": "Exploring", "Researching": "Researching", "In Progress": "Prototyping",
+    "Blocked": "Researching", "Solved": "Solved", "Archived": "Exploring",
+}
+PROGRESS_FOR_STATUS = {
+    "Open": 5, "Researching": 20, "In Progress": 45, "Blocked": 30, "Solved": 100, "Archived": 0,
+}
+ROLE_TYPES = ["researcher", "builder", "funder", "curious", "journalist"]
+THREAD_TYPES = ["progress_update", "existing_work", "working_on_it", "blocker", "discussion"]
+THREAD_TYPE_LABELS = {
+    "progress_update": "Progress update",
+    "existing_work": "Existing work",
+    "working_on_it": "Working on it",
+    "blocker": "Blocker",
+    "discussion": "Discussion",
+}
+
+STATUSES = ["Open", "Researching", "In Progress", "Blocked", "Solved", "Archived"]
+PRIORITIES = ["Low", "Medium", "High", "Critical"]
+NOTE_TYPES = ["Research Note", "Existing Work", "Paper", "Organization", "Bottleneck"]
+
+STATUS_ALIASES = {
+    "open": "Open", "new": "Open", "todo": "Open", "to do": "Open", "not started": "Open",
+    "researching": "Researching", "research": "Researching",
+    "in progress": "In Progress", "in_progress": "In Progress", "in-progress": "In Progress",
+    "active": "In Progress", "doing": "In Progress", "ongoing": "In Progress",
+    "blocked": "Blocked", "stuck": "Blocked",
+    "solved": "Solved", "resolved": "Solved", "done": "Solved", "closed": "Solved",
+    "complete": "Solved", "completed": "Solved",
+    "archived": "Archived", "archive": "Archived",
+}
+PRIORITY_ALIASES = {
+    "low": "Low", "minor": "Low", "1": "Low",
+    "medium": "Medium", "med": "Medium", "normal": "Medium", "moderate": "Medium", "2": "Medium",
+    "high": "High", "important": "High", "major": "High", "3": "High",
+    "critical": "Critical", "urgent": "Critical", "severe": "Critical", "4": "Critical",
+}
+
+# Columns the current application expects on ``problems`` and the definition
+# used when adding them to a legacy table.
+PROBLEM_COLUMNS = {
+    "slug": "TEXT",
+    "description": "TEXT NOT NULL DEFAULT ''",
+    "domain": "TEXT NOT NULL DEFAULT 'General'",
+    "status": "TEXT NOT NULL DEFAULT 'Open'",
+    "priority": "TEXT NOT NULL DEFAULT 'Medium'",
+    "created_at": "TEXT",
+    "updated_at": "TEXT",
+    # Phase 1
+    "stage": "TEXT",
+    "progress": "INTEGER",
+}
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS problems (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug        TEXT UNIQUE,
+    title       TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    description TEXT NOT NULL DEFAULT '',
+    domain      TEXT NOT NULL DEFAULT 'General',
+    status      TEXT NOT NULL DEFAULT 'Open',
+    priority    TEXT NOT NULL DEFAULT 'Medium',
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS research_notes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id  INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    title       TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    note_type   TEXT NOT NULL DEFAULT 'Research Note',
+    content     TEXT NOT NULL DEFAULT '',
+    source_url  TEXT,
+    author      TEXT,
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    handle        TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    display_name  TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    role_type     TEXT NOT NULL DEFAULT 'curious'
+                  CHECK (role_type IN ('researcher', 'builder', 'funder', 'curious', 'journalist')),
+    affiliation   TEXT,
+    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS threads (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    thread_type   TEXT NOT NULL DEFAULT 'discussion'
+                  CHECK (thread_type IN ('progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion')),
+    title         TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    body          TEXT NOT NULL DEFAULT '',
+    source_url    TEXT,
+    score         INTEGER NOT NULL DEFAULT 0,
+    comment_count INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    deleted_at    TEXT
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_id  INTEGER NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    parent_id  INTEGER REFERENCES comments(id) ON DELETE CASCADE,
+    body       TEXT NOT NULL CHECK (length(trim(body)) > 0),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    deleted_at TEXT
+);
+
+-- Generic reactions table so Phase 2 can add reactions on comments or other targets.
+CREATE TABLE IF NOT EXISTS reactions (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_type   TEXT NOT NULL CHECK (target_type IN ('thread', 'comment')),
+    target_id     INTEGER NOT NULL,
+    reaction_type TEXT NOT NULL DEFAULT 'upvote',
+    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    UNIQUE (user_id, target_type, target_id, reaction_type)
+);
+
+CREATE TABLE IF NOT EXISTS email_subscribers (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    email       TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    role_type   TEXT,
+    source_page TEXT,
+    created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS schema_meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+INDEX_SQL = """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_problems_slug ON problems(slug);
+CREATE INDEX IF NOT EXISTS idx_problems_status ON problems(status);
+CREATE INDEX IF NOT EXISTS idx_problems_domain ON problems(domain);
+CREATE INDEX IF NOT EXISTS idx_problems_priority ON problems(priority);
+CREATE INDEX IF NOT EXISTS idx_notes_problem ON research_notes(problem_id);
+CREATE INDEX IF NOT EXISTS idx_notes_type ON research_notes(note_type);
+CREATE INDEX IF NOT EXISTS idx_problems_stage ON problems(stage);
+CREATE INDEX IF NOT EXISTS idx_threads_problem ON threads(problem_id, thread_type);
+CREATE INDEX IF NOT EXISTS idx_threads_score ON threads(problem_id, score);
+CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id);
+CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id);
+CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id);
+"""
+
+
+def utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+    return text[:80] or "problem"
+
+
+# ---------------------------------------------------------------- connections
+
+def connect(path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(path, timeout=5)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
+    conn.execute("PRAGMA journal_mode = WAL")
+    return conn
+
+
+def get_db() -> sqlite3.Connection:
+    if "db" not in g:
+        g.db = connect(current_app.config["DATABASE"])
+    return g.db
+
+
+def close_db(exc=None) -> None:
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+def init_app(app) -> None:
+    app.teardown_appcontext(close_db)
+    app.cli.add_command(init_db_command)
+
+
+@click.command("init-db")
+def init_db_command():
+    """Create or migrate the database (safe to run repeatedly)."""
+    report = init_db()
+    click.echo(f"Database ready: {current_app.config['DATABASE']} ({report})")
+
+
+# ---------------------------------------------------------------- migration
+
+def _tables(conn) -> set[str]:
+    return {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+
+def _columns(conn, table: str) -> set[str]:
+    return {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+
+
+def unique_slug(conn, title: str, problem_id: int | None = None) -> str:
+    base = slugify(title or "")
+    slug, n = base, 2
+    while conn.execute(
+        "SELECT 1 FROM problems WHERE slug = ? AND id IS NOT ?", (slug, problem_id)
+    ).fetchone():
+        slug = f"{base}-{n}"
+        n += 1
+    return slug
+
+
+def migrate(conn: sqlite3.Connection) -> list[str]:
+    """Bring any existing database up to the current schema without data loss."""
+    actions: list[str] = []
+    tables = _tables(conn)
+
+    # Very old layouts might have used a singular table name.
+    if "problems" not in tables and "problem" in tables:
+        conn.execute("ALTER TABLE problem RENAME TO problems")
+        actions.append("renamed table problem -> problems")
+
+    had_problems = "problems" in _tables(conn)
+    legacy_cols = _columns(conn, "problems") if had_problems else set()
+
+    conn.executescript(SCHEMA_SQL)
+
+    current_cols = _columns(conn, "problems")
+    for col, definition in PROBLEM_COLUMNS.items():
+        if col not in current_cols:
+            conn.execute(f"ALTER TABLE problems ADD COLUMN {col} {definition}")
+            if legacy_cols:
+                actions.append(f"added problems.{col}")
+
+    legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
+    if legacy_domain and "domain" not in legacy_cols:
+        conn.execute(
+            f"UPDATE problems SET domain = trim({legacy_domain}) "
+            f"WHERE {legacy_domain} IS NOT NULL AND trim({legacy_domain}) != ''"
+        )
+        actions.append(f"copied problems.{legacy_domain} -> domain")
+    legacy_desc = next((c for c in ("details", "summary", "body") if c in legacy_cols), None)
+    if legacy_desc and "description" not in legacy_cols:
+        conn.execute(f"UPDATE problems SET description = COALESCE({legacy_desc}, '')")
+        actions.append(f"copied problems.{legacy_desc} -> description")
+    if "created" in legacy_cols and "created_at" not in legacy_cols:
+        conn.execute("UPDATE problems SET created_at = created WHERE created IS NOT NULL")
+
+    now = utcnow()
+    conn.execute("UPDATE problems SET description = '' WHERE description IS NULL")
+    conn.execute("UPDATE problems SET domain = 'General' WHERE domain IS NULL OR trim(domain) = ''")
+    conn.execute("UPDATE problems SET created_at = ? WHERE created_at IS NULL OR created_at = ''", (now,))
+    conn.execute(
+        "UPDATE problems SET updated_at = created_at WHERE updated_at IS NULL OR updated_at = ''"
+    )
+
+    for col, aliases, default in (
+        ("status", STATUS_ALIASES, "Open"),
+        ("priority", PRIORITY_ALIASES, "Medium"),
+    ):
+        for row in conn.execute(f"SELECT DISTINCT {col} FROM problems").fetchall():
+            raw = row[0]
+            canonical = aliases.get(str(raw).strip().lower(), default) if raw is not None else default
+            if raw != canonical:
+                if raw is None:
+                    conn.execute(f"UPDATE problems SET {col} = ? WHERE {col} IS NULL", (canonical,))
+                else:
+                    conn.execute(f"UPDATE problems SET {col} = ? WHERE {col} = ?", (canonical, raw))
+                actions.append(f"normalized {col} {raw!r} -> {canonical!r}")
+
+    missing = conn.execute("SELECT id, title FROM problems WHERE slug IS NULL OR slug = ''").fetchall()
+    for row in missing:
+        conn.execute(
+            "UPDATE problems SET slug = ? WHERE id = ?",
+            (unique_slug(conn, row["title"], row["id"]), row["id"]),
+        )
+    if missing:
+        actions.append(f"backfilled {len(missing)} slugs")
+
+    # Phase 1: stage + progress, backfilled from status only where missing.
+    for status, stage in STAGE_FOR_STATUS.items():
+        cur = conn.execute(
+            "UPDATE problems SET stage = ? WHERE status = ? AND (stage IS NULL OR trim(stage) = '')",
+            (stage, status),
+        )
+        if cur.rowcount:
+            actions.append(f"backfilled stage for {cur.rowcount} '{status}' problems")
+    conn.execute("UPDATE problems SET stage = 'Exploring' WHERE stage IS NULL OR trim(stage) = ''")
+    for status, pct in PROGRESS_FOR_STATUS.items():
+        cur = conn.execute(
+            "UPDATE problems SET progress = ? WHERE status = ? AND progress IS NULL", (pct, status)
+        )
+        if cur.rowcount:
+            actions.append(f"backfilled progress for {cur.rowcount} '{status}' problems")
+    conn.execute("UPDATE problems SET progress = 0 WHERE progress IS NULL")
+    conn.execute("UPDATE problems SET progress = 0 WHERE progress < 0")
+    conn.execute("UPDATE problems SET progress = 100 WHERE progress > 100")
+
+    conn.executescript(INDEX_SQL)
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES ('schema_version', ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (str(SCHEMA_VERSION),),
+    )
+    conn.commit()
+    return actions
+
+
+def _meta(conn, key):
+    row = conn.execute("SELECT value FROM schema_meta WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def _set_meta(conn, key, value):
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+
+
+def seed(conn: sqlite3.Connection, seed_demo_users: bool = True) -> list[str]:
+    """Seed sample problems (fresh DB only) and starter research notes (once)."""
+    from .seed_data import SAMPLE_NOTES, SAMPLE_PROBLEMS
+
+    actions: list[str] = []
+    count = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
+    if count == 0 and _meta(conn, "seed_problems") is None:
+        now = utcnow()
+        for p in SAMPLE_PROBLEMS:
+            conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (unique_slug(conn, p["title"]), p["title"], p["description"], p["domain"],
+                 p["status"], p["priority"], now, now),
+            )
+        actions.append("seeded sample problems")
+    # Mark as handled even if problems already existed, so that a user who later
+    # deletes every problem does not get the samples back.
+    _set_meta(conn, "seed_problems", "done")
+
+    note_count = conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0]
+    if note_count == 0 and _meta(conn, "seed_notes") is None:
+        now = utcnow()
+        inserted = 0
+        for row in conn.execute("SELECT id, title FROM problems").fetchall():
+            notes = SAMPLE_NOTES.get(row["title"].strip().lower()) or [{
+                "title": f"Map existing work on: {row['title']}",
+                "note_type": "Existing Work",
+                "content": "Starter entry: list the organizations, papers, and programs already "
+                           "working on this problem, and note what remains unsolved.",
+                "source_url": None,
+                "author": "Human Progress Lab",
+            }]
+            for n in notes:
+                conn.execute(
+                    "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (row["id"], n["title"], n["note_type"], n["content"], n.get("source_url"),
+                     n.get("author"), now, now),
+                )
+                inserted += 1
+        _set_meta(conn, "seed_notes", "done")
+        if inserted:
+            actions.append(f"seeded {inserted} research notes")
+    if seed_demo_users:
+        actions += seed_community(conn)
+    conn.commit()
+    return actions
+
+
+def seed_community(conn: sqlite3.Connection) -> list[str]:
+    """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
+    from werkzeug.security import generate_password_hash
+
+    from .seed_data import SAMPLE_PASSWORD, SAMPLE_THREADS, SAMPLE_USERS
+
+    if _meta(conn, "seed_community_v1") is not None:
+        return []
+    actions = []
+    now = utcnow()
+    users: dict[str, int] = {}
+    for u in SAMPLE_USERS:
+        row = conn.execute("SELECT id FROM users WHERE handle = ?", (u["handle"],)).fetchone()
+        if row is None:
+            cur = conn.execute(
+                "INSERT INTO users (email, handle, display_name, password_hash, role_type, affiliation, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (u["email"], u["handle"], u["display_name"], generate_password_hash(SAMPLE_PASSWORD),
+                 u["role_type"], u.get("affiliation"), now, now),
+            )
+            users[u["handle"]] = cur.lastrowid
+        else:
+            users[u["handle"]] = row[0]
+
+    problems = {r["title"].strip().lower(): r["id"] for r in conn.execute("SELECT id, title FROM problems")}
+    n_threads = n_comments = 0
+    for t in SAMPLE_THREADS:
+        pid = problems.get(t["problem"].lower())
+        if pid is None:
+            continue
+        if conn.execute("SELECT 1 FROM threads WHERE problem_id = ? AND title = ?", (pid, t["title"])).fetchone():
+            continue
+        cur = conn.execute(
+            "INSERT INTO threads (problem_id, user_id, thread_type, title, body, source_url, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (pid, users[t["author"]], t["type"], t["title"], t["body"], t.get("source_url"), now, now),
+        )
+        tid = cur.lastrowid
+        n_threads += 1
+        for c in t.get("comments", []):
+            conn.execute(
+                "INSERT INTO comments (thread_id, user_id, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+                (tid, users[c["author"]], c["body"], now, now),
+            )
+            n_comments += 1
+        for voter in t.get("upvotes", []):
+            conn.execute(
+                "INSERT OR IGNORE INTO reactions (user_id, target_type, target_id, reaction_type, created_at) "
+                "VALUES (?, 'thread', ?, 'upvote', ?)",
+                (users[voter], tid, now),
+            )
+        conn.execute(
+            "UPDATE threads SET comment_count = (SELECT COUNT(*) FROM comments WHERE thread_id = ? AND deleted_at IS NULL), "
+            "score = (SELECT COUNT(*) FROM reactions WHERE target_type = 'thread' AND target_id = ? AND reaction_type = 'upvote') "
+            "WHERE id = ?",
+            (tid, tid, tid),
+        )
+    _set_meta(conn, "seed_community_v1", "done")
+    actions.append(f"seeded community ({len(SAMPLE_USERS)} users, {n_threads} threads, {n_comments} comments)")
+    return actions
+
+
+def init_db(path: str | None = None, seed_samples: bool | None = None,
+            seed_demo_users: bool | None = None) -> str:
+    path = path or current_app.config["DATABASE"]
+    if seed_samples is None:
+        seed_samples = current_app.config.get("SEED_SAMPLE_DATA", True)
+    if seed_demo_users is None:
+        seed_demo_users = current_app.config.get("SEED_DEMO_USERS", True)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    conn = connect(path)
+    try:
+        actions = migrate(conn)
+        if seed_samples:
+            actions += seed(conn, seed_demo_users=seed_demo_users)
+            # Seeded problems are inserted after migrate(), so run the idempotent
+            # backfill again to fill slug, stage and progress on a fresh database.
+            actions += migrate(conn)
+    finally:
+        conn.close()
+    return ", ".join(actions) if actions else "no changes"

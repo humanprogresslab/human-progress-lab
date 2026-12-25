@@ -1,2 +1,164 @@
-# human-progress-lab
-Platform to track and accelerate progress on real human problems with AI and science
+# Human Progress Lab · Problem Tracker (Phase 1)
+
+A Flask + SQLite app for tracking important problems, the existing work on them,
+and community discussion about progress.
+
+## Phase 1 features
+
+- **Problem catalog** at `/` with search and filters (status, domain, priority).
+- **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, and discussion threads.
+- **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
+- **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
+- **Comments** on threads, with one level of replies.
+- **Upvotes** on threads (toggle, one per user, enforced by a unique constraint).
+- **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet.
+- **CSRF protection** on every POST. **`/health`** for uptime checks.
+
+### Who can change the catalog
+
+Creating or editing problems, changing status, and adding, editing or deleting research notes requires a signed-in **curator**.
+
+- Development: if `HPL_ADMIN_HANDLES` is empty, any signed-in user can curate.
+- Production: only handles listed in `HPL_ADMIN_HANDLES` (comma-separated) can curate. If the list is empty, nobody can.
+
+Threads, comments and upvotes only require any signed-in account.
+
+## Project structure
+
+```
+human-progress-lab/
+├── app/
+│   ├── __init__.py        # application factory, logging, security headers, error handlers
+│   ├── config.py          # configuration from environment variables
+│   ├── db.py              # SQLite connection, schema, migrations, seeding, flask init-db
+│   ├── security.py        # current user, CSRF, safe redirects, curator checks
+│   ├── problems.py        # catalog, detail pages, problem and note writes, /health
+│   ├── auth.py            # /signup, /login, /logout
+│   ├── threads.py         # threads, comments, upvotes
+│   ├── newsletter.py      # /subscribe
+│   ├── seed_data.py       # sample problems, notes, users, threads
+│   ├── templates/
+│   └── static/style.css
+├── tests/                 # pytest suite
+├── instance/              # local SQLite database and dev secret (git-ignored)
+├── run.py                 # development server
+├── wsgi.py                # gunicorn entry point
+├── requirements.txt
+├── render.yaml            # Render Blueprint
+├── Procfile
+├── .env.example
+├── CLAUDE.md              # notes for Claude Code and other coding agents
+└── docs/PHASE2.md         # Phase 2 technical plan
+```
+
+## Data model
+
+| table | key columns |
+|---|---|
+| `problems` | id, slug (unique), title, description, domain, status, priority, stage, progress, created_at, updated_at |
+| `research_notes` | id, problem_id → problems, title, note_type, content, source_url, author, created_at, updated_at |
+| `users` | id, email (unique, NOCASE), handle (unique, NOCASE), display_name, password_hash, role_type, affiliation, created_at, updated_at |
+| `threads` | id, problem_id → problems, user_id → users, thread_type, title, body, source_url, score, comment_count, created_at, updated_at, deleted_at |
+| `comments` | id, thread_id → threads, user_id → users, parent_id → comments, body, created_at, updated_at, deleted_at |
+| `reactions` | id, user_id → users, target_type, target_id, reaction_type, created_at, UNIQUE(user_id, target_type, target_id, reaction_type) |
+| `email_subscribers` | id, email (unique, NOCASE), role_type, source_page, created_at |
+| `schema_meta` | key, value |
+
+## Local development
+
+Requires Python 3.10+.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python run.py
+```
+
+Open http://127.0.0.1:5000. The database is created at `instance/hpl.db` on first start.
+
+To enable the debugger locally: `FLASK_DEBUG=1 python run.py`. It is off by default and refused in production.
+
+## Tests
+
+```bash
+python -m pytest -q
+```
+
+## Production (gunicorn)
+
+```bash
+export HPL_ENV=production
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export DATABASE_PATH=/var/data/hpl.db
+export HPL_ADMIN_HANDLES=your_handle
+gunicorn --workers 2 --threads 4 --bind 0.0.0.0:${PORT:-8000} wsgi:app
+```
+
+Apply migrations explicitly (optional; they also run on startup and never drop data):
+
+```bash
+flask --app wsgi init-db
+```
+
+## Environment variables
+
+| variable | default | purpose |
+|---|---|---|
+| `HPL_ENV` | development | Set to `production` for production mode. Render's `RENDER=true` also enables it. |
+| `SECRET_KEY` | persisted dev key in `instance/.secret_key` | Signs session cookies. **Required in production**; the app refuses to start without it. |
+| `DATABASE_PATH` | `instance/hpl.db` | SQLite file. On Render, point it at the persistent disk. |
+| `HPL_SEED_SAMPLE_DATA` | `1` | Seed sample problems and notes into an empty database. |
+| `HPL_SEED_DEMO_USERS` | on in dev, off in production | Seed demo accounts that share the password `hpl-demo-password`. |
+| `HPL_ADMIN_HANDLES` | empty | Curator handles, comma-separated. |
+| `HPL_CSRF` | `1` | Set to `0` only to debug CSRF. |
+| `LOG_LEVEL` | `INFO` | Logging level. |
+| `LOG_FORMAT` | `text` in dev, `json` in production | Log format. |
+| `HOST` / `PORT` | `127.0.0.1` / `5000` | Dev server bind address. |
+| `FLASK_DEBUG` | `0` | Dev server debugger. |
+
+## Deploy on Render
+
+1. Push this repository to GitHub (see below).
+2. In Render, choose **New → Blueprint** and select the repo. `render.yaml` defines the web service, health check, environment variables, and a 1 GB persistent disk mounted at `/var/data`.
+3. Set `HPL_ADMIN_HANDLES` to the curator handle(s). `SECRET_KEY` is generated by Render.
+4. Deploy. Render runs the build command, starts gunicorn, and checks `/health`.
+
+Persistent disks require a paid Render instance type. On the free instance the disk is not available and SQLite data is lost on every deploy or restart. Keep a single web instance: SQLite on a disk is not shared across instances.
+
+Without the Blueprint, create a Web Service manually:
+
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT wsgi:app`
+- Health check path: `/health`
+- Disk: mount `/var/data`, set `DATABASE_PATH=/var/data/hpl.db`
+- Env: `HPL_ENV=production`, `SECRET_KEY=<random>`, `HPL_ADMIN_HANDLES=<handles>`, `HPL_SEED_DEMO_USERS=0`
+
+## Push to GitHub
+
+```bash
+git remote add origin git@github.com:<owner>/<repo>.git
+git push -u origin main
+```
+
+## Routes
+
+| method | path | purpose |
+|---|---|---|
+| GET | `/` | problem list with search and filters |
+| POST | `/problems` | create a problem (curator) |
+| GET | `/problems/<id>` or `/problems/<slug>` | problem detail |
+| POST | `/problems/<id>/edit`, `/problems/<id>/status` | update a problem (curator) |
+| POST | `/problems/<id>/notes[...]` | add, edit, delete research notes (curator) |
+| POST | `/problems/<id or slug>/threads` | create a thread (signed in) |
+| GET | `/problems/<id or slug>/threads/<thread_id>` | thread detail |
+| POST | `/problems/<id or slug>/threads/<thread_id>/comments` | comment or reply (signed in) |
+| POST | `/problems/<id or slug>/threads/<thread_id>/upvote` | toggle upvote (signed in) |
+| GET/POST | `/signup`, `/login` | accounts |
+| POST | `/logout` | log out |
+| POST | `/subscribe` | newsletter capture |
+| GET | `/health` | health check |
+
+## Schema changes
+
+Schema changes live in `app/db.py` (`migrate()`), are additive and idempotent, and run on startup. See `docs/PHASE2.md` for the versioned migration approach planned for Phase 2.

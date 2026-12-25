@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Problem Tracker{% endblock %} · Human Progress Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark" aria-hidden="true">HPL</span>
+        <span class="brand-text">Human Progress Lab <small>Problem Tracker</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="{{ url_for('main.index') }}">All problems</a>
+        {% if current_user %}
+          <span class="nav-user">
+            <span class="nav-name">{{ current_user.display_name }}</span>
+            <span class="badge role role-{{ current_user.role_type }}">{{ current_user.role_type }}</span>
+          </span>
+          <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-small" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Log in</a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('auth.signup') }}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-about">
+        <strong>Human Progress Lab</strong>
+        <p>Tracking the problems that matter, the work already underway, and the people making progress.</p>
+      </div>
+      <form class="subscribe" method="post" action="{{ url_for('newsletter.subscribe') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="source_page" value="{{ request.path }}">
+        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+        <label for="subscribe-email">Get progress updates</label>
+        <div class="subscribe-row">
+          <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
+          <select name="role_type" aria-label="I am a…">
+            <option value="">I am a…</option>
+            {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-primary" type="submit">Subscribe</button>
+        </div>
+      </form>
+    </div>
+  </footer>
+</body>
+</html>

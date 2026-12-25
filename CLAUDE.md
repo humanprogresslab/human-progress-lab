@@ -1,0 +1,42 @@
+# Human Progress Lab — guide for coding agents
+
+Flask + SQLite app. Keep it simple and portable: no new frameworks, no ORM unless a later phase explicitly adopts one, no frontend build step.
+
+## Commands
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python run.py                 # http://127.0.0.1:5000
+FLASK_DEBUG=1 python run.py   # local debugger
+python -m pytest -q           # tests; keep them green
+gunicorn --bind 0.0.0.0:8000 wsgi:app
+flask --app wsgi init-db      # create/migrate DB (idempotent)
+```
+
+## Architecture
+
+- `app/__init__.py`: `create_app()` factory. Configures logging, secret key, ProxyFix, blueprints, security headers, error handlers. Runs `init_db()` on startup.
+- `app/config.py`: env-driven settings. Production = `HPL_ENV=production` or `RENDER=true`.
+- `app/db.py`: raw `sqlite3`, schema, additive migrations, seed data, vocabularies (`STATUSES`, `THREAD_TYPES`, `ROLE_TYPES`, ...).
+- `app/security.py`: loads `g.user`, CSRF check on POST/PUT/PATCH/DELETE, `safe_next()`, `curator_required`.
+- Blueprints: `problems.py` (`main`), `auth.py`, `threads.py`, `newsletter.py`.
+- Templates in `app/templates/`, CSS in `app/static/style.css`. Jinja autoescaping is on.
+
+## Conventions
+
+- Always use parameterized SQL (`?` placeholders). Never interpolate user input into SQL. Dynamic `ORDER BY` / column names must come from a fixed allow-list.
+- Every POST form includes `<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">`.
+- State-changing routes are POST only.
+- Threads, comments, upvotes: require `g.user`.
+- Catalog writes (problems, status, research notes): decorate with `@curator_required`.
+- Validate and length-limit form input in the route module; flash errors.
+- External links go through the `safe_url` filter (http/https only).
+- Redirect targets from users go through `safe_next()`.
+- Schema changes: additive, idempotent, recorded via `schema_meta`. Never drop or rewrite user data in a migration. Back up the DB first.
+- Do not commit `instance/`, `*.db`, `.env`, or `.venv/`.
+- Add or update pytest coverage for behavior changes. Tests use a temp database via `TestConfig`.
+
+## Phase 2
+
+See `docs/PHASE2.md` for commitments, follows, filtering, and migrations.

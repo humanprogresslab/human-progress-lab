@@ -1,0 +1,387 @@
+"""Problem tracker routes: list, detail (by id or slug), create/update, research notes."""
+from __future__ import annotations
+
+from urllib.parse import urlparse
+
+from flask import (
+    Blueprint, abort, flash, g, redirect, render_template, request, url_for,
+)
+
+from .db import (
+    NOTE_TYPES, PRIORITIES, PROGRESS_FOR_STATUS, STAGE_FOR_STATUS, STAGES, STATUSES,
+    get_db, unique_slug, utcnow,
+)
+from .security import curator_required
+from .threads import fetch_threads, thread_counts
+
+bp = Blueprint("main", __name__)
+
+MAX_TITLE = 200
+MAX_DESCRIPTION = 10_000
+MAX_CONTENT = 20_000
+MAX_SHORT = 200
+
+PRIORITY_ORDER = "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
+
+
+def clean_url(value: str | None) -> tuple[str | None, str | None]:
+    """Return (url, error). Only http(s) URLs with a host are accepted."""
+    value = (value or "").strip()
+    if not value:
+        return None, None
+    if len(value) > 2000:
+        return None, "Source URL is too long."
+    parsed = urlparse(value)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        return None, "Source URL must start with http:// or https://."
+    return value, None
+
+
+def safe_external_url(value):
+    """Template helper: only expose http(s) links."""
+    url, err = clean_url(value)
+    return url if not err else None
+
+
+@bp.app_template_filter("safe_url")
+def _safe_url_filter(value):
+    return safe_external_url(value)
+
+
+def get_problem_or_404(problem_id: int):
+    row = get_db().execute("SELECT * FROM problems WHERE id = ?", (problem_id,)).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+def resolve_problem_or_404(ref: str):
+    """Look up a problem by numeric id or by slug."""
+    db = get_db()
+    row = None
+    if ref.isdigit():
+        row = db.execute("SELECT * FROM problems WHERE id = ?", (int(ref),)).fetchone()
+    if row is None:
+        row = db.execute("SELECT * FROM problems WHERE slug = ?", (ref.lower(),)).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+def validate_problem(form):
+    data = {
+        "title": (form.get("title") or "").strip(),
+        "description": (form.get("description") or "").strip(),
+        "domain": (form.get("domain") or "").strip() or "General",
+        "status": (form.get("status") or "Open").strip(),
+        "priority": (form.get("priority") or "Medium").strip(),
+        "stage": (form.get("stage") or "").strip() or None,
+        "progress": None,
+    }
+    errors = []
+    if data["stage"] is not None and data["stage"] not in STAGES:
+        errors.append("Choose a valid stage.")
+    raw_progress = (form.get("progress") or "").strip()
+    if raw_progress:
+        try:
+            pct = int(raw_progress)
+            if not 0 <= pct <= 100:
+                raise ValueError
+            data["progress"] = pct
+        except ValueError:
+            errors.append("Progress must be a whole number between 0 and 100.")
+    if not data["title"]:
+        errors.append("Title is required.")
+    elif len(data["title"]) > MAX_TITLE:
+        errors.append(f"Title must be {MAX_TITLE} characters or fewer.")
+    if len(data["description"]) > MAX_DESCRIPTION:
+        errors.append("Description is too long.")
+    if len(data["domain"]) > MAX_SHORT:
+        errors.append("Domain is too long.")
+    if data["status"] not in STATUSES:
+        errors.append("Choose a valid status.")
+    if data["priority"] not in PRIORITIES:
+        errors.append("Choose a valid priority.")
+    return data, errors
+
+
+def domains_list(db):
+    return [r[0] for r in db.execute("SELECT DISTINCT domain FROM problems ORDER BY domain COLLATE NOCASE")]
+
+
+# ------------------------------------------------------------------ pages
+
+@bp.get("/health")
+def health():
+    try:
+        get_db().execute("SELECT 1 FROM problems LIMIT 1").fetchone()
+        return {"status": "ok", "database": "ok"}
+    except Exception:  # pragma: no cover - defensive
+        return {"status": "error", "database": "unavailable"}, 503
+
+
+@bp.get("/")
+def index():
+    db = get_db()
+    q = (request.args.get("q") or "").strip()
+    status = request.args.get("status") or ""
+    domain = request.args.get("domain") or ""
+    priority = request.args.get("priority") or ""
+
+    where, params = [], []
+    if q:
+        where.append("(p.title LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')")
+        like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        params += [like, like]
+    if status in STATUSES:
+        where.append("p.status = ?")
+        params.append(status)
+    if domain:
+        where.append("p.domain = ?")
+        params.append(domain)
+    if priority in PRIORITIES:
+        where.append("p.priority = ?")
+        params.append(priority)
+    clause = ("WHERE " + " AND ".join(where)) if where else ""
+
+    problems = db.execute(
+        f"""
+        SELECT p.*, COUNT(n.id) AS note_count
+        FROM problems p
+        LEFT JOIN research_notes n ON n.problem_id = p.id
+        {clause}
+        GROUP BY p.id
+        ORDER BY {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
+        """,
+        params,
+    ).fetchall()
+
+    stats = {
+        "total": db.execute("SELECT COUNT(*) FROM problems").fetchone()[0],
+        "active": db.execute(
+            "SELECT COUNT(*) FROM problems WHERE status IN ('Open', 'Researching', 'In Progress', 'Blocked')"
+        ).fetchone()[0],
+        "solved": db.execute("SELECT COUNT(*) FROM problems WHERE status = 'Solved'").fetchone()[0],
+        "notes": db.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0],
+    }
+    return render_template(
+        "index.html",
+        problems=problems, stats=stats, domains=domains_list(db),
+        statuses=STATUSES, priorities=PRIORITIES,
+        filters={"q": q, "status": status, "domain": domain, "priority": priority},
+        filtered=bool(where),
+    )
+
+
+@bp.post("/problems")
+@curator_required
+def create_problem():
+    db = get_db()
+    data, errors = validate_problem(request.form)
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.index", _anchor="new-problem"))
+    now = utcnow()
+    stage = data["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
+    progress = data["progress"] if data["progress"] is not None else PROGRESS_FOR_STATUS.get(data["status"], 0)
+    cur = db.execute(
+        "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (unique_slug(db, data["title"]), data["title"], data["description"], data["domain"],
+         data["status"], data["priority"], stage, progress, now, now),
+    )
+    db.commit()
+    flash(f"Added “{data['title']}”.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=cur.lastrowid))
+
+
+@bp.get("/problems/<problem_ref>")
+def problem_detail(problem_ref):
+    db = get_db()
+    problem = resolve_problem_or_404(problem_ref)
+    problem_id = problem["id"]
+    note_type = request.args.get("type") or ""
+    params: list = [problem_id]
+    type_clause = ""
+    if note_type in NOTE_TYPES:
+        type_clause = "AND note_type = ?"
+        params.append(note_type)
+    notes = db.execute(
+        f"SELECT * FROM research_notes WHERE problem_id = ? {type_clause} "
+        "ORDER BY created_at DESC, id DESC",
+        params,
+    ).fetchall()
+    counts = {t: 0 for t in NOTE_TYPES}
+    for r in db.execute(
+        "SELECT note_type, COUNT(*) AS c FROM research_notes WHERE problem_id = ? GROUP BY note_type",
+        (problem_id,),
+    ):
+        counts[r["note_type"]] = r["c"]
+    edit_note = None
+    edit_id = request.args.get("edit", type=int)
+    if edit_id:
+        edit_note = db.execute(
+            "SELECT * FROM research_notes WHERE id = ? AND problem_id = ?", (edit_id, problem_id)
+        ).fetchone()
+    return render_template(
+        "problem_detail.html",
+        problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
+        active_type=note_type if note_type in NOTE_TYPES else "",
+        note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
+        domains=domains_list(db), edit_note=edit_note, stages=STAGES,
+        **thread_context(problem_id),
+    )
+
+
+def thread_context(problem_id):
+    thread_type = request.args.get("thread_type") or ""
+    sort = request.args.get("sort") or "top"
+    threads, thread_type, sort = fetch_threads(
+        problem_id, thread_type, sort, g.user["id"] if g.get("user") else None
+    )
+    counts, total = thread_counts(problem_id)
+    tab = request.args.get("tab") or "discussions"
+    if tab not in ("discussions", "existing-work"):
+        tab = "discussions"
+    if request.args.get("type") or request.args.get("edit"):
+        tab = "existing-work"
+    return {
+        "threads": threads, "active_thread_type": thread_type, "thread_sort": sort,
+        "thread_counts": counts, "total_threads": total, "active_tab": tab,
+    }
+
+
+@bp.post("/problems/<int:problem_id>/edit")
+@curator_required
+def update_problem(problem_id):
+    db = get_db()
+    problem = get_problem_or_404(problem_id)
+    data, errors = validate_problem(request.form)
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="edit"))
+    slug = problem["slug"]
+    if data["title"] != problem["title"]:
+        slug = unique_slug(db, data["title"], problem_id)
+    stage = data["stage"] or problem["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
+    progress = data["progress"] if data["progress"] is not None else problem["progress"]
+    db.execute(
+        "UPDATE problems SET title = ?, slug = ?, description = ?, domain = ?, status = ?, priority = ?, "
+        "stage = ?, progress = ?, updated_at = ? WHERE id = ?",
+        (data["title"], slug, data["description"], data["domain"], data["status"], data["priority"],
+         stage, progress if progress is not None else 0, utcnow(), problem_id),
+    )
+    db.commit()
+    flash("Problem updated.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id))
+
+
+@bp.post("/problems/<int:problem_id>/status")
+@curator_required
+def update_status(problem_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    status = (request.form.get("status") or "").strip()
+    if status not in STATUSES:
+        flash("Choose a valid status.", "error")
+    else:
+        db.execute("UPDATE problems SET status = ?, updated_at = ? WHERE id = ?", (status, utcnow(), problem_id))
+        db.commit()
+        flash(f"Status changed to {status}.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id))
+
+
+# ------------------------------------------------------------------ notes
+
+def validate_note(form):
+    data = {
+        "title": (form.get("title") or "").strip(),
+        "note_type": (form.get("note_type") or "Research Note").strip(),
+        "content": (form.get("content") or "").strip(),
+        "author": (form.get("author") or "").strip() or None,
+    }
+    errors = []
+    if not data["title"]:
+        errors.append("Note title is required.")
+    elif len(data["title"]) > MAX_TITLE:
+        errors.append(f"Note title must be {MAX_TITLE} characters or fewer.")
+    if data["note_type"] not in NOTE_TYPES:
+        errors.append("Choose a valid note type.")
+    if len(data["content"]) > MAX_CONTENT:
+        errors.append("Note content is too long.")
+    if data["author"] and len(data["author"]) > MAX_SHORT:
+        errors.append("Author is too long.")
+    url, err = clean_url(form.get("source_url"))
+    if err:
+        errors.append(err)
+    data["source_url"] = url
+    if not data["content"] and not url:
+        errors.append("Add some content or a source URL.")
+    return data, errors
+
+
+@bp.post("/problems/<int:problem_id>/notes")
+@curator_required
+def add_note(problem_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    data, errors = validate_note(request.form)
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="add-note"))
+    now = utcnow()
+    db.execute(
+        "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (problem_id, data["title"], data["note_type"], data["content"], data["source_url"], data["author"], now, now),
+    )
+    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem_id))
+    db.commit()
+    flash("Research note added.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))
+
+
+def get_note_or_404(problem_id, note_id):
+    row = get_db().execute(
+        "SELECT * FROM research_notes WHERE id = ? AND problem_id = ?", (note_id, problem_id)
+    ).fetchone()
+    if row is None:
+        abort(404)
+    return row
+
+
+@bp.post("/problems/<int:problem_id>/notes/<int:note_id>/edit")
+@curator_required
+def edit_note(problem_id, note_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    get_note_or_404(problem_id, note_id)
+    data, errors = validate_note(request.form)
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.problem_detail", problem_ref=problem_id, edit=note_id, _anchor="add-note"))
+    db.execute(
+        "UPDATE research_notes SET title = ?, note_type = ?, content = ?, source_url = ?, author = ?, updated_at = ? "
+        "WHERE id = ? AND problem_id = ?",
+        (data["title"], data["note_type"], data["content"], data["source_url"], data["author"], utcnow(),
+         note_id, problem_id),
+    )
+    db.commit()
+    flash("Research note updated.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))
+
+
+@bp.post("/problems/<int:problem_id>/notes/<int:note_id>/delete")
+@curator_required
+def delete_note(problem_id, note_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    get_note_or_404(problem_id, note_id)
+    db.execute("DELETE FROM research_notes WHERE id = ? AND problem_id = ?", (note_id, problem_id))
+    db.commit()
+    flash("Research note deleted.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))

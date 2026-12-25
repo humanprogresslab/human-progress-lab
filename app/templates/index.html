@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Problems{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Problems worth solving</h1>
+    <p class="lede">A shared map of important problems, their status, and the research and existing work behind each one.</p>
+  </div>
+  {% if can_curate() %}<a class="btn btn-primary" href="#new-problem">+ Add problem</a>{% endif %}
+</section>
+
+<section class="stats" aria-label="Summary">
+  <div class="stat"><span class="stat-value">{{ stats.total }}</span><span class="stat-label">Problems</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.active }}</span><span class="stat-label">Active</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.solved }}</span><span class="stat-label">Solved</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.notes }}</span><span class="stat-label">Research notes</span></div>
+</section>
+
+<form class="filters card" method="get" action="{{ url_for('main.index') }}" role="search">
+  <label class="grow">Search
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search titles and descriptions">
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Domain
+    <select name="domain">
+      <option value="">All</option>
+      {% for d in domains %}<option value="{{ d }}" {% if filters.domain == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Priority
+    <select name="priority">
+      <option value="">All</option>
+      {% for p in priorities %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="btn" type="submit">Filter</button>
+    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('main.index') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<section class="problem-list" aria-label="Problems">
+  {% if filtered %}<p class="muted">{{ problems|length }} result{{ '' if problems|length == 1 else 's' }}</p>{% endif %}
+  {% for p in problems %}
+    <article class="card problem-card">
+      <div class="problem-card-main">
+        <div class="badges">
+          <span class="badge domain">{{ p.domain }}</span>
+          <span class="badge status status-{{ p.status|css_key }}">{{ p.status }}</span>
+          <span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }} priority</span>
+        </div>
+        <h2><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h2>
+        {% if p.description %}<p class="excerpt">{{ p.description|truncate(220) }}</p>{% endif %}
+        <p class="meta">
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</a>
+          · Updated {{ p.updated_at|date }}
+        </p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">View details →</a>
+    </article>
+  {% else %}
+    <div class="card empty">
+      {% if filtered %}
+        <p>No problems match these filters. <a href="{{ url_for('main.index') }}">Clear filters</a></p>
+      {% else %}
+        <p>No problems yet. Add the first one below.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+{% if can_curate() %}
+<section class="card form-card" id="new-problem">
+  <h2>Add a problem</h2>
+  <form method="post" action="{{ url_for('main.create_problem') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title <span class="req">*</span>
+      <input name="title" required maxlength="200" placeholder="e.g. Antimicrobial resistance">
+    </label>
+    <label>Description
+      <textarea name="description" rows="4" maxlength="10000" placeholder="What is the problem, why does it matter, and what makes it hard?"></textarea>
+    </label>
+    <div class="grid-3">
+      <label>Domain
+        <input name="domain" list="domain-options" maxlength="200" placeholder="e.g. Health">
+        <datalist id="domain-options">{% for d in domains %}<option value="{{ d }}">{% endfor %}</datalist>
+      </label>
+      <label>Status
+        <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label>Priority
+        <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <div><button class="btn btn-primary" type="submit">Add problem</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
