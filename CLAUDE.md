@@ -1,6 +1,8 @@
 # Human Progress Lab — guide for coding agents
 
-Flask + SQLite app. Keep it simple and portable: no new frameworks, no ORM unless a later phase explicitly adopts one, no frontend build step.
+Flask app with SQLite by default. Keep it simple and portable: no new frameworks, no ORM unless a later phase explicitly adopts one, no frontend build step.
+
+PostgreSQL is used when `DATABASE_URL` or `POSTGRES_URL` is set. `postgres://` is normalized to `postgresql://`. Local `python run.py` and `pytest` stay on SQLite unless a Postgres URL is provided.
 
 ## Commands
 
@@ -17,11 +19,12 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 ## Architecture
 
 - `app/__init__.py`: `create_app()` factory. Configures logging, secret key, ProxyFix, blueprints, security headers, error handlers. Runs `init_db()` on startup.
-- `app/config.py`: env-driven settings. Production = `HPL_ENV=production` or `RENDER=true`.
-- `app/db.py`: raw `sqlite3`, schema, additive migrations, seed data, vocabularies (`STATUSES`, `THREAD_TYPES`, `ROLE_TYPES`, ...).
+- `app/config.py`: env-driven settings. Production = `HPL_ENV=production`, `RENDER=true`, `VERCEL=1`, or `VERCEL_ENV=production`.
+- `app/db.py`: raw `sqlite3` or `psycopg` v3 adapter, schema, additive migrations, seed data, vocabularies (`STATUSES`, `THREAD_TYPES`, `ROLE_TYPES`, ...). Routes keep `?` placeholders, `INSERT OR IGNORE`, and `cursor.lastrowid`.
 - `app/security.py`: loads `g.user`, CSRF check on POST/PUT/PATCH/DELETE, `safe_next()`, `curator_required`.
 - Blueprints: `problems.py` (`main`), `auth.py`, `threads.py`, `newsletter.py`.
 - Templates in `app/templates/`, CSS in `app/static/style.css`. Jinja autoescaping is on.
+- `wsgi.py`: gunicorn entry point for Render. `api/index.py` + `vercel.json`: Vercel serverless.
 
 ## Conventions
 
@@ -35,7 +38,13 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 - Redirect targets from users go through `safe_next()`.
 - Schema changes: additive, idempotent, recorded via `schema_meta`. Never drop or rewrite user data in a migration. Back up the DB first.
 - Do not commit `instance/`, `*.db`, `.env`, or `.venv/`.
-- Add or update pytest coverage for behavior changes. Tests use a temp database via `TestConfig`.
+- Add or update pytest coverage for behavior changes. Tests use a temp SQLite database via `TestConfig` unless a Postgres integration URL is available.
+- On Vercel, do not write `instance/.secret_key` or `instance/hpl.db`. Production requires `SECRET_KEY` and a Postgres URL.
+
+## Deploy
+
+- Render: `render.yaml`, gunicorn via `wsgi:app`. SQLite on the persistent disk, or `DATABASE_URL` for Postgres.
+- Vercel: set `SECRET_KEY` and `DATABASE_URL`/`POSTGRES_URL`. `vercel.json` sends all routes to `api/index.py`.
 
 ## Phase 2
 

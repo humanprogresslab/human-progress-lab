@@ -1,7 +1,9 @@
 # Human Progress Lab · Problem Tracker (Phase 1)
 
-A Flask + SQLite app for tracking important problems, the existing work on them,
-and community discussion about progress.
+A Flask app for tracking important problems, the existing work on them, and
+community discussion about progress. SQLite is the zero-config default for local
+development and tests. Set `DATABASE_URL` or `POSTGRES_URL` to use PostgreSQL
+in production, including Vercel serverless.
 
 ## Phase 1 features
 
@@ -30,7 +32,7 @@ human-progress-lab/
 ├── app/
 │   ├── __init__.py        # application factory, logging, security headers, error handlers
 │   ├── config.py          # configuration from environment variables
-│   ├── db.py              # SQLite connection, schema, migrations, seeding, flask init-db
+│   ├── db.py              # SQLite/Postgres adapter, schema, migrations, seeding, flask init-db
 │   ├── security.py        # current user, CSRF, safe redirects, curator checks
 │   ├── problems.py        # catalog, detail pages, problem and note writes, /health
 │   ├── auth.py            # /signup, /login, /logout
@@ -42,7 +44,9 @@ human-progress-lab/
 ├── tests/                 # pytest suite
 ├── instance/              # local SQLite database and dev secret (git-ignored)
 ├── run.py                 # development server
-├── wsgi.py                # gunicorn entry point
+├── wsgi.py                # gunicorn entry point (Render and other hosts)
+├── api/index.py           # Vercel serverless WSGI entry point
+├── vercel.json            # routes every request to api/index.py
 ├── requirements.txt
 ├── render.yaml            # Render Blueprint
 ├── Procfile
@@ -75,7 +79,7 @@ pip install -r requirements.txt
 python run.py
 ```
 
-Open http://127.0.0.1:5000. The database is created at `instance/hpl.db` on first start.
+Open http://127.0.0.1:5000. With no Postgres URL set, the database is created at `instance/hpl.db` on first start.
 
 To enable the debugger locally: `FLASK_DEBUG=1 python run.py`. It is off by default and refused in production.
 
@@ -91,6 +95,8 @@ python -m pytest -q
 export HPL_ENV=production
 export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 export DATABASE_PATH=/var/data/hpl.db
+# Or, for PostgreSQL:
+# export DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DBNAME
 export HPL_ADMIN_HANDLES=your_handle
 gunicorn --workers 2 --threads 4 --bind 0.0.0.0:${PORT:-8000} wsgi:app
 ```
@@ -105,9 +111,11 @@ flask --app wsgi init-db
 
 | variable | default | purpose |
 |---|---|---|
-| `HPL_ENV` | development | Set to `production` for production mode. Render's `RENDER=true` also enables it. |
+| `HPL_ENV` | development | Set to `production` for production mode. Render's `RENDER=true`, `VERCEL=1`, and `VERCEL_ENV=production` also enable it. |
 | `SECRET_KEY` | persisted dev key in `instance/.secret_key` | Signs session cookies. **Required in production**; the app refuses to start without it. |
-| `DATABASE_PATH` | `instance/hpl.db` | SQLite file. On Render, point it at the persistent disk. |
+| `DATABASE_PATH` | `instance/hpl.db` | SQLite file used when no Postgres URL is set. On Render, point it at the persistent disk. |
+| `DATABASE_URL` | unset | PostgreSQL URL. When set, Postgres is used instead of SQLite. `postgres://` is normalized to `postgresql://`. |
+| `POSTGRES_URL` | unset | Fallback Postgres URL used when `DATABASE_URL` is empty. |
 | `HPL_SEED_SAMPLE_DATA` | `1` | Seed sample problems and notes into an empty database. |
 | `HPL_SEED_DEMO_USERS` | on in dev, off in production | Seed demo accounts that share the password `hpl-demo-password`. |
 | `HPL_ADMIN_HANDLES` | empty | Curator handles, comma-separated. |
@@ -126,6 +134,8 @@ flask --app wsgi init-db
 
 Persistent disks require a paid Render instance type. On the free instance the disk is not available and SQLite data is lost on every deploy or restart. Keep a single web instance: SQLite on a disk is not shared across instances.
 
+To use Render Postgres instead of the disk, attach a Postgres instance and set `DATABASE_URL` to its connection string. SQLite on a disk remains supported.
+
 Without the Blueprint, create a Web Service manually:
 
 - Build command: `pip install -r requirements.txt`
@@ -133,6 +143,23 @@ Without the Blueprint, create a Web Service manually:
 - Health check path: `/health`
 - Disk: mount `/var/data`, set `DATABASE_PATH=/var/data/hpl.db`
 - Env: `HPL_ENV=production`, `SECRET_KEY=<random>`, `HPL_ADMIN_HANDLES=<handles>`, `HPL_SEED_DEMO_USERS=0`
+
+## Deploy on Vercel
+
+Vercel runs the Flask app as a Python serverless function. The project filesystem is read-only outside `/tmp`, so production on Vercel needs PostgreSQL.
+
+1. Create a Postgres database (Vercel Postgres, Neon, or another host) and copy its URL.
+2. Import this repository in Vercel. `vercel.json` rewrites every request, including `/static/*` and Flask routes, to `api/index.py`.
+3. Set environment variables:
+   - `SECRET_KEY` — required
+   - `DATABASE_URL` or `POSTGRES_URL` — required for persistent data
+   - `HPL_ADMIN_HANDLES` — curator handles
+   - `HPL_SEED_DEMO_USERS=0`
+4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`.
+
+`postgres://` URLs from hosted providers are accepted. Schema creation and sample seeding take a Postgres advisory lock so concurrent cold starts stay safe.
+
+Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install is required for development.
 
 ## Push to GitHub
 

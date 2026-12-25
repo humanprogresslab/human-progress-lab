@@ -106,7 +106,8 @@ def validate_problem(form):
 
 
 def domains_list(db):
-    return [r[0] for r in db.execute("SELECT DISTINCT domain FROM problems ORDER BY domain COLLATE NOCASE")]
+    rows = db.execute("SELECT DISTINCT domain FROM problems").fetchall()
+    return sorted((r[0] for r in rows), key=lambda value: (value or "").lower())
 
 
 # ------------------------------------------------------------------ pages
@@ -114,7 +115,7 @@ def domains_list(db):
 @bp.get("/health")
 def health():
     try:
-        get_db().execute("SELECT 1 FROM problems LIMIT 1").fetchone()
+        get_db().execute("SELECT 1").fetchone()
         return {"status": "ok", "database": "ok"}
     except Exception:  # pragma: no cover - defensive
         return {"status": "error", "database": "unavailable"}, 503
