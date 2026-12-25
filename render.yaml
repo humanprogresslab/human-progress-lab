@@ -1,0 +1,32 @@
+# Render Blueprint for Human Progress Lab.
+# SQLite needs a persistent disk, and disks are only available on paid instance
+# types. On the free instance the filesystem is wiped on every deploy/restart.
+services:
+  - type: web
+    name: human-progress-lab
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT wsgi:app
+    healthCheckPath: /health
+    disk:
+      name: hpl-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: HPL_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/hpl.db
+      - key: HPL_SEED_SAMPLE_DATA
+        value: "1"
+      - key: HPL_SEED_DEMO_USERS
+        value: "0"
+      - key: HPL_ADMIN_HANDLES
+        sync: false
+      - key: LOG_FORMAT
+        value: json

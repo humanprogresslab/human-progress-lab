@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ thread.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.problem_detail', problem_ref=problem.id, _anchor='discussions') }}">← Back to {{ problem.title }}</a>
+</nav>
+
+<article class="card thread-detail">
+  <div class="thread-card">
+    {{ m.upvote(problem, thread, url_for('threads.thread_detail', problem_ref=problem.id, thread_id=thread.id)) }}
+    <div class="thread-main">
+      <div class="note-head">
+        <span class="badge thread-type tt-{{ thread.thread_type }}">{{ thread.thread_type|thread_label }}</span>
+        <span class="muted small">
+          Posted by <strong>{{ thread.author_name }}</strong> <span class="muted">@{{ thread.author_handle }}</span>
+          {{ m.role_badge(thread.author_role) }}{% if thread.author_affiliation %} · {{ thread.author_affiliation }}{% endif %}
+          · {{ thread.created_at|datetime }}
+        </span>
+      </div>
+      <h1>{{ thread.title }}</h1>
+      <div class="description">{{ thread.body }}</div>
+      {% set link = thread.source_url|safe_url %}
+      {% if link %}<p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>{% endif %}
+      <p class="meta">{{ thread.score }} upvote{{ '' if thread.score == 1 else 's' }} · {{ comment_total }} comment{{ '' if comment_total == 1 else 's' }}</p>
+    </div>
+  </div>
+</article>
+
+<section class="comments" id="comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">Comments ({{ comment_total }})</h2>
+
+  <div class="card form-card comment-form">
+    {% if current_user %}
+      <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.id, thread_id=thread.id) }}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Add a comment
+          <textarea name="body" rows="3" required maxlength="5000" placeholder="Add to the discussion…"></textarea>
+        </label>
+        <div><button class="btn btn-primary" type="submit">Post comment</button></div>
+      </form>
+    {% else %}
+      {{ m.signin_prompt("Sign in or create an account to join the discussion.", url_for('threads.thread_detail', problem_ref=problem.id, thread_id=thread.id, _anchor='comments')) }}
+    {% endif %}
+  </div>
+
+  {% for c in comments %}
+    <article class="card comment" id="comment-{{ c.id }}">
+      <div class="note-head">
+        <span><strong>{{ c.author_name }}</strong> <span class="muted small">@{{ c.author_handle }}</span> {{ m.role_badge(c.author_role) }}</span>
+        <span class="muted small">{{ c.created_at|datetime }}</span>
+      </div>
+      <p class="note-content">{{ c.body }}</p>
+      {% if current_user %}
+        <details class="reply-box">
+          <summary class="small">Reply</summary>
+          <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.id, thread_id=thread.id) }}" class="stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="parent_id" value="{{ c.id }}">
+            <textarea name="body" rows="2" required maxlength="5000" aria-label="Reply to {{ c.author_name }}"></textarea>
+            <div><button class="btn btn-small" type="submit">Post reply</button></div>
+          </form>
+        </details>
+      {% endif %}
+      {% for r in c.replies %}
+        <article class="comment reply" id="comment-{{ r.id }}">
+          <div class="note-head">
+            <span><strong>{{ r.author_name }}</strong> <span class="muted small">@{{ r.author_handle }}</span> {{ m.role_badge(r.author_role) }}</span>
+            <span class="muted small">{{ r.created_at|datetime }}</span>
+          </div>
+          <p class="note-content">{{ r.body }}</p>
+        </article>
+      {% endfor %}
+    </article>
+  {% else %}
+    <div class="card empty"><p>No comments yet.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}

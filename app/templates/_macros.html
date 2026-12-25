@@ -1,0 +1,25 @@
+{% macro role_badge(role) -%}
+<span class="badge role role-{{ role }}">{{ role }}</span>
+{%- endmacro %}
+
+{% macro upvote(problem, thread, next_url) -%}
+<form method="post" action="{{ url_for('threads.toggle_upvote', problem_ref=problem.id, thread_id=thread.id) }}" class="inline upvote-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <button type="submit" class="upvote {% if thread.voted %}voted{% endif %}"
+          aria-pressed="{{ 'true' if thread.voted else 'false' }}"
+          title="{{ 'Remove your upvote' if thread.voted else ('Upvote' if current_user else 'Sign in to upvote') }}">
+    <span aria-hidden="true">▲</span> <span class="upvote-score">{{ thread.score }}</span>
+  </button>
+</form>
+{%- endmacro %}
+
+{% macro signin_prompt(message, next_url) -%}
+<div class="signin-prompt">
+  <p>{{ message }}</p>
+  <div class="row">
+    <a class="btn btn-primary btn-small" href="{{ url_for('auth.login', next=next_url) }}">Log in</a>
+    <a class="btn btn-small" href="{{ url_for('auth.signup', next=next_url) }}">Sign up</a>
+  </div>
+</div>
+{%- endmacro %}

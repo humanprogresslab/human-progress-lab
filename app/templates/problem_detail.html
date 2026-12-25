@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ problem.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.index') }}">← Back to tracker</a>
+</nav>
+
+<article class="card detail-header">
+  <div class="badges">
+    <span class="badge domain">{{ problem.domain }}</span>
+    <span class="badge status status-{{ problem.status|css_key }}">{{ problem.status }}</span>
+    <span class="badge priority priority-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
+    <span class="badge stage">Stage: {{ problem.stage }}</span>
+  </div>
+  <h1>{{ problem.title }}</h1>
+  {% if problem.description %}
+    <div class="description">{{ problem.description }}</div>
+  {% else %}
+    <p class="muted">No description yet. <a href="#edit">Add one</a>.</p>
+  {% endif %}
+
+  <div class="progress-block">
+    <div class="progress-label"><span>Progress</span><strong>{{ problem.progress }}%</strong></div>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ problem.progress }}" aria-label="Progress">
+      <div class="progress-fill" style="width: {{ problem.progress }}%"></div>
+    </div>
+  </div>
+
+  <dl class="meta-grid">
+    <div><dt>Stage</dt><dd>{{ problem.stage }}</dd></div>
+    <div><dt>Status</dt><dd>{{ problem.status }}</dd></div>
+    <div><dt>Domain</dt><dd>{{ problem.domain }}</dd></div>
+    <div><dt>Priority</dt><dd>{{ problem.priority }}</dd></div>
+    <div><dt>Discussions</dt><dd>{{ total_threads }}</dd></div>
+    <div><dt>Research notes</dt><dd>{{ total_notes }}</dd></div>
+    <div><dt>Created</dt><dd>{{ problem.created_at|date }}</dd></div>
+    <div><dt>Updated</dt><dd>{{ problem.updated_at|date }}</dd></div>
+  </dl>
+  <div class="row wrap">
+    {% if can_curate() %}
+    <form method="post" action="{{ url_for('main.update_status', problem_id=problem.id) }}" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Quick status change
+        <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      </label>
+      <button class="btn" type="submit">Update status</button>
+    </form>
+    {% endif %}
+    <span class="muted small">Permalink: <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug) }}">/problems/{{ problem.slug }}</a></span>
+  </div>
+</article>
+
+<nav class="tabs" aria-label="Problem sections">
+  <a class="tab" href="#discussions">Discussions ({{ total_threads }})</a>
+  <a class="tab" href="#existing-work">Existing work &amp; research notes ({{ total_notes }})</a>
+</nav>
+
+<div class="detail-layout" id="discussions">
+  <section class="threads" aria-labelledby="threads-heading">
+    <div class="section-head">
+      <h2 id="threads-heading">Discussion threads</h2>
+      <div class="sort" aria-label="Sort threads">
+        <span class="muted small">Sort:</span>
+        {% for s in ['top', 'new'] %}
+          <a class="chip {% if thread_sort == s %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=active_thread_type or none, sort=s, _anchor='discussions') }}">{{ s|capitalize }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="type-filters" role="navigation" aria-label="Filter threads by type">
+      <a class="chip {% if not active_thread_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, sort=thread_sort, _anchor='discussions') }}">All ({{ total_threads }})</a>
+      {% for t, label in [('progress_update','Progress update'), ('existing_work','Existing work'), ('working_on_it','Working on it'), ('blocker','Blocker'), ('discussion','Discussion')] %}
+        <a class="chip {% if active_thread_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=t, sort=thread_sort, _anchor='discussions') }}">{{ label }} ({{ thread_counts[t] }})</a>
+      {% endfor %}
+    </div>
+
+    {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
+    {% for t in threads %}
+      <article class="card thread-card">
+        {{ m.upvote(problem, t, list_url) }}
+        <div class="thread-main">
+          <div class="note-head">
+            <span class="badge thread-type tt-{{ t.thread_type }}">{{ t.thread_type|thread_label }}</span>
+            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
+          </div>
+          <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
+          <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
+          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+        </div>
+      </article>
+    {% else %}
+      <div class="card empty">
+        {% if active_thread_type %}<p>No “{{ active_thread_type|thread_label }}” threads yet.</p>
+        {% else %}<p>No discussions yet. Start the first thread.</p>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    <section class="card form-card" id="new-thread">
+      <h2>Start a thread</h2>
+      {% if current_user %}
+        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Type
+            <select name="thread_type">
+              {% for t in ['discussion', 'progress_update', 'existing_work', 'working_on_it', 'blocker'] %}<option value="{{ t }}">{{ t|thread_label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Title <span class="req">*</span>
+            <input name="title" required maxlength="200">
+          </label>
+          <label>Body <span class="req">*</span>
+            <textarea name="body" rows="5" required maxlength="20000" placeholder="Share progress, existing work, what you're working on, a blocker, or a question."></textarea>
+          </label>
+          <label>Source URL <span class="muted">(optional)</span>
+            <input name="source_url" type="url" maxlength="2000" placeholder="https://">
+          </label>
+          <div><button class="btn btn-primary" type="submit">Post thread</button></div>
+        </form>
+      {% else %}
+        {{ m.signin_prompt("Sign in or create an account to start a thread.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+      {% endif %}
+    </section>
+  </aside>
+</div>
+<div class="detail-layout" id="existing-work">
+  <section class="notes" id="notes" aria-labelledby="notes-heading">
+    <div class="section-head">
+      <h2 id="notes-heading">Existing work &amp; research notes</h2>
+      <span class="muted">{{ total_notes }} total</span>
+    </div>
+
+    <div class="type-filters" role="navigation" aria-label="Filter notes by type">
+      <a class="chip {% if not active_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, tab='existing-work', _anchor='existing-work') }}">All ({{ total_notes }})</a>
+      {% for t in note_types %}
+        <a class="chip {% if active_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, type=t, _anchor='notes') }}">{{ t }} ({{ counts[t] }})</a>
+      {% endfor %}
+    </div>
+
+    {% for n in notes %}
+      <article class="card note" id="note-{{ n.id }}">
+        <div class="note-head">
+          <span class="badge type type-{{ n.note_type|css_key }}">{{ n.note_type }}</span>
+          <span class="muted small">
+            {% if n.author %}{{ n.author }} · {% endif %}{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}
+          </span>
+        </div>
+        <h3>{{ n.title }}</h3>
+        {% if n.content %}<p class="note-content">{{ n.content }}</p>{% endif %}
+        {% set link = n.source_url|safe_url %}
+        {% if link %}
+          <p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
+        {% endif %}
+        {% if can_curate() %}
+        <div class="note-actions">
+          <a class="btn btn-ghost btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.id, edit=n.id, _anchor='add-note') }}">Edit</a>
+          <form method="post" action="{{ url_for('main.delete_note', problem_id=problem.id, note_id=n.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-small danger" type="submit">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </article>
+    {% else %}
+      <div class="card empty">
+        {% if active_type %}<p>No “{{ active_type }}” entries yet.</p>
+        {% else %}<p>No research notes yet. Add the first one using the form.</p>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    {% if can_curate() %}
+    <section class="card form-card" id="add-note">
+      {% set f = edit_note %}
+      <h2>{{ 'Edit note' if f else 'Add research note or existing work' }}</h2>
+      <form method="post" class="stack"
+            action="{{ url_for('main.edit_note', problem_id=problem.id, note_id=f.id) if f else url_for('main.add_note', problem_id=problem.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Title <span class="req">*</span>
+          <input name="title" required maxlength="200" value="{{ f.title if f else '' }}">
+        </label>
+        <label>Type
+          <select name="note_type">
+            {% for t in note_types %}<option value="{{ t }}" {% if f and f.note_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Content
+          <textarea name="content" rows="5" maxlength="20000" placeholder="Key findings, what exists, what is missing…">{{ f.content if f else '' }}</textarea>
+        </label>
+        <label>Source URL
+          <input name="source_url" type="url" maxlength="2000" placeholder="https://" value="{{ f.source_url if f and f.source_url else '' }}">
+        </label>
+        <label>Author / organization
+          <input name="author" maxlength="200" value="{{ f.author if f and f.author else '' }}">
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" type="submit">{{ 'Save changes' if f else 'Add note' }}</button>
+          {% if f %}<a class="btn btn-ghost" href="{{ url_for('main.problem_detail', problem_ref=problem.id, tab='existing-work') }}">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </section>
+    {% else %}
+    {% if not current_user %}
+    <section class="card form-card" id="add-note">
+      <h2>Add research note or existing work</h2>
+      {{ m.signin_prompt("Sign in as a curator to add research notes.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='add-note')) }}
+    </section>
+    {% endif %}
+    {% endif %}
+    {% if can_curate() %}{{ edit_problem_panel() }}{% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% macro edit_problem_panel() %}
+    <section class="card form-card" id="edit">
+      <details {% if request.args.get('edit_problem') %}open{% endif %}>
+        <summary><h2>Edit problem details</h2></summary>
+        <form method="post" action="{{ url_for('main.update_problem', problem_id=problem.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>Title <span class="req">*</span>
+            <input name="title" required maxlength="200" value="{{ problem.title }}">
+          </label>
+          <label>Description
+            <textarea name="description" rows="6" maxlength="10000">{{ problem.description }}</textarea>
+          </label>
+          <label>Domain
+            <input name="domain" list="domain-options" maxlength="200" value="{{ problem.domain }}">
+            <datalist id="domain-options">{% for d in domains %}<option value="{{ d }}">{% endfor %}</datalist>
+          </label>
+          <div class="grid-2">
+            <label>Status
+              <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            </label>
+            <label>Priority
+              <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == problem.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Stage
+              <select name="stage">{% for s in stages %}<option value="{{ s }}" {% if s == problem.stage %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+            </label>
+            <label>Progress (%)
+              <input name="progress" type="number" min="0" max="100" step="1" value="{{ problem.progress }}">
+            </label>
+          </div>
+          <div><button class="btn" type="submit">Save problem</button></div>
+        </form>
+      </details>
+    </section>
+{% endmacro %}
