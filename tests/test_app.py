@@ -274,7 +274,8 @@ def test_migration_preserves_legacy_data(db_path):
     make_legacy_db(db_path)
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     rows = snapshot(db_path)
-    assert len(rows) == 3
+    # The legacy rows are kept; the expanded catalog is added alongside them.
+    assert len([r for r in rows if r[1].startswith("Legacy problem")]) == 3
     assert rows[0][1:] == ("Legacy problem A", "Old description", "Health", "In Progress", "High", "legacy-problem-a")
     assert rows[1][1:6] == ("Legacy problem B", "", "General", "Solved", "Medium")
     assert rows[2][3:7] == ("Energy", "Open", "Critical", "legacy-problem-a-2")
@@ -283,7 +284,7 @@ def test_migration_preserves_legacy_data(db_path):
     assert "category" in cols
 
     # existing problems with no notes get starter notes
-    notes = query(db_path, "SELECT problem_id, note_type FROM research_notes")
+    notes = query(db_path, "SELECT problem_id, note_type FROM research_notes WHERE problem_id <= 3")
     assert len(notes) == 3
 
     client = app.test_client()
