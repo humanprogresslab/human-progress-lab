@@ -17,6 +17,7 @@ from .media import (
     fetch_media, validate_media_url,
 )
 from .threads import fetch_threads, thread_counts
+from .cite import build_cite_embed, fetch_top_bottleneck
 from .seo import problem_share_meta, robots_txt, sitemap_xml
 
 bp = Blueprint("main", __name__)
@@ -300,6 +301,7 @@ def problem_detail(problem_ref):
             "SELECT * FROM research_notes WHERE id = ? AND problem_id = ?", (edit_id, problem_id)
         ).fetchone()
     media = fetch_media(db, problem_id)
+    share = problem_share_meta(problem, media)
     # Imported lazily: app.open_calls imports helpers from this module.
     from .open_calls import active_call_for_composer, composer_path, fetch_problem_calls
 
@@ -311,7 +313,8 @@ def problem_detail(problem_ref):
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
         active_type=note_type if note_type in NOTE_TYPES else "",
         media=media,
-        share=problem_share_meta(problem, media),
+        share=share,
+        cite=build_cite_embed(problem, fetch_top_bottleneck(db, problem_id), share["canonical"]),
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
         open_calls=problem_calls,

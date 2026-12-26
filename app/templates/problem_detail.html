@@ -141,6 +141,71 @@
 </section>
 {% endif %}
 
+<section class="cite-embed" id="cite" aria-labelledby="cite-heading" data-cite>
+  <div class="cite-head">
+    <div>
+      <p class="eyebrow cite-eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Share</p>
+      <h2 id="cite-heading">Cite &amp; embed this problem</h2>
+    </div>
+    <p class="muted small cite-intro">Reference this problem in an article, a brief, or a reading list, or paste a compact snapshot on another site.</p>
+  </div>
+
+  <div class="cite-grid">
+    <dl class="cite-facts">
+      <div class="cite-fact cite-fact-title">
+        <dt>Problem</dt>
+        <dd>{{ cite.title }}</dd>
+      </div>
+      <div class="cite-fact">
+        <dt>Stage</dt>
+        <dd>{% if cite.stage_missing %}<span class="muted">{{ cite.stage_missing_label }}</span>{% else %}{{ cite.stage_label }}{% endif %}</dd>
+      </div>
+      <div class="cite-fact">
+        <dt>Top bottleneck</dt>
+        <dd>{% if cite.bottleneck_missing %}<span class="muted">{{ cite.bottleneck_missing_label }}</span>{% else %}{% if cite.bottleneck_note_id %}<a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='Bottleneck', _anchor='note-' ~ cite.bottleneck_note_id) }}">{{ cite.bottleneck }}</a>{% else %}{{ cite.bottleneck }}{% endif %}{% endif %}</dd>
+      </div>
+      <div class="cite-fact cite-fact-url">
+        <dt>Canonical link</dt>
+        <dd><a href="{{ cite.url }}">{{ cite.url }}</a></dd>
+      </div>
+    </dl>
+
+    <div class="cite-preview">
+      <p class="cite-preview-label" id="cite-preview-label">Embed preview</p>
+      <div class="cite-preview-frame" aria-labelledby="cite-preview-label">{{ cite.embed|cite_preview }}</div>
+    </div>
+  </div>
+
+  <div class="cite-actions" role="group" aria-label="Copy options">
+    <button type="button" class="btn btn-primary cite-copy" data-copy-target="cite-citation" data-copy-label="Citation copied">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M7 4h9l4 4v12H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 8v12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span data-copy-text>Copy citation</span>
+    </button>
+    <button type="button" class="btn cite-copy" data-copy-target="cite-link" data-copy-label="Link copied">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span data-copy-text>Copy link</span>
+    </button>
+    <button type="button" class="btn cite-copy" data-copy-target="cite-embed" data-copy-label="Embed code copied">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-copy-text>Copy embed code</span>
+    </button>
+    <p class="cite-status" data-cite-status role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="cite-sources">
+    <details class="cite-source">
+      <summary>Citation text</summary>
+      <textarea id="cite-citation" class="cite-text" readonly rows="3" aria-label="Formatted citation">{{ cite.citation }}</textarea>
+    </details>
+    <details class="cite-source">
+      <summary>Embed code</summary>
+      <textarea id="cite-embed" class="cite-text cite-text-code" readonly rows="6" aria-label="Embeddable HTML snapshot" spellcheck="false">{{ cite.embed }}</textarea>
+    </details>
+    <textarea id="cite-link" class="cite-text cite-link-source" readonly tabindex="-1" aria-hidden="true">{{ cite.url }}</textarea>
+  </div>
+  <noscript><p class="muted small cite-noscript">Copying with one click needs JavaScript. Open “Citation text” or “Embed code” and copy the text, or copy this link: {{ cite.url }}</p></noscript>
+</section>
+
 <nav class="tabs" aria-label="Problem sections">
   <a class="tab" href="#existing-work">Existing work &amp; research notes <span class="tab-count">{{ total_notes }}</span></a>
   <a class="tab" href="#open-calls">Open calls <span class="tab-count">{{ open_call_open_count }}</span></a>
@@ -418,3 +483,7 @@
       </details>
     </section>
 {% endmacro %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='cite.js') }}" defer></script>
+{% endblock %}
