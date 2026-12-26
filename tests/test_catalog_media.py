@@ -48,9 +48,11 @@ def test_catalog_media_source_has_67_verified_items():
     assert sum(1 for v in EXPECTED.values() if v) == 43
     for entries in EXPECTED.values():
         for e in entries:
-            assert e["url"].startswith("https://")
             if e["media_type"] == "video":
+                assert e["url"].startswith("https://")
                 assert youtube_id(e["url"])
+            else:
+                assert e["url"].startswith("https://") or e["url"].startswith("/static/media/")
 
 
 def test_fresh_db_seeds_56_problems_and_67_media(db_path):

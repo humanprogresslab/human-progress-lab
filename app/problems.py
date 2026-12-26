@@ -26,6 +26,11 @@ MAX_CONTENT = 20_000
 MAX_SHORT = 200
 
 PRIORITY_ORDER = "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
+# Homepage catalog: cards with media first, then the existing priority / recency order.
+MEDIA_FIRST = (
+    "CASE WHEN EXISTS (SELECT 1 FROM problem_media pm_sort WHERE pm_sort.problem_id = p.id) "
+    "THEN 0 ELSE 1 END"
+)
 
 
 def clean_url(value: str | None) -> tuple[str | None, str | None]:
@@ -134,6 +139,9 @@ def read_media_form(form, default_type=None):
     url, err = validate_media_url(form.get("url"))
     if err:
         errors.append(err.replace("image or video URL", f"{media_type} URL" if media_type in MEDIA_TYPES else "image or video URL"))
+    elif media_type == "video" and url and url.startswith("/"):
+        errors.append("Video URL must start with http:// or https://.")
+        url = None
     if len(caption) > MAX_CAPTION:
         errors.append(f"Caption must be {MAX_CAPTION} characters or fewer.")
     return media_type, url, caption, errors
@@ -186,7 +194,7 @@ def index():
         LEFT JOIN research_notes n ON n.problem_id = p.id
         {clause}
         GROUP BY p.id
-        ORDER BY {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
+        ORDER BY {MEDIA_FIRST}, {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
         """,
         params,
     ).fetchall()
@@ -225,6 +233,8 @@ def create_problem():
             url, err = validate_media_url(raw)
             if err:
                 errors.append(f"{media_type.capitalize()} URL: {err}")
+            elif media_type == "video" and url.startswith("/"):
+                errors.append("Video URL must start with http:// or https://.")
             else:
                 media_inputs.append((media_type, url))
     if errors:

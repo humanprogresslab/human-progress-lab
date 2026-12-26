@@ -874,6 +874,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_catalog(conn)
     actions += seed_problem_media(conn)
     actions += seed_catalog_media(conn)
+    actions += optimize_wikimedia_thumbs(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1031,6 +1032,37 @@ def seed_catalog_media(conn) -> list[str]:
     return [f"seeded {inserted} catalog media items"] if inserted else []
 
 
+WIKIMEDIA_THUMB_KEY = "optimize_wikimedia_thumbs_v1"
+
+
+def optimize_wikimedia_thumbs(conn) -> list[str]:
+    """Rewrite stored Wikimedia Commons URLs to local ``/static/media/`` files.
+
+    Production databases already have ``seed_catalog_50_media_v1=done`` and the
+    original Commons URLs in ``problem_media``. This one-time step updates
+    matching rows in place with ``?`` placeholders. A curator who already
+    changed or deleted a row is left alone: the UPDATE matches only the exact
+    original or thumbnail URL. The marker is recorded afterwards so later
+    startups are no-ops.
+    """
+    if "problem_media" not in _tables(conn):
+        return []
+    if _meta(conn, WIKIMEDIA_THUMB_KEY) is not None:
+        return []
+    from .catalog_50 import WIKIMEDIA_LOCAL_MEDIA
+
+    updated = 0
+    for original, thumb, local in WIKIMEDIA_LOCAL_MEDIA:
+        for old in (original, thumb):
+            cur = conn.execute(
+                "UPDATE problem_media SET url = ? WHERE url = ?",
+                (local, old),
+            )
+            updated += int(cur.rowcount or 0)
+    _set_meta(conn, WIKIMEDIA_THUMB_KEY, "done")
+    return [f"optimized {updated} Wikimedia thumbnail URLs"] if updated else []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1103,6 +1135,10 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
             # Seeded problems are inserted after migrate(), so run the idempotent
             # backfill again to fill slug, stage and progress on a fresh database.
             actions += migrate_sqlite(conn)
+        # Run even when sample seeding is off so a live DB with original
+        # Wikimedia URLs is still rewritten on startup.
+        actions += optimize_wikimedia_thumbs(conn)
+        conn.commit()
     finally:
         conn.close()
     return ", ".join(actions) if actions else "no changes"
@@ -1119,6 +1155,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         if seed_samples:
             actions += seed(conn, seed_demo_users=seed_demo_users, commit=False)
             actions += migrate_postgres(conn)
+        actions += optimize_wikimedia_thumbs(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:
