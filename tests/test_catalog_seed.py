@@ -1,0 +1,130 @@
+"""Expanded 50-problem catalog seeding: fresh DBs, existing DBs, idempotency."""
+import sqlite3
+from html import escape
+
+from app import create_app
+from app.catalog_50 import CATALOG_PROBLEMS
+from app.config import TestConfig
+from app.db import NOTE_TYPES, PRIORITIES, STAGES, STATUSES, init_db
+from app.seed_data import SAMPLE_PROBLEMS
+from conftest import query
+
+CATALOG_NOTES = sum(len(p["research_notes"]) for p in CATALOG_PROBLEMS)
+ORIGINAL_TITLES = {p["title"] for p in SAMPLE_PROBLEMS}
+
+
+def _count(db_path, table):
+    return query(db_path, f"SELECT COUNT(*) AS c FROM {table}")[0]["c"]
+
+
+def _simulate_pre_expansion_db(db_path):
+    """Turn a fully seeded DB back into the live state before this release:
+    only the original 6 problems and their 14 notes, no catalog marker."""
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    keep = [r["id"] for r in conn.execute("SELECT id, title FROM problems") if r["title"] in ORIGINAL_TITLES]
+    marks = ",".join("?" for _ in keep)
+    conn.execute(f"DELETE FROM research_notes WHERE problem_id NOT IN ({marks})", keep)
+    conn.execute(f"DELETE FROM problems WHERE id NOT IN ({marks})", keep)
+    conn.execute("DELETE FROM schema_meta WHERE key = 'seed_catalog_50_v1'")
+    conn.commit()
+    conn.close()
+    assert _count(db_path, "problems") == 6
+    assert _count(db_path, "research_notes") == 14
+
+
+def test_catalog_source_is_valid():
+    assert len(CATALOG_PROBLEMS) == 50
+    slugs = [p["slug"] for p in CATALOG_PROBLEMS]
+    assert len(set(slugs)) == len(slugs)
+    import re
+    for p in CATALOG_PROBLEMS:
+        assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", p["slug"]), p["slug"]
+        assert p["stage"] in STAGES, p["stage"]
+        assert p["status"] in STATUSES, p["status"]
+        assert p["priority"] in PRIORITIES, p["priority"]
+        assert isinstance(p["progress"], int) and 0 <= p["progress"] <= 100
+        assert p["domain"] == p["domain"].strip() and p["domain"][:1].isupper()
+        assert p["title"] not in ORIGINAL_TITLES
+        for n in p["research_notes"]:
+            assert n["note_type"] in NOTE_TYPES
+            assert n["title"].strip()
+
+
+def test_fresh_db_seeds_full_catalog(db_path):
+    client = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True).test_client()
+    rows = query(db_path, "SELECT slug, title, domain, status, priority, stage, progress FROM problems")
+    assert len(rows) == 6 + len(CATALOG_PROBLEMS)
+    assert ORIGINAL_TITLES <= {r["title"] for r in rows}
+    assert {p["slug"] for p in CATALOG_PROBLEMS} <= {r["slug"] for r in rows}
+    assert len({r["slug"] for r in rows}) == len(rows)
+    for r in rows:
+        assert r["stage"] in STAGES
+        assert r["status"] in STATUSES
+        assert r["priority"] in PRIORITIES
+        assert 0 <= r["progress"] <= 100
+    by_slug = {r["slug"]: r for r in rows}
+    for p in CATALOG_PROBLEMS:
+        r = by_slug[p["slug"]]
+        assert (r["stage"], r["progress"], r["domain"]) == (p["stage"], p["progress"], p["domain"])
+    assert _count(db_path, "research_notes") == 14 + CATALOG_NOTES
+    # every problem has at least one research note
+    orphans = query(db_path, "SELECT p.id FROM problems p WHERE NOT EXISTS "
+                             "(SELECT 1 FROM research_notes n WHERE n.problem_id = p.id)")
+    assert orphans == []
+    home = client.get("/")
+    assert home.status_code == 200
+    assert b"Finding many cancers early with a single blood test" in home.data
+    assert b"Antimicrobial resistance" in home.data
+    for domain in sorted({p["domain"] for p in CATALOG_PROBLEMS}):
+        assert f">{escape(domain)}<".encode() in home.data
+    detail = client.get("/problems/finding-many-cancers-early-with-a-single-blood-test")
+    assert detail.status_code == 200
+
+
+def test_existing_db_with_original_six_gains_catalog(db_path):
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    _simulate_pre_expansion_db(db_path)
+    before = [tuple(r) for r in query(db_path, "SELECT id, slug, title, stage, progress FROM problems ORDER BY id")]
+    before_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+
+    after = [tuple(r) for r in query(db_path, "SELECT id, slug, title, stage, progress FROM problems ORDER BY id")]
+    assert after[:6] == before
+    assert len(after) == 56
+    titles = [r[2] for r in after]
+    assert len(titles) == len(set(titles))
+    notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
+    assert notes[:14] == before_notes
+    assert len(notes) == 14 + CATALOG_NOTES
+
+
+def test_reseeding_is_a_noop(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    problems = _count(db_path, "problems")
+    notes = _count(db_path, "research_notes")
+    with app.app_context():
+        for _ in range(3):
+            assert init_db() == "no changes"
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    assert _count(db_path, "problems") == problems == 56
+    assert _count(db_path, "research_notes") == notes == 14 + CATALOG_NOTES
+    dupes = query(db_path, "SELECT slug FROM problems GROUP BY slug HAVING COUNT(*) > 1")
+    assert dupes == []
+
+
+def test_deleted_catalog_problem_is_not_reseeded(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute("DELETE FROM problems WHERE slug = ?", (CATALOG_PROBLEMS[0]["slug"],))
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        assert init_db() == "no changes"
+    assert _count(db_path, "problems") == 55
+
+
+def test_catalog_not_seeded_when_sample_seeding_disabled(db_path):
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    assert _count(db_path, "problems") == 0

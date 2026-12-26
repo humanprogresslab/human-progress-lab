@@ -783,7 +783,8 @@ def _set_meta(conn, key, value):
 
 
 def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
-    """Seed sample problems (fresh DB only) and starter research notes (once)."""
+    """Seed sample problems (fresh DB only), starter research notes (once),
+    and the expanded catalog (once, by slug)."""
     from .seed_data import SAMPLE_NOTES, SAMPLE_PROBLEMS
 
     actions: list[str] = []
@@ -826,11 +827,67 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
         _set_meta(conn, "seed_notes", "done")
         if inserted:
             actions.append(f"seeded {inserted} research notes")
+    actions += seed_catalog(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
         conn.commit()
     return actions
+
+
+CATALOG_SEED_KEY = "seed_catalog_50_v1"
+
+
+def seed_catalog(conn) -> list[str]:
+    """Add the expanded 50-problem catalog once, keyed by slug.
+
+    Live databases already contain the original sample problems, so this cannot
+    depend on the problems table being empty. Existing slugs are read in one
+    query and only missing catalog problems (with their research notes) are
+    inserted. A schema_meta marker records that the expansion ran, so problems a
+    curator later deletes are not brought back on the next cold start.
+    """
+    from .catalog_50 import CATALOG_PROBLEMS
+
+    if _meta(conn, CATALOG_SEED_KEY) is not None:
+        return []
+    existing_slugs = {
+        row[0] for row in conn.execute("SELECT slug FROM problems").fetchall() if row[0]
+    }
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+    now = utcnow()
+    inserted = 0
+    notes_inserted = 0
+    for p in CATALOG_PROBLEMS:
+        slug = p["slug"]
+        if slug in existing_slugs or p["title"].strip().lower() in existing_titles:
+            continue
+        cur = conn.execute(
+            "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (slug, p["title"], p["description"], p["domain"], p["status"], p["priority"],
+             p["stage"], int(p["progress"]), now, now),
+        )
+        problem_id = cur.lastrowid
+        existing_slugs.add(slug)
+        existing_titles.add(p["title"].strip().lower())
+        inserted += 1
+        for n in p.get("research_notes") or []:
+            conn.execute(
+                "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (problem_id, n["title"], n["note_type"], n["content"], n.get("source_url"),
+                 n.get("author"), now, now),
+            )
+            notes_inserted += 1
+    _set_meta(conn, CATALOG_SEED_KEY, "done")
+    if inserted:
+        return [f"seeded {inserted} catalog problems and {notes_inserted} research notes"]
+    return []
 
 
 def seed_community(conn) -> list[str]:

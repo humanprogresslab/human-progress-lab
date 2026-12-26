@@ -343,7 +343,10 @@ def test_postgres_concurrent_init_is_safe():
     try:
         problems = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
         notes = conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0]
-        assert problems == 6
-        assert notes == 14
+        from app.catalog_50 import CATALOG_PROBLEMS
+
+        catalog_notes = sum(len(p["research_notes"]) for p in CATALOG_PROBLEMS)
+        assert problems == 6 + len(CATALOG_PROBLEMS)
+        assert notes == 14 + catalog_notes
     finally:
         conn.close()

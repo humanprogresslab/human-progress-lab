@@ -310,10 +310,15 @@ def test_phase1_migration_preserves_existing_db(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     after_problems = [tuple(r) for r in query(db_path, "SELECT id, slug, title, description, domain, status, priority, created_at FROM problems ORDER BY id")]
     after_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
-    assert after_problems == before_problems
-    assert after_notes == before_notes
+    # Existing rows are preserved; the expanded catalog is added alongside them.
+    before_ids = {r[0] for r in before_problems}
+    assert [r for r in after_problems if r[0] in before_ids] == before_problems
+    before_note_ids = {r[0] for r in before_notes}
+    assert [r for r in after_notes if r[0] in before_note_ids] == before_notes
+    assert len(after_problems) >= len(before_problems) + 50
 
-    rows = query(db_path, "SELECT status, stage, progress FROM problems")
+    placeholders = ",".join("?" for _ in before_ids)
+    rows = query(db_path, f"SELECT status, stage, progress FROM problems WHERE id IN ({placeholders})", tuple(before_ids))
     assert all(r["stage"] and r["progress"] is not None for r in rows)
     assert {r["stage"] for r in rows if r["status"] == "In Progress"} == {"Prototyping"}
 
@@ -329,7 +334,9 @@ def test_phase1_migration_preserves_existing_db(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     for t, c in counts.items():
         assert query(db_path, f"SELECT COUNT(*) AS c FROM {t}")[0]["c"] == c
-    assert len(query(db_path, "SELECT id FROM research_notes")) == 14
+    notes_after = query(db_path, "SELECT * FROM research_notes ORDER BY id")
+    assert [tuple(r) for r in notes_after if r[0] in before_note_ids] == before_notes
+    assert len(query(db_path, "SELECT id FROM problems")) == len(after_problems)
 
     conn = sqlite3.connect(db_path)
     assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
