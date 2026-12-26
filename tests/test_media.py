@@ -73,6 +73,8 @@ def test_youtube_id_rejects_invalid(url):
     "https://example.com/a.png",
     "http://example.com/video",
     "HTTPS://Example.com/A.JPG",
+    "/static/media/bridge-inspection.jpg",
+    "/static/media/diabetic-retinopathy-fundus.png",
 ])
 def test_valid_media_urls(url):
     safe, err = validate_media_url(url)
@@ -84,6 +86,9 @@ def test_valid_media_urls(url):
     "JAVASCRIPT:alert(1)",
     "data:image/png;base64,AAAA",
     "/static/local.png",
+    "/static/media/../style.css",
+    "/static/media/Bridge-Inspection.jpg",
+    "/static/media/foo/bar.jpg",
     "//example.com/a.png",
     "example.com/a.png",
     "ftp://example.com/a.png",

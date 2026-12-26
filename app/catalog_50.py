@@ -7,7 +7,71 @@ original six sample problems, keyed by slug.
 ``media`` holds the verified images and YouTube videos from Research's final
 seed (``media_type``, ``url``, ``caption``). They are attached once by
 ``db.seed_catalog_media`` (marker ``seed_catalog_50_media_v1``).
+
+Wikimedia Commons images are stored as compact files under ``app/static/media/``
+and served from ``/static/media/`` so catalog cards do not hotlink Commons
+(those hotlinks 429 on real devices). Live databases that already stored the
+original or thumbnail Commons URLs are rewritten once by
+``db.optimize_wikimedia_thumbs`` (marker ``optimize_wikimedia_thumbs_v1``).
 """
+
+# Commons URLs previously seeded into ``problem_media``, plus the local file
+# that replaces them. Production Neon still has the original URLs.
+WIKIMEDIA_LOCAL_MEDIA = (
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/0/07/Fundus_-_diabetic_retinopathy.png",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Fundus_-_diabetic_retinopathy.png/500px-Fundus_-_diabetic_retinopathy.png",
+        "/static/media/diabetic-retinopathy-fundus.png",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/9/9c/Tuberculosis-x-ray-1.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Tuberculosis-x-ray-1.jpg/960px-Tuberculosis-x-ray-1.jpg",
+        "/static/media/tuberculosis-xray.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/7/7a/Obsteric_ultrasonograph.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Obsteric_ultrasonograph.jpg/960px-Obsteric_ultrasonograph.jpg",
+        "/static/media/obstetric-ultrasonograph.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/b/b0/20150319-OC-LSC-0534_%2816868799182%29.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/20150319-OC-LSC-0534_%2816868799182%29.jpg/960px-20150319-OC-LSC-0534_%2816868799182%29.jpg",
+        "/static/media/smallholder-farm-field.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/9/97/Arsenic_contamination_areas.png",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Arsenic_contamination_areas.png/960px-Arsenic_contamination_areas.png",
+        "/static/media/arsenic-contamination-areas.png",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/0/05/Burnout_ops_on_Mangum_Fire_McCall_Smokejumpers.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Burnout_ops_on_Mangum_Fire_McCall_Smokejumpers.jpg/960px-Burnout_ops_on_Mangum_Fire_McCall_Smokejumpers.jpg",
+        "/static/media/wildfire-burnout-ops.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/2/26/Bales_of_PET_bottles_closeup.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Bales_of_PET_bottles_closeup.jpg/960px-Bales_of_PET_bottles_closeup.jpg",
+        "/static/media/pet-bottle-bales.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/5/54/SteelMill_interior.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/SteelMill_interior.jpg/960px-SteelMill_interior.jpg",
+        "/static/media/steel-mill-interior.jpg",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/c/ca/500kV_3-Phase_Transmission_Lines.png",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/500kV_3-Phase_Transmission_Lines.png/500px-500kV_3-Phase_Transmission_Lines.png",
+        "/static/media/transmission-lines-500kv.png",
+    ),
+    (
+        "https://upload.wikimedia.org/wikipedia/commons/5/50/Steel_Bridge_Inspection_-_Snooper_truck.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Steel_Bridge_Inspection_-_Snooper_truck.jpg/960px-Steel_Bridge_Inspection_-_Snooper_truck.jpg",
+        "/static/media/bridge-inspection.jpg",
+    ),
+)
+
+# Back-compat alias used by older comments/tests: original -> local path.
+WIKIMEDIA_ORIGINAL_TO_THUMB = tuple((original, local) for original, _thumb, local in WIKIMEDIA_LOCAL_MEDIA)
 
 CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-test',
   'title': 'Finding many cancers early with a single blood test',
@@ -103,7 +167,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10788651/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/0/07/Fundus_-_diabetic_retinopathy.png',
+             'url': '/static/media/diabetic-retinopathy-fundus.png',
              'caption': 'Screening people with diabetes for eye disease in primary care with '
                         'autonomous AI'}]},
  {'slug': 'finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays',
@@ -132,7 +196,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://www.who.int/publications/i/item/9789240110373',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Tuberculosis-x-ray-1.jpg',
+             'url': '/static/media/tuberculosis-xray.jpg',
              'caption': 'Finding undiagnosed tuberculosis with AI reading of chest X-rays'}]},
  {'slug': 'giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic',
   'title': 'Giving rural pregnant women access to ultrasound with AI-assisted portable devices',
@@ -163,7 +227,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://clinicaltrials.gov/study/NCT07171086',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/7/7a/Obsteric_ultrasonograph.jpg',
+             'url': '/static/media/obstetric-ultrasonograph.jpg',
              'caption': 'Giving rural pregnant women access to ultrasound with AI-assisted '
                         'portable devices'},
             {'media_type': 'video',
@@ -375,7 +439,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://agrocares.com/soilcares/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/b/b0/20150319-OC-LSC-0534_%2816868799182%29.jpg',
+             'url': '/static/media/smallholder-farm-field.jpg',
              'caption': 'Helping smallholder farmers use the right fertilizer with fast, low-cost '
                         'soil testing'}]},
  {'slug': 'demonstrating-net-energy-fusion-power-for-clean-firm-electricity',
@@ -644,7 +708,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://pubs.rsc.org/su/article/3/6/2669/913258/Effectiveness-user-acceptability-and',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/9/97/Arsenic_contamination_areas.png',
+             'url': '/static/media/arsenic-contamination-areas.png',
              'caption': 'Removing arsenic from drinking water with low-cost rural treatment'}]},
  {'slug': 'recycling-treated-wastewater-into-safe-drinking-water',
   'title': 'Recycling treated wastewater into safe drinking water',
@@ -791,7 +855,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://alertcalifornia.org/technology/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/0/05/Burnout_ops_on_Mangum_Fire_McCall_Smokejumpers.jpg',
+             'url': '/static/media/wildfire-burnout-ops.jpg',
              'caption': 'Detecting wildfires early enough to stop them from spreading'},
             {'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=izOWprkTqkA',
@@ -921,7 +985,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://www.carbios.com/en/carbios-reports-first-half-2026-results/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/2/26/Bales_of_PET_bottles_closeup.jpg',
+             'url': '/static/media/pet-bottle-bales.jpg',
              'caption': 'Recycling hard-to-recycle PET plastics with engineered enzymes'}]},
  {'slug': 'recovering-critical-battery-minerals-through-large-scale-battery-recycling',
   'title': 'Recovering critical battery minerals through large-scale battery recycling',
@@ -1013,7 +1077,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://ourclimate.org/stegra-green-steel-boden-plant-status/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/5/54/SteelMill_interior.jpg',
+             'url': '/static/media/steel-mill-interior.jpg',
              'caption': 'Making steel without coal using green hydrogen'},
             {'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=twTczghAYUg',
@@ -1355,7 +1419,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://www.energy.gov/oe/speed-power-through-accelerated-reconductoring-and-other-key-advanced-transmission-technology',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/c/ca/500kV_3-Phase_Transmission_Lines.png',
+             'url': '/static/media/transmission-lines-500kv.png',
              'caption': 'Connecting new clean power and storage to the grid faster'},
             {'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=GN9Nghb9rU0',
@@ -1387,7 +1451,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13809203/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Steel_Bridge_Inspection_-_Snooper_truck.jpg',
+             'url': '/static/media/bridge-inspection.jpg',
              'caption': 'Inspecting aging bridges and roads faster and more consistently'}]},
  {'slug': 'keeping-power-on-during-disasters-with-resilient-community-microgrids',
   'title': 'Keeping power on during disasters with resilient community microgrids',

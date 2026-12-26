@@ -1,9 +1,10 @@
 """Problem media helpers: URL validation, YouTube parsing, and media rows.
 
-Media is stored as URLs only (no uploads). Every stored URL must be an absolute
-``http://`` or ``https://`` URL with a host, so templates can render it safely.
-YouTube links are embedded through the privacy-enhanced
-``youtube-nocookie.com`` player; other video links are shown as link cards.
+Media is stored as URLs only (no uploads). External URLs must be absolute
+``http://`` or ``https://`` links with a host. Catalog photos may also use a
+same-origin path ``/static/media/<safe-filename>``. YouTube links are embedded
+through the privacy-enhanced ``youtube-nocookie.com`` player; other video links
+are shown as link cards.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ MAX_URL = 2000
 MAX_CAPTION = 500
 
 YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+LOCAL_MEDIA_RE = re.compile(r"^/static/media/[a-z0-9._-]+$")
 _YOUTUBE_HOSTS = {
     "youtube.com", "www.youtube.com", "m.youtube.com",
     "youtube-nocookie.com", "www.youtube-nocookie.com",
@@ -23,12 +25,19 @@ _YOUTU_BE_HOSTS = {"youtu.be", "www.youtu.be"}
 _PATH_PREFIXES = ("embed", "shorts", "live", "v")
 
 
-def validate_media_url(value: str | None) -> tuple[str | None, str | None]:
-    """Return ``(url, error)``. Only absolute http(s) URLs with a host pass.
+def is_local_media_path(url: str | None) -> bool:
+    """True for a same-origin catalog image path with a safe filename."""
+    value = (url or "").strip()
+    return bool(LOCAL_MEDIA_RE.match(value)) and ".." not in value
 
-    Rejects ``javascript:``, ``data:``, protocol-relative and relative URLs,
-    and anything containing whitespace, control characters, quotes or angle
-    brackets.
+
+def validate_media_url(value: str | None) -> tuple[str | None, str | None]:
+    """Return ``(url, error)``. Absolute http(s) URLs and local image paths pass.
+
+    Local paths must match ``/static/media/<safe-filename>``. External URLs must
+    be ``http://`` or ``https://`` with a host. Rejects ``javascript:``,
+    ``data:``, protocol-relative URLs, path traversal, and anything containing
+    whitespace, control characters, quotes or angle brackets.
     """
     url = (value or "").strip()
     if not url:
@@ -41,6 +50,10 @@ def validate_media_url(value: str | None) -> tuple[str | None, str | None]:
         return None, "URL contains characters that are not allowed."
     if "\\" in url:
         return None, "URL contains characters that are not allowed."
+    if url.startswith("/"):
+        if is_local_media_path(url):
+            return url, None
+        return None, "Local media must be a /static/media/<filename> path."
     try:
         parsed = urlparse(url)
         host = parsed.hostname

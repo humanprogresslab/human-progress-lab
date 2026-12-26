@@ -230,6 +230,7 @@ def test_serverless_secret_falls_back_to_tmp(monkeypatch, tmp_path):
 def _postgres_url() -> str | None:
     return (
         os.environ.get("HPL_TEST_POSTGRES_URL")
+        or os.environ.get("TEST_DATABASE_URL")
         or os.environ.get("DATABASE_URL")
         or os.environ.get("POSTGRES_URL")
         or "postgresql://hpl:hpl@127.0.0.1:5432/hpl"
