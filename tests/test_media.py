@@ -147,29 +147,39 @@ def test_seed_loader_inserts_media_once(db_path, monkeypatch):
                    "JOIN problems p ON p.id = pm.problem_id WHERE p.title = ? ORDER BY pm.display_order, pm.id")
     sample_title = problem["title"]
     rows = query(db_path, sample_only, (sample_title,))
-    assert [(r["media_type"], r["url"]) for r in rows] == [("video", f"https://youtu.be/{YT}"), ("image", IMG)]
+    assert [(r["media_type"], r["url"]) for r in rows] == [
+        ("video", f"https://youtu.be/{YT}"),
+        ("image", IMG),
+        ("image", "/static/media/antibiotic-susceptibility-test.jpg"),
+        ("video", "https://www.youtube.com/watch?v=0LMGQWBdPsI"),
+    ]
     assert rows[0]["caption"] == "Explainer"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'seed_media_v1'")[0][0] == "done"
 
     # Restarting does not duplicate media, and a removed item is not brought back.
     conn = sqlite3.connect(db_path)
     conn.execute(
-        "DELETE FROM problem_media WHERE media_type = 'image' AND problem_id = "
+        "DELETE FROM problem_media WHERE url = ? AND problem_id = "
         "(SELECT id FROM problems WHERE title = ?)",
-        (sample_title,),
+        (IMG, sample_title),
     )
     conn.commit()
     conn.close()
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     rows = query(db_path, sample_only, (sample_title,))
-    assert [r[0] for r in rows] == ["video"]
+    assert [r["url"] for r in rows] == [
+        f"https://youtu.be/{YT}",
+        "/static/media/antibiotic-susceptibility-test.jpg",
+        "https://www.youtube.com/watch?v=0LMGQWBdPsI",
+    ]
     assert app is not None and dbmod is not None
 
 
 def test_seed_without_media_leaves_marker_unset(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    # The sample problems declare no media, so their marker stays unset. Catalog
-    # media is seeded separately (see tests/test_catalog_media.py).
+    # SAMPLE_PROBLEMS still declare no media, so seed_media_v1 stays unset.
+    # The six original problems receive images and videos from the later
+    # backfill_missing_problem_media_v1 step.
     from app.seed_data import SAMPLE_PROBLEMS
 
     titles = [p["title"] for p in SAMPLE_PROBLEMS]
@@ -179,8 +189,11 @@ def test_seed_without_media_leaves_marker_unset(db_path):
         f"SELECT COUNT(*) FROM problem_media WHERE problem_id IN (SELECT id FROM problems WHERE title IN ({marks}))",
         tuple(titles),
     )
-    assert sample_media[0][0] == 0
+    assert sample_media[0][0] == 12
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'seed_media_v1'") == []
+    assert query(
+        db_path, "SELECT value FROM schema_meta WHERE key = 'backfill_missing_problem_media_v1'"
+    )[0][0] == "done"
 
 
 def test_migration_adds_media_table_and_keeps_data(client, db_path):

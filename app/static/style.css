@@ -495,7 +495,7 @@ select {
   display: flex; flex-direction: column;
 }
 .media-image-link { display: block; aspect-ratio: 16 / 9; background: #070a0e; }
-.media-image-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media-image-link img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .media-embed { position: relative; aspect-ratio: 16 / 9; background: #000; }
 .media-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .media-link-card {

@@ -108,8 +108,8 @@ def test_hero_in_progress_counts_status_in_progress(db_path):
     filtered = client.get("/?status=In+Progress").get_data(as_text=True)
     filtered_count = len(re.findall(r'class="problem-card-title"', filtered))
 
-    assert in_progress == 48
-    assert broader_active == 56
+    assert in_progress == 52
+    assert broader_active == 61
     assert _hero_in_progress(html) == in_progress
     assert filtered_count == in_progress
     assert "sorted by priority" in html

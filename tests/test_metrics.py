@@ -71,8 +71,8 @@ def test_v4_to_v5_upgrade_is_additive_and_idempotent(db_path):
     before_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
     before_media = [tuple(r) for r in query(db_path, "SELECT * FROM problem_media ORDER BY id")]
     before_users = [tuple(r) for r in query(db_path, "SELECT id, email, handle FROM users ORDER BY id")]
-    assert len(before_problems) == 56
-    assert len(before_media) == 67
+    assert len(before_problems) == 61
+    assert len(before_media) == 103
 
     conn = sqlite3.connect(db_path)
     conn.execute("DROP TABLE IF EXISTS daily_active_visitors")
@@ -220,7 +220,7 @@ def test_api_metrics_returns_exact_aggregate_counts(db_path):
         )[0]["c"],
         "total_problems": _count(db_path, "problems"),
     }
-    assert expected["total_problems"] == 56
+    assert expected["total_problems"] == 61
     assert expected["registered_users"] > 0
 
     response = client.get("/api/metrics")
@@ -337,7 +337,7 @@ def test_postgres_schema_v5_dau_and_metrics():
     assert metrics.status_code == 200
     payload = metrics.get_json()
     assert payload["dau_today"] == 1
-    assert payload["total_problems"] == 56
+    assert payload["total_problems"] == 61
     assert metrics.headers["Cache-Control"] == "no-store"
 
     conn = connect(url)
@@ -354,9 +354,9 @@ def test_postgres_schema_v5_dau_and_metrics():
         notes = conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0]
         media = conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0]
         problems = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
-        assert problems == 56
-        assert media == 67
-        assert notes == 105
+        assert problems == 61
+        assert media == 103
+        assert notes == 121
         _get(client, "/")
         again = conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0]
         assert again == 1
@@ -392,17 +392,17 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
     finally:
         conn.close()
 
-    assert before_problems == 56
-    assert before_media == 67
-    assert before_notes == 105
+    assert before_problems == 61
+    assert before_media == 103
+    assert before_notes == 121
 
     app = create_app(PgTest, DATABASE=url)
     client = app.test_client()
     conn = connect(url)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 56
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 105
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 67
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 61
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 121
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 103
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids
         version = conn.execute(
@@ -422,4 +422,4 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
     assert home.status_code == 200
     payload = client.get("/api/metrics").get_json()
     assert payload["dau_today"] == 1
-    assert payload["total_problems"] == 56
+    assert payload["total_problems"] == 61

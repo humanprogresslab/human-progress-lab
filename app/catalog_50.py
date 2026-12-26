@@ -19,6 +19,10 @@ The low-carbon cement photo is stored locally at
 ``img.canarymedia.com`` URL, and the two swapped affordable-housing note
 source URLs, are rewritten once by ``db.fix_catalog_media_and_notes``
 (marker ``fix_catalog_media_and_notes_v1``).
+
+Research-note source URLs below are the post-audit values. Live databases
+that still store the previous URLs are updated once by
+``db.fix_catalog_link_audit`` (marker ``fix_catalog_link_audit_v1``).
 """
 
 # Commons URLs previously seeded into ``problem_media``, plus the local file
@@ -292,7 +296,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'commercial deliveries expected in Q1 2027',
                       'note_type': 'Existing Work',
                       'content': 'commercial deliveries expected in Q1 2027.',
-                      'source_url': 'https://agfundernews.com/perfect-day-says-gujarat-facility-on-track-for-2026-start-2027-ramp-up-for-recombinant-whey-protein',
+                      'source_url': 'https://www.greenqueen.com.hk/perfect-day-precision-fermentation-animal-free-dairy-whey-protein/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://www.greenqueen.com.hk/wp-content/uploads/2026/08/perfect-day-precision-fermentation-animal-free-dairy-whey-protein-social.png',
@@ -317,14 +321,14 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Indian Council of Agricultural Research (ICAR): genome-edited '
                                  'rice varieties DRR Dhan 100 (Kamala) and Pusa Rice DST1.',
-                      'source_url': 'https://www.thehindubusinessline.com/blexplainer/indias-gene-edited-rice-is-ready-for-the-fields-what-you-need-to-know/article71359368.ece',
+                      'source_url': 'https://iari.res.in/files/Latest-News/ICAR_Genome_Edited_Rice_04052025.pdf',
                       'author': 'Human Progress Lab'},
                      {'title': 'Pusa Rice DST1 was set for commercial production in the 2026 rabi '
                                'season',
                       'note_type': 'Existing Work',
                       'content': 'Pusa Rice DST1 was set for commercial production in the 2026 '
                                  'rabi season.',
-                      'source_url': 'https://iari.res.in/files/Latest-News/ICAR_Genome_Edited_Rice_04052025.pdf',
+                      'source_url': 'https://www.thehindubusinessline.com/blexplainer/indias-gene-edited-rice-is-ready-for-the-fields-what-you-need-to-know/article71359368.ece',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://bl-i.thgim.com/public/incoming/fxvxyt/article71359579.ece/alternates/LANDSCAPE_1200/2025-09-23T085146Z_663305668_RC2WWGAI1S9K_RTRMADP_3_INDONESIA-RICE.JPG',
@@ -352,7 +356,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'Virtual Agronomist',
                       'note_type': 'Existing Work',
                       'content': 'Virtual Agronomist.',
-                      'source_url': 'https://plantvillage.psu.edu/',
+                      'source_url': 'https://www.isda-africa.com/virtual-agronomist/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://plantvillage.psu.edu/og/site_og_image.jpg',
@@ -473,7 +477,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'ITER and national fusion programs',
                       'note_type': 'Existing Work',
                       'content': 'ITER and national fusion programs.',
-                      'source_url': 'https://blog.cfs.energy/how-cfs-will-rev-up-our-sparc-tokamak-for-its-q1-fusion-moment/',
+                      'source_url': 'https://www.iter.org/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://blog.cfs.energy/wp-content/uploads/2026/11/20260917_CFS2_023-1-scaled.jpg',
@@ -560,7 +564,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'Google power purchase agreements with Fervo',
                       'note_type': 'Existing Work',
                       'content': 'Google power purchase agreements with Fervo.',
-                      'source_url': 'https://fervoenergy.com/fervo-energy-declares-commercial-operation-at-cape-station-ahead-of-schedule-leading-the-race-for-next-generation-geothermal-energy/',
+                      'source_url': 'https://ir.fervoenergy.com/news-releases/news-release-details/fervo-energy-and-google-sign-396-mw-ppa',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://fervoenergy.com/wp-content/uploads/2026/09/COD-featured-image.png',
@@ -594,7 +598,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'other advanced reactor developers such as TerraPower',
                       'note_type': 'Existing Work',
                       'content': 'other advanced reactor developers such as TerraPower.',
-                      'source_url': 'https://www.kairospower.com/updates/kairos-power-breaks-ground-on-hermes-2-demonstration-plant',
+                      'source_url': 'https://www.terrapower.com/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://cdn.prod.website-files.com/69c2ac9b7806bfa302dc5820/69e26e145edf163e6e274b1f_H2%20Groundbreaking_Dig_800%20x%20600.jpg',
@@ -797,11 +801,16 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'Oct 1, 2026).',
                       'source_url': 'https://www.prnewswire.com/news-releases/tanager-2-launch-to-scale-up-carbon-mappers-methane-impact-302896690.html',
                       'author': 'Human Progress Lab'},
-                     {'title': 'a May 2026 Tanager-1 detection led to repair of a leaking gas '
-                               'pipeline in Texas. MethaneSAT was lost in 2025',
+                     {'title': 'May 2026 Tanager-1 detection led to repair of a leaking gas '
+                               'pipeline in Texas',
                       'note_type': 'Existing Work',
-                      'content': 'a May 2026 Tanager-1 detection led to repair of a leaking gas '
-                                 'pipeline in Texas. MethaneSAT was lost in 2025.',
+                      'content': 'A May 2026 Tanager-1 detection led to repair of a leaking gas '
+                                 'pipeline in Texas.',
+                      'source_url': 'https://www.prnewswire.com/news-releases/tanager-2-launch-to-scale-up-carbon-mappers-methane-impact-302896690.html',
+                      'author': 'Human Progress Lab'},
+                     {'title': 'MethaneSAT was lost in 2025',
+                      'note_type': 'Existing Work',
+                      'content': 'MethaneSAT was lost in 2025.',
                       'source_url': 'https://www.methanesat.org/project-updates/results-anomaly-investigation-loss-communication-methanesat',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
@@ -852,13 +861,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'research_notes': [{'title': 'ALERTCalifornia camera network (UC San Diego)',
                       'note_type': 'Existing Work',
                       'content': 'ALERTCalifornia camera network (UC San Diego).',
-                      'source_url': 'https://apnews.com/article/ai-wildfire-detection-cameras-194656fe63ea89dbc4661eaf8b79f6bb',
+                      'source_url': 'https://alertcalifornia.org/technology/',
                       'author': 'Human Progress Lab'},
                      {'title': 'Pano AI camera systems used by western US states and communities',
                       'note_type': 'Existing Work',
                       'content': 'Pano AI camera systems used by western US states and '
                                  'communities.',
-                      'source_url': 'https://alertcalifornia.org/technology/',
+                      'source_url': 'https://apnews.com/article/ai-wildfire-detection-cameras-194656fe63ea89dbc4661eaf8b79f6bb',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': '/static/media/wildfire-burnout-ops.jpg',
@@ -892,7 +901,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'research showing heat-health emergencies can be forecast at '
                                  'least a week ahead (Nature Medicine, 2025).',
-                      'source_url': 'https://wmo.int/themes/extreme-heat',
+                      'source_url': 'https://www.nature.com/articles/s41591-025-04123-6',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://wmo.int/sites/default/files/2023-03/AdobeStock_300306019.jpeg',
@@ -954,12 +963,12 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Brimstone had its $189M DOE award reinstated in Dec 2026 for a '
                                  'phased scale-up.',
-                      'source_url': 'https://www.energy.gov/cmei/oced/industrial-demonstrations-program-selected-and-awarded-projects-cement-and-concrete',
+                      'source_url': 'https://www.morningstar.com/news/business-wire/20261220860017/brimstone-announces-that-doe-restored-189m-award',
                       'author': 'Human Progress Lab'},
                      {'title': 'DOE-backed calcined clay project at Roanoke Cement',
                       'note_type': 'Existing Work',
                       'content': 'DOE-backed calcined clay project at Roanoke Cement.',
-                      'source_url': 'https://www.morningstar.com/news/business-wire/20261220860017/brimstone-announces-that-doe-restored-189m-award',
+                      'source_url': 'https://www.energy.gov/cmei/oced/industrial-demonstrations-program-selected-and-awarded-projects-cement-and-concrete',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': '/static/media/low-carbon-cement.jpg',
@@ -1045,7 +1054,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'research_notes': [{'title': 'Google DeepMind GNoME',
                       'note_type': 'Existing Work',
                       'content': 'Google DeepMind GNoME.',
-                      'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11044265/',
+                      'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10700131/',
                       'author': 'Human Progress Lab'},
                      {'title': 'Lawrence Berkeley National Lab A-Lab',
                       'note_type': 'Existing Work',
@@ -1080,7 +1089,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'SSAB/HYBRIT fossil-free steel',
                       'note_type': 'Existing Work',
                       'content': 'SSAB/HYBRIT fossil-free steel.',
-                      'source_url': 'https://ourclimate.org/stegra-green-steel-boden-plant-status/',
+                      'source_url': 'https://www.hybritdevelopment.se/en/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': '/static/media/steel-mill-interior.jpg',
@@ -1110,7 +1119,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'UNIDO green ammonia for low-carbon fertilizer report (2026)',
                       'note_type': 'Existing Work',
                       'content': 'UNIDO green ammonia for low-carbon fertilizer report (2026).',
-                      'source_url': 'https://www.agora-industry.org/data-tools/global-green-fertiliser-tracker-1',
+                      'source_url': 'https://hydrogen.unido.org/publication/green-ammonia-low-carbon-fertilizer-production-case-studies-north-africa',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=3y690FnYwBY',
@@ -1454,7 +1463,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                      {'title': 'autonomous UAV inspection research for steel railway bridges',
                       'note_type': 'Existing Work',
                       'content': 'autonomous UAV inspection research for steel railway bridges.',
-                      'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13809203/',
+                      'source_url': 'https://www.nature.com/articles/s41598-026-68249-4',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': '/static/media/bridge-inspection.jpg',
@@ -1499,7 +1508,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'research_notes': [{'title': 'IEA Heat Pump Monitor 2026',
                       'note_type': 'Existing Work',
                       'content': 'IEA Heat Pump Monitor 2026.',
-                      'source_url': 'https://www.helen.fi/en/news/2026/eiranrannassa-kaynnistyi-uuden-teknologian-lampopumppulaitos--lampoa-talteen-jopa-5-asteisesta-vedesta',
+                      'source_url': 'https://www.iea.org/reports/heat-pump-monitor-2026',
                       'author': 'Human Progress Lab'},
                      {'title': "Helen's Eiranranta heat pump plant in Helsinki, which began "
                                'operating in 2026 and produces about 300 GWh of district heating a '

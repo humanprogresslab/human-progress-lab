@@ -912,6 +912,9 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_catalog_media(conn)
     actions += optimize_wikimedia_thumbs(conn)
     actions += fix_catalog_media_and_notes(conn)
+    actions += backfill_missing_problem_media(conn)
+    actions += fix_catalog_link_audit(conn)
+    actions += seed_biosecurity_expansion(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1162,6 +1165,220 @@ def fix_catalog_media_and_notes(conn) -> list[str]:
     return [f"fixed {updated} catalog media and note rows"] if updated else []
 
 
+def _catalog_ready_for_updates(conn) -> bool:
+    """True when the original catalog is present so one-time data updates can run."""
+    if "problems" not in _tables(conn):
+        return False
+    if _meta(conn, CATALOG_SEED_KEY) is not None:
+        return True
+    row = conn.execute("SELECT COUNT(*) FROM problems").fetchone()
+    return bool(row and row[0])
+
+
+def backfill_missing_problem_media(conn) -> list[str]:
+    """Attach local images and YouTube videos to the 13 problems that lacked media.
+
+    Matches each problem by slug and inserts a media row only when that problem
+    does not already have the same URL. Curator-added or rewritten media is left
+    alone. The marker is written only after at least one of the 13 slugs exists,
+    so an empty unseeded database does not skip the backfill later.
+    """
+    from .media import insert_seed_media
+    from .seed_catalog_updates import MEDIA_BACKFILL_13, MEDIA_BACKFILL_KEY
+
+    tables = _tables(conn)
+    if "problem_media" not in tables or "problems" not in tables:
+        return []
+    if _meta(conn, MEDIA_BACKFILL_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    now = utcnow()
+    inserted = 0
+    matched = 0
+    for item in MEDIA_BACKFILL_13:
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (item["slug"],)).fetchone()
+        if row is None:
+            continue
+        matched += 1
+        inserted += insert_seed_media(conn, row[0], item, now)
+    if matched == 0:
+        return []
+    _set_meta(conn, MEDIA_BACKFILL_KEY, "done")
+    return [f"backfilled {inserted} missing problem media items"] if inserted else []
+
+
+def _problem_id_for_slug(conn, slug):
+    row = conn.execute("SELECT id FROM problems WHERE slug = ?", (slug,)).fetchone()
+    return row[0] if row else None
+
+
+def _insert_note(conn, problem_id, note, now) -> None:
+    conn.execute(
+        "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (problem_id, note["title"], note["note_type"], note["content"], note.get("source_url"),
+         note.get("author"), now, now),
+    )
+
+
+def fix_catalog_link_audit(conn) -> list[str]:
+    """Apply verified research-note URL fixes without touching curator edits.
+
+    Each note is matched by problem slug plus the exact old title and old URL.
+    Swaps update in place. The methane note split rewrites the combined row and
+    inserts the second note only when that title/URL is not already present.
+    ID 55 (affordable housing) is not part of this pass.
+    """
+    from .seed_catalog_updates import (
+        ID30_METHANESAT_NOTE,
+        ID30_OLD_TITLE,
+        ID30_OLD_URL,
+        ID30_SLUG,
+        ID30_TEXAS_NOTE,
+        LINK_AUDIT_KEY,
+        LINK_AUDIT_URL_FIXES,
+        WORLD_BANK_NEW_URL,
+        WORLD_BANK_NOTE_TITLE,
+        WORLD_BANK_OLD_URL,
+        WORLD_BANK_SLUG,
+    )
+
+    tables = _tables(conn)
+    if "research_notes" not in tables or "problems" not in tables:
+        return []
+    if _meta(conn, LINK_AUDIT_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    updated = 0
+    for fix in LINK_AUDIT_URL_FIXES:
+        problem_id = _problem_id_for_slug(conn, fix["slug"])
+        if problem_id is None:
+            continue
+        cur = conn.execute(
+            "UPDATE research_notes SET source_url = ? "
+            "WHERE problem_id = ? AND title = ? AND source_url = ?",
+            (fix["new_url"], problem_id, fix["title"], fix["old_url"]),
+        )
+        updated += int(cur.rowcount or 0)
+
+    world_bank_id = _problem_id_for_slug(conn, WORLD_BANK_SLUG)
+    if world_bank_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET source_url = ? "
+            "WHERE problem_id = ? AND title = ? AND source_url = ?",
+            (WORLD_BANK_NEW_URL, world_bank_id, WORLD_BANK_NOTE_TITLE, WORLD_BANK_OLD_URL),
+        )
+        updated += int(cur.rowcount or 0)
+
+    methane_id = _problem_id_for_slug(conn, ID30_SLUG)
+    if methane_id is not None:
+        now = utcnow()
+        combined = conn.execute(
+            "SELECT id FROM research_notes WHERE problem_id = ? AND title = ? AND source_url = ?",
+            (methane_id, ID30_OLD_TITLE, ID30_OLD_URL),
+        ).fetchone()
+        texas_present = conn.execute(
+            "SELECT 1 FROM research_notes WHERE problem_id = ? AND title = ?",
+            (methane_id, ID30_TEXAS_NOTE["title"]),
+        ).fetchone()
+        if combined is not None:
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ?, source_url = ?, updated_at = ? "
+                "WHERE id = ? AND problem_id = ? AND title = ? AND source_url = ?",
+                (ID30_TEXAS_NOTE["title"], ID30_TEXAS_NOTE["content"], ID30_TEXAS_NOTE["source_url"],
+                 now, combined[0], methane_id, ID30_OLD_TITLE, ID30_OLD_URL),
+            )
+            updated += 1
+            texas_present = True
+        methanesat_present = conn.execute(
+            "SELECT 1 FROM research_notes WHERE problem_id = ? AND title = ?",
+            (methane_id, ID30_METHANESAT_NOTE["title"]),
+        ).fetchone()
+        if texas_present and not methanesat_present:
+            _insert_note(conn, methane_id, ID30_METHANESAT_NOTE, now)
+            updated += 1
+
+    _set_meta(conn, LINK_AUDIT_KEY, "done")
+    return [f"fixed {updated} catalog research-note links"] if updated else []
+
+
+def seed_biosecurity_expansion(conn) -> list[str]:
+    """Insert the five Biosecurity problems, notes, and media once, keyed by slug."""
+    from .media import insert_seed_media
+    from .seed_catalog_updates import (
+        BIOSECURITY_EXPANSION_5,
+        BIOSECURITY_SEED_KEY,
+        biosecurity_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, BIOSECURITY_SEED_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    now = utcnow()
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+    for problem in BIOSECURITY_EXPANSION_5:
+        slug = problem["slug"]
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (slug,)).fetchone()
+        if row is None:
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], biosecurity_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 now, now),
+            )
+            problem_id = cur.lastrowid
+            inserted += 1
+        else:
+            problem_id = row[0]
+        existing_titles = {
+            (r[0] or "").strip().lower()
+            for r in conn.execute(
+                "SELECT title FROM research_notes WHERE problem_id = ?", (problem_id,)
+            ).fetchall()
+        }
+        existing_urls = {
+            r[0]
+            for r in conn.execute(
+                "SELECT source_url FROM research_notes WHERE problem_id = ? AND source_url IS NOT NULL",
+                (problem_id,),
+            ).fetchall()
+        }
+        for note in problem.get("research_notes") or []:
+            title = note["title"]
+            source = note.get("source_url")
+            if title.strip().lower() in existing_titles:
+                continue
+            if source and source in existing_urls:
+                continue
+            _insert_note(conn, problem_id, note, now)
+            existing_titles.add(title.strip().lower())
+            if source:
+                existing_urls.add(source)
+            notes_inserted += 1
+        if "problem_media" in tables:
+            media_inserted += insert_seed_media(conn, problem_id, problem, now)
+
+    _set_meta(conn, BIOSECURITY_SEED_KEY, "done")
+    if inserted or notes_inserted or media_inserted:
+        return [
+            f"seeded {inserted} Biosecurity problems, {notes_inserted} research notes, "
+            f"and {media_inserted} media items"
+        ]
+    return []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1238,6 +1455,9 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         # Wikimedia URLs is still rewritten on startup.
         actions += optimize_wikimedia_thumbs(conn)
         actions += fix_catalog_media_and_notes(conn)
+        actions += backfill_missing_problem_media(conn)
+        actions += fix_catalog_link_audit(conn)
+        actions += seed_biosecurity_expansion(conn)
         conn.commit()
     finally:
         conn.close()
@@ -1257,6 +1477,9 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
             actions += migrate_postgres(conn)
         actions += optimize_wikimedia_thumbs(conn)
         actions += fix_catalog_media_and_notes(conn)
+        actions += backfill_missing_problem_media(conn)
+        actions += fix_catalog_link_audit(conn)
+        actions += seed_biosecurity_expansion(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:
