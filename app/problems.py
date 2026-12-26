@@ -4,7 +4,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 from flask import (
-    Blueprint, abort, flash, g, redirect, render_template, request, url_for,
+    Blueprint, Response, abort, flash, g, redirect, render_template, request, url_for,
 )
 
 from .db import (
@@ -17,6 +17,7 @@ from .media import (
     fetch_media, validate_media_url,
 )
 from .threads import fetch_threads, thread_counts
+from .seo import problem_share_meta, robots_txt, sitemap_xml
 
 bp = Blueprint("main", __name__)
 
@@ -148,6 +149,19 @@ def read_media_form(form, default_type=None):
 
 
 # ------------------------------------------------------------------ pages
+
+@bp.get("/sitemap.xml")
+def sitemap():
+    rows = get_db().execute(
+        "SELECT id, slug, updated_at FROM problems ORDER BY id"
+    ).fetchall()
+    return Response(sitemap_xml(rows), content_type="application/xml; charset=utf-8")
+
+
+@bp.get("/robots.txt")
+def robots():
+    return Response(robots_txt(), content_type="text/plain; charset=utf-8")
+
 
 @bp.get("/health")
 def health():
@@ -285,13 +299,25 @@ def problem_detail(problem_ref):
         edit_note = db.execute(
             "SELECT * FROM research_notes WHERE id = ? AND problem_id = ?", (edit_id, problem_id)
         ).fetchone()
+    media = fetch_media(db, problem_id)
+    # Imported lazily: app.open_calls imports helpers from this module.
+    from .open_calls import active_call_for_composer, composer_path, fetch_problem_calls
+
+    problem_calls = fetch_problem_calls(problem)
+    active_call = active_call_for_composer(problem)
+
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
         active_type=note_type if note_type in NOTE_TYPES else "",
-        media=fetch_media(db, problem_id),
+        media=media,
+        share=problem_share_meta(problem, media),
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
+        open_calls=problem_calls,
+        open_call_open_count=sum(1 for c in problem_calls if c['status'] != 'answered'),
+        active_call=active_call,
+        active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
     )
 

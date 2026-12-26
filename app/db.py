@@ -37,7 +37,7 @@ from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -203,6 +203,19 @@ CREATE TABLE IF NOT EXISTS rate_limits (
     PRIMARY KEY (bucket_key, window_start)
 );
 
+
+CREATE TABLE IF NOT EXISTS open_calls (
+    id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id         INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    title              TEXT NOT NULL CHECK (length(trim(title)) > 0),
+    brief_hint         TEXT NOT NULL DEFAULT '',
+    status             TEXT NOT NULL DEFAULT 'open'
+                       CHECK (status IN ('open', 'claimed', 'answered')),
+    claimed_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    linked_thread_id   INTEGER REFERENCES threads(id) ON DELETE SET NULL,
+    created_at         TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -225,6 +238,8 @@ CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target
 CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id);
 CREATE INDEX IF NOT EXISTS idx_daily_active_visitors_day ON daily_active_visitors(day);
 CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_start);
+CREATE INDEX IF NOT EXISTS idx_open_calls_problem_status ON open_calls(problem_id, status);
+CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -349,6 +364,19 @@ PG_SCHEMA_STATEMENTS = [
         PRIMARY KEY (bucket_key, window_start)
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS open_calls (
+        id                 SERIAL PRIMARY KEY,
+        problem_id         INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        title              TEXT NOT NULL CHECK (length(trim(title)) > 0),
+        brief_hint         TEXT NOT NULL DEFAULT '',
+        status             TEXT NOT NULL DEFAULT 'open'
+                           CHECK (status IN ('open', 'claimed', 'answered')),
+        claimed_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        linked_thread_id   INTEGER REFERENCES threads(id) ON DELETE SET NULL,
+        created_at         TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -373,6 +401,8 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id)",
     "CREATE INDEX IF NOT EXISTS idx_daily_active_visitors_day ON daily_active_visitors(day)",
     "CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_start)",
+    "CREATE INDEX IF NOT EXISTS idx_open_calls_problem_status ON open_calls(problem_id, status)",
+    "CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -1441,6 +1471,40 @@ def seed_community(conn) -> list[str]:
     return actions
 
 
+def seed_open_calls(conn) -> list[str]:
+    """Seed 2-3 "notes we'd like written" prompts for every problem that has none.
+
+    Idempotent and non-destructive: a problem is seeded only when it has zero
+    rows in ``open_calls``, so re-running ``init_db()`` never duplicates prompts
+    and never touches calls that contributors have claimed or answered. Problems
+    added later (for example by a curator) get prompts on the next startup.
+    """
+    from .open_calls_seed import OPEN_CALL_PROMPTS, fallback_prompts
+
+    tables = _tables(conn)
+    if "open_calls" not in tables or "problems" not in tables:
+        return []
+    rows = conn.execute(
+        "SELECT p.id, p.slug, p.title, p.domain FROM problems p "
+        "WHERE NOT EXISTS (SELECT 1 FROM open_calls oc WHERE oc.problem_id = p.id) "
+        "ORDER BY p.id"
+    ).fetchall()
+    if not rows:
+        return []
+    now = utcnow()
+    inserted = 0
+    for row in rows:
+        prompts = OPEN_CALL_PROMPTS.get(row["slug"] or "") or fallback_prompts(row["title"], row["domain"])
+        for title, hint, _thread_type in prompts[:3]:
+            conn.execute(
+                "INSERT INTO open_calls (problem_id, title, brief_hint, status, created_at) "
+                "VALUES (?, ?, ?, 'open', ?)",
+                (row["id"], title, hint, now),
+            )
+            inserted += 1
+    return [f"seeded {inserted} open calls across {len(rows)} problems"]
+
+
 def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     conn = connect_sqlite(path)
@@ -1458,6 +1522,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += backfill_missing_problem_media(conn)
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
+        actions += seed_open_calls(conn)
         conn.commit()
     finally:
         conn.close()
@@ -1480,6 +1545,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += backfill_missing_problem_media(conn)
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
+        actions += seed_open_calls(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

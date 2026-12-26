@@ -72,7 +72,9 @@ def test_create_problem_and_detail(client, db_path):
 
     listing = client.get("/")
     assert b"Clean water" in listing.data
-    assert f"/problems/{pid}".encode() in listing.data
+    # Catalog cards link to the readable slug URL.
+    assert b'href="/problems/clean-water"' in listing.data
+    assert f'href="/problems/{pid}"'.encode() not in listing.data
 
     detail = client.get(f"/problems/{pid}")
     assert detail.status_code == 200

@@ -207,6 +207,10 @@ class Config:
     # Optional gate for GET /api/metrics. Empty means the aggregate counts are public.
     METRICS_TOKEN = (os.environ.get("METRICS_TOKEN") or "").strip()
 
+    # Public origin used for canonical, Open Graph, sitemap and robots URLs,
+    # e.g. https://human-progress-lab.vercel.app. Empty: use the request's own root.
+    PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or "").strip()
+
 class TestConfig(Config):
     TESTING = True
     PRODUCTION = False

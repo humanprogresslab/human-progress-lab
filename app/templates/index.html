@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}Problems worth solving{% endblock %}
+{% block canonical %}{{ seo.base }}/{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="hero-inner">
@@ -60,7 +61,7 @@
 
 <div class="catalog-head" id="problems-heading">
   <h2>Problem catalog</h2>
-  <p class="muted small">{{ problems|length }} problem{{ '' if problems|length == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority</p>
+  <p class="muted small">{{ problems|length }} problem{{ '' if problems|length == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
 </div>
 
 <section class="problem-list" aria-label="Problems">
@@ -68,7 +69,7 @@
     <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% else %} no-thumb{% endif %}">
       {% if p.thumbnail_url %}
         <div class="card-thumb{% if p.thumbnail_is_video %} is-video{% endif %}">
-          <img src="{{ p.thumbnail_url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption|trim if p.thumbnail_caption and p.thumbnail_caption|trim|lower != p.title|trim|lower else p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           {% if p.thumbnail_is_video %}<span class="play-indicator" aria-hidden="true"></span><span class="sr-only">Has video</span>{% endif %}
         </div>
       {% else %}
@@ -79,10 +80,11 @@
       {% endif %}
       <div class="problem-card-body">
         <div class="problem-card-top">
-          <span class="eyebrow-domain">{{ p.domain }}</span>
-          {% if p.priority in ['Critical', 'High'] %}<span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }} priority</span>{% endif %}
+          {# The 16:9 plate on image-less cards already shows the domain; don't repeat it. #}
+          {% if p.thumbnail_url %}<span class="eyebrow-domain">{{ p.domain }}</span>{% endif %}
+          {% if p.priority in ['Critical', 'High'] %}<span class="badge priority priority-{{ p.priority|css_key }}{% if not p.thumbnail_url %} push-end{% endif %}">{{ p.priority }} priority</span>{% endif %}
         </div>
-        <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h3>
+        <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h3>
         {% if p.description %}
           <p class="excerpt"><span class="excerpt-label">Why it matters</span> {{ p.description|truncate(180) }}</p>
         {% endif %}
@@ -98,8 +100,8 @@
           </div>
         </div>
         <footer class="problem-card-meta">
-          <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
-          {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
+          {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
           {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
           {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
         </footer>

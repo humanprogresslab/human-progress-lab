@@ -3,12 +3,12 @@
 {% block title %}{{ thread.title }}{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{{ url_for('main.problem_detail', problem_ref=problem.id, _anchor='discussions') }}">← Back to {{ problem.title }}</a>
+  <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='discussions') }}">← Back to {{ problem.title }}</a>
 </nav>
 
 <article class="card thread-detail">
   <div class="thread-card">
-    {{ m.upvote(problem, thread, url_for('threads.thread_detail', problem_ref=problem.id, thread_id=thread.id)) }}
+    {{ m.upvote(problem, thread, url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=thread.id)) }}
     <div class="thread-main">
       <div class="note-head">
         <span class="badge thread-type tt-{{ thread.thread_type }}">{{ m.thread_label(thread.thread_type) }}</span>
@@ -33,7 +33,7 @@
 
   <div class="card form-card comment-form">
     {% if current_user %}
-      <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.id, thread_id=thread.id) }}" class="stack">
+      <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.slug or problem.id, thread_id=thread.id) }}" class="stack">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label>Add to this thread
           <textarea name="body" rows="3" required maxlength="5000" placeholder="Share evidence, a related effort, a question, or how you could help…"></textarea>
@@ -41,7 +41,7 @@
         <div><button class="btn btn-primary" type="submit">Post comment</button></div>
       </form>
     {% else %}
-      {{ m.signin_prompt("Sign in or create an account to respond with evidence, questions, or an offer to help.", url_for('threads.thread_detail', problem_ref=problem.id, thread_id=thread.id, _anchor='comments')) }}
+      {{ m.signin_prompt("Sign in or create an account to respond with evidence, questions, or an offer to help.", url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=thread.id, _anchor='comments')) }}
     {% endif %}
   </div>
 
@@ -55,7 +55,7 @@
       {% if current_user %}
         <details class="reply-box">
           <summary class="small">Reply</summary>
-          <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.id, thread_id=thread.id) }}" class="stack">
+          <form method="post" action="{{ url_for('threads.add_comment', problem_ref=problem.slug or problem.id, thread_id=thread.id) }}" class="stack">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="parent_id" value="{{ c.id }}">
             <textarea name="body" rows="2" required maxlength="5000" aria-label="Reply to {{ c.author_name }}"></textarea>

@@ -6,8 +6,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c10">
-  <meta name="description" content="Human Progress Lab catalogs real human problems in energy, health, food, water, robotics and more, and tracks the work moving them forward.">
   <title>{% block title %}Problems{% endblock %} · Human Progress Lab</title>
+  {# Share metadata. Pages override these blocks; defaults come from app/seo.py via the seo context. #}
+  {% set seo = seo|default({}) %}
+  {% set meta_description %}{% block meta_description %}{{ seo.description }}{% endblock %}{% endset %}
+  {% set meta_description = meta_description|trim %}
+  {% set share_title %}{% block og_title %}{{ self.title() }} · Human Progress Lab{% endblock %}{% endset %}
+  {% set share_title = share_title|trim %}
+  {% set share_url %}{% block canonical %}{{ seo.url }}{% endblock %}{% endset %}
+  {% set share_url = share_url|trim %}
+  {% set share_image %}{% block og_image %}{{ seo.image }}{% endblock %}{% endset %}
+  {% set share_image = share_image|trim %}
+  <meta name="description" content="{{ meta_description }}">
+  {% if share_url %}<link rel="canonical" href="{{ share_url }}">{% endif %}
+  <meta property="og:site_name" content="Human Progress Lab">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:title" content="{{ share_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  {% if share_url %}<meta property="og:url" content="{{ share_url }}">{% endif %}
+  <meta property="og:image" content="{{ share_image }}">
+  <meta property="og:image:alt" content="{{ share_title }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ share_title }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  <meta name="twitter:image" content="{{ share_image }}">
   <link rel="icon" href="data:image/svg+xml,{{ favicon_svg|trim|urlencode }}" type="image/svg+xml">
   <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -22,6 +44,7 @@
       </a>
       <nav class="nav" aria-label="Main">
         <a class="nav-link" href="{{ url_for('main.index') }}#problems">Problems</a>
+        <a class="nav-link" href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
         {% if current_user %}
           <span class="nav-user">
             <span class="nav-name">{{ current_user.display_name }}</span>
@@ -65,6 +88,7 @@
         <p>Cataloging real human problems and accelerating progress on them, so science and AI are aimed at outcomes that improve people's lives.</p>
         <nav class="footer-links" aria-label="Footer">
           <a href="{{ url_for('main.index') }}#problems">Problem catalog</a>
+          <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
           {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
           {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
         </nav>
