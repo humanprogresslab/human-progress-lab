@@ -245,6 +245,10 @@ def register_template_helpers(app):
         except ValueError:
             return str(value)
 
+    from .cite import embed_preview
+
+    app.jinja_env.filters["cite_preview"] = embed_preview
+
     @app.template_filter("css_key")
     def css_key(value):
         return "".join(ch if ch.isalnum() else "-" for ch in str(value or "").lower()).strip("-")
