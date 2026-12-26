@@ -3,19 +3,24 @@
 {% block title %}{{ problem.title }}{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{{ url_for('main.index') }}">← Back to tracker</a>
+  <a href="{{ url_for('main.index') }}#problems"><span aria-hidden="true">←</span> Back to tracker</a>
+  <span class="breadcrumb-sep" aria-hidden="true">/</span>
+  <span class="breadcrumb-current">{{ problem.domain }}</span>
 </nav>
 
-<article class="card detail-header">
-  <div class="badges">
-    <span class="badge domain">{{ problem.domain }}</span>
-    <span class="badge stage stage-{{ (problem.stage or 'Exploring')|css_key }}">Stage: {{ m.stage_label(problem.stage) }}</span>
-    <span class="badge status status-{{ problem.status|css_key }}">{{ problem.status }}</span>
-    <span class="badge priority priority-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
-  </div>
-  <h1>{{ problem.title }}</h1>
+<article class="detail-header">
+  <div class="detail-main">
+    <p class="detail-kicker">
+      <span class="eyebrow-domain">{{ problem.domain }}</span>
+      <span class="dot-sep" aria-hidden="true">·</span>
+      <span class="status-text status-text-{{ problem.status|css_key }}">{{ problem.status }}</span>
+      {% if problem.priority in ['Critical', 'High'] %}
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span class="priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
+      {% endif %}
+    </p>
+    <h1>{{ problem.title }}</h1>
 
-  <div class="framing">
     <section class="framing-block framing-main">
       <h2 class="framing-title">Why this problem matters</h2>
       {% if problem.description %}
@@ -24,32 +29,32 @@
         <p class="muted">This problem hasn't been described yet.{% if can_curate() %} <a href="#edit">Add why it matters, the gap, and who benefits</a>.{% endif %}</p>
       {% endif %}
     </section>
-    <section class="framing-block">
+  </div>
+
+  <aside class="detail-aside" aria-label="Where things stand">
+    <section class="framing-block stand-block">
       <h2 class="framing-title">Where things stand</h2>
-      <p class="stage-now"><strong>{{ m.stage_label(problem.stage) }}</strong></p>
-      <p class="muted small">{{ m.stage_context(problem.stage) }}</p>
+      <p class="stage-now">{{ m.stage_label(problem.stage) }}</p>
+      <p class="muted small stage-context">{{ m.stage_context(problem.stage) }}</p>
       <ol class="stage-track" aria-label="Stages of progress">
         {% set order = ['Exploring', 'Researching', 'Prototyping', 'Piloting', 'Scaling', 'Solved'] %}
         {% set current = order.index(problem.stage) if problem.stage in order else 0 %}
         {% for s in order %}
-          <li class="{% if loop.index0 < current %}done{% elif loop.index0 == current %}current{% endif %}" {% if loop.index0 == current %}aria-current="step"{% endif %}>{{ m.stage_label(s) }}</li>
+          <li class="{% if loop.index0 < current %}done{% elif loop.index0 == current %}current{% endif %}" {% if loop.index0 == current %}aria-current="step"{% endif %}><span class="stage-track-bar" aria-hidden="true"></span><span class="sr-only">{{ m.stage_label(s) }}</span></li>
         {% endfor %}
       </ol>
     </section>
-  </div>
 
-  {{ m.progress_meter(problem) }}
-  <p class="muted small progress-note">Progress estimates how far this problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
+    {{ m.progress_meter(problem) }}
+    <p class="muted small progress-note">Progress estimates how far this problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 
-  <dl class="meta-grid">
-    <div><dt>Domain</dt><dd>{{ problem.domain }}</dd></div>
-    <div><dt>Status</dt><dd>{{ problem.status }}</dd></div>
-    <div><dt>Priority</dt><dd>{{ problem.priority }}</dd></div>
-    <div><dt>Contributions</dt><dd>{{ total_threads }}</dd></div>
-    <div><dt>Research notes</dt><dd>{{ total_notes }}</dd></div>
-    <div><dt>Updated</dt><dd>{{ problem.updated_at|date }}</dd></div>
-  </dl>
-  <div class="row wrap">
+    <dl class="meta-grid">
+      <div><dt>Priority</dt><dd>{{ problem.priority }}</dd></div>
+      <div><dt>Status</dt><dd>{{ problem.status }}</dd></div>
+      <div><dt>Contributions</dt><dd>{{ total_threads }}</dd></div>
+      <div><dt>Research notes</dt><dd>{{ total_notes }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ problem.updated_at|date }}</dd></div>
+    </dl>
     {% if can_curate() %}
     <form method="post" action="{{ url_for('main.update_status', problem_id=problem.id) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -59,19 +64,18 @@
       <button class="btn" type="submit">Update status</button>
     </form>
     {% endif %}
-    <span class="muted small">Permalink: <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug) }}">/problems/{{ problem.slug }}</a></span>
-  </div>
+  </aside>
 </article>
 
 
 {% if media or can_curate() %}
-<section class="card media-section" id="media" aria-labelledby="media-heading">
+<section class="media-section" id="media" aria-labelledby="media-heading">
   <div class="section-head">
     <h2 id="media-heading">Media &amp; Visuals</h2>
-    <span class="muted small">{{ media|length }} item{{ '' if media|length == 1 else 's' }}</span>
+    <span class="muted small section-count">{{ media|length }} item{{ '' if media|length == 1 else 's' }}</span>
   </div>
   {% if media %}
-    <div class="media-gallery">
+    <div class="media-gallery{% if media|length == 1 %} single{% endif %}">
       {% for item in media %}
         <figure class="media-item media-{{ item.kind }}" id="media-{{ item.id }}">
           {% if item.kind == 'image' and item.url %}
@@ -130,95 +134,10 @@
 {% endif %}
 
 <nav class="tabs" aria-label="Problem sections">
-  <a class="tab" href="#discussions">Discussion threads ({{ total_threads }})</a>
-  <a class="tab" href="#existing-work">Existing work &amp; research notes ({{ total_notes }})</a>
+  <a class="tab" href="#existing-work">Existing work &amp; research notes <span class="tab-count">{{ total_notes }}</span></a>
+  <a class="tab" href="#discussions">Discussion threads <span class="tab-count">{{ total_threads }}</span></a>
 </nav>
 
-<div class="detail-layout" id="discussions">
-  <section class="threads" aria-labelledby="threads-heading">
-    <div class="section-head">
-      <h2 id="threads-heading">Discussion threads</h2>
-      <div class="sort" aria-label="Sort threads">
-        <span class="muted small">Sort:</span>
-        {% for s in ['top', 'new'] %}
-          <a class="chip {% if thread_sort == s %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=active_thread_type or none, sort=s, _anchor='discussions') }}">{{ s|capitalize }}</a>
-        {% endfor %}
-      </div>
-    </div>
-    <p class="muted small section-intro">Progress updates, existing work, people working on this, blockers, and open questions. Upvote what moves the problem forward.</p>
-    <div class="type-filters" role="navigation" aria-label="Filter threads by type">
-      <a class="chip {% if not active_thread_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, sort=thread_sort, _anchor='discussions') }}">All ({{ total_threads }})</a>
-      {% for t in ['progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion'] %}
-        <a class="chip {% if active_thread_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=t, sort=thread_sort, _anchor='discussions') }}">{{ m.thread_label(t) }} ({{ thread_counts[t] }})</a>
-      {% endfor %}
-    </div>
-
-    {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
-    {% for t in threads %}
-      <article class="card thread-card">
-        {{ m.upvote(problem, t, list_url) }}
-        <div class="thread-main">
-          <div class="note-head">
-            <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
-            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
-          </div>
-          <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
-          <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
-          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
-        </div>
-      </article>
-    {% else %}
-      <div class="card empty">
-        {% if active_thread_type %}
-          <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
-          <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
-          <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.id, sort=thread_sort, _anchor='discussions') }}">See all contributions</a>
-        {% else %}
-          <h3>No contributions yet. Be the first to move this forward.</h3>
-          <ul class="empty-list">
-            <li><strong>Researchers:</strong> share existing work or a progress update grounded in evidence.</li>
-            <li><strong>Builders:</strong> say you're working on this and name the blocker slowing you down.</li>
-            <li><strong>Funders:</strong> ask what would unlock progress, or point to a gap worth funding.</li>
-          </ul>
-          <a class="btn btn-primary btn-small" href="#new-thread">Contribute to this problem</a>
-        {% endif %}
-      </div>
-    {% endfor %}
-  </section>
-
-  <aside class="side">
-    <section class="card form-card" id="new-thread">
-      <h2>Contribute to this problem</h2>
-      {% if current_user %}
-        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <label>What kind of contribution?
-            <select name="thread_type" id="thread-type-select">
-              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}">{{ m.thread_label(t) }}</option>{% endfor %}
-            </select>
-          </label>
-          <ul class="type-guide small muted">
-            {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
-              <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
-            {% endfor %}
-          </ul>
-          <label>Title <span class="req">*</span>
-            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line">
-          </label>
-          <label>Details <span class="req">*</span>
-            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
-          </label>
-          <label>Source URL <span class="muted">(optional)</span>
-            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
-          </label>
-          <div><button class="btn btn-primary" type="submit">Share contribution</button></div>
-        </form>
-      {% else %}
-        {{ m.signin_prompt("Sign in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
-      {% endif %}
-    </section>
-  </aside>
-</div>
 <div class="detail-layout" id="existing-work">
   <section class="notes" id="notes" aria-labelledby="notes-heading">
     <div class="section-head">
@@ -312,6 +231,92 @@
     {% endif %}
     {% endif %}
     {% if can_curate() %}{{ edit_problem_panel() }}{% endif %}
+  </aside>
+</div>
+
+<div class="detail-layout" id="discussions">
+  <section class="threads" aria-labelledby="threads-heading">
+    <div class="section-head">
+      <h2 id="threads-heading">Discussion threads</h2>
+      <div class="sort" aria-label="Sort threads">
+        <span class="muted small">Sort:</span>
+        {% for s in ['top', 'new'] %}
+          <a class="chip {% if thread_sort == s %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=active_thread_type or none, sort=s, _anchor='discussions') }}">{{ s|capitalize }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="muted small section-intro">Progress updates, existing work, people working on this, blockers, and open questions. Upvote what moves the problem forward.</p>
+    <div class="type-filters" role="navigation" aria-label="Filter threads by type">
+      <a class="chip {% if not active_thread_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, sort=thread_sort, _anchor='discussions') }}">All ({{ total_threads }})</a>
+      {% for t in ['progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion'] %}
+        <a class="chip {% if active_thread_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.id, thread_type=t, sort=thread_sort, _anchor='discussions') }}">{{ m.thread_label(t) }} ({{ thread_counts[t] }})</a>
+      {% endfor %}
+    </div>
+
+    {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
+    {% for t in threads %}
+      <article class="card thread-card">
+        {{ m.upvote(problem, t, list_url) }}
+        <div class="thread-main">
+          <div class="note-head">
+            <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
+            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
+          </div>
+          <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
+          <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
+          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+        </div>
+      </article>
+    {% else %}
+      <div class="card empty">
+        {% if active_thread_type %}
+          <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
+          <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
+          <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.id, sort=thread_sort, _anchor='discussions') }}">See all contributions</a>
+        {% else %}
+          <h3>No contributions yet. Be the first to move this forward.</h3>
+          <ul class="empty-list">
+            <li><strong>Researchers:</strong> share existing work or a progress update grounded in evidence.</li>
+            <li><strong>Builders:</strong> say you're working on this and name the blocker slowing you down.</li>
+            <li><strong>Funders:</strong> ask what would unlock progress, or point to a gap worth funding.</li>
+          </ul>
+          <a class="btn btn-primary btn-small" href="#new-thread">Contribute to this problem</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    <section class="card form-card" id="new-thread">
+      <h2>Contribute to this problem</h2>
+      {% if current_user %}
+        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label>What kind of contribution?
+            <select name="thread_type" id="thread-type-select">
+              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}">{{ m.thread_label(t) }}</option>{% endfor %}
+            </select>
+          </label>
+          <ul class="type-guide small muted">
+            {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
+              <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
+            {% endfor %}
+          </ul>
+          <label>Title <span class="req">*</span>
+            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line">
+          </label>
+          <label>Details <span class="req">*</span>
+            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
+          </label>
+          <label>Source URL <span class="muted">(optional)</span>
+            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
+          </label>
+          <div><button class="btn btn-primary" type="submit">Share contribution</button></div>
+        </form>
+      {% else %}
+        {{ m.signin_prompt("Sign in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+      {% endif %}
+    </section>
   </aside>
 </div>
 {% endblock %}

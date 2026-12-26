@@ -5,56 +5,48 @@
 <section class="hero">
   <div class="hero-inner">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Problems worth solving</p>
+      <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Problems worth solving</p>
       <h1>Cataloging and accelerating progress on <span class="hero-accent">real human problems</span></h1>
-      <p class="lede">Human Progress Lab maps the problems that shape human lives, across energy, health, food, water, robotics, and beyond. For each one we track why it matters, what already exists, what is blocking progress, and who is working on it, so science and AI are directed at tangible human outcomes, not just benchmarks.</p>
+      <p class="lede">Why each problem matters, what already exists, what is blocking progress, and who is working on it, across energy, health, food, water, robotics, and beyond.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#problems">Explore the problems</a>
-        {% if not current_user %}<a class="btn" href="{{ url_for('auth.signup') }}">Join as a researcher, builder, or funder</a>{% endif %}
+        <a class="btn btn-primary" href="#problems">Explore the problems <span aria-hidden="true">↓</span></a>
+        {% if not current_user %}<a class="btn btn-secondary" href="{{ url_for('auth.signup') }}">Join as a researcher, builder, or funder</a>{% endif %}
         {% if can_curate() %}<a class="btn btn-ghost" href="#new-problem">+ Add problem</a>{% endif %}
       </div>
     </div>
-    <dl class="hero-stats" aria-label="Summary">
-      <div class="stat"><dt class="stat-label">Problems cataloged</dt><dd class="stat-value">{{ stats.total }}</dd></div>
-      <div class="stat"><dt class="stat-label">In progress</dt><dd class="stat-value">{{ stats.active }}</dd></div>
-      <div class="stat"><dt class="stat-label">Solved</dt><dd class="stat-value">{{ stats.solved }}</dd></div>
-      <div class="stat"><dt class="stat-label">Research notes &amp; existing work</dt><dd class="stat-value">{{ stats.notes }}</dd></div>
-    </dl>
   </div>
+  <dl class="hero-stats" aria-label="Summary">
+    <div class="stat"><dt class="stat-label">Problems cataloged</dt><dd class="stat-value">{{ stats.total }}</dd></div>
+    <div class="stat"><dt class="stat-label">In progress</dt><dd class="stat-value">{{ stats.active }}</dd></div>
+    <div class="stat"><dt class="stat-label">Solved</dt><dd class="stat-value">{{ stats.solved }}</dd></div>
+    <div class="stat"><dt class="stat-label">Research notes &amp; existing work</dt><dd class="stat-value">{{ stats.notes }}</dd></div>
+  </dl>
 </section>
 
-<section class="audience" aria-label="How to contribute">
-  <div class="audience-card">
-    <span class="badge role role-researcher">researcher</span>
-    <p>Map the evidence, existing work, and open questions so effort goes where it matters most.</p>
-  </div>
-  <div class="audience-card">
-    <span class="badge role role-builder">builder</span>
-    <p>Find problems worth building for, share what you're working on, and flag the blockers in your way.</p>
-  </div>
-  <div class="audience-card">
-    <span class="badge role role-funder">funder</span>
-    <p>See where progress is stalling and which gaps are underfunded, then back the work that closes them.</p>
-  </div>
-</section>
-
-<form class="filters card" method="get" action="{{ url_for('main.index') }}" role="search" id="problems" aria-label="Search and filter problems">
-  <label class="grow">Search
-    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search problems, e.g. antibiotics, storage, water">
+<form class="filters" method="get" action="{{ url_for('main.index') }}" role="search" id="problems" aria-label="Search and filter problems">
+  <label class="grow search-field">
+    <span class="filter-label">Search</span>
+    <span class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search problems, e.g. antibiotics, storage, water">
+    </span>
   </label>
-  <label>Status
+  <label class="filter-select">
+    <span class="filter-label">Status</span>
     <select name="status">
       <option value="">All</option>
       {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
     </select>
   </label>
-  <label>Domain
+  <label class="filter-select">
+    <span class="filter-label">Domain</span>
     <select name="domain">
       <option value="">All</option>
       {% for d in domains %}<option value="{{ d }}" {% if filters.domain == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
     </select>
   </label>
-  <label>Priority
+  <label class="filter-select">
+    <span class="filter-label">Priority</span>
     <select name="priority">
       <option value="">All</option>
       {% for p in priorities %}<option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
@@ -62,7 +54,7 @@
   </label>
   <div class="filter-actions">
     <button class="btn" type="submit">Filter</button>
-    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('main.index') }}">Clear</a>{% endif %}
+    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('main.index') }}#problems">Clear</a>{% endif %}
   </div>
 </form>
 
@@ -73,36 +65,45 @@
 
 <section class="problem-list" aria-label="Problems">
   {% for p in problems %}
-    <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% endif %}">
+    <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% else %} no-thumb{% endif %}">
       {% if p.thumbnail_url %}
         <div class="card-thumb{% if p.thumbnail_is_video %} is-video{% endif %}">
           <img src="{{ p.thumbnail_url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           {% if p.thumbnail_is_video %}<span class="play-indicator" aria-hidden="true"></span><span class="sr-only">Has video</span>{% endif %}
         </div>
-      {% endif %}
-      <div class="problem-card-top">
-        <span class="eyebrow-domain">{{ p.domain }}</span>
-        <span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }}</span>
-      </div>
-      <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h3>
-      {% if p.description %}
-        <p class="excerpt"><span class="excerpt-label">Why it matters</span> {{ p.description|truncate(180) }}</p>
-      {% endif %}
-      <div class="problem-card-progress">
-        <div class="problem-card-stage">
-          <span class="badge stage stage-{{ (p.stage or 'Exploring')|css_key }}" title="{{ m.stage_context(p.stage) }}">{{ m.stage_label(p.stage) }}</span>
-          <span class="badge status status-{{ p.status|css_key }}">{{ p.status }}</span>
+      {% else %}
+        <div class="card-plate" aria-hidden="true">
+          <span class="card-plate-domain">{{ p.domain }}</span>
+          <span class="card-plate-rule"></span>
         </div>
-        {{ m.progress_meter(p, compact=true) }}
+      {% endif %}
+      <div class="problem-card-body">
+        <div class="problem-card-top">
+          <span class="eyebrow-domain">{{ p.domain }}</span>
+          {% if p.priority in ['Critical', 'High'] %}<span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }} priority</span>{% endif %}
+        </div>
+        <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h3>
+        {% if p.description %}
+          <p class="excerpt"><span class="excerpt-label">Why it matters</span> {{ p.description|truncate(180) }}</p>
+        {% endif %}
+        <div class="problem-card-progress">
+          <div class="progress-block compact">
+            <div class="progress-label">
+              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}<span class="dot-sep" aria-hidden="true">·</span><span class="status-text status-text-{{ p.status|css_key }}">{{ p.status }}</span></span>
+              <strong><span class="sr-only">Progress toward solving this: </span>{{ p.progress or 0 }}%</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.progress or 0 }}" aria-label="Progress toward solving this problem">
+              <div class="progress-fill" style="width: {{ p.progress or 0 }}%"></div>
+            </div>
+          </div>
+        </div>
+        <footer class="problem-card-meta">
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
+          {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
+          {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
+          {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
+        </footer>
       </div>
-      <footer class="problem-card-meta">
-        <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
-        <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>
-        {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
-        {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
-        <span class="muted">Updated {{ p.updated_at|date }}</span>
-        <a class="card-cta" href="{{ url_for('main.problem_detail', problem_ref=p.id) }}" aria-label="See the gap and progress on {{ p.title }}">View →</a>
-      </footer>
     </article>
   {% else %}
     <div class="card empty">

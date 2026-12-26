@@ -13,6 +13,12 @@ and served from ``/static/media/`` so catalog cards do not hotlink Commons
 (those hotlinks 429 on real devices). Live databases that already stored the
 original or thumbnail Commons URLs are rewritten once by
 ``db.optimize_wikimedia_thumbs`` (marker ``optimize_wikimedia_thumbs_v1``).
+
+The low-carbon cement photo is stored locally at
+``/static/media/low-carbon-cement.jpg``. Live databases that still have the
+``img.canarymedia.com`` URL, and the two swapped affordable-housing note
+source URLs, are rewritten once by ``db.fix_catalog_media_and_notes``
+(marker ``fix_catalog_media_and_notes_v1``).
 """
 
 # Commons URLs previously seeded into ``problem_media``, plus the local file
@@ -956,7 +962,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'source_url': 'https://www.morningstar.com/news/business-wire/20261220860017/brimstone-announces-that-doe-restored-189m-award',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
-             'url': 'https://img.canarymedia.com/content/uploads/Sublime-Systems-cement_GettyImages-1708221002.jpg?auto=compress%2Cformat&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&h=630&q=82&w=1200&s=bcf8735d7947b7c73c1ee026bd081685',
+             'url': '/static/media/low-carbon-cement.jpg',
              'caption': 'Producing low-carbon cement and concrete at commercial scale'},
             {'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=cc5mdBsfQ6g',
@@ -1529,14 +1535,14 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'ICON 3D-printed homes, including 100+ homes at Community First! '
                                  'Village in Austin.',
-                      'source_url': 'https://www.housingwire.com/articles/modular-housing-was-supposed-to-be-cheaper/',
+                      'source_url': 'https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village',
                       'author': 'Human Progress Lab'},
                      {'title': 'modular apartment projects, which with panelized construction were '
                                'about 3% of US multifamily buildings completed in 2025',
                       'note_type': 'Existing Work',
                       'content': 'modular apartment projects, which with panelized construction '
                                  'were about 3% of US multifamily buildings completed in 2025.',
-                      'source_url': 'https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village',
+                      'source_url': 'https://www.housingwire.com/articles/modular-housing-was-supposed-to-be-cheaper/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://www.housingwire.com/wp-content/uploads/2026/12/modular-apartment-construction.png',

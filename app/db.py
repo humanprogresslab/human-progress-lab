@@ -875,6 +875,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_problem_media(conn)
     actions += seed_catalog_media(conn)
     actions += optimize_wikimedia_thumbs(conn)
+    actions += fix_catalog_media_and_notes(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1063,6 +1064,68 @@ def optimize_wikimedia_thumbs(conn) -> list[str]:
     return [f"optimized {updated} Wikimedia thumbnail URLs"] if updated else []
 
 
+CATALOG_DATA_FIX_KEY = "fix_catalog_media_and_notes_v1"
+CANARY_CEMENT_IMAGE_URL = (
+    "https://img.canarymedia.com/content/uploads/Sublime-Systems-cement_GettyImages-1708221002.jpg"
+    "?auto=compress%2Cformat&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&h=630&q=82&w=1200"
+    "&s=bcf8735d7947b7c73c1ee026bd081685"
+)
+LOCAL_CEMENT_IMAGE_URL = "/static/media/low-carbon-cement.jpg"
+HOUSING_SLUG = "building-affordable-housing-faster-and-at-lower-cost"
+HOUSING_ICON_NOTE_TITLE = (
+    "ICON 3D-printed homes, including 100+ homes at Community First! Village in Austin"
+)
+HOUSING_MODULAR_NOTE_TITLE = (
+    "modular apartment projects, which with panelized construction were "
+    "about 3% of US multifamily buildings completed in 2025"
+)
+HOUSING_ICON_NOTE_URL = (
+    "https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village"
+)
+HOUSING_MODULAR_NOTE_URL = "https://www.housingwire.com/articles/modular-housing-was-supposed-to-be-cheaper/"
+
+
+def fix_catalog_media_and_notes(conn) -> list[str]:
+    """Rewrite the cement image URL and swap two affordable-housing note sources.
+
+    Production databases already have catalog media and notes seeded. This
+    one-time step updates matching rows in place with ``?`` placeholders.
+    A curator who already changed or deleted a row is left alone: media is
+    matched by the exact original Canary Media URL, and notes are matched by
+    problem slug plus title plus the previously stored (swapped) URL. The
+    marker is recorded afterwards so later startups are no-ops.
+    """
+    tables = _tables(conn)
+    if "problem_media" not in tables or "research_notes" not in tables or "problems" not in tables:
+        return []
+    if _meta(conn, CATALOG_DATA_FIX_KEY) is not None:
+        return []
+
+    updated = 0
+    cur = conn.execute(
+        "UPDATE problem_media SET url = ? WHERE url = ?",
+        (LOCAL_CEMENT_IMAGE_URL, CANARY_CEMENT_IMAGE_URL),
+    )
+    updated += int(cur.rowcount or 0)
+
+    housing = conn.execute("SELECT id FROM problems WHERE slug = ?", (HOUSING_SLUG,)).fetchone()
+    if housing is not None:
+        problem_id = housing[0]
+        for title, old_url, new_url in (
+            (HOUSING_ICON_NOTE_TITLE, HOUSING_MODULAR_NOTE_URL, HOUSING_ICON_NOTE_URL),
+            (HOUSING_MODULAR_NOTE_TITLE, HOUSING_ICON_NOTE_URL, HOUSING_MODULAR_NOTE_URL),
+        ):
+            cur = conn.execute(
+                "UPDATE research_notes SET source_url = ? "
+                "WHERE problem_id = ? AND title = ? AND source_url = ?",
+                (new_url, problem_id, title, old_url),
+            )
+            updated += int(cur.rowcount or 0)
+
+    _set_meta(conn, CATALOG_DATA_FIX_KEY, "done")
+    return [f"fixed {updated} catalog media and note rows"] if updated else []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1138,6 +1201,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         # Run even when sample seeding is off so a live DB with original
         # Wikimedia URLs is still rewritten on startup.
         actions += optimize_wikimedia_thumbs(conn)
+        actions += fix_catalog_media_and_notes(conn)
         conn.commit()
     finally:
         conn.close()
@@ -1156,6 +1220,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
             actions += seed(conn, seed_demo_users=seed_demo_users, commit=False)
             actions += migrate_postgres(conn)
         actions += optimize_wikimedia_thumbs(conn)
+        actions += fix_catalog_media_and_notes(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

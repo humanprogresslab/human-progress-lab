@@ -197,7 +197,7 @@ def test_card_and_detail_images_set_referrerpolicy_and_async_decoding(db_path):
     assert served.mimetype.startswith("image/")
 
 
-def test_homepage_lists_media_problems_before_problems_without_media(client, db_path):
+def test_homepage_sorts_by_priority_then_media_within_tier(client, db_path):
     ensure_signed_in(client)
     specs = [
         ("No media critical", "Critical", None),
@@ -221,13 +221,21 @@ def test_homepage_lists_media_problems_before_problems_without_media(client, db_
 
     html = client.get("/").get_data(as_text=True)
     titles = _homepage_titles(html)
-    assert titles[:5] == [
+    created = [
         "Media critical",
-        "Media high",
-        "Media medium later",
         "No media critical",
+        "Media high",
         "No media high",
+        "Media medium later",
     ]
+    positions = [titles.index(title) for title in created]
+    assert positions == sorted(positions)
+    assert titles.index("Media critical") < titles.index("No media critical")
+    assert titles.index("No media critical") < titles.index("Media high")
+    assert titles.index("Media high") < titles.index("No media high")
+    assert titles.index("No media high") < titles.index("Media medium later")
+
+    rank = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
     media_ids = {
         row["id"]
         for row in query(
@@ -236,14 +244,24 @@ def test_homepage_lists_media_problems_before_problems_without_media(client, db_
             "JOIN problem_media pm ON pm.problem_id = p.id",
         )
     }
-    seen_no_media = False
+    previous_rank = -1
+    seen_no_media_in_tier = False
+    current_rank = None
     for title in titles:
-        row = query(db_path, "SELECT id FROM problems WHERE title = ?", (title,))[0]
+        row = query(db_path, "SELECT id, priority FROM problems WHERE title = ?", (title,))[0]
+        this_rank = rank[row["priority"]]
+        assert this_rank >= previous_rank
+        if this_rank != current_rank:
+            current_rank = this_rank
+            seen_no_media_in_tier = False
         has_media = row["id"] in media_ids
         if not has_media:
-            seen_no_media = True
-        elif seen_no_media:
-            raise AssertionError(f"media problem {title!r} appeared after a no-media problem")
+            seen_no_media_in_tier = True
+        elif seen_no_media_in_tier:
+            raise AssertionError(
+                f"media problem {title!r} appeared after a no-media problem in the same priority tier"
+            )
+        previous_rank = this_rank
 
 
 def _postgres_url() -> str | None:
