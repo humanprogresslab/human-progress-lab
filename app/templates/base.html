@@ -1,23 +1,27 @@
+{% set favicon_svg %}<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0c0e12'/><rect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='#2dd4bf' stroke-opacity='.55' stroke-width='2'/><path d='M18 17v30M46 17v30M18 32h28' stroke='#5eead4' stroke-width='6' stroke-linecap='round'/><circle cx='46' cy='17' r='4.5' fill='#f2efe8'/></svg>{% endset %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0f14">
+  <meta name="theme-color" content="#0a0c10">
   <meta name="description" content="Human Progress Lab catalogs real human problems in energy, health, food, water, robotics and more, and tracks the work moving them forward.">
   <title>{% block title %}Problems{% endblock %} · Human Progress Lab</title>
+  <link rel="icon" href="data:image/svg+xml,{{ favicon_svg|trim|urlencode }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="{{ url_for('main.index') }}">
-        <span class="brand-mark" aria-hidden="true">HPL</span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M6 5v14M18 5v14M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
         <span class="brand-text">Human Progress Lab <small>Real problems. Measurable progress.</small></span>
       </a>
       <nav class="nav" aria-label="Main">
-        <a href="{{ url_for('main.index') }}">Problems</a>
+        <a class="nav-link" href="{{ url_for('main.index') }}#problems">Problems</a>
         {% if current_user %}
           <span class="nav-user">
             <span class="nav-name">{{ current_user.display_name }}</span>
@@ -28,14 +32,14 @@
             <button class="btn btn-small" type="submit">Log out</button>
           </form>
         {% else %}
-          <a href="{{ url_for('auth.login') }}">Log in</a>
+          <a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a>
           <a class="btn btn-primary btn-small" href="{{ url_for('auth.signup') }}">Join the lab</a>
         {% endif %}
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" id="main">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flashes" role="status">
@@ -54,8 +58,16 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-about">
-        <strong>Human Progress Lab</strong>
+        <a class="brand footer-brand" href="{{ url_for('main.index') }}">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M6 5v14M18 5v14M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+          <span class="brand-text">Human Progress Lab</span>
+        </a>
         <p>Cataloging real human problems and accelerating progress on them, so science and AI are aimed at outcomes that improve people's lives.</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="{{ url_for('main.index') }}#problems">Problem catalog</a>
+          {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
+          {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
+        </nav>
       </div>
 
       {% if nl.mode == 'link' %}
@@ -95,6 +107,10 @@
         </div>
       </form>
       {% endif %}
+    </div>
+    <div class="container footer-base">
+      <span>© Human Progress Lab</span>
+      <span>Measured by tangible human progress, not benchmarks.</span>
     </div>
   </footer>
 </body>

@@ -26,7 +26,7 @@ MAX_CONTENT = 20_000
 MAX_SHORT = 200
 
 PRIORITY_ORDER = "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
-# Homepage catalog: cards with media first, then the existing priority / recency order.
+# Homepage catalog: priority first, then media-backed cards within each priority tier.
 MEDIA_FIRST = (
     "CASE WHEN EXISTS (SELECT 1 FROM problem_media pm_sort WHERE pm_sort.problem_id = p.id) "
     "THEN 0 ELSE 1 END"
@@ -194,7 +194,7 @@ def index():
         LEFT JOIN research_notes n ON n.problem_id = p.id
         {clause}
         GROUP BY p.id
-        ORDER BY {MEDIA_FIRST}, {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
+        ORDER BY {PRIORITY_ORDER}, {MEDIA_FIRST}, p.updated_at DESC, p.id DESC
         """,
         params,
     ).fetchall()
@@ -203,7 +203,7 @@ def index():
     stats = {
         "total": db.execute("SELECT COUNT(*) FROM problems").fetchone()[0],
         "active": db.execute(
-            "SELECT COUNT(*) FROM problems WHERE status IN ('Open', 'Researching', 'In Progress', 'Blocked')"
+            "SELECT COUNT(*) FROM problems WHERE status = 'In Progress'"
         ).fetchone()[0],
         "solved": db.execute("SELECT COUNT(*) FROM problems WHERE status = 'Solved'").fetchone()[0],
         "notes": db.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0],
