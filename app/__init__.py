@@ -108,13 +108,15 @@ def create_app(config_object=Config, **overrides):
     from .threads import bp as threads_bp
     from .newsletter import bp as newsletter_bp
     from .metrics import bp as metrics_bp
+    from .open_calls import bp as open_calls_bp
     from . import metrics
-    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp):
+    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp):
         app.register_blueprint(blueprint)
     metrics.init_app(app)
 
     configure_newsletter(app)
 
+    register_share_metadata(app)
     register_template_helpers(app)
     register_error_handlers(app)
     register_request_logging(app)
@@ -202,6 +204,24 @@ def register_security_headers(app):
         if app.config.get("PRODUCTION"):
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response
+
+
+def register_share_metadata(app):
+    """Expose default canonical / Open Graph values to every template as ``seo``."""
+    from flask import request
+
+    from .seo import DEFAULT_DESCRIPTION, absolute_url, default_og_image_url, public_base_url
+
+    @app.context_processor
+    def inject_seo():
+        base = public_base_url()
+        return {"seo": {
+            "base": base,
+            "site_name": "Human Progress Lab",
+            "description": DEFAULT_DESCRIPTION,
+            "url": absolute_url(request.path),
+            "image": default_og_image_url(),
+        }}
 
 
 def register_template_helpers(app):

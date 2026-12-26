@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Open calls — notes we'd like written{% endblock %}
+{% block meta_description %}Pick an open problem note to write. Concrete missing notes across energy, health, food, water, biosecurity, and more, each tied to a real human problem.{% endblock %}
+{% block og_title %}Open calls — notes we'd like written{% endblock %}
+{% block canonical %}{{ seo.base }}/open-calls{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Open calls</p>
+  <h1>Notes we'd like written</h1>
+  <p class="lede">Each open call is a specific gap on a cataloged problem: a bottleneck nobody has pinned down, evidence we haven't gathered, or existing work missing from our map. Pick one and write the note.</p>
+</section>
+
+<form class="filters open-calls-filters" method="get" action="{{ url_for('open_calls.open_calls_index') }}" aria-label="Filter open calls">
+  <label class="filter-select">
+    <span class="filter-label">Domain</span>
+    <select name="domain">
+      <option value="">All domains</option>
+      {% for d in domains %}<option value="{{ d }}" {% if domain == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="filter-select">
+    <span class="filter-label">Status</span>
+    <select name="status">
+      {% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ status_labels[s] }} ({{ counts[s] }})</option>{% endfor %}
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All ({{ counts['all'] }})</option>
+    </select>
+  </label>
+  <div class="filter-actions">
+    <button class="btn" type="submit">Filter</button>
+    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('open_calls.open_calls_index') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<nav class="type-filters open-calls-status" aria-label="Filter open calls by status">
+  {% for s in statuses + ['all'] %}
+    <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s) }}">{{ status_labels.get(s, 'All') }} <span class="chip-count">{{ counts[s] }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="catalog-head">
+  <h2>{% if status == 'all' %}All open calls{% else %}{{ status_labels[status] }} calls{% endif %}{% if domain %} · {{ domain }}{% endif %}</h2>
+  <p class="muted small">{{ calls|length }} open call{{ '' if calls|length == 1 else 's' }}{% if domain or status != 'open' %} matching your filters{% endif %} · highest-priority problems first</p>
+</div>
+
+<ol class="open-call-list open-call-index" aria-label="Open calls">
+  {% for c in calls %}
+  <li class="open-call open-call-{{ c.status }}">
+    <div class="open-call-body">
+      <p class="open-call-kicker">
+        <span class="eyebrow-domain">{{ c.problem_domain }}</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a class="open-call-problem" href="{{ c.problem_url }}">{{ c.problem_title }}</a>
+      </p>
+      <h3 class="open-call-title">{{ c.title }}</h3>
+      {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
+    </div>
+    <div class="open-call-action">
+      <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
+      {% if c.status == 'answered' %}
+        {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
+      {% else %}
+        <a class="btn btn-small" href="{{ c.write_url }}">Write this note</a>
+      {% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="open-call open-call-empty">
+    <div class="open-call-body">
+      <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} calls{% if domain %} in {{ domain }}{% endif %} right now</h3>
+      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% else %}Try another domain or status to see more calls.{% endif %}</p>
+      <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index', status='all') }}">Show all open calls</a></p>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

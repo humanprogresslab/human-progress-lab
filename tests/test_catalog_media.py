@@ -62,7 +62,7 @@ def test_fresh_db_seeds_56_problems_and_67_media(db_path):
     assert _count(db_path, "problems") == 61
     _assert_catalog_media(db_path)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MEDIA_KEY,))[0][0] == "done"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "7"
 
 
 def _simulate_live_56_problem_db(db_path):
@@ -92,7 +92,7 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
     assert len(before_problems) == 61
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "7"
     _assert_catalog_media(db_path)
     counts = dict(query(db_path, "SELECT media_type, COUNT(*) FROM problem_media GROUP BY media_type"))
     assert counts == {"image": 53, "video": 50}

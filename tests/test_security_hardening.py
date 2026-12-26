@@ -44,8 +44,8 @@ def _signup(client, handle="writer"):
 
 # ---------------------------------------------------------------- unit helpers
 
-def test_schema_version_is_6():
-    assert SCHEMA_VERSION == 6
+def test_schema_version_is_7():
+    assert SCHEMA_VERSION == 7
 
 
 def test_window_helpers():
@@ -77,7 +77,7 @@ def test_fresh_db_creates_rate_limits(app, db_path):
     assert cols == {"bucket_key", "window_start", "count"}
     indexes = {row[1] for row in query(db_path, "PRAGMA index_list(rate_limits)")}
     assert "idx_rate_limits_window" in indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "7"
 
 
 def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
@@ -105,7 +105,7 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     assert query(db_path, "SELECT COUNT(*) FROM daily_active_visitors")[0][0] == 1
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "rate_limits" in tables
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "7"
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
@@ -317,7 +317,7 @@ def test_postgres_schema_v6_rate_limits_and_429():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "6"
+        assert version == "7"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"
@@ -382,7 +382,7 @@ def test_postgres_v5_to_v6_upgrade_preserves_catalog():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "6"
+        assert version == "7"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"

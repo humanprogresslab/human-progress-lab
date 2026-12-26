@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -25,9 +26,19 @@ def normalize_email(value: str | None) -> str:
 
 
 def validate_signup(form):
+    """Validate the streamlined signup form.
+
+    Required: email, display name, role, password. ``handle`` is optional: when it
+    is not posted (the default form no longer asks for one) a unique handle is
+    generated server-side from the display name. A posted handle is still
+    validated and must be unique, for backwards compatibility. ``affiliation`` is
+    still stored if posted. Password confirmation is no longer part of signup.
+    """
+    handle_supplied = bool((form.get("handle") or "").strip())
     data = {
         "email": normalize_email(form.get("email")),
         "handle": (form.get("handle") or "").strip().lstrip("@").lower(),
+        "handle_supplied": handle_supplied,
         "display_name": (form.get("display_name") or "").strip(),
         "role_type": (form.get("role_type") or "").strip().lower(),
         "affiliation": (form.get("affiliation") or "").strip() or None,
@@ -36,7 +47,7 @@ def validate_signup(form):
     errors = []
     if not data["email"] or len(data["email"]) > 254 or not EMAIL_RE.match(data["email"]):
         errors.append("Enter a valid email address.")
-    if not HANDLE_RE.match(data["handle"]):
+    if handle_supplied and not HANDLE_RE.match(data["handle"]):
         errors.append("Handle must be 3–30 characters: lowercase letters, numbers, or underscores.")
     if not data["display_name"]:
         errors.append("Display name is required.")
@@ -50,14 +61,39 @@ def validate_signup(form):
         errors.append(f"Password must be at least {MIN_PASSWORD} characters.")
     elif len(data["password"]) > MAX_PASSWORD:
         errors.append(f"Password must be {MAX_PASSWORD} characters or fewer.")
-    if form.get("password_confirm") is not None and form.get("password_confirm") != data["password"]:
-        errors.append("Passwords do not match.")
     return data, errors
+
+
+def handle_base(display_name: str, email: str) -> str:
+    """Turn a display name (or email local part) into a valid handle stem."""
+    for source in (display_name, (email or "").split("@")[0]):
+        ascii_text = unicodedata.normalize("NFKD", source or "").encode("ascii", "ignore").decode("ascii")
+        stem = re.sub(r"[^a-z0-9_]+", "_", ascii_text.lower()).strip("_")
+        if stem:
+            break
+    else:
+        stem = ""
+    if len(stem) < 3:
+        stem = (stem + "_member") if stem else "member"
+    return stem[:30].rstrip("_") or "member"
+
+
+def generate_unique_handle(db, display_name: str, email: str) -> str:
+    base = handle_base(display_name, email)
+    candidate, n = base, 2
+    while db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (candidate,)).fetchone():
+        suffix = str(n)
+        candidate = base[: 30 - len(suffix)].rstrip("_") + suffix
+        n += 1
+    return candidate
+def _safe_next_value(raw: str | None) -> str:
+    """Keep only a safe internal relative path so templates never echo an unsafe next."""
+    return safe_next(raw, "") if raw else ""
 
 
 def _render_signup(form=None, status=200):
     return render_template("auth/signup.html", roles=ROLE_TYPES, form=form or {},
-                           next=request.values.get("next", "")), status
+                           next=_safe_next_value(request.values.get("next"))), status
 
 
 @bp.route("/signup", methods=["GET", "POST"])
@@ -72,8 +108,11 @@ def signup():
     if not errors:
         if db.execute("SELECT 1 FROM users WHERE email = ?", (data["email"],)).fetchone():
             errors.append("An account with that email already exists. Try signing in.")
-        if db.execute("SELECT 1 FROM users WHERE handle = ?", (data["handle"],)).fetchone():
-            errors.append("That handle is taken.")
+        if data["handle_supplied"]:
+            if db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (data["handle"],)).fetchone():
+                errors.append("That handle is taken.")
+        else:
+            data["handle"] = generate_unique_handle(db, data["display_name"], data["email"])
     if errors:
         for e in errors:
             flash(e, "error")
@@ -94,13 +133,13 @@ def signup():
     session.clear()
     session["user_id"] = cur.lastrowid
     flash(f"Welcome, {data['display_name']}! Your account is ready.", "success")
-    return redirect(safe_next(request.form.get("next")))
+    return redirect(safe_next(_safe_next_value(request.form.get("next"))))
 
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method != "POST":
-        return render_template("auth/login.html", next=request.args.get("next", ""))
+        return render_template("auth/login.html", next=_safe_next_value(request.args.get("next")))
     limited = enforce_rate_limit("login")
     if limited is not None:
         return limited
@@ -114,11 +153,11 @@ def login():
     password_ok = check_password_hash(password_hash, password)
     if user is None or not password_ok:
         flash("Incorrect email/handle or password.", "error")
-        return render_template("auth/login.html", next=request.form.get("next", ""), identifier=identifier), 401
+        return render_template("auth/login.html", next=_safe_next_value(request.form.get("next")), identifier=identifier), 401
     session.clear()
     session["user_id"] = user["id"]
     flash(f"Signed in as {user['display_name']}.", "success")
-    return redirect(safe_next(request.form.get("next")))
+    return redirect(safe_next(_safe_next_value(request.form.get("next"))))
 
 
 @bp.post("/logout")

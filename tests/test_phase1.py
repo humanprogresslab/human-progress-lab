@@ -116,7 +116,8 @@ def test_signup_validation(client, db_path):
     assert signup(client, email="not-an-email").status_code == 400
     assert signup(client, handle="No Spaces!").status_code == 400
     assert signup(client, password="short", password_confirm="short").status_code == 400
-    assert signup(client, password_confirm="different123").status_code == 400
+    # Signup no longer asks for a password confirmation; a stray confirm field is ignored.
+    assert signup(client, password="short", password_confirm="different").status_code == 400
     assert query(db_path, "SELECT COUNT(*) AS c FROM users")[0]["c"] == 0
 
     assert signup(client).status_code == 302
