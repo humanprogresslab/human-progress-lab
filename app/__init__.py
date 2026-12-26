@@ -103,8 +103,11 @@ def create_app(config_object=Config, **overrides):
     from .auth import bp as auth_bp
     from .threads import bp as threads_bp
     from .newsletter import bp as newsletter_bp
-    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp):
+    from .metrics import bp as metrics_bp
+    from . import metrics
+    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp):
         app.register_blueprint(blueprint)
+    metrics.init_app(app)
 
     configure_newsletter(app)
 

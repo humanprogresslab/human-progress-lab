@@ -15,6 +15,7 @@ in production, including Vercel serverless.
 - **Upvotes** on threads (toggle, one per user, enforced by a unique constraint).
 - **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet. The footer can switch to a Substack link or embed via `SUBSTACK_URL` / `SUBSTACK_MODE`.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
+- **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only.
 
 ### Who can change the catalog
 
@@ -38,6 +39,7 @@ human-progress-lab/
 │   ├── auth.py            # /signup, /login, /logout
 │   ├── threads.py         # threads, comments, upvotes
 │   ├── newsletter.py      # /subscribe
+│   ├── metrics.py         # first-party DAU recording and GET /api/metrics
 │   ├── seed_data.py       # sample problems, notes, users, threads
 │   ├── templates/
 │   └── static/style.css
@@ -65,6 +67,8 @@ human-progress-lab/
 | `comments` | id, thread_id → threads, user_id → users, parent_id → comments, body, created_at, updated_at, deleted_at |
 | `reactions` | id, user_id → users, target_type, target_id, reaction_type, created_at, UNIQUE(user_id, target_type, target_id, reaction_type) |
 | `email_subscribers` | id, email (unique, NOCASE), role_type, source_page, created_at |
+| `problem_media` | id, problem_id → problems, media_type, url, caption, display_order, created_at |
+| `daily_active_visitors` | day, visitor_hash, user_id, created_at, PRIMARY KEY (day, visitor_hash) |
 | `schema_meta` | key, value |
 
 ## Local development
@@ -125,6 +129,7 @@ flask --app wsgi init-db
 | `FLASK_DEBUG` | `0` | Dev server debugger. |
 | `SUBSTACK_URL` | `https://humanprogresslab.substack.com` | Substack publication URL (https only). Used by the footer when `SUBSTACK_MODE` is `link` or `embed`. |
 | `SUBSTACK_MODE` | `embed` | Footer newsletter mode: `embed` (Substack iframe, default), `link` (Substack button) or `local` (email + role form). See [Newsletter: switching to Substack](#newsletter-switching-to-substack). |
+| `METRICS_TOKEN` | empty | Optional gate for `GET /api/metrics`. Empty serves aggregate counts publicly. When set, require `Authorization: Bearer <token>` or `X-Metrics-Token: <token>`. |
 
 ## Deploy on Render
 
@@ -186,6 +191,7 @@ git push -u origin main
 | POST | `/logout` | log out |
 | POST | `/subscribe` | newsletter capture |
 | GET | `/health` | health check |
+| GET | `/api/metrics` | aggregate DAU and catalog counts (no PII) |
 
 ## Newsletter: switching to Substack
 

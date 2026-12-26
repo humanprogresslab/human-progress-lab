@@ -37,7 +37,7 @@ from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -188,6 +188,14 @@ CREATE TABLE IF NOT EXISTS problem_media (
     created_at    TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS daily_active_visitors (
+    day          TEXT NOT NULL,
+    visitor_hash TEXT NOT NULL,
+    user_id      INTEGER,
+    created_at   TEXT NOT NULL,
+    PRIMARY KEY (day, visitor_hash)
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -208,6 +216,7 @@ CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id);
 CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id);
 CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id);
 CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id);
+CREATE INDEX IF NOT EXISTS idx_daily_active_visitors_day ON daily_active_visitors(day);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -316,6 +325,15 @@ PG_SCHEMA_STATEMENTS = [
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS daily_active_visitors (
+        day          TEXT NOT NULL,
+        visitor_hash TEXT NOT NULL,
+        user_id      INTEGER,
+        created_at   TEXT NOT NULL,
+        PRIMARY KEY (day, visitor_hash)
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
         value TEXT NOT NULL
@@ -337,6 +355,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id)",
     "CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id)",
     "CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id)",
+    "CREATE INDEX IF NOT EXISTS idx_daily_active_visitors_day ON daily_active_visitors(day)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",

@@ -206,6 +206,9 @@ class Config:
     SUBSTACK_URL = os.environ.get("SUBSTACK_URL", "https://humanprogresslab.substack.com")
     SUBSTACK_MODE = os.environ.get("SUBSTACK_MODE", "embed")
 
+    # Optional gate for GET /api/metrics. Empty means the aggregate counts are public.
+    METRICS_TOKEN = (os.environ.get("METRICS_TOKEN") or "").strip()
+
 class TestConfig(Config):
     TESTING = True
     PRODUCTION = False
@@ -221,6 +224,7 @@ class TestConfig(Config):
     # Tests are isolated from any SUBSTACK_* values in the developer's shell.
     SUBSTACK_URL = ""
     SUBSTACK_MODE = "local"
+    METRICS_TOKEN = ""
 
 
 # ---------------------------------------------------------------------------
