@@ -13,7 +13,7 @@ in production, including Vercel serverless.
 - **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
 - **Comments** on threads, with one level of replies.
 - **Upvotes** on threads (toggle, one per user, enforced by a unique constraint).
-- **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet.
+- **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet. The footer can switch to a Substack link or embed via `SUBSTACK_URL` / `SUBSTACK_MODE`.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
 
 ### Who can change the catalog
@@ -123,6 +123,8 @@ flask --app wsgi init-db
 | `LOG_FORMAT` | `text` in dev, `json` in production | Log format. |
 | `HOST` / `PORT` | `127.0.0.1` / `5000` | Dev server bind address. |
 | `FLASK_DEBUG` | `0` | Dev server debugger. |
+| `SUBSTACK_URL` | `https://humanprogresslab.substack.com` | Substack publication URL (https only). Used by the footer when `SUBSTACK_MODE` is `link` or `embed`. |
+| `SUBSTACK_MODE` | `embed` | Footer newsletter mode: `embed` (Substack iframe, default), `link` (Substack button) or `local` (email + role form). See [Newsletter: switching to Substack](#newsletter-switching-to-substack). |
 
 ## Deploy on Render
 
@@ -184,6 +186,46 @@ git push -u origin main
 | POST | `/logout` | log out |
 | POST | `/subscribe` | newsletter capture |
 | GET | `/health` | health check |
+
+## Newsletter: switching to Substack
+
+The footer newsletter card on every page has three modes, chosen with two environment variables. No template edits are needed.
+
+| `SUBSTACK_MODE` | `SUBSTACK_URL` | What the footer shows |
+|---|---|---|
+| `local` | ignored | The current email + role form. Signups are stored in `email_subscribers` via `POST /subscribe`. |
+| `link` | required, `https://` | A "Subscribe on Substack" button linking to `<SUBSTACK_URL>/subscribe` (new tab, `rel="noopener noreferrer"`). |
+| `embed` (default) | `https://humanprogresslab.substack.com` by default | The official Substack iframe (`<SUBSTACK_URL>/embed`, lazy-loaded) plus a small "Subscribe on Substack" fallback link. |
+
+Switching once the publication is live:
+
+```bash
+# Option 1: button that opens the Substack signup page
+SUBSTACK_URL=https://humanprogresslab.substack.com
+SUBSTACK_MODE=link
+
+# Option 2: embedded Substack signup form
+SUBSTACK_URL=https://humanprogresslab.substack.com
+SUBSTACK_MODE=embed
+```
+
+The site defaults to the live embed at `https://humanprogresslab.substack.com/embed`, with a direct link to `https://humanprogresslab.substack.com/subscribe` underneath. Both settings can be overridden with environment variables. To go back to the on-site form, set `SUBSTACK_MODE=local`.
+
+Notes:
+
+- `SUBSTACK_URL` is the publication root. A trailing slash, or a pasted `/subscribe` or `/embed` suffix, is stripped. Custom domains (e.g. `https://newsletter.example.org`) work too.
+- Only `https://` URLs are accepted. If `SUBSTACK_URL` is missing or invalid (for example `javascript:...` or `http://...`), or `SUBSTACK_MODE` is unknown, the footer safely falls back to the local form and a warning is logged.
+- If Substack gives you embed code, you don't need to paste it: copy the publication URL out of the iframe `src` (without `/embed`) into `SUBSTACK_URL` and set `SUBSTACK_MODE=embed`.
+- Security: the Content-Security-Policy allows frames from `https://*.substack.com` (and YouTube). A configured custom Substack domain is added to `frame-src` automatically.
+- Existing rows in `email_subscribers` are kept when switching. Export them (e.g. `sqlite3 instance/hpl.db "SELECT email, role_type, created_at FROM email_subscribers;"`) and import them into Substack if you want those readers carried over. In `link`/`embed` mode, new signups go to Substack only and are no longer written to `email_subscribers`.
+
+### Role selection with Substack
+
+- **Local mode:** the footer form keeps the "I am a…" role dropdown (researcher, builder, funder, curious, journalist), stored in `email_subscribers.role_type`.
+- **Substack link/embed modes:** Substack's signup page and embed collect only an email address, so the role dropdown is not shown there. Roles are still captured in two places:
+  1. **HPL accounts:** `/signup` keeps its required role selection, so anyone who joins to contribute still tells us their role. The Substack footer modes include a small "Join the lab" link for this.
+  2. **Substack welcome survey:** in the Substack dashboard, add a post-subscribe survey question such as "Which best describes you?" with the same options (Researcher, Builder / founder, Funder / investor, Curious professional, Journalist / policymaker). Answers are stored on Substack subscribers and can be used for segmentation.
+- If keeping role on the newsletter itself matters more than Substack, stay in `local` mode until the survey is set up.
 
 ## Schema changes
 

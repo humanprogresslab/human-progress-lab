@@ -106,6 +106,8 @@ def create_app(config_object=Config, **overrides):
     for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp):
         app.register_blueprint(blueprint)
 
+    configure_newsletter(app)
+
     register_template_helpers(app)
     register_error_handlers(app)
     register_request_logging(app)
@@ -117,6 +119,50 @@ def create_app(config_object=Config, **overrides):
         app.logger.info("Database ready at %s: %s", redact_database_url(app.config["DATABASE"]), report)
 
     return app
+
+
+
+def configure_newsletter(app):
+    """Resolve SUBSTACK_URL / SUBSTACK_MODE once and expose them to templates as ``newsletter``.
+
+    newsletter.mode is the effective mode (local | link | embed). link/embed fall
+    back to local when SUBSTACK_URL is missing or not a valid https URL.
+    """
+    from .config import newsletter_settings
+
+    settings = newsletter_settings(app.config.get("SUBSTACK_URL"), app.config.get("SUBSTACK_MODE"))
+    app.config["NEWSLETTER"] = settings
+    requested = str(app.config.get("SUBSTACK_MODE") or "local").strip().lower()
+    if requested in ("link", "embed") and settings["mode"] == "local":
+        app.logger.warning(
+            "SUBSTACK_MODE=%s but SUBSTACK_URL is empty or not a valid https URL; showing the local newsletter form.",
+            requested,
+        )
+    elif requested not in ("local", "link", "embed"):
+        app.logger.warning("Unknown SUBSTACK_MODE=%r; showing the local newsletter form.", requested)
+
+    @app.context_processor
+    def inject_newsletter():
+        return {"newsletter": app.config["NEWSLETTER"]}
+
+
+def content_security_policy(app) -> str:
+    """CSP for every response. Frames: YouTube privacy embeds and Substack signup embeds.
+
+    https://*.substack.com is always allowed; a configured custom Substack domain
+    (e.g. https://newsletter.example.org) is added as its exact origin.
+    """
+    frame_sources = ["https://www.youtube-nocookie.com", "https://*.substack.com"]
+    settings = app.config.get("NEWSLETTER") or {}
+    origin = settings.get("origin") or ""
+    host = origin[len("https://"):].split(":")[0] if origin else ""
+    if origin and host != "substack.com" and not host.endswith(".substack.com") and origin not in frame_sources:
+        frame_sources.append(origin)
+    return (
+        "default-src 'self'; img-src 'self' data: https:; frame-src " + " ".join(frame_sources) + "; "
+        "style-src 'self' 'unsafe-inline'; script-src 'self'; "
+        "form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+    )
 
 
 def register_request_logging(app):
@@ -144,11 +190,7 @@ def register_security_headers(app):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        response.headers.setdefault(
-            "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; "
-            "form-action 'self'; frame-ancestors 'none'; base-uri 'self'",
-        )
+        response.headers.setdefault("Content-Security-Policy", content_security_policy(app))
         if app.config.get("PRODUCTION"):
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
         return response

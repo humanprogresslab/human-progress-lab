@@ -30,3 +30,7 @@ services:
         sync: false
       - key: LOG_FORMAT
         value: json
+      - key: SUBSTACK_MODE
+        value: embed
+      - key: SUBSTACK_URL
+        value: https://humanprogresslab.substack.com

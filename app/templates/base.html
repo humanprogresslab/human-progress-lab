@@ -48,17 +48,42 @@
     {% block content %}{% endblock %}
   </main>
 
+  {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL (see README "Newsletter: switching to Substack").
+     local = email + role form stored in email_subscribers; link = button to Substack; embed = Substack iframe. #}
+  {% set nl = newsletter|default({'mode': 'local'}) %}
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-about">
         <strong>Human Progress Lab</strong>
         <p>Cataloging real human problems and accelerating progress on them, so science and AI are aimed at outcomes that improve people's lives.</p>
       </div>
+
+      {% if nl.mode == 'link' %}
+      <div class="subscribe subscribe-card subscribe-link" aria-labelledby="subscribe-heading">
+        <p class="subscribe-heading" id="subscribe-heading">Follow real progress</p>
+        <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+        <div class="subscribe-actions">
+          <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+        <p class="subscribe-note">Free, delivered by Substack. {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role and contribute to problems.{% else %}Thanks for being part of the lab.{% endif %}</p>
+      </div>
+
+      {% elif nl.mode == 'embed' %}
+      <div class="subscribe subscribe-card subscribe-embed-card" aria-labelledby="subscribe-heading">
+        <p class="subscribe-heading" id="subscribe-heading">Follow real progress</p>
+        <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+        <div class="subscribe-embed">
+          <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="320" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
+        </div>
+        <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · <a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role{% endif %}</p>
+      </div>
+
+      {% else %}
       <form class="subscribe subscribe-card" method="post" action="{{ url_for('newsletter.subscribe') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="source_page" value="{{ request.path }}">
         <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-        <label for="subscribe-email">Follow real progress</label>
+        <label class="subscribe-heading" for="subscribe-email">Follow real progress</label>
         <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
         <div class="subscribe-row">
           <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
@@ -69,6 +94,7 @@
           <button class="btn btn-primary" type="submit">Keep me posted</button>
         </div>
       </form>
+      {% endif %}
     </div>
   </footer>
 </body>

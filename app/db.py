@@ -32,11 +32,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import click
+from flask.cli import with_appcontext
 from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -177,6 +178,16 @@ CREATE TABLE IF NOT EXISTS email_subscribers (
     created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+CREATE TABLE IF NOT EXISTS problem_media (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    media_type    TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
+    url           TEXT NOT NULL,
+    caption       TEXT DEFAULT '',
+    display_order INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -196,6 +207,7 @@ CREATE INDEX IF NOT EXISTS idx_threads_score ON threads(problem_id, score);
 CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id);
 CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id);
 CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id);
+CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -292,6 +304,17 @@ PG_SCHEMA_STATEMENTS = [
         created_at  TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS problem_media (
+        id            SERIAL PRIMARY KEY,
+        problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        media_type    TEXT NOT NULL CHECK (media_type IN ('image', 'video')),
+        url           TEXT NOT NULL,
+        caption       TEXT DEFAULT '',
+        display_order INTEGER NOT NULL DEFAULT 0,
+        created_at    TEXT NOT NULL
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -313,6 +336,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_threads_user ON threads(user_id)",
     "CREATE INDEX IF NOT EXISTS idx_comments_thread ON comments(thread_id)",
     "CREATE INDEX IF NOT EXISTS idx_reactions_target ON reactions(target_type, target_id)",
+    "CREATE INDEX IF NOT EXISTS idx_problem_media_order ON problem_media(problem_id, display_order, id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -320,6 +344,7 @@ PG_INDEX_STATEMENTS = [
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
+    "problem_media",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -586,6 +611,7 @@ def close_db(exc=None) -> None:
 def init_app(app) -> None:
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
+    app.cli.add_command(import_problems_command)
 
 
 @click.command("init-db")
@@ -596,6 +622,24 @@ def init_db_command():
 
 
 # ---------------------------------------------------------------- migration
+
+
+@click.command("import-problems")
+@with_appcontext
+@click.argument("path", type=click.Path(exists=True, dir_okay=False))
+@click.option("--update-existing", is_flag=True, help="Refresh existing problems' details from the file.")
+def import_problems_command(path, update_existing):
+    """Import problems, research notes and media from a JSON file (safe to re-run)."""
+    from .media import import_problems, load_problem_file
+
+    problems = load_problem_file(path)
+    conn = get_db()
+    report = import_problems(conn, problems, update_existing=update_existing)
+    conn.commit()
+    click.echo(
+        "Imported {created} new, updated {updated}, unchanged {unchanged}, "
+        "notes added {notes_added}, media added {media_added}, skipped {skipped}.".format(**report)
+    )
 
 def _is_postgres(conn) -> bool:
     return isinstance(conn, PgConnection)
@@ -828,6 +872,8 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
         if inserted:
             actions.append(f"seeded {inserted} research notes")
     actions += seed_catalog(conn)
+    actions += seed_problem_media(conn)
+    actions += seed_catalog_media(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -888,6 +934,101 @@ def seed_catalog(conn) -> list[str]:
     if inserted:
         return [f"seeded {inserted} catalog problems and {notes_inserted} research notes"]
     return []
+
+
+
+def seed_problem_media(conn) -> list[str]:
+    """Attach media declared in seed data (``media`` list or ``image_url`` / ``video_url``).
+
+    Runs once, tracked by ``schema_meta`` key ``seed_media_v1``, and only once at
+    least one seed problem actually declares media. Until then the marker is left
+    unset so media added to the seed later is picked up on the next start.
+    Problems are matched by slug, then by title. Existing rows with the same
+    type and URL are skipped, and nothing is ever deleted.
+    """
+    from .media import insert_seed_media, normalize_seed_media
+    from .seed_data import SAMPLE_PROBLEMS
+
+    if _meta(conn, "seed_media_v1") is not None:
+        return []
+    # Catalog media is handled separately by seed_catalog_media, which has its
+    # own one-time marker (seed_catalog_50_media_v1).
+    seed_problems = list(SAMPLE_PROBLEMS)
+    if not any(normalize_seed_media(p) for p in seed_problems if isinstance(p, dict)):
+        return []
+
+    by_slug = {}
+    by_title = {}
+    for row in conn.execute("SELECT id, slug, title FROM problems").fetchall():
+        if row["slug"]:
+            by_slug[row["slug"]] = row["id"]
+        if row["title"]:
+            by_title.setdefault(row["title"].strip().lower(), row["id"])
+    now = utcnow()
+    inserted = 0
+    for p in seed_problems:
+        if not isinstance(p, dict):
+            continue
+        pid = by_slug.get(p.get("slug")) if p.get("slug") else None
+        if pid is None and p.get("title"):
+            pid = by_title.get(p["title"].strip().lower())
+        if pid is None:
+            continue
+        inserted += insert_seed_media(conn, pid, p, now)
+    _set_meta(conn, "seed_media_v1", "done")
+    return [f"seeded {inserted} media links"] if inserted else []
+
+CATALOG_MEDIA_SEED_KEY = "seed_catalog_50_media_v1"
+
+
+def seed_catalog_media(conn) -> list[str]:
+    """Attach the verified catalog media (images and YouTube videos) once.
+
+    Runs after ``seed_catalog`` and the schema v4 migration that creates
+    ``problem_media``. Live databases already carry the ``seed_catalog_50_v1``
+    marker, so this step has its own marker, ``seed_catalog_50_media_v1``.
+    Each catalog problem is matched to an existing row by slug. A media URL the
+    problem already has (for example from ``import-problems`` or a curator) is
+    skipped, so nothing is duplicated. The marker is written afterwards, so
+    media a curator later removes is not brought back on the next start.
+    """
+    from .catalog_50 import CATALOG_PROBLEMS
+    from .media import normalize_seed_media
+
+    if _meta(conn, CATALOG_MEDIA_SEED_KEY) is not None:
+        return []
+    now = utcnow()
+    inserted = 0
+    for p in CATALOG_PROBLEMS:
+        entries = normalize_seed_media({"media": p.get("media") or []})
+        if not entries or not p.get("slug"):
+            continue
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (p["slug"],)).fetchone()
+        if row is None:
+            continue
+        problem_id = row[0]
+        existing = {
+            r[0] for r in conn.execute(
+                "SELECT url FROM problem_media WHERE problem_id = ?", (problem_id,)
+            ).fetchall()
+        }
+        order = int(conn.execute(
+            "SELECT COALESCE(MAX(display_order), -1) FROM problem_media WHERE problem_id = ?",
+            (problem_id,),
+        ).fetchone()[0]) + 1
+        for e in entries:
+            if e["url"] in existing:
+                continue
+            conn.execute(
+                "INSERT INTO problem_media (problem_id, media_type, url, caption, display_order, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (problem_id, e["media_type"], e["url"], e["caption"], order, now),
+            )
+            existing.add(e["url"])
+            order += 1
+            inserted += 1
+    _set_meta(conn, CATALOG_MEDIA_SEED_KEY, "done")
+    return [f"seeded {inserted} catalog media items"] if inserted else []
 
 
 def seed_community(conn) -> list[str]:

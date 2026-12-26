@@ -3,6 +3,10 @@
 Aligned to the ``problems`` / ``research_notes`` schema (Title Case domains,
 stages from ``db.STAGES``). Seeded idempotently by ``db.seed`` alongside the
 original six sample problems, keyed by slug.
+
+``media`` holds the verified images and YouTube videos from Research's final
+seed (``media_type``, ``url``, ``caption``). They are attached once by
+``db.seed_catalog_media`` (marker ``seed_catalog_50_media_v1``).
 """
 
 CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-test',
@@ -33,7 +37,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'diagnoses, though stage 4 diagnoses alone were lower in the '
                                  'tested group.',
                       'source_url': 'https://www.nejm.org/doi/full/10.1056/NEJMoa2505723',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.nhs-galleri.org/assets/images/_1200x630_crop_center-center_82_none/Grail-cover.jpg?mtime=1631539209',
+             'caption': 'Finding many cancers early with a single blood test'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=U9AMAuoFLUA',
+             'caption': 'Finding many cancers early with a single blood test'}]},
  {'slug': 'discovering-new-medicines-faster-with-ai-driven-drug-design',
   'title': 'Discovering new medicines faster with AI-driven drug design',
   'description': 'Bringing a new drug to patients takes many years and large sums, and predicting '
@@ -61,7 +71,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Google DeepMind AlphaFold / AlphaFold Server.',
                       'source_url': 'https://deepmind.google/science/alphafold/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://insilico.com/images/news/rentosertib-genesis-ipf-3-20260910.jpg',
+             'caption': 'Discovering new medicines faster with AI-driven drug design'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=gg7WjuFs8F4',
+             'caption': 'Discovering new medicines faster with AI-driven drug design'}]},
  {'slug': 'screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a',
   'title': 'Screening people with diabetes for eye disease in primary care with autonomous AI',
   'description': 'Diabetic retinopathy is a leading cause of preventable blindness, yet only about '
@@ -85,7 +101,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'primary-care deployment programs such as Johns Hopkins '
                                  "Medicine's.",
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10788651/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/0/07/Fundus_-_diabetic_retinopathy.png',
+             'caption': 'Screening people with diabetes for eye disease in primary care with '
+                        'autonomous AI'}]},
  {'slug': 'finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays',
   'title': 'Finding undiagnosed tuberculosis with AI reading of chest X-rays',
   'description': 'Tuberculosis remains one of the deadliest infectious diseases, and many cases go '
@@ -110,7 +130,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'CAD software products assessed by WHO for TB screening.',
                       'source_url': 'https://www.who.int/publications/i/item/9789240110373',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/9/9c/Tuberculosis-x-ray-1.jpg',
+             'caption': 'Finding undiagnosed tuberculosis with AI reading of chest X-rays'}]},
  {'slug': 'giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic',
   'title': 'Giving rural pregnant women access to ultrasound with AI-assisted portable devices',
   'description': 'WHO recommends at least one ultrasound scan before 24 weeks of pregnancy, yet '
@@ -138,7 +161,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'AIM-ETH three-arm cluster randomized trial of AI point-of-care '
                                  'ultrasound in rural Ethiopia (NCT07171086).',
                       'source_url': 'https://clinicaltrials.gov/study/NCT07171086',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/7/7a/Obsteric_ultrasonograph.jpg',
+             'caption': 'Giving rural pregnant women access to ultrasound with AI-assisted '
+                        'portable devices'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=zZA2LuOO6Hs',
+             'caption': 'Giving rural pregnant women access to ultrasound with AI-assisted '
+                        'portable devices'}]},
  {'slug': 'detecting-sepsis-early-enough-to-treat-it-in-hospitals',
   'title': 'Detecting sepsis early enough to treat it in hospitals',
   'description': 'Sepsis is a leading cause of hospital deaths, and survival depends on '
@@ -164,7 +195,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'emergency-department evaluation in the American Journal of '
                                  'Emergency Medicine.',
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12337131/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=WVxmbZJ12s0',
+             'caption': 'Detecting sepsis early enough to treat it in hospitals'}]},
  {'slug': 'making-animal-free-dairy-proteins-at-scale-through-precision-fermentation',
   'title': 'Making animal-free dairy proteins at scale through precision fermentation',
   'description': 'Animal farming uses large amounts of land and water and produces significant '
@@ -189,7 +223,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'commercial deliveries expected in Q1 2027.',
                       'source_url': 'https://agfundernews.com/perfect-day-says-gujarat-facility-on-track-for-2026-start-2027-ramp-up-for-recombinant-whey-protein',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.greenqueen.com.hk/wp-content/uploads/2026/08/perfect-day-precision-fermentation-animal-free-dairy-whey-protein-social.png',
+             'caption': 'Making animal-free dairy proteins at scale through precision '
+                        'fermentation'}]},
  {'slug': 'breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing',
   'title': 'Breeding climate- and stress-tolerant staple crops with genome editing',
   'description': 'Heat, drought, salinity and water scarcity threaten yields of staple crops such '
@@ -217,7 +255,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Pusa Rice DST1 was set for commercial production in the 2026 '
                                  'rabi season.',
                       'source_url': 'https://iari.res.in/files/Latest-News/ICAR_Genome_Edited_Rice_04052025.pdf',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://bl-i.thgim.com/public/incoming/fxvxyt/article71359579.ece/alternates/LANDSCAPE_1200/2025-09-23T085146Z_663305668_RC2WWGAI1S9K_RTRMADP_3_INDONESIA-RICE.JPG',
+             'caption': 'Breeding climate- and stress-tolerant staple crops with genome editing'}]},
  {'slug': 'diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai',
   'title': 'Diagnosing crop pests and diseases for smallholder farmers with smartphone AI',
   'description': 'Smallholder farmers often lack access to agronomists, so pests and diseases are '
@@ -242,7 +283,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Virtual Agronomist.',
                       'source_url': 'https://plantvillage.psu.edu/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://plantvillage.psu.edu/og/site_og_image.jpg',
+             'caption': 'Diagnosing crop pests and diseases for smallholder farmers with '
+                        'smartphone AI'}]},
  {'slug': 'cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting',
   'title': 'Cutting fresh-food waste in grocery supply chains with AI forecasting',
   'description': 'A large share of fresh food is wasted because ordering and stocking decisions '
@@ -294,7 +339,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'research on decentralized solar cooling for fruits and '
                                  'vegetables.',
                       'source_url': 'https://www.brookings.edu/articles/how-off-grid-cold-storage-systems-can-help-farmers-reduce-post-harvest-losses/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.brookings.edu/wp-content/uploads/2019/10/global_south_africa_grapes.jpg?quality=50&w=500',
+             'caption': 'Preventing post-harvest losses with affordable cold storage for '
+                        'smallholder farmers'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=hswN8rT-9_k',
+             'caption': 'Preventing post-harvest losses with affordable cold storage for '
+                        'smallholder farmers'}]},
  {'slug': 'helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes',
   'title': 'Helping smallholder farmers use the right fertilizer with fast, low-cost soil testing',
   'description': 'Many smallholder farmers apply fertilizer without knowing what their soil lacks, '
@@ -320,7 +373,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'used by farmers and agri-service providers in Africa and '
                                  'elsewhere.',
                       'source_url': 'https://agrocares.com/soilcares/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/b/b0/20150319-OC-LSC-0534_%2816868799182%29.jpg',
+             'caption': 'Helping smallholder farmers use the right fertilizer with fast, low-cost '
+                        'soil testing'}]},
  {'slug': 'demonstrating-net-energy-fusion-power-for-clean-firm-electricity',
   'title': 'Demonstrating net-energy fusion power for clean, firm electricity',
   'description': 'Fusion could provide abundant, firm, low-carbon electricity, but no fusion '
@@ -347,7 +404,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'ITER and national fusion programs.',
                       'source_url': 'https://blog.cfs.energy/how-cfs-will-rev-up-our-sparc-tokamak-for-its-q1-fusion-moment/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://blog.cfs.energy/wp-content/uploads/2026/11/20260917_CFS2_023-1-scaled.jpg',
+             'caption': 'Demonstrating net-energy fusion power for clean, firm electricity'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=Wp1rcZ-daBU',
+             'caption': 'Demonstrating net-energy fusion power for clean, firm electricity'}]},
  {'slug': 'raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells',
   'title': 'Raising solar panel efficiency with perovskite-silicon tandem cells',
   'description': 'Conventional silicon solar cells are approaching practical efficiency limits, so '
@@ -368,7 +431,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Oxford PV, shipping perovskite-silicon tandem modules from its '
                                  'Brandenburg an der Havel factory.',
                       'source_url': 'https://www.pveurope.eu/solar-modules/oxford-pv-inside-brandenburg-factory-where-perovskite-went-commercial',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.pveurope.eu/sites/default/files/styles/discover/public/aurora/2026/09/565789.jpeg?itok=WROA0yyv',
+             'caption': 'Raising solar panel efficiency with perovskite-silicon tandem cells'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=N2zeoQnnzl4',
+             'caption': 'Raising solar panel efficiency with perovskite-silicon tandem cells'}]},
  {'slug': 'reducing-dependence-on-lithium-with-sodium-ion-batteries',
   'title': 'Reducing dependence on lithium with sodium-ion batteries',
   'description': 'Lithium supply is concentrated and price-volatile, which affects the cost of '
@@ -391,7 +460,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'in Dec 2026 and shipped first units to a 100 MW/400 MWh pilot in '
                                  'China.',
                       'source_url': 'https://cnevpost.com/2026/12/10/catl-begins-batch-production-sodium-energy-storage-systems/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://cnevpost.com/wp-content/uploads/2026/12/2026121005024337.jpg',
+             'caption': 'Reducing dependence on lithium with sodium-ion batteries'}]},
  {'slug': 'making-clean-firm-power-widely-available-with-enhanced-geothermal-systems',
   'title': 'Making clean, firm power widely available with enhanced geothermal systems',
   'description': 'Wind and solar are cheap but variable, and conventional geothermal only works '
@@ -419,7 +491,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Google power purchase agreements with Fervo.',
                       'source_url': 'https://fervoenergy.com/fervo-energy-declares-commercial-operation-at-cape-station-ahead-of-schedule-leading-the-race-for-next-generation-geothermal-energy/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://fervoenergy.com/wp-content/uploads/2026/09/COD-featured-image.png',
+             'caption': 'Making clean, firm power widely available with enhanced geothermal '
+                        'systems'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=C1J6S7Lk0j0',
+             'caption': 'Making clean, firm power widely available with enhanced geothermal '
+                        'systems'}]},
  {'slug': 'building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy',
   'title': 'Building advanced nuclear reactors that are cheaper and safer to deploy',
   'description': 'Nuclear power provides firm low-carbon electricity, but large conventional '
@@ -445,7 +525,14 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'other advanced reactor developers such as TerraPower.',
                       'source_url': 'https://www.kairospower.com/updates/kairos-power-breaks-ground-on-hermes-2-demonstration-plant',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://cdn.prod.website-files.com/69c2ac9b7806bfa302dc5820/69e26e145edf163e6e274b1f_H2%20Groundbreaking_Dig_800%20x%20600.jpg',
+             'caption': 'Building advanced nuclear reactors that are cheaper and safer to deploy'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=Nt9XJ6ejS0E',
+             'caption': 'Building advanced nuclear reactors that are cheaper and safer to '
+                        'deploy'}]},
  {'slug': 'producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry',
   'title': 'Producing low-emissions hydrogen cheaply enough to decarbonize industry',
   'description': 'Most hydrogen today is made from fossil fuels and used in refining, fertilizers '
@@ -473,7 +560,14 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'large electrolyzer projects in China and Europe.',
                       'source_url': 'https://www.iea.org/reports/global-hydrogen-review-2026/production',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://iea.imgix.net/86a4fe8f-f32e-4548-b4ad-c3f6358af6b0/shutterstock_2774991691-GlobalHydrogenReview2026.jpg?auto=compress%2Cformat&fit=min&h=600&q=80&rect=1833%2C0%2C2178%2C2178&w=1200',
+             'caption': 'Producing low-emissions hydrogen cheaply enough to decarbonize industry'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=RFmKZH-Cfoo',
+             'caption': 'Producing low-emissions hydrogen cheaply enough to decarbonize '
+                        'industry'}]},
  {'slug': 'finding-and-fixing-hidden-leaks-in-urban-water-networks',
   'title': 'Finding and fixing hidden leaks in urban water networks',
   'description': 'Water utilities lose large volumes of treated water through leaks in aging '
@@ -520,7 +614,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'Revive Environmental.',
                       'source_url': 'https://revive-environmental.com/looking-back-on-2025-the-year-pfas-destruction-moved-to-commercial-execution/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://revive-environmental.com/wp-content/uploads/4.jpg',
+             'caption': "Destroying PFAS 'forever chemicals' in water and waste"},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=xT01m4dG34g',
+             'caption': "Destroying PFAS 'forever chemicals' in water and waste"}]},
  {'slug': 'removing-arsenic-from-drinking-water-with-low-cost-rural-treatment',
   'title': 'Removing arsenic from drinking water with low-cost rural treatment',
   'description': 'Naturally occurring arsenic in groundwater exposes millions of people, '
@@ -542,7 +642,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'India, evaluated for effectiveness and sustainability in RSC '
                                  'Sustainability (2025).',
                       'source_url': 'https://pubs.rsc.org/su/article/3/6/2669/913258/Effectiveness-user-acceptability-and',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/9/97/Arsenic_contamination_areas.png',
+             'caption': 'Removing arsenic from drinking water with low-cost rural treatment'}]},
  {'slug': 'recycling-treated-wastewater-into-safe-drinking-water',
   'title': 'Recycling treated wastewater into safe drinking water',
   'description': 'Many regions face growing water stress while treated wastewater is discharged '
@@ -569,7 +672,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'potable reuse projects in Southern California such as Orange '
                                  'County.',
                       'source_url': 'https://www.vox.com/future-perfect/513783/wastewater-recycling-toilet-tap-drinking-water-singapore',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=usWbRLk1riY',
+             'caption': 'Recycling treated wastewater into safe drinking water'}]},
  {'slug': 'giving-rain-fed-smallholder-farmers-affordable-irrigation',
   'title': 'Giving rain-fed smallholder farmers affordable irrigation',
   'description': 'Most smallholder farmers in places like Kenya rely entirely on rainfall, leaving '
@@ -594,7 +700,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': "only about 15% of Kenya's irrigation potential is developed.",
                       'source_url': 'https://shellfoundation.org/news/how-solar-irrigation-is-transforming-the-lives-of-smallholder-farmers-in-kenya-lessons-',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://shellfoundation.org/wp-content/uploads/2024/08/CommForDev_ShellFoundation_Kenya_SunCulture_017.jpg',
+             'caption': 'Giving rain-fed smallholder farmers affordable irrigation'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=EBQrPqdU6Fk',
+             'caption': 'Giving rain-fed smallholder farmers affordable irrigation'}]},
  {'slug': 'detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed',
   'title': 'Detecting methane super-emitters from space so leaks can be fixed',
   'description': 'Methane is a potent greenhouse gas, and a small number of large leaks account '
@@ -621,7 +733,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'a May 2026 Tanager-1 detection led to repair of a leaking gas '
                                  'pipeline in Texas. MethaneSAT was lost in 2025.',
                       'source_url': 'https://www.methanesat.org/project-updates/results-anomaly-investigation-loss-communication-methanesat',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.methanesat.org/sites/default/files/2024-08/Satellite.png',
+             'caption': 'Detecting methane super-emitters from space so leaks can be fixed'}]},
  {'slug': 'giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca',
   'title': 'Giving communities earlier warnings of floods and extreme weather with AI forecasts',
   'description': 'Floods and extreme weather kill people and destroy livelihoods, especially where '
@@ -646,7 +761,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Google Flood Hub, with AI river-flood forecasts up to 7 days '
                                  'ahead covering 700M+ people in 100+ countries.',
                       'source_url': 'https://research.google/blog/how-ai-is-helping-us-build-a-more-resilient-planet/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=Mz0ikfuE_z0',
+             'caption': 'Giving communities earlier warnings of floods and extreme weather with AI '
+                        'forecasts'}]},
  {'slug': 'detecting-wildfires-early-enough-to-stop-them-from-spreading',
   'title': 'Detecting wildfires early enough to stop them from spreading',
   'description': 'Wildfires are growing in size and cost, and early detection is critical for fast '
@@ -670,7 +789,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Pano AI camera systems used by western US states and '
                                  'communities.',
                       'source_url': 'https://alertcalifornia.org/technology/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/0/05/Burnout_ops_on_Mangum_Fire_McCall_Smokejumpers.jpg',
+             'caption': 'Detecting wildfires early enough to stop them from spreading'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=izOWprkTqkA',
+             'caption': 'Detecting wildfires early enough to stop them from spreading'}]},
  {'slug': 'warning-vulnerable-people-about-dangerous-heat-before-it-strikes',
   'title': 'Warning vulnerable people about dangerous heat before it strikes',
   'description': 'Extreme heat is one of the deadliest weather hazards, and deaths rise sharply '
@@ -698,7 +823,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'research showing heat-health emergencies can be forecast at '
                                  'least a week ahead (Nature Medicine, 2025).',
                       'source_url': 'https://wmo.int/themes/extreme-heat',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://wmo.int/sites/default/files/2023-03/AdobeStock_300306019.jpeg',
+             'caption': 'Warning vulnerable people about dangerous heat before it strikes'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=LOfcD__730k',
+             'caption': 'Warning vulnerable people about dangerous heat before it strikes'}]},
  {'slug': 'cutting-methane-emissions-from-cattle-with-feed-additives',
   'title': 'Cutting methane emissions from cattle with feed additives',
   'description': 'Cattle release large amounts of methane, a major source of agricultural '
@@ -759,7 +890,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'DOE-backed calcined clay project at Roanoke Cement.',
                       'source_url': 'https://www.morningstar.com/news/business-wire/20261220860017/brimstone-announces-that-doe-restored-189m-award',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://img.canarymedia.com/content/uploads/Sublime-Systems-cement_GettyImages-1708221002.jpg?auto=compress%2Cformat&crop=focalpoint&fit=crop&fp-x=0.5&fp-y=0.5&h=630&q=82&w=1200&s=bcf8735d7947b7c73c1ee026bd081685',
+             'caption': 'Producing low-carbon cement and concrete at commercial scale'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=cc5mdBsfQ6g',
+             'caption': 'Producing low-carbon cement and concrete at commercial scale'}]},
  {'slug': 'recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes',
   'title': 'Recycling hard-to-recycle PET plastics with engineered enzymes',
   'description': 'Most plastic waste is landfilled, incinerated or downcycled, and food-grade '
@@ -782,7 +919,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'Longlaville, France plant was still securing financing before '
                                  'construction resumes.',
                       'source_url': 'https://www.carbios.com/en/carbios-reports-first-half-2026-results/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/2/26/Bales_of_PET_bottles_closeup.jpg',
+             'caption': 'Recycling hard-to-recycle PET plastics with engineered enzymes'}]},
  {'slug': 'recovering-critical-battery-minerals-through-large-scale-battery-recycling',
   'title': 'Recovering critical battery minerals through large-scale battery recycling',
   'description': 'Lithium, cobalt, nickel and copper are costly to mine and come from concentrated '
@@ -809,7 +949,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'South Carolina campus adding 20,000 metric tons of initial '
                                  'annual capacity.',
                       'source_url': 'https://www.redwoodmaterials.com/news/redwood-begins-critical-materials-recovery-in-south-carolina/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://a.storyblok.com/f/170040/4800x2700/4ccc4ecddf/sc_campus_blog.jpg/m/1200x630',
+             'caption': 'Recovering critical battery minerals through large-scale battery '
+                        'recycling'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=FTHehnj4rEY',
+             'caption': 'Recovering critical battery minerals through large-scale battery '
+                        'recycling'}]},
  {'slug': 'discovering-useful-new-materials-faster-with-ai-and-autonomous-labs',
   'title': 'Discovering useful new materials faster with AI and autonomous labs',
   'description': 'Finding new materials for batteries, catalysts and carbon capture traditionally '
@@ -863,7 +1011,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'SSAB/HYBRIT fossil-free steel.',
                       'source_url': 'https://ourclimate.org/stegra-green-steel-boden-plant-status/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/5/54/SteelMill_interior.jpg',
+             'caption': 'Making steel without coal using green hydrogen'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=twTczghAYUg',
+             'caption': 'Making steel without coal using green hydrogen'}]},
  {'slug': 'producing-nitrogen-fertilizer-with-low-carbon-ammonia',
   'title': 'Producing nitrogen fertilizer with low-carbon ammonia',
   'description': 'Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia '
@@ -887,7 +1041,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'UNIDO green ammonia for low-carbon fertilizer report (2026).',
                       'source_url': 'https://www.agora-industry.org/data-tools/global-green-fertiliser-tracker-1',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=3y690FnYwBY',
+             'caption': 'Producing nitrogen fertilizer with low-carbon ammonia'}]},
  {'slug': 'removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots',
   'title': 'Removing weeds without herbicides or hand labor using AI laser-weeding robots',
   'description': 'Weed control relies on herbicides or scarce, costly hand labor; farmers, farm '
@@ -908,7 +1065,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'more than 100 growers across North America, Europe and '
                                  'Australia.',
                       'source_url': 'https://www.carbonrobotics.com/laserweeder',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://static1.squarespace.com/static/606b788e71df0270bd2616de/t/6780807c1d7fe058bd2d97a0/1736474757342/LaserWeeder+Blue+Skies++-++1+-+Europe.jpg?format=1500w',
+             'caption': 'Removing weeds without herbicides or hand labor using AI laser-weeding '
+                        'robots'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=X0AqgWQzrVA',
+             'caption': 'Removing weeds without herbicides or hand labor using AI laser-weeding '
+                        'robots'}]},
  {'slug': 'automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages',
   'title': 'Automating harvest of delicate fruits and vegetables amid farm labor shortages',
   'description': 'Crops like strawberries are still picked by hand, and growers face labor '
@@ -930,7 +1095,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'strawberry harvester matched human picking rates in Florida '
                                  'field trials.',
                       'source_url': 'https://www.harvestcroorobotics.com/press/harvest-croo-demonstrates-commercially-viable-automated-robotic-strawberry-harvesting',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://static1.squarespace.com/static/5f8df4f778ba336db49821c2/5fc669f908845d0924672179/681289b95f09744a6069c255/1746050693150/Harvest_CROO_B8_Robotic_Autonomus_Strawberry_Harvester_Picking_in_a_Strawberry_Field_2024-2025_Florida_Pick_Season_4.jpg?format=1500w',
+             'caption': 'Automating harvest of delicate fruits and vegetables amid farm labor '
+                        'shortages'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=TNghW8qaQbQ',
+             'caption': 'Automating harvest of delicate fruits and vegetables amid farm labor '
+                        'shortages'}]},
  {'slug': 'restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons',
   'title': 'Restoring mobility for people with paralysis using wearable robotic exoskeletons',
   'description': 'Spinal cord injury, stroke and other conditions leave many people unable to '
@@ -953,7 +1126,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'personal exoskeletons from ReWalk/Lifeward and Wandercraft.',
                       'source_url': 'https://www.christopherreeve.org/todays-care/living-with-paralysis/rehabilitation/personal-exoskeletons/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.christopherreeve.org/wp-content/uploads/2025/01/Exoskeletons--scaled.jpg',
+             'caption': 'Restoring mobility for people with paralysis using wearable robotic '
+                        'exoskeletons'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=-ED3Spz2ISA',
+             'caption': 'Restoring mobility for people with paralysis using wearable robotic '
+                        'exoskeletons'}]},
  {'slug': 'searching-collapsed-buildings-for-disaster-survivors-with-robots',
   'title': 'Searching collapsed buildings for disaster survivors with robots',
   'description': 'After earthquakes and building collapses, rescuers cannot safely reach many '
@@ -976,7 +1157,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'with international search-and-rescue teams after the 2026 '
                                  'earthquakes in Venezuela.',
                       'source_url': 'https://www.cmu.edu/news/stories/archives/2026/july/snake-robots-support-earthquake-search-and-rescue-in-venezuela',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.cmu.edu/news/sites/default/files/styles/embedded_max/public/2026-08/venezuela%20photo%2001%20crop.jpg.webp?itok=h81vK03U',
+             'caption': 'Searching collapsed buildings for disaster survivors with robots'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=ajhZiGYq3Pw',
+             'caption': 'Searching collapsed buildings for disaster survivors with robots'}]},
  {'slug': 'supporting-overstretched-elder-care-workers-with-care-robots',
   'title': 'Supporting overstretched elder-care workers with care robots',
   'description': 'Aging populations face severe shortages of care workers, straining nursing homes '
@@ -1001,7 +1188,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Stanford-led study (2026) found robot adoption raised care '
                                  'worker employment by 28% and eased retention problems.',
                       'source_url': 'https://news.stanford.edu/stories/2026/08/care-robots-japan-employment-labor-shortage-research',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=Ochuq--Agoc',
+             'caption': 'Supporting overstretched elder-care workers with care robots'}]},
  {'slug': 'giving-every-student-an-effective-personal-ai-tutor',
   'title': 'Giving every student an effective personal AI tutor',
   'description': 'One-on-one tutoring is highly effective but too expensive to give to every '
@@ -1023,7 +1213,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'middle schools (NBER, Aug 2026) found gains of about 0.06-0.08 '
                                  'SD per school year, similar to practice without AI.',
                       'source_url': 'https://www.nber.org/papers/w35620',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=rnIgnS8Susg',
+             'caption': 'Giving every student an effective personal AI tutor'}]},
  {'slug': 'making-phones-and-learning-tools-accessible-to-sign-language-users',
   'title': 'Making phones and learning tools accessible to sign language users',
   'description': 'An estimated 70 million Deaf and hard-of-hearing people use sign languages, yet '
@@ -1044,7 +1237,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Google DeepMind SL2T model, launched Aug 2026 in Gboard and Live '
                                  'Transcribe on Pixel 11 for ASL to English.',
                       'source_url': 'https://deepmind.google/blog/putting-sign-language-ai-into-users-hands/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://storage.googleapis.com/gweb-uniblog-publish-prod/images/American_Sign_Language_Pixel_11_Pro_Fold_so.max-1440x810.png',
+             'caption': 'Making phones and learning tools accessible to sign language users'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=DDjr6gXqtN8',
+             'caption': 'Making phones and learning tools accessible to sign language users'}]},
  {'slug': 'reducing-teacher-workload-with-ai-lesson-planning-assistants',
   'title': 'Reducing teacher workload with AI lesson-planning assistants',
   'description': 'Teachers spend many hours preparing lessons and materials, contributing to '
@@ -1122,7 +1321,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Google Gemini and other AI visual interpretation apps reviewed '
                                  'by the National Federation of the Blind (2026).',
                       'source_url': 'https://nfb.org/resources/publications-and-media/access-podcast/look-some-smartphone-visual-interpretation-apps',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=DybczED-GKE',
+             'caption': 'Helping blind and low-vision people understand the visual world with '
+                        'AI'}]},
  {'slug': 'connecting-new-clean-power-and-storage-to-the-grid-faster',
   'title': 'Connecting new clean power and storage to the grid faster',
   'description': 'Thousands of gigawatts of proposed generation and storage are waiting in '
@@ -1150,7 +1353,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'US DOE SPARK program funding reconductoring and grid-enhancing '
                                  'technologies.',
                       'source_url': 'https://www.energy.gov/oe/speed-power-through-accelerated-reconductoring-and-other-key-advanced-transmission-technology',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/c/ca/500kV_3-Phase_Transmission_Lines.png',
+             'caption': 'Connecting new clean power and storage to the grid faster'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=GN9Nghb9rU0',
+             'caption': 'Connecting new clean power and storage to the grid faster'}]},
  {'slug': 'inspecting-aging-bridges-and-roads-faster-and-more-consistently',
   'title': 'Inspecting aging bridges and roads faster and more consistently',
   'description': 'Many bridges and roads are aging, and traditional inspections rely on manual '
@@ -1176,7 +1385,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'note_type': 'Existing Work',
                       'content': 'autonomous UAV inspection research for steel railway bridges.',
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13809203/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://upload.wikimedia.org/wikipedia/commons/5/50/Steel_Bridge_Inspection_-_Snooper_truck.jpg',
+             'caption': 'Inspecting aging bridges and roads faster and more consistently'}]},
  {'slug': 'keeping-power-on-during-disasters-with-resilient-community-microgrids',
   'title': 'Keeping power on during disasters with resilient community microgrids',
   'description': 'Storms and fragile grids leave communities without power for days or weeks, '
@@ -1196,7 +1408,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'Cooperativa Hidroelectrica de la Montana microgrids in Puerto '
                                  'Rico, cleared to operate by the regulator in Jan 2026.',
                       'source_url': 'https://www.thenews.coop/puerto-ricos-first-electric-co-op-cleared-to-run-its-microgrids/',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=-1hPfmCbeGA',
+             'caption': 'Keeping power on during disasters with resilient community microgrids'}]},
  {'slug': 'decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating',
   'title': 'Decarbonizing heating with heat pumps and cleaner district heating',
   'description': 'Heating buildings relies heavily on fossil fuels, driving emissions and exposure '
@@ -1224,7 +1439,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'operating in 2026 and produces about 300 GWh of district heating '
                                  'a year from treated wastewater.',
                       'source_url': 'https://www.helen.fi/en/news/2026/eiranrannassa-kaynnistyi-uuden-teknologian-lampopumppulaitos--lampoa-talteen-jopa-5-asteisesta-vedesta',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.helen.fi/contentassets/ab067db6e65a47bd9541a2908dab3571/eiranranta-teaser-ja-open-graph-1200x630.jpg',
+             'caption': 'Decarbonizing heating with heat pumps and cleaner district heating'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=YUmFQM4jvD8',
+             'caption': 'Decarbonizing heating with heat pumps and cleaner district heating'}]},
  {'slug': 'building-affordable-housing-faster-and-at-lower-cost',
   'title': 'Building affordable housing faster and at lower cost',
   'description': 'Housing shortages and high construction costs leave many people unable to afford '
@@ -1252,7 +1473,13 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'modular apartment projects, which with panelized construction '
                                  'were about 3% of US multifamily buildings completed in 2025.',
                       'source_url': 'https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village',
-                      'author': 'Human Progress Lab'}]},
+                      'author': 'Human Progress Lab'}],
+  'media': [{'media_type': 'image',
+             'url': 'https://www.housingwire.com/wp-content/uploads/2026/12/modular-apartment-construction.png',
+             'caption': 'Building affordable housing faster and at lower cost'},
+            {'media_type': 'video',
+             'url': 'https://www.youtube.com/watch?v=wnCII1v6W5o',
+             'caption': 'Building affordable housing faster and at lower cost'}]},
  {'slug': 'connecting-remote-schools-and-communities-to-reliable-internet',
   'title': 'Connecting remote schools and communities to reliable internet',
   'description': 'Many remote schools and communities still lack internet access, cutting students '

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import secrets
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
@@ -197,6 +198,13 @@ class Config:
     # Trust X-Forwarded-* from the platform proxy (Render and Vercel terminate TLS).
     BEHIND_PROXY = env_flag("HPL_BEHIND_PROXY", PRODUCTION)
 
+    # Newsletter footer. SUBSTACK_MODE: local (stores emails in
+    # email_subscribers) | link (button to <SUBSTACK_URL>/subscribe) | embed
+    # (Substack iframe <SUBSTACK_URL>/embed). Defaults to the live Human Progress
+    # Lab Substack embed. Override either variable to switch modes. link/embed
+    # need a valid https SUBSTACK_URL, otherwise the local form is shown.
+    SUBSTACK_URL = os.environ.get("SUBSTACK_URL", "https://humanprogresslab.substack.com")
+    SUBSTACK_MODE = os.environ.get("SUBSTACK_MODE", "embed")
 
 class TestConfig(Config):
     TESTING = True
@@ -210,3 +218,83 @@ class TestConfig(Config):
     ADMIN_HANDLES = ""
     BEHIND_PROXY = False
     LOG_FORMAT = "text"
+    # Tests are isolated from any SUBSTACK_* values in the developer's shell.
+    SUBSTACK_URL = ""
+    SUBSTACK_MODE = "local"
+
+
+# ---------------------------------------------------------------------------
+# Newsletter / Substack
+# ---------------------------------------------------------------------------
+SUBSTACK_MODES = ("local", "link", "embed")
+_HOST_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+
+
+def normalize_substack_url(raw):
+    """Return a clean https publication base URL (no trailing slash), or '' if invalid.
+
+    Accepts the publication root (https://name.substack.com or a custom domain)
+    and tolerates a pasted /subscribe or /embed suffix. Only https:// URLs with a
+    real hostname are accepted; anything else (http://, javascript:, credentials,
+    odd characters) is ignored so the site safely falls back to the local form.
+    """
+    if raw is None:
+        return ""
+    value = str(raw).strip()
+    if not value or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        return ""
+    if any(ch in value for ch in "<>\\\"'`"):
+        return ""
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError:
+        return ""
+    if parts.scheme.lower() != "https":
+        return ""
+    if parts.username is not None or parts.password is not None:
+        return ""
+    host = (parts.hostname or "").lower().rstrip(".")
+    if not _HOST_RE.match(host):
+        return ""
+    path = parts.path or ""
+    while path.endswith("/"):
+        path = path[:-1]
+    for suffix in ("/subscribe", "/embed"):
+        if path.lower().endswith(suffix):
+            path = path[: -len(suffix)].rstrip("/")
+            break
+    if ".." in path.split("/") or "//" in path:
+        return ""
+    netloc = host if port in (None, 443) else f"{host}:{port}"
+    return urlunsplit(("https", netloc, path, "", ""))
+
+
+def normalize_substack_mode(raw):
+    """Return local, link or embed; unknown or empty values mean local."""
+    mode = (str(raw).strip().lower() if raw is not None else "") or "local"
+    return mode if mode in SUBSTACK_MODES else "local"
+
+
+def newsletter_settings(url, mode):
+    """Resolve the footer newsletter into a template-friendly dict.
+
+    mode is the effective mode: link/embed only when a valid SUBSTACK_URL is
+    configured and the requested mode asks for it.
+    """
+    clean_url = normalize_substack_url(url)
+    requested = normalize_substack_mode(mode)
+    effective = requested if (clean_url and requested in ("link", "embed")) else "local"
+    origin = ""
+    if clean_url:
+        parts = urlsplit(clean_url)
+        origin = f"https://{parts.netloc}"
+    return {
+        "mode": effective,
+        "requested_mode": requested,
+        "url": clean_url,
+        "origin": origin,
+        "subscribe_url": f"{clean_url}/subscribe" if clean_url else "",
+        "embed_url": f"{clean_url}/embed" if clean_url else "",
+        "uses_substack": effective != "local",
+    }
