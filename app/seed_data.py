@@ -130,7 +130,7 @@ SAMPLE_NOTES = {
             "title": "Global Education Evidence Advisory Panel smart buys",
             "note_type": "Paper",
             "content": "Synthesis ranking education interventions by cost-effectiveness; structured pedagogy and TaRL rank among the 'great buys'.",
-            "source_url": "https://www.worldbank.org/en/topic/teachingandlearning/brief/global-education-evidence-advisory-panel",
+            "source_url": "https://www.worldbank.org/en/brief/2021/10/15/global-education-evidence-advisory-panel",
             "author": "GEEAP",
         },
         {

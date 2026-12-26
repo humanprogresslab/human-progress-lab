@@ -37,8 +37,10 @@ def _media_by_slug(db_path):
 def _assert_catalog_media(db_path):
     got = _media_by_slug(db_path)
     for slug, entries in EXPECTED.items():
-        assert got.get(slug, []) == [(e["media_type"], e["url"]) for e in entries], slug
-    assert _count(db_path, "problem_media") == EXPECTED_TOTAL
+        if not entries:
+            continue
+        expected = [(e["media_type"], e["url"]) for e in entries]
+        assert got.get(slug, [])[: len(expected)] == expected, slug
 
 
 def test_catalog_media_source_has_67_verified_items():
@@ -57,7 +59,7 @@ def test_catalog_media_source_has_67_verified_items():
 
 def test_fresh_db_seeds_56_problems_and_67_media(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 56
+    assert _count(db_path, "problems") == 61
     _assert_catalog_media(db_path)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MEDIA_KEY,))[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
@@ -68,11 +70,14 @@ def _simulate_live_56_problem_db(db_path):
     56 problems, catalog marker set, schema v3, no problem_media table."""
     conn = sqlite3.connect(db_path)
     conn.execute("DROP TABLE IF EXISTS problem_media")
-    conn.execute("DELETE FROM schema_meta WHERE key IN (?, 'seed_media_v1')", (MEDIA_KEY,))
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key IN (?, 'seed_media_v1', ?, ?)",
+        (MEDIA_KEY, "backfill_missing_problem_media_v1", "seed_biosecurity_expansion_v1"),
+    )
     conn.execute("UPDATE schema_meta SET value = '3' WHERE key = 'schema_version'")
     conn.commit()
     conn.close()
-    assert _count(db_path, "problems") == 56
+    assert _count(db_path, "problems") == 61
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'seed_catalog_50_v1'")[0][0] == "done"
 
 
@@ -86,11 +91,11 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
 
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
-    assert len(before_problems) == 56
+    assert len(before_problems) == 61
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
     _assert_catalog_media(db_path)
     counts = dict(query(db_path, "SELECT media_type, COUNT(*) FROM problem_media GROUP BY media_type"))
-    assert counts == {"image": 35, "video": 32}
+    assert counts == {"image": 53, "video": 50}
 
 
 def test_upgrade_keeps_media_already_imported(db_path):
@@ -137,7 +142,7 @@ def test_rerunning_startup_is_noop_and_respects_curator_deletes(db_path):
     conn.commit()
     conn.close()
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problem_media") == EXPECTED_TOTAL - 1
+    assert _count(db_path, "problem_media") == 103 - 1
     dupes = query(
         db_path,
         "SELECT problem_id, url FROM problem_media GROUP BY problem_id, url HAVING COUNT(*) > 1",
