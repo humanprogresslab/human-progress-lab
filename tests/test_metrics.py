@@ -50,8 +50,8 @@ def _insert_dau(db_path, day, visitor_hash_value, user_id=None):
 
 # ---------------------------------------------------------------- schema v5
 
-def test_schema_version_is_5():
-    assert SCHEMA_VERSION == 5
+def test_schema_version_is_6():
+    assert SCHEMA_VERSION == 6
 
 
 def test_fresh_db_creates_daily_active_visitors(app, db_path):
@@ -61,7 +61,7 @@ def test_fresh_db_creates_daily_active_visitors(app, db_path):
     assert cols == {"day", "visitor_hash", "user_id", "created_at"}
     indexes = {row[1] for row in query(db_path, "PRAGMA index_list(daily_active_visitors)")}
     assert "idx_daily_active_visitors_day" in indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "5"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
     assert _count(db_path, "daily_active_visitors") == 0
 
 
@@ -85,14 +85,14 @@ def test_v4_to_v5_upgrade_is_additive_and_idempotent(db_path):
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problem_media ORDER BY id")] == before_media
     assert [tuple(r) for r in query(db_path, "SELECT id, email, handle FROM users ORDER BY id")] == before_users
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "5"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "daily_active_visitors" in tables
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "5"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "6"
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
 
 
@@ -147,6 +147,9 @@ def test_bot_user_agents_are_not_recorded(client, db_path):
         "vercel-screenshot/1.0",
         "UptimeRobot/2.0",
         "monitoring-check",
+        "",
+        "   ",
+        "\t",
     ]
     for ua in bots:
         response = _get(client, "/", ua=ua)
@@ -342,7 +345,7 @@ def test_postgres_schema_v5_dau_and_metrics():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "5"
+        assert version == "6"
         rows = conn.execute(
             "SELECT day, visitor_hash, user_id FROM daily_active_visitors"
         ).fetchall()
@@ -405,7 +408,7 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "5"
+        assert version == "6"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"

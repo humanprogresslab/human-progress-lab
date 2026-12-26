@@ -5,6 +5,7 @@ from flask import Blueprint, flash, redirect, request
 
 from .auth import EMAIL_RE, normalize_email
 from .db import ROLE_TYPES, get_db, utcnow
+from .rate_limit import enforce_rate_limit
 from .security import safe_next
 
 bp = Blueprint("newsletter", __name__)
@@ -12,6 +13,9 @@ bp = Blueprint("newsletter", __name__)
 
 @bp.post("/subscribe")
 def subscribe():
+    limited = enforce_rate_limit("subscribe")
+    if limited is not None:
+        return limited
     email = normalize_email(request.form.get("email"))
     role = (request.form.get("role_type") or "").strip().lower() or None
     source = (request.form.get("source_page") or request.referrer or "")[:300] or None

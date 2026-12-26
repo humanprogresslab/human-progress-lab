@@ -84,6 +84,10 @@ def create_app(config_object=Config, **overrides):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object)
     app.config.update(overrides)
+    # CSRF cannot be turned off in production, even if HPL_CSRF=0 or an override
+    # tries to disable it.
+    if app.config.get("PRODUCTION"):
+        app.config["CSRF_ENABLED"] = True
 
     configure_logging(app)
     resolve_secret_key(app)
@@ -163,8 +167,8 @@ def content_security_policy(app) -> str:
         frame_sources.append(origin)
     return (
         "default-src 'self'; img-src 'self' data: https:; frame-src " + " ".join(frame_sources) + "; "
-        "style-src 'self' 'unsafe-inline'; script-src 'self'; "
-        "form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+        "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; "
+        "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
     )
 
 
@@ -193,6 +197,7 @@ def register_security_headers(app):
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         response.headers.setdefault("Content-Security-Policy", content_security_policy(app))
         if app.config.get("PRODUCTION"):
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
@@ -240,6 +245,10 @@ def register_error_handlers(app):
     @app.errorhandler(413)
     def too_large(e):
         return error_page(413, "errors/generic.html", message="That submission is too large.")
+
+    @app.errorhandler(429)
+    def too_many(e):
+        return error_page(429, "errors/generic.html", message="Too many requests. Please wait and try again.")
 
     @app.errorhandler(500)
     def server_error(e):

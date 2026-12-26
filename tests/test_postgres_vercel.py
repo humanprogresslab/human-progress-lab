@@ -70,7 +70,6 @@ def test_redact_database_url_hides_password():
 def test_vercel_env_enables_production(monkeypatch):
     monkeypatch.delenv("HPL_ENV", raising=False)
     monkeypatch.delenv("FLASK_ENV", raising=False)
-    monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.delenv("VERCEL_ENV", raising=False)
     monkeypatch.setenv("VERCEL", "1")
     assert is_production() is True
@@ -80,21 +79,18 @@ def test_vercel_env_enables_production(monkeypatch):
 def test_vercel_env_production_flag(monkeypatch):
     monkeypatch.delenv("HPL_ENV", raising=False)
     monkeypatch.delenv("FLASK_ENV", raising=False)
-    monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.setenv("VERCEL_ENV", "production")
     assert is_production() is True
 
 
-def test_render_and_hpl_env_still_production(monkeypatch):
+def test_hpl_env_production(monkeypatch):
     monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.delenv("VERCEL_ENV", raising=False)
-    monkeypatch.delenv("RENDER", raising=False)
     monkeypatch.setenv("HPL_ENV", "production")
     assert is_production() is True
     monkeypatch.setenv("HPL_ENV", "development")
-    monkeypatch.setenv("RENDER", "true")
-    assert is_production() is True
+    assert is_production() is False
 
 
 # ---------------------------------------------------------------- SQL adapter

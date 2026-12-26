@@ -52,7 +52,10 @@ def visitor_hash(secret_key, day: str, client_ip: str, user_agent: str) -> str:
 
 
 def _is_bot_user_agent(user_agent: str) -> bool:
-    lowered = (user_agent or "").lower()
+    value = (user_agent or "").strip()
+    if not value:
+        return True
+    lowered = value.lower()
     return any(marker in lowered for marker in BOT_UA_MARKERS)
 
 

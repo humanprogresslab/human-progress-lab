@@ -1,7 +1,7 @@
 """Development server: python run.py
 
 Debug mode is opt-in (FLASK_DEBUG=1) so this entry point never exposes the
-debugger by accident. Production should use gunicorn via wsgi:app.
+debugger by accident. Production on Vercel loads ``wsgi:app``.
 """
 import os
 
