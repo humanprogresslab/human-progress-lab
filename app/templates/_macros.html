@@ -1,3 +1,70 @@
+{# Display-only labels. Underlying DB and form values are unchanged. #}
+{% set stage_labels = {
+  'Exploring': 'Exploring',
+  'Researching': 'Research',
+  'Prototyping': 'Prototype',
+  'Piloting': 'Field Pilot',
+  'Scaling': 'Scaling',
+  'Solved': 'Widespread'
+} %}
+{% set stage_descriptions = {
+  'Exploring': 'Defining the problem, who it affects, and what is missing.',
+  'Researching': 'Building evidence and mapping existing work and the key gaps.',
+  'Prototyping': 'Early solutions are being built and tested.',
+  'Piloting': 'Promising solutions are being tried in real-world settings.',
+  'Scaling': 'Proven solutions are reaching more people and places.',
+  'Solved': 'The outcome is widely achieved and holding.'
+} %}
+{% set thread_labels = {
+  'progress_update': 'Progress update',
+  'existing_work': 'Existing work',
+  'working_on_it': "I'm working on this",
+  'blocker': 'Blocker',
+  'discussion': 'Discussion'
+} %}
+{% set thread_prompts = {
+  'progress_update': 'Share a concrete result, milestone, or new evidence that changes where this problem stands.',
+  'existing_work': 'Point to a project, paper, organization, or dataset already tackling this, and say what it does and does not solve.',
+  'working_on_it': "Tell others what you're building or researching on this problem, and where help would speed it up.",
+  'blocker': 'Name what is holding progress back: a technical gap, missing data, funding, regulation, or coordination.',
+  'discussion': 'Ask a sharp question or propose an approach that helps people decide what to do next.'
+} %}
+
+{% macro stage_label(stage) -%}
+{{ stage_labels.get(stage, stage or 'Exploring') }}
+{%- endmacro %}
+
+{% macro stage_context(stage) -%}
+{{ stage_descriptions.get(stage or "Exploring", "") }}
+{%- endmacro %}
+
+{% macro thread_label(type) -%}
+{{ thread_labels.get(type, type) }}
+{%- endmacro %}
+
+{% macro progress_phrase(pct) -%}
+{%- set pct = pct or 0 -%}
+{%- if pct >= 100 -%}Outcome widely achieved
+{%- elif pct >= 75 -%}Close to widespread impact
+{%- elif pct >= 40 -%}Solutions being proven in practice
+{%- elif pct >= 15 -%}Early progress, major gaps remain
+{%- else -%}Just getting started
+{%- endif -%}
+{%- endmacro %}
+
+{% macro progress_meter(problem, compact=false) -%}
+{%- set pct = problem.progress or 0 -%}
+<div class="progress-block {% if compact %}compact{% endif %}">
+  <div class="progress-label">
+    <span>{% if compact %}<span class="sr-only">Progress toward solving this · </span>{% else %}Progress toward solving this · {% endif %}{{ progress_phrase(pct) }}</span>
+    <strong>{{ pct }}%</strong>
+  </div>
+  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Progress toward solving this problem">
+    <div class="progress-fill" style="width: {{ pct }}%"></div>
+  </div>
+</div>
+{%- endmacro %}
+
 {% macro role_badge(role) -%}
 <span class="badge role role-{{ role }}">{{ role }}</span>
 {%- endmacro %}
@@ -8,7 +75,7 @@
   <input type="hidden" name="next" value="{{ next_url }}">
   <button type="submit" class="upvote {% if thread.voted %}voted{% endif %}"
           aria-pressed="{{ 'true' if thread.voted else 'false' }}"
-          title="{{ 'Remove your upvote' if thread.voted else ('Upvote' if current_user else 'Sign in to upvote') }}">
+          title="{{ 'Remove your upvote' if thread.voted else ('Upvote: this moves the problem forward' if current_user else 'Sign in to upvote') }}">
     <span aria-hidden="true">▲</span> <span class="upvote-score">{{ thread.score }}</span>
   </button>
 </form>

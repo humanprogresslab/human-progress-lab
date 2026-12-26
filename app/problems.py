@@ -147,7 +147,8 @@ def index():
 
     problems = db.execute(
         f"""
-        SELECT p.*, COUNT(n.id) AS note_count
+        SELECT p.*, COUNT(n.id) AS note_count,
+               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count
         FROM problems p
         LEFT JOIN research_notes n ON n.problem_id = p.id
         {clause}
