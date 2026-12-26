@@ -2,8 +2,8 @@
 {% block title %}Sign up{% endblock %}
 {% block content %}
 <section class="card auth-card">
-  <h1>Create your account</h1>
-  <p class="muted">Join researchers, builders, funders, journalists, and curious people tracking progress on important problems.</p>
+  <h1>Join Human Progress Lab</h1>
+  <p class="muted">Help catalog and accelerate progress on real human problems. Researchers map evidence and existing work, builders share what they are working on and what blocks them, and funders see where support would unlock progress.</p>
   <form method="post" action="{{ url_for('auth.signup') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
@@ -26,7 +26,7 @@
         </select>
       </label>
       <label>Affiliation <span class="muted">(optional)</span>
-        <input name="affiliation" value="{{ form.affiliation or '' }}" maxlength="120" placeholder="Organization or institution">
+        <input name="affiliation" value="{{ form.affiliation or '' }}" maxlength="120" placeholder="Lab, company, fund, or institution">
       </label>
     </div>
     <div class="grid-2">
@@ -38,7 +38,7 @@
       </label>
     </div>
     <p class="muted small">At least 8 characters.</p>
-    <div><button class="btn btn-primary" type="submit">Sign up</button></div>
+    <div><button class="btn btn-primary" type="submit">Create account</button></div>
   </form>
   <p class="muted small">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Log in</a>.</p>
 </section>

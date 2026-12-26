@@ -1,24 +1,46 @@
 {% extends "base.html" %}
-{% block title %}Problems{% endblock %}
+{% import "_macros.html" as m %}
+{% block title %}Problems worth solving{% endblock %}
 {% block content %}
 <section class="hero">
-  <div>
-    <h1>Problems worth solving</h1>
-    <p class="lede">A shared map of important problems, their status, and the research and existing work behind each one.</p>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Problems worth solving</p>
+      <h1>Cataloging and accelerating progress on <span class="hero-accent">real human problems</span></h1>
+      <p class="lede">Human Progress Lab maps the problems that shape human lives, across energy, health, food, water, robotics, and beyond. For each one we track why it matters, what already exists, what is blocking progress, and who is working on it, so science and AI are directed at tangible human outcomes, not just benchmarks.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#problems">Explore the problems</a>
+        {% if not current_user %}<a class="btn" href="{{ url_for('auth.signup') }}">Join as a researcher, builder, or funder</a>{% endif %}
+        {% if can_curate() %}<a class="btn btn-ghost" href="#new-problem">+ Add problem</a>{% endif %}
+      </div>
+    </div>
+    <dl class="hero-stats" aria-label="Summary">
+      <div class="stat"><dt class="stat-label">Problems cataloged</dt><dd class="stat-value">{{ stats.total }}</dd></div>
+      <div class="stat"><dt class="stat-label">In progress</dt><dd class="stat-value">{{ stats.active }}</dd></div>
+      <div class="stat"><dt class="stat-label">Solved</dt><dd class="stat-value">{{ stats.solved }}</dd></div>
+      <div class="stat"><dt class="stat-label">Research notes &amp; existing work</dt><dd class="stat-value">{{ stats.notes }}</dd></div>
+    </dl>
   </div>
-  {% if can_curate() %}<a class="btn btn-primary" href="#new-problem">+ Add problem</a>{% endif %}
 </section>
 
-<section class="stats" aria-label="Summary">
-  <div class="stat"><span class="stat-value">{{ stats.total }}</span><span class="stat-label">Problems</span></div>
-  <div class="stat"><span class="stat-value">{{ stats.active }}</span><span class="stat-label">Active</span></div>
-  <div class="stat"><span class="stat-value">{{ stats.solved }}</span><span class="stat-label">Solved</span></div>
-  <div class="stat"><span class="stat-value">{{ stats.notes }}</span><span class="stat-label">Research notes</span></div>
+<section class="audience" aria-label="How to contribute">
+  <div class="audience-card">
+    <span class="badge role role-researcher">researcher</span>
+    <p>Map the evidence, existing work, and open questions so effort goes where it matters most.</p>
+  </div>
+  <div class="audience-card">
+    <span class="badge role role-builder">builder</span>
+    <p>Find problems worth building for, share what you're working on, and flag the blockers in your way.</p>
+  </div>
+  <div class="audience-card">
+    <span class="badge role role-funder">funder</span>
+    <p>See where progress is stalling and which gaps are underfunded, then back the work that closes them.</p>
+  </div>
 </section>
 
-<form class="filters card" method="get" action="{{ url_for('main.index') }}" role="search">
+<form class="filters card" method="get" action="{{ url_for('main.index') }}" role="search" id="problems" aria-label="Search and filter problems">
   <label class="grow">Search
-    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search titles and descriptions">
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search problems, e.g. antibiotics, storage, water">
   </label>
   <label>Status
     <select name="status">
@@ -44,31 +66,45 @@
   </div>
 </form>
 
+<div class="catalog-head" id="problems-heading">
+  <h2>Problem catalog</h2>
+  <p class="muted small">{{ problems|length }} problem{{ '' if problems|length == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority</p>
+</div>
+
 <section class="problem-list" aria-label="Problems">
-  {% if filtered %}<p class="muted">{{ problems|length }} result{{ '' if problems|length == 1 else 's' }}</p>{% endif %}
   {% for p in problems %}
     <article class="card problem-card">
-      <div class="problem-card-main">
-        <div class="badges">
-          <span class="badge domain">{{ p.domain }}</span>
-          <span class="badge status status-{{ p.status|css_key }}">{{ p.status }}</span>
-          <span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }} priority</span>
-        </div>
-        <h2><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h2>
-        {% if p.description %}<p class="excerpt">{{ p.description|truncate(220) }}</p>{% endif %}
-        <p class="meta">
-          <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</a>
-          · Updated {{ p.updated_at|date }}
-        </p>
+      <div class="problem-card-top">
+        <span class="eyebrow-domain">{{ p.domain }}</span>
+        <span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }}</span>
       </div>
-      <a class="btn btn-ghost" href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">View details →</a>
+      <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.id) }}">{{ p.title }}</a></h3>
+      {% if p.description %}
+        <p class="excerpt"><span class="excerpt-label">Why it matters</span> {{ p.description|truncate(180) }}</p>
+      {% endif %}
+      <div class="problem-card-progress">
+        <div class="problem-card-stage">
+          <span class="badge stage stage-{{ (p.stage or 'Exploring')|css_key }}" title="{{ m.stage_context(p.stage) }}">{{ m.stage_label(p.stage) }}</span>
+          <span class="badge status status-{{ p.status|css_key }}">{{ p.status }}</span>
+        </div>
+        {{ m.progress_meter(p, compact=true) }}
+      </div>
+      <footer class="problem-card-meta">
+        <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
+        <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>
+        <span class="muted">Updated {{ p.updated_at|date }}</span>
+        <a class="card-cta" href="{{ url_for('main.problem_detail', problem_ref=p.id) }}" aria-label="See the gap and progress on {{ p.title }}">View →</a>
+      </footer>
     </article>
   {% else %}
     <div class="card empty">
       {% if filtered %}
-        <p>No problems match these filters. <a href="{{ url_for('main.index') }}">Clear filters</a></p>
+        <h2>No problems match this search</h2>
+        <p>Try a broader term or clear the filters to see every cataloged problem. If an important problem is missing, it may be one worth adding.</p>
+        <a class="btn" href="{{ url_for('main.index') }}">Show all problems</a>
       {% else %}
-        <p>No problems yet. Add the first one below.</p>
+        <h2>No problems yet</h2>
+        <p>The catalog starts with the problems that most affect human lives. Check back soon, or subscribe below to hear when the first ones are added.</p>
       {% endif %}
     </div>
   {% endfor %}
@@ -77,13 +113,14 @@
 {% if can_curate() %}
 <section class="card form-card" id="new-problem">
   <h2>Add a problem</h2>
+  <p class="muted small">Describe why it matters, the gap that remains, and who benefits if it is solved.</p>
   <form method="post" action="{{ url_for('main.create_problem') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Title <span class="req">*</span>
       <input name="title" required maxlength="200" placeholder="e.g. Antimicrobial resistance">
     </label>
     <label>Description
-      <textarea name="description" rows="4" maxlength="10000" placeholder="What is the problem, why does it matter, and what makes it hard?"></textarea>
+      <textarea name="description" rows="4" maxlength="10000" placeholder="Why does this problem matter, what is the gap to close, who benefits, and what would progress look like?"></textarea>
     </label>
     <div class="grid-3">
       <label>Domain
