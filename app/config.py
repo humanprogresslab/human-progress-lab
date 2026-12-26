@@ -3,10 +3,9 @@
 Values are read from environment variables so the same code runs in
 development, tests, and production.
 
-Production mode is on when ``HPL_ENV=production`` (or ``FLASK_ENV=production``),
-on Render (``RENDER=true``), or on Vercel (``VERCEL=1`` or
-``VERCEL_ENV=production``). In production the app refuses to start without
-``SECRET_KEY`` and marks session cookies ``Secure``.
+Production mode is on when ``HPL_ENV=production`` (or ``FLASK_ENV=production``)
+or on Vercel (``VERCEL=1`` or ``VERCEL_ENV=production``). In production the app
+refuses to start without ``SECRET_KEY`` and marks session cookies ``Secure``.
 
 PostgreSQL is used when ``DATABASE_URL`` or ``POSTGRES_URL`` is set. Otherwise
 the app stores data in a local SQLite file (``DATABASE_PATH``).
@@ -53,8 +52,6 @@ def is_production() -> bool:
     env = (os.environ.get("HPL_ENV") or os.environ.get("FLASK_ENV") or "").strip().lower()
     if env == "production":
         return True
-    if env_flag("RENDER", False):
-        return True
     if env_flag("VERCEL", False):
         return True
     if (os.environ.get("VERCEL_ENV") or "").strip().lower() == "production":
@@ -67,9 +64,8 @@ def is_production() -> bool:
 def normalize_database_url(url: str | None) -> str | None:
     """Return a psycopg-ready URL, or None if ``url`` is empty.
 
-    Hosted providers (Heroku, Render, Vercel Postgres, Neon) still emit the
-    legacy ``postgres://`` scheme. SQLAlchemy and psycopg expect
-    ``postgresql://``.
+    Hosted providers (Neon, Vercel Postgres) still emit the legacy
+    ``postgres://`` scheme. psycopg expects ``postgresql://``.
     """
     if url is None:
         return None
@@ -168,7 +164,7 @@ class Config:
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or None  # resolved in create_app
     DATABASE_URL = database_url_from_env()
-    # SQLite file. On Render, point this at the persistent disk, e.g. /var/data/hpl.db
+    # SQLite file used when no Postgres URL is set (local development).
     DATABASE_PATH = default_sqlite_path()
     # Active target: Postgres URL when DATABASE_URL/POSTGRES_URL is set, else SQLite path.
     DATABASE = DATABASE_URL or DATABASE_PATH
@@ -183,7 +179,9 @@ class Config:
     SESSION_COOKIE_SECURE = PRODUCTION
     SESSION_COOKIE_NAME = "hpl_session"
 
-    CSRF_ENABLED = env_flag("HPL_CSRF", True)
+    # CSRF can be disabled locally with HPL_CSRF=0. Production always keeps it on.
+    CSRF_ENABLED = True if PRODUCTION else env_flag("HPL_CSRF", True)
+    RATELIMIT_ENABLED = env_flag("RATELIMIT_ENABLED", True)
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB form limit
 
     # Catalog curation (create/edit problems, research notes) requires a signed-in
@@ -195,7 +193,7 @@ class Config:
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO").upper()
     LOG_FORMAT = os.environ.get("LOG_FORMAT", "json" if PRODUCTION else "text").lower()
 
-    # Trust X-Forwarded-* from the platform proxy (Render and Vercel terminate TLS).
+    # Trust X-Forwarded-* from the platform proxy (Vercel terminates TLS).
     BEHIND_PROXY = env_flag("HPL_BEHIND_PROXY", PRODUCTION)
 
     # Newsletter footer. SUBSTACK_MODE: local (stores emails in
@@ -217,6 +215,7 @@ class TestConfig(Config):
     SEED_SAMPLE_DATA = False
     SEED_DEMO_USERS = True
     CSRF_ENABLED = False
+    RATELIMIT_ENABLED = False
     SESSION_COOKIE_SECURE = False
     ADMIN_HANDLES = ""
     BEHIND_PROXY = False

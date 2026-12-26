@@ -20,6 +20,9 @@ instance/
 .env.*
 !.env.example
 
+# Vercel
+.vercel/
+
 # Editors / OS
 .vscode/
 .idea/

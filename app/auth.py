@@ -6,6 +6,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import ROLE_TYPES, IntegrityError, get_db, utcnow
+from .rate_limit import enforce_rate_limit
 from .security import safe_next
 
 bp = Blueprint("auth", __name__)
@@ -14,6 +15,9 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HANDLE_RE = re.compile(r"^[a-z0-9_]{3,30}$")
 MIN_PASSWORD = 8
 MAX_PASSWORD = 256
+# Used when the submitted email/handle is unknown so login timing does not
+# leak whether an account exists. Generated once at import with Werkzeug scrypt.
+DUMMY_PASSWORD_HASH = generate_password_hash("hpl-dummy-password-not-a-real-account")
 
 
 def normalize_email(value: str | None) -> str:
@@ -60,6 +64,9 @@ def _render_signup(form=None, status=200):
 def signup():
     if request.method != "POST":
         return _render_signup()
+    limited = enforce_rate_limit("signup")
+    if limited is not None:
+        return limited
     data, errors = validate_signup(request.form)
     db = get_db()
     if not errors:
@@ -94,13 +101,18 @@ def signup():
 def login():
     if request.method != "POST":
         return render_template("auth/login.html", next=request.args.get("next", ""))
+    limited = enforce_rate_limit("login")
+    if limited is not None:
+        return limited
     identifier = (request.form.get("email") or "").strip().lower()
     password = request.form.get("password") or ""
     user = get_db().execute(
         "SELECT id, display_name, password_hash FROM users WHERE email = ? OR handle = ?",
         (identifier, identifier.lstrip("@")),
     ).fetchone()
-    if user is None or not check_password_hash(user["password_hash"], password):
+    password_hash = user["password_hash"] if user is not None else DUMMY_PASSWORD_HASH
+    password_ok = check_password_hash(password_hash, password)
+    if user is None or not password_ok:
         flash("Incorrect email/handle or password.", "error")
         return render_template("auth/login.html", next=request.form.get("next", ""), identifier=identifier), 401
     session.clear()

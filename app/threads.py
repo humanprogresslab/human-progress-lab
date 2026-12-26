@@ -4,6 +4,7 @@ from __future__ import annotations
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .db import THREAD_TYPE_LABELS, THREAD_TYPES, get_db, utcnow
+from .rate_limit import enforce_rate_limit
 from .security import login_redirect, safe_next
 
 bp = Blueprint("threads", __name__)
@@ -101,6 +102,9 @@ def create_thread(problem_ref):
     problem = resolve_problem_or_404(problem_ref)
     if g.user is None:
         return login_redirect("Sign in or create an account to start a thread.")
+    limited = enforce_rate_limit("write")
+    if limited is not None:
+        return limited
     data, errors = validate_thread(request.form)
     if errors:
         for e in errors:
@@ -153,6 +157,9 @@ def add_comment(problem_ref, thread_id):
     dest = url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id, _anchor="comments")
     if g.user is None:
         return login_redirect("Sign in or create an account to comment.")
+    limited = enforce_rate_limit("write")
+    if limited is not None:
+        return limited
     body = (request.form.get("body") or "").strip()
     parent_id = request.form.get("parent_id", type=int)
     db = get_db()
@@ -192,6 +199,9 @@ def toggle_upvote(problem_ref, thread_id):
     get_thread_or_404(problem["id"], thread_id)
     if g.user is None:
         return login_redirect("Sign in to upvote threads.")
+    limited = enforce_rate_limit("write")
+    if limited is not None:
+        return limited
     db = get_db()
     existing = db.execute(
         "SELECT id FROM reactions WHERE user_id = ? AND target_type = 'thread' AND target_id = ? AND reaction_type = 'upvote'",

@@ -35,7 +35,11 @@ def csrf_token() -> str:
 def csrf_protect() -> None:
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
-    if not current_app.config.get("CSRF_ENABLED", True):
+    # Production never honors a disabled CSRF flag, including HPL_CSRF=0.
+    csrf_enabled = current_app.config.get("CSRF_ENABLED", True)
+    if current_app.config.get("PRODUCTION"):
+        csrf_enabled = True
+    if not csrf_enabled:
         return
     sent = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token", "")
     expected = session.get("csrf_token", "")

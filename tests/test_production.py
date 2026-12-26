@@ -170,12 +170,16 @@ def test_production_catalog_limited_to_admin_handles(db_path):
 
     app = create_app(Prod, DATABASE=str(db_path))
     member = app.test_client()
-    _signup(member, "member")
-    r = member.post("/problems", data={"title": "Nope"})
+    token = _token(member, "/signup")
+    _signup(member, "member", csrf=token)
+    token = _token(member)
+    r = member.post("/problems", data={"title": "Nope", "csrf_token": token})
     assert r.status_code == 403
     editor = app.test_client()
-    _signup(editor, "editor")
-    assert editor.post("/problems", data={"title": "Yes"}).status_code == 302
+    token = _token(editor, "/signup")
+    _signup(editor, "editor", csrf=token)
+    token = _token(editor)
+    assert editor.post("/problems", data={"title": "Yes", "csrf_token": token}).status_code == 302
     titles = [row["title"] for row in query(db_path, "SELECT title FROM problems")]
     assert titles == ["Yes"]
 
@@ -191,8 +195,10 @@ def test_production_without_admins_locks_catalog(db_path):
 
     app = create_app(Prod, DATABASE=str(db_path))
     c = app.test_client()
-    _signup(c, "anyone")
-    assert c.post("/problems", data={"title": "Nope"}).status_code == 403
+    token = _token(c, "/signup")
+    _signup(c, "anyone", csrf=token)
+    token = _token(c)
+    assert c.post("/problems", data={"title": "Nope", "csrf_token": token}).status_code == 403
 
 
 # ---------------------------------------------------------------- redirects, sql, passwords

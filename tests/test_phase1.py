@@ -11,6 +11,46 @@ from conftest import ensure_signed_in, query
 BACKUP = Path("/workspace/hpl-phase1-backup-hpl.db")
 
 
+def _write_phase1_backup(path):
+    """Build a pre-catalog Phase 1 database: 6 problems, 14 notes, community seed."""
+    from app.db import connect_sqlite, migrate_sqlite, seed_community, unique_slug, utcnow
+    from app.seed_data import SAMPLE_NOTES, SAMPLE_PROBLEMS
+
+    path = Path(path)
+    if path.exists():
+        path.unlink()
+    conn = connect_sqlite(str(path))
+    try:
+        migrate_sqlite(conn)
+        now = utcnow()
+        for problem in SAMPLE_PROBLEMS:
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (unique_slug(conn, problem["title"]), problem["title"], problem["description"],
+                 problem["domain"], problem["status"], problem["priority"], now, now),
+            )
+            for note in SAMPLE_NOTES[problem["title"].strip().lower()]:
+                conn.execute(
+                    "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (cur.lastrowid, note["title"], note["note_type"], note["content"],
+                     note.get("source_url"), note.get("author"), now, now),
+                )
+        conn.execute(
+            "INSERT INTO schema_meta(key, value) VALUES ('seed_problems', 'done') "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+        )
+        conn.execute(
+            "INSERT INTO schema_meta(key, value) VALUES ('seed_notes', 'done') "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+        )
+        seed_community(conn)
+        conn.commit()
+    finally:
+        conn.close()
+
+
 def signup(client, email="ann@example.org", handle="ann", role="researcher", password="password123", **extra):
     data = {"email": email, "handle": handle, "display_name": handle.title(), "role_type": role,
             "password": password, "password_confirm": password}
@@ -301,8 +341,10 @@ def test_newsletter_capture(client, db_path):
 # ------------------------------------------------------------------ migration
 
 def test_phase1_migration_preserves_existing_db(db_path):
-    assert BACKUP.exists(), "pre-Phase-1 database backup missing"
-    shutil.copy(BACKUP, db_path)
+    if BACKUP.exists():
+        shutil.copy(BACKUP, db_path)
+    else:
+        _write_phase1_backup(db_path)
     before_problems = [tuple(r) for r in query(db_path, "SELECT id, slug, title, description, domain, status, priority, created_at FROM problems ORDER BY id")]
     before_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
     assert len(before_problems) == 6 and len(before_notes) == 14

@@ -1,7 +1,10 @@
 # Phase 2 technical plan
 
-Grounded in the Phase 1 schema (`app/db.py`, schema version 3) and routes.
-Stack stays Flask + SQLite + server-rendered Jinja.
+Grounded in the current schema (`app/db.py`, schema version 6) and routes.
+Stack stays Flask + server-rendered Jinja + vanilla CSS. Local development and
+tests use SQLite. Production on Vercel uses Neon Postgres through the same
+raw SQL adapter (`DATABASE_URL` / `POSTGRES_URL`). Migrations stay additive
+and idempotent on both engines.
 
 ## 1. Commitments
 
@@ -26,6 +29,8 @@ CREATE UNIQUE INDEX idx_commitments_active
 CREATE INDEX idx_commitments_user ON commitments(user_id, status);
 CREATE INDEX idx_commitments_problem ON commitments(problem_id, status);
 ```
+
+On Postgres, use `SERIAL PRIMARY KEY` and the same UTC timestamp default as the rest of `app/db.py`.
 
 Routes (blueprint `commitments`, all POST routes CSRF-protected and login-required, same pattern as `threads.py`):
 
@@ -52,7 +57,7 @@ CREATE TABLE follows (
 CREATE INDEX idx_follows_target ON follows(target_type, target_id);
 ```
 
-`target_id` is polymorphic, like `reactions.target_id`, so SQLite cannot enforce a foreign key to both `problems` and `users`. Validate the target in the route, and delete follows in application code if a problem is ever hard-deleted (problems are not deleted in Phase 1).
+`target_id` is polymorphic, like `reactions.target_id`, so SQLite cannot enforce a foreign key to both `problems` and `users`. Validate the target in the route, and delete follows in application code if a problem is ever hard-deleted (problems are not deleted today).
 
 Routes:
 
@@ -63,7 +68,7 @@ Show follower counts on problem cards with a grouped count query, not one query 
 
 ## 3. Better filtering
 
-Phase 1 already filters the catalog by `q` (LIKE on title and description), `status`, `domain`, and `priority`, and filters threads by `thread_type` with `top` / `new` sorting. Indexes already exist on `problems(status)`, `problems(domain)`, `problems(priority)`, `problems(stage)`, `threads(problem_id, thread_type)` and `threads(problem_id, score)`.
+The catalog already filters by `q` (LIKE on title and description), `status`, `domain`, and `priority`, and filters threads by `thread_type` with `top` / `new` sorting. Indexes already exist on `problems(status)`, `problems(domain)`, `problems(priority)`, `problems(stage)`, `threads(problem_id, thread_type)` and `threads(problem_id, score)`.
 
 Add:
 
@@ -87,7 +92,7 @@ CREATE INDEX idx_problem_tags_tag ON problem_tags(tag_id);
   Backfill tags from distinct `problems.domain` values so existing filters keep working. Keep `domain` as the primary label.
 
 - **Sorting** on `/`: priority (current default), recently updated, most discussed, most followed. Map the `sort` query param through a fixed dict of SQL fragments, never by interpolating the parameter.
-- **Search with FTS5** once LIKE scans are too slow or relevance matters:
+- **Search with FTS5** on SQLite once LIKE scans are too slow or relevance matters:
 
 ```sql
 CREATE VIRTUAL TABLE problems_fts USING fts5(
@@ -96,26 +101,26 @@ CREATE VIRTUAL TABLE problems_fts USING fts5(
 );
 ```
 
-  Keep it in sync with triggers on insert, update and delete of `problems`. Query with `problems_fts MATCH ?`, passing a sanitized query (quote tokens) so user input cannot break FTS syntax. Check `sqlite3` was built with FTS5 (`SELECT sqlite_compileoption_used('ENABLE_FTS5')` or a probe query) and fall back to the current LIKE search if not. Render's Python SQLite includes FTS5.
+  Keep it in sync with triggers on insert, update and delete of `problems`. Query with `problems_fts MATCH ?`, passing a sanitized query (quote tokens) so user input cannot break FTS syntax. Check `sqlite3` was built with FTS5 (`SELECT sqlite_compileoption_used('ENABLE_FTS5')` or a probe query) and fall back to the current LIKE search if not. Production Postgres should use `ILIKE` / full-text search rather than FTS5.
 - Paginate the catalog (`LIMIT`/`OFFSET` or keyset on `(priority, updated_at, id)`) before the list grows large.
 
-## 4. Safe migration from Phase 1 to Phase 2
+## 4. Safe migration from the current schema to Phase 2
 
-Phase 1 migrations are implicit: `migrate()` creates missing tables and columns and writes `schema_version = 3`. For Phase 2, switch to explicit numbered migrations while keeping that function for old databases.
+Current migrations are implicit: `migrate()` creates missing tables and columns and writes `schema_version = 6`. Schema v4 added `problem_media`, v5 added `daily_active_visitors`, and v6 added `rate_limits`. For Phase 2, switch to explicit numbered migrations while keeping that function for old databases.
 
 1. Add a `schema_migrations` table: `version INTEGER PRIMARY KEY, name TEXT, applied_at TEXT`.
-2. Treat the current schema as version 3. On startup, if `schema_meta.schema_version` is 3 and `schema_migrations` is empty, record versions 1–3 as applied.
+2. Treat the current schema as version 6. On startup, if `schema_meta.schema_version` is 6 and `schema_migrations` is empty, record versions 1–6 as applied.
 3. Put each Phase 2 change in its own function, applied in order inside a transaction:
-   - 4: `commitments`
-   - 5: `follows`
-   - 6: `tags` and `problem_tags`, plus backfill from `domain`
-   - 7: FTS5 table, triggers, and rebuild
-4. Each step uses `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` and is recorded only after it succeeds. Re-running is a no-op.
-5. Before deploying, copy the database with SQLite's backup API (`sqlite3 db ".backup backup.db"`), which is safe with WAL.
+   - 7: `commitments`
+   - 8: `follows`
+   - 9: `tags` and `problem_tags`, plus backfill from `domain`
+   - 10: FTS5 table, triggers, and rebuild (SQLite); Postgres search equivalent
+4. Each step uses `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` and is recorded only after it succeeds. Re-running is a no-op. Keep Postgres DDL in `PG_SCHEMA_STATEMENTS` alongside the SQLite script.
+5. Before deploying, copy the database. For SQLite, use the backup API (`sqlite3 db ".backup backup.db"`), which is safe with WAL. For Neon, take a branch or dump first.
 6. Run migrations on startup as today, or via `flask --app wsgi init-db`. Do not drop columns in the same release that stops using them.
-7. Test migrations against a copy of the Phase 1 database (the existing tests already migrate `/workspace/hpl-phase1-backup-hpl.db`; keep that pattern with a fixture database committed under `tests/fixtures/`).
+7. Test migrations against a copy of a current database (56 problems, media, notes, DAU rows). Keep that pattern with a fixture database committed under `tests/fixtures/` if a long-lived upgrade test is needed.
 
-Alembic is optional later if the project moves to PostgreSQL. It is not needed for additive SQLite changes.
+Alembic is optional later. It is not needed for additive SQLite or Postgres changes that `migrate()` already handles.
 
 ## 5. Suggested order
 
@@ -123,4 +128,4 @@ Alembic is optional later if the project moves to PostgreSQL. It is not needed f
 2. Follows (small, self-contained).
 3. Commitments and profile page.
 4. Stage filter, sort options, tags.
-5. FTS5 search and pagination.
+5. Search and pagination.
