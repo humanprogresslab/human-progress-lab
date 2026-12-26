@@ -63,6 +63,72 @@
   </div>
 </article>
 
+
+{% if media or can_curate() %}
+<section class="card media-section" id="media" aria-labelledby="media-heading">
+  <div class="section-head">
+    <h2 id="media-heading">Media &amp; Visuals</h2>
+    <span class="muted small">{{ media|length }} item{{ '' if media|length == 1 else 's' }}</span>
+  </div>
+  {% if media %}
+    <div class="media-gallery">
+      {% for item in media %}
+        <figure class="media-item media-{{ item.kind }}" id="media-{{ item.id }}">
+          {% if item.kind == 'image' and item.url %}
+            <a class="media-image-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+              <img src="{{ item.url }}" alt="{{ item.caption or problem.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            </a>
+          {% elif item.kind == 'youtube' %}
+            <div class="media-embed">
+              <iframe src="{{ item.embed_url }}" title="{{ item.caption or ('Video: ' ~ problem.title) }}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
+            </div>
+          {% elif item.url %}
+            <a class="media-link-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+              <span class="media-link-icon" aria-hidden="true">▶</span>
+              <span class="media-link-text">
+                <strong>Watch video</strong>
+                <span class="muted small">{{ item.host }} ↗</span>
+              </span>
+            </a>
+          {% endif %}
+          {% if item.caption or (can_curate()) %}
+          <figcaption class="media-caption">
+            {% if item.caption %}<span>{{ item.caption }}</span>{% else %}<span class="muted">{{ 'Image' if item.media_type == 'image' else 'Video' }}</span>{% endif %}
+            {% if can_curate() %}
+            <form method="post" action="{{ url_for('main.delete_problem_media', problem_id=problem.id, media_id=item.id) }}" class="media-remove">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-small danger" type="submit">Remove</button>
+            </form>
+            {% endif %}
+          </figcaption>
+          {% endif %}
+        </figure>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted small">No images or videos yet. Add a link to a photo or a YouTube video that shows this problem or the work on it.</p>
+  {% endif %}
+  {% if can_curate() %}
+  <form method="post" action="{{ url_for('main.add_problem_media', problem_id=problem.id) }}" class="media-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Type
+      <select name="media_type">
+        <option value="image">Image</option>
+        <option value="video">Video / YouTube</option>
+      </select>
+    </label>
+    <label class="grow">URL
+      <input name="url" type="url" required maxlength="2000" placeholder="https://">
+    </label>
+    <label class="grow">Caption <span class="muted small">(optional)</span>
+      <input name="caption" maxlength="500" placeholder="What this shows">
+    </label>
+    <button class="btn btn-primary" type="submit">Add media</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
 <nav class="tabs" aria-label="Problem sections">
   <a class="tab" href="#discussions">Discussion threads ({{ total_threads }})</a>
   <a class="tab" href="#existing-work">Existing work &amp; research notes ({{ total_notes }})</a>

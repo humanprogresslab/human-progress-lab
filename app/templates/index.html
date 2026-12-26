@@ -73,7 +73,13 @@
 
 <section class="problem-list" aria-label="Problems">
   {% for p in problems %}
-    <article class="card problem-card">
+    <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% endif %}">
+      {% if p.thumbnail_url %}
+        <div class="card-thumb{% if p.thumbnail_is_video %} is-video{% endif %}">
+          <img src="{{ p.thumbnail_url }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          {% if p.thumbnail_is_video %}<span class="play-indicator" aria-hidden="true"></span><span class="sr-only">Has video</span>{% endif %}
+        </div>
+      {% endif %}
       <div class="problem-card-top">
         <span class="eyebrow-domain">{{ p.domain }}</span>
         <span class="badge priority priority-{{ p.priority|css_key }}">{{ p.priority }}</span>
@@ -92,6 +98,8 @@
       <footer class="problem-card-meta">
         <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
         <a href="{{ url_for('main.problem_detail', problem_ref=p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>
+        {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
+        {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
         <span class="muted">Updated {{ p.updated_at|date }}</span>
         <a class="card-cta" href="{{ url_for('main.problem_detail', problem_ref=p.id) }}" aria-label="See the gap and progress on {{ p.title }}">View →</a>
       </footer>
@@ -132,6 +140,14 @@
       </label>
       <label>Priority
         <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <div class="grid-2">
+      <label>Image URL <span class="muted small">(optional)</span>
+        <input name="image_url" type="url" maxlength="2000" placeholder="https://… image link">
+      </label>
+      <label>Video URL <span class="muted small">(optional)</span>
+        <input name="video_url" type="url" maxlength="2000" placeholder="https://… YouTube or video link">
       </label>
     </div>
     <div><button class="btn btn-primary" type="submit">Add problem</button></div>

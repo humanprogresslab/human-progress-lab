@@ -12,6 +12,10 @@ from .db import (
     get_db, unique_slug, utcnow,
 )
 from .security import curator_required
+from .media import (
+    MAX_CAPTION, MEDIA_TYPES, add_media, card_media_fields,
+    fetch_media, validate_media_url,
+)
 from .threads import fetch_threads, thread_counts
 
 bp = Blueprint("main", __name__)
@@ -110,6 +114,31 @@ def domains_list(db):
     return sorted((r[0] for r in rows), key=lambda value: (value or "").lower())
 
 
+def with_card_media(row) -> dict:
+    """Row -> dict with thumbnail_url, thumbnail_is_video, image_count, video_count."""
+    p = dict(row)
+    p.update(card_media_fields(
+        p.get("image_count"), p.get("video_count"),
+        p.get("primary_image_url"), p.get("primary_youtube_url"),
+    ))
+    return p
+
+
+def read_media_form(form, default_type=None):
+    """Return (media_type, url, caption, errors) from an attach-media form."""
+    media_type = (form.get("media_type") or default_type or "").strip().lower()
+    caption = (form.get("caption") or "").strip()
+    errors = []
+    if media_type not in MEDIA_TYPES:
+        errors.append("Choose image or video.")
+    url, err = validate_media_url(form.get("url"))
+    if err:
+        errors.append(err.replace("image or video URL", f"{media_type} URL" if media_type in MEDIA_TYPES else "image or video URL"))
+    if len(caption) > MAX_CAPTION:
+        errors.append(f"Caption must be {MAX_CAPTION} characters or fewer.")
+    return media_type, url, caption, errors
+
+
 # ------------------------------------------------------------------ pages
 
 @bp.get("/health")
@@ -148,7 +177,11 @@ def index():
     problems = db.execute(
         f"""
         SELECT p.*, COUNT(n.id) AS note_count,
-               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count
+               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count,
+               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image') AS image_count,
+               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video') AS video_count,
+               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image' ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_image_url,
+               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video' AND (pm.url LIKE '%youtube.com/%' OR pm.url LIKE '%youtu.be/%' OR pm.url LIKE '%youtube-nocookie.com/%') ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_youtube_url
         FROM problems p
         LEFT JOIN research_notes n ON n.problem_id = p.id
         {clause}
@@ -157,6 +190,7 @@ def index():
         """,
         params,
     ).fetchall()
+    problems = [with_card_media(row) for row in problems]
 
     stats = {
         "total": db.execute("SELECT COUNT(*) FROM problems").fetchone()[0],
@@ -184,6 +218,19 @@ def create_problem():
         for e in errors:
             flash(e, "error")
         return redirect(url_for("main.index", _anchor="new-problem"))
+    media_inputs = []
+    for field, media_type in (("image_url", "image"), ("video_url", "video")):
+        raw = (request.form.get(field) or "").strip()
+        if raw:
+            url, err = validate_media_url(raw)
+            if err:
+                errors.append(f"{media_type.capitalize()} URL: {err}")
+            else:
+                media_inputs.append((media_type, url))
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.index", _anchor="new-problem"))
     now = utcnow()
     stage = data["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
     progress = data["progress"] if data["progress"] is not None else PROGRESS_FOR_STATUS.get(data["status"], 0)
@@ -193,6 +240,8 @@ def create_problem():
         (unique_slug(db, data["title"]), data["title"], data["description"], data["domain"],
          data["status"], data["priority"], stage, progress, now, now),
     )
+    for media_type, url in media_inputs:
+        add_media(db, cur.lastrowid, media_type, url)
     db.commit()
     flash(f"Added “{data['title']}”.", "success")
     return redirect(url_for("main.problem_detail", problem_ref=cur.lastrowid))
@@ -230,6 +279,7 @@ def problem_detail(problem_ref):
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
         active_type=note_type if note_type in NOTE_TYPES else "",
+        media=fetch_media(db, problem_id),
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
         **thread_context(problem_id),
@@ -387,3 +437,44 @@ def delete_note(problem_id, note_id):
     db.commit()
     flash("Research note deleted.", "success")
     return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))
+
+
+@bp.post("/problems/<int:problem_id>/media")
+@curator_required
+def add_problem_media(problem_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    media_type, url, caption, errors = read_media_form(request.form)
+    if errors:
+        for e in errors:
+            flash(e, "error")
+        return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="media"))
+    duplicate = db.execute(
+        "SELECT 1 FROM problem_media WHERE problem_id = ? AND media_type = ? AND url = ?",
+        (problem_id, media_type, url),
+    ).fetchone()
+    if duplicate:
+        flash("That link is already attached to this problem.", "error")
+        return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="media"))
+    add_media(db, problem_id, media_type, url, caption)
+    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (utcnow(), problem_id))
+    db.commit()
+    flash("Image added." if media_type == "image" else "Video added.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="media"))
+
+
+@bp.post("/problems/<int:problem_id>/media/<int:media_id>/delete")
+@curator_required
+def delete_problem_media(problem_id, media_id):
+    db = get_db()
+    get_problem_or_404(problem_id)
+    row = db.execute(
+        "SELECT id FROM problem_media WHERE id = ? AND problem_id = ?", (media_id, problem_id)
+    ).fetchone()
+    if row is None:
+        abort(404)
+    db.execute("DELETE FROM problem_media WHERE id = ? AND problem_id = ?", (media_id, problem_id))
+    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (utcnow(), problem_id))
+    db.commit()
+    flash("Media removed.", "success")
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="media"))
