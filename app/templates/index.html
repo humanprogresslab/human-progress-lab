@@ -64,6 +64,14 @@
   <p class="muted small">{{ problems|length }} problem{{ '' if problems|length == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
 </div>
 
+<div class="catalog-suggest">
+  <p><strong>Missing a problem?</strong> <span class="muted">Anyone can suggest one. We review suggestions before listing them.</span></p>
+  <div class="catalog-suggest-actions">
+    {% if can_curate() %}<a class="btn btn-ghost btn-small" href="{{ url_for('submissions.review_queue') }}">Review suggestions</a>{% endif %}
+    <a class="btn btn-secondary btn-small" href="{{ url_for('submissions.suggest', domain=filters.domain or none) }}">Suggest a problem</a>
+  </div>
+</div>
+
 <section class="problem-list" aria-label="Problems">
   {% for p in problems %}
     <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% else %} no-thumb{% endif %}">
@@ -113,6 +121,7 @@
         <h2>No problems match this search</h2>
         <p>Try a broader term or clear the filters to see every cataloged problem. If an important problem is missing, it may be one worth adding.</p>
         <a class="btn" href="{{ url_for('main.index') }}">Show all problems</a>
+        <a class="btn btn-ghost" href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
       {% else %}
         <h2>No problems yet</h2>
         <p>The catalog starts with the problems that most affect human lives. Check back soon, or subscribe below to hear when the first ones are added.</p>
@@ -124,7 +133,7 @@
 {% if can_curate() %}
 <section class="card form-card" id="new-problem">
   <h2>Add a problem</h2>
-  <p class="muted small">Describe why it matters, the gap that remains, and who benefits if it is solved.</p>
+  <p class="muted small">Describe why it matters, the gap that remains, and who benefits if it is solved. To review problems sent by visitors, open <a href="{{ url_for('submissions.review_queue') }}">problem suggestions</a>.</p>
   <form method="post" action="{{ url_for('main.create_problem') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Title <span class="req">*</span>

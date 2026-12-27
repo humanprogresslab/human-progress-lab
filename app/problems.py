@@ -232,6 +232,20 @@ def index():
     )
 
 
+def insert_problem(db, data) -> int:
+    """Insert a validated problem without committing, so callers control the transaction."""
+    now = utcnow()
+    stage = data["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
+    progress = data["progress"] if data["progress"] is not None else PROGRESS_FOR_STATUS.get(data["status"], 0)
+    cur = db.execute(
+        "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (unique_slug(db, data["title"]), data["title"], data["description"], data["domain"],
+         data["status"], data["priority"], stage, progress, now, now),
+    )
+    return cur.lastrowid
+
+
 @bp.post("/problems")
 @curator_required
 def create_problem():
@@ -256,20 +270,12 @@ def create_problem():
         for e in errors:
             flash(e, "error")
         return redirect(url_for("main.index", _anchor="new-problem"))
-    now = utcnow()
-    stage = data["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
-    progress = data["progress"] if data["progress"] is not None else PROGRESS_FOR_STATUS.get(data["status"], 0)
-    cur = db.execute(
-        "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (unique_slug(db, data["title"]), data["title"], data["description"], data["domain"],
-         data["status"], data["priority"], stage, progress, now, now),
-    )
+    problem_id = insert_problem(db, data)
     for media_type, url in media_inputs:
-        add_media(db, cur.lastrowid, media_type, url)
+        add_media(db, problem_id, media_type, url)
     db.commit()
     flash(f"Added “{data['title']}”.", "success")
-    return redirect(url_for("main.problem_detail", problem_ref=cur.lastrowid))
+    return redirect(url_for("main.problem_detail", problem_ref=problem_id))
 
 
 @bp.get("/problems/<problem_ref>")

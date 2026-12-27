@@ -14,6 +14,7 @@ community discussion about progress.
 ## Features
 
 - **Problem catalog** at `/` with search and filters (status, domain, priority).
+- **Public problem suggestions** at `/suggest`: anyone can suggest a problem without an account. Suggestions stay pending until a curator reviews them at `/admin/submissions`.
 - **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, media, and discussion threads.
 - **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
 - **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
@@ -30,6 +31,9 @@ Creating or editing problems, changing status, adding, editing or deleting resea
 
 - Development: if `HPL_ADMIN_HANDLES` is empty, any signed-in user can curate.
 - Production: only handles listed in `HPL_ADMIN_HANDLES` (comma-separated) can curate. If the list is empty, nobody can.
+- Public signup cannot claim a configured curator handle, whether the handle is posted or generated from the display name. Existing curator accounts can still sign in.
+
+Curators use the same permissions to review public problem suggestions. Approving a suggestion creates a catalog problem through the existing problem creation flow; rejecting it or marking it as a duplicate keeps it off the catalog. Submitter names and email addresses are visible only to curators. The public form uses CSRF protection, a honeypot field, and a limit of five valid suggestions per hour per IP address.
 
 Threads, comments and upvotes only require any signed-in account.
 
@@ -78,6 +82,7 @@ human-progress-lab/
 | `email_subscribers` | id, email (unique, NOCASE), role_type, source_page, created_at |
 | `daily_active_visitors` | day, visitor_hash, user_id, created_at, PRIMARY KEY (day, visitor_hash) |
 | `rate_limits` | bucket_key, window_start, count, PRIMARY KEY (bucket_key, window_start) |
+| `problem_submissions` | id, title, why_it_matters, domain, source_links, submitter_name, submitter_email, status, approved_problem_id, duplicate_of_id, review_note, reviewed_by, reviewed_at, created_at |
 | `schema_meta` | key, value |
 
 ## Local development
@@ -222,4 +227,4 @@ Notes:
 
 ## Schema changes
 
-Schema changes live in `app/db.py` (`migrate()`), are additive and idempotent, and run on startup. The current schema version is 6. See `docs/PHASE2.md` for the versioned migration approach planned for Phase 2.
+Schema changes live in `app/db.py` (`migrate()`), are additive and idempotent, and run on startup. The current schema version is 8. See `docs/PHASE2.md` for the versioned migration approach planned for Phase 2.

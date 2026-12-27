@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Suggest a problem{% endblock %}
+{% block meta_description %}Suggest a problem for the Human Progress Lab catalog. No account is needed, and every suggestion is reviewed before it is listed.{% endblock %}
+{% block content %}
+<div class="suggest-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Contribute to the catalog</p>
+    <h1>Suggest a problem</h1>
+    <p class="lede">Know of an important problem that's missing from the catalog? Tell us about it. You don't need an account.</p>
+  </section>
+
+  <section class="card form-card suggest-card" aria-label="Problem suggestion form">
+    {% if errors %}
+      <div class="suggest-errors" role="alert">
+        <strong>Please check your suggestion</strong>
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('submissions.suggest') }}" class="stack suggest-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="submission_key" value="{{ submission_key }}">
+      <div class="suggest-field">
+        <label for="suggest-title"><span>Problem title <span class="req">*</span></span></label>
+        <input id="suggest-title" name="title" required maxlength="200" value="{{ form.get('title', '') }}" placeholder="e.g. Affordable cooling">
+      </div>
+      <div class="suggest-field">
+        <label for="suggest-why"><span>Why it matters <span class="req">*</span></span></label>
+        <p class="suggest-hint" id="suggest-why-hint">Who is affected, what is missing today, and what would progress look like?</p>
+        <textarea id="suggest-why" name="why_it_matters" rows="6" required maxlength="{{ max_why }}" aria-describedby="suggest-why-hint">{{ form.get('why_it_matters', '') }}</textarea>
+      </div>
+      <div class="suggest-field">
+        <label for="suggest-domain"><span>Domain <span class="req">*</span></span></label>
+        <select id="suggest-domain" name="domain" required>
+          <option value="">Choose a domain</option>
+          {% for d in domains %}<option value="{{ d }}" {% if form.get('domain') == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="suggest-field">
+        <label for="suggest-sources"><span>Source links <span class="muted">(optional)</span></span></label>
+        <p class="suggest-hint" id="suggest-sources-hint">Up to {{ max_sources }} links, one per line, starting with http:// or https://. These may be published if your suggestion is approved.</p>
+        <textarea id="suggest-sources" name="source_links" rows="3" maxlength="10010" aria-describedby="suggest-sources-hint" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">{{ form.get('source_links', '') }}</textarea>
+      </div>
+
+      <fieldset class="suggest-contact">
+        <legend>Contact details <span class="muted">(optional)</span></legend>
+        <p class="suggest-hint" id="suggest-contact-hint">Only reviewers can see your name and email. They won't be published with the problem.</p>
+        <div class="grid-2">
+          <div class="suggest-field">
+            <label for="suggest-name">Your name</label>
+            <input id="suggest-name" name="name" maxlength="80" autocomplete="name" value="{{ form.get('name', '') }}" aria-describedby="suggest-contact-hint">
+          </div>
+          <div class="suggest-field">
+            <label for="suggest-email">Email</label>
+            <input id="suggest-email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ form.get('email', '') }}" aria-describedby="suggest-contact-hint">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="suggest-honeypot" aria-hidden="true">
+        <label for="suggest-contact-website">Leave this field empty</label>
+        <input id="suggest-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="suggest-submit">
+        <p class="suggest-hint">Reviewed before it appears in the catalog.</p>
+        <div class="suggest-actions">
+          <a class="btn btn-ghost" href="{{ url_for('main.index') }}#problems">Back to catalog</a>
+          <button class="btn btn-primary" type="submit">Submit for review</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

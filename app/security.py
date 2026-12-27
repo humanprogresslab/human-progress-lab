@@ -114,7 +114,7 @@ def can_curate() -> bool:
         return False
     handles = admin_handles()
     if handles:
-        return user["handle"].lower() in handles
+        return (user["handle"] or "").strip().lstrip("@").lower() in handles
     # No admin list configured: allowed in development, denied in production.
     return not current_app.config.get("PRODUCTION", False)
 

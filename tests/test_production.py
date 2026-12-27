@@ -4,8 +4,11 @@ import sqlite3
 
 import pytest
 
+from werkzeug.security import generate_password_hash
+
 from app import create_app
 from app.config import Config, TestConfig
+from app.db import connect
 from conftest import query
 
 
@@ -175,9 +178,21 @@ def test_production_catalog_limited_to_admin_handles(db_path):
     token = _token(member)
     r = member.post("/problems", data={"title": "Nope", "csrf_token": token})
     assert r.status_code == 403
+    with app.app_context():
+        conn = connect(str(db_path))
+        try:
+            conn.execute(
+                "INSERT INTO users (email, handle, display_name, password_hash, role_type) "
+                "VALUES (?, ?, ?, ?, 'researcher')",
+                ("editor@example.org", "editor", "Editor", generate_password_hash("password123")),
+            )
+            conn.commit()
+        finally:
+            conn.close()
     editor = app.test_client()
-    token = _token(editor, "/signup")
-    _signup(editor, "editor", csrf=token)
+    token = _token(editor, "/login")
+    login = editor.post("/login", data={"email": "editor", "password": "password123", "csrf_token": token})
+    assert login.status_code == 302
     token = _token(editor)
     assert editor.post("/problems", data={"title": "Yes", "csrf_token": token}).status_code == 302
     titles = [row["title"] for row in query(db_path, "SELECT title FROM problems")]
