@@ -331,6 +331,35 @@ def problem_detail(problem_ref):
     )
 
 
+@bp.get("/og/problems/<problem_ref>.png")
+def problem_preview_card(problem_ref):
+    """Public social card for a problem, addressed by numeric id or slug."""
+    from flask import current_app
+    from .og_cards import card_version, get_card
+
+    problem = resolve_problem_or_404(problem_ref)
+    try:
+        data = get_card(problem)
+        version = card_version(problem)
+    except Exception:
+        current_app.logger.exception(
+            "Could not serve social preview card for problem %s", problem["id"]
+        )
+        response = redirect(url_for("static", filename="og-default.png"), code=302)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    response = Response(data, mimetype="image/png")
+    response.set_etag(version)
+    if request.args.get("v") == version:
+        # The URL changes whenever the rendered content changes.
+        response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400"
+    else:
+        # Unversioned or outdated URLs always serve the current record.
+        response.headers["Cache-Control"] = "public, no-cache"
+    return response.make_conditional(request)
+
+
 def thread_context(problem_id):
     thread_type = request.args.get("thread_type") or ""
     sort = request.args.get("sort") or "top"

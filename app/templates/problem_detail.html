@@ -5,6 +5,9 @@
 {% block og_title %}{{ share.title }}{% endblock %}
 {% block canonical %}{{ share.canonical }}{% endblock %}
 {% block og_image %}{{ share.image }}{% endblock %}
+{% block og_image_dimensions %}<meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="{{ share.image_width }}">
+  <meta property="og:image:height" content="{{ share.image_height }}">{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">

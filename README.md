@@ -16,6 +16,7 @@ community discussion about progress.
 - **Problem catalog** at `/` with search and filters (status, domain, priority).
 - **Public problem suggestions** at `/suggest`: anyone can suggest a problem without an account. Suggestions stay pending until a curator reviews them at `/admin/submissions`.
 - **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, media, and discussion threads.
+- **Branded social preview cards**: every problem page, at both its numeric and slug URL, uses a 1200×630 PNG generated from its title, domain, and stage. Pillow renders cards with the bundled Inter font. A bounded in-memory cache and content-versioned URLs keep cards current without writing files or changing the database. If rendering fails, the page uses `/static/og-default.png`. Problem photos remain on the detail page.
 - **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
 - **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
 - **Comments** on threads, with one level of replies.
@@ -171,6 +172,7 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | GET | `/` | problem list with search and filters |
 | POST | `/problems` | create a problem (curator) |
 | GET | `/problems/<id>` or `/problems/<slug>` | problem detail |
+| GET | `/og/problems/<id or slug>.png` | branded social preview card |
 | POST | `/problems/<id>/edit`, `/problems/<id>/status` | update a problem (curator) |
 | POST | `/problems/<id>/notes[...]` | add, edit, delete research notes (curator) |
 | POST | `/problems/<id>/media` | add an image or video (curator) |
