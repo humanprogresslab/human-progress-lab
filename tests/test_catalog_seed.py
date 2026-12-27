@@ -8,7 +8,7 @@ from app.config import TestConfig
 from app.db import NOTE_TYPES, PRIORITIES, STAGES, STATUSES, init_db
 from app.seed_catalog_updates import BIOSECURITY_EXPANSION_5
 from app.seed_data import SAMPLE_PROBLEMS
-from conftest import query
+from conftest import query, strip_accepted_catalog_seed
 
 CATALOG_NOTES = sum(len(p["research_notes"]) for p in CATALOG_PROBLEMS)
 BIO_NOTES = sum(len(p["research_notes"]) for p in BIOSECURITY_EXPANSION_5)
@@ -22,6 +22,7 @@ def _count(db_path, table):
 def _simulate_pre_expansion_db(db_path):
     """Turn a fully seeded DB back into the live state before this release:
     only the original 6 problems and their 14 notes, no catalog marker."""
+    strip_accepted_catalog_seed(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     keep = [r["id"] for r in conn.execute("SELECT id, title FROM problems") if r["title"] in ORIGINAL_TITLES]
@@ -30,12 +31,13 @@ def _simulate_pre_expansion_db(db_path):
     conn.execute(f"DELETE FROM problem_media WHERE problem_id NOT IN ({marks})", keep)
     conn.execute(f"DELETE FROM problems WHERE id NOT IN ({marks})", keep)
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?)",
         (
             "seed_catalog_50_v1",
             "backfill_missing_problem_media_v1",
             "fix_catalog_link_audit_v1",
             "seed_biosecurity_expansion_v1",
+            "seed_accepted_catalog_drafts_v1",
         ),
     )
     conn.commit()
@@ -65,7 +67,8 @@ def test_catalog_source_is_valid():
 def test_fresh_db_seeds_full_catalog(db_path):
     client = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True).test_client()
     rows = query(db_path, "SELECT slug, title, domain, status, priority, stage, progress FROM problems")
-    assert len(rows) == 6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
+    from app.seed_accepted_catalog import NEW_PROBLEMS
+    assert len(rows) == 6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5) + len(NEW_PROBLEMS)
     assert ORIGINAL_TITLES <= {r["title"] for r in rows}
     assert {p["slug"] for p in CATALOG_PROBLEMS} <= {r["slug"] for r in rows}
     assert len({r["slug"] for r in rows}) == len(rows)
@@ -78,7 +81,17 @@ def test_fresh_db_seeds_full_catalog(db_path):
     for p in CATALOG_PROBLEMS:
         r = by_slug[p["slug"]]
         assert (r["stage"], r["progress"], r["domain"]) == (p["stage"], p["progress"], p["domain"])
-    assert _count(db_path, "research_notes") == 14 + CATALOG_NOTES + BIO_NOTES
+    from app.seed_accepted_catalog import (
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        NEW_PROBLEMS,
+    )
+    extra_notes = (
+        sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
+        + len(EXISTING_BOTTLENECK_NOTES)
+        + len(EXISTING_PROBLEM_UPDATES)
+    )
+    assert _count(db_path, "research_notes") == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
     # every problem has at least one research note
     orphans = query(db_path, "SELECT p.id FROM problems p WHERE NOT EXISTS "
                              "(SELECT 1 FROM research_notes n WHERE n.problem_id = p.id)")
@@ -103,12 +116,22 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
 
     after = [tuple(r) for r in query(db_path, "SELECT id, slug, title, stage, progress FROM problems ORDER BY id")]
     assert after[:6] == before
-    assert len(after) == 61
+    assert len(after) == 82
     titles = [r[2] for r in after]
     assert len(titles) == len(set(titles))
     notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
     assert notes[:14] == before_notes
-    assert len(notes) == 14 + CATALOG_NOTES + BIO_NOTES
+    from app.seed_accepted_catalog import (
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        NEW_PROBLEMS,
+    )
+    extra_notes = (
+        sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
+        + len(EXISTING_BOTTLENECK_NOTES)
+        + len(EXISTING_PROBLEM_UPDATES)
+    )
+    assert len(notes) == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
 
 
 def test_reseeding_is_a_noop(db_path):
@@ -119,8 +142,18 @@ def test_reseeding_is_a_noop(db_path):
         for _ in range(3):
             assert init_db() == "no changes"
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == problems == 61
-    assert _count(db_path, "research_notes") == notes == 14 + CATALOG_NOTES + BIO_NOTES
+    assert _count(db_path, "problems") == problems == 82
+    from app.seed_accepted_catalog import (
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        NEW_PROBLEMS,
+    )
+    extra_notes = (
+        sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
+        + len(EXISTING_BOTTLENECK_NOTES)
+        + len(EXISTING_PROBLEM_UPDATES)
+    )
+    assert _count(db_path, "research_notes") == notes == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
     dupes = query(db_path, "SELECT slug FROM problems GROUP BY slug HAVING COUNT(*) > 1")
     assert dupes == []
 
@@ -133,7 +166,7 @@ def test_deleted_catalog_problem_is_not_reseeded(db_path):
     conn.close()
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 60
+    assert _count(db_path, "problems") == 81
 
 
 def test_catalog_not_seeded_when_sample_seeding_disabled(db_path):

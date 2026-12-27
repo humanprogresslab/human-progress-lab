@@ -346,7 +346,18 @@ def test_postgres_concurrent_init_is_safe():
         from app.seed_catalog_updates import BIOSECURITY_EXPANSION_5
 
         bio_notes = sum(len(p["research_notes"]) for p in BIOSECURITY_EXPANSION_5)
-        assert problems == 6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
-        assert notes == 14 + catalog_notes + bio_notes
+        from app.seed_accepted_catalog import (
+            EXISTING_BOTTLENECK_NOTES,
+            EXISTING_PROBLEM_UPDATES,
+            NEW_PROBLEMS,
+        )
+
+        extra_notes = (
+            sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
+            + len(EXISTING_BOTTLENECK_NOTES)
+            + len(EXISTING_PROBLEM_UPDATES)
+        )
+        assert problems == 6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5) + len(NEW_PROBLEMS)
+        assert notes == 14 + catalog_notes + bio_notes + extra_notes
     finally:
         conn.close()
