@@ -54,7 +54,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     block = _block(page)
     assert "Cite &amp; embed this problem" in block
     assert "Antimicrobial resistance" in block
-    assert "Market failure: antibiotics are most valuable when used least" in block
+    assert "Low-resource clinics lack simple point-of-care diagnostics" in block
     assert f"{BASE}/problems/antimicrobial-resistance" in block
     assert "Copy citation" in block and "Copy link" in block and "Copy embed code" in block
     assert 'aria-live="polite"' in block
@@ -65,7 +65,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     assert _textarea(block, "cite-link") == f"{BASE}/problems/antimicrobial-resistance"
     embed = _textarea(block, "cite-embed")
     assert embed.startswith("<div style=")
-    assert "Top bottleneck:</span> Market failure" in embed
+    assert "Top bottleneck:</span> Low-resource clinics lack simple point-of-care diagnostics" in embed
     assert f'href="{BASE}/problems/antimicrobial-resistance"' in embed
     assert "<script" not in embed and "<iframe" not in embed
 
@@ -88,7 +88,13 @@ def test_every_problem_page_has_the_block(client, db_path):
 
 
 def test_missing_bottleneck_is_graceful(client, db_path):
-    page = client.get("/problems/long-duration-energy-storage").get_data(as_text=True)
+    _exec(
+        db_path,
+        "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+        "VALUES ('no-bottleneck-yet', 'A problem without a bottleneck', '', 'Health', 'Open', 'Medium', 'Exploring', 5, "
+        "'2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+    )
+    page = client.get("/problems/no-bottleneck-yet").get_data(as_text=True)
     block = _block(page)
     assert "Not yet identified" in block
     assert "Top bottleneck:</span> Not yet identified" in _textarea(block, "cite-embed")
@@ -119,10 +125,21 @@ def test_top_bottleneck_is_most_recently_updated(app, db_path):
 
 
 def test_other_note_types_and_blocker_threads_are_not_bottlenecks(app, db_path):
-    problem = _problem(db_path, "long-duration-energy-storage")
+    problem_id = _exec(
+        db_path,
+        "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+        "VALUES ('notes-without-bottleneck', 'A problem with only ordinary notes', '', 'Health', 'Open', 'Medium', 'Exploring', 5, "
+        "'2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+    )
+    _exec(
+        db_path,
+        "INSERT INTO research_notes (problem_id, title, note_type, created_at, updated_at) "
+        "VALUES (?, 'Ordinary research note', 'Research Note', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
+        (problem_id,),
+    )
     with app.app_context():
         from app.db import get_db
-        assert fetch_top_bottleneck(get_db(), problem["id"]) is None
+        assert fetch_top_bottleneck(get_db(), problem_id) is None
 
 
 def test_embed_and_citation_escape_untrusted_text():

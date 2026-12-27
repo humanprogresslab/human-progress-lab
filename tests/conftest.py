@@ -34,6 +34,41 @@ def query(db_path, sql, params=()):
         conn.close()
 
 
+def strip_accepted_catalog_seed(db_path):
+    """Remove this release's catalog additions so older upgrade tests still apply."""
+    from app.seed_accepted_catalog import (
+        ACCEPTED_CATALOG_SEED_KEY,
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        NEW_PROBLEM_SLUGS,
+    )
+
+    conn = sqlite3.connect(db_path)
+    marks = ",".join("?" for _ in NEW_PROBLEM_SLUGS)
+    ids = [
+        row[0]
+        for row in conn.execute(
+            f"SELECT id FROM problems WHERE slug IN ({marks})", NEW_PROBLEM_SLUGS
+        )
+    ]
+    if ids:
+        id_marks = ",".join("?" for _ in ids)
+        conn.execute(f"DELETE FROM open_calls WHERE problem_id IN ({id_marks})", ids)
+        conn.execute(f"DELETE FROM problem_media WHERE problem_id IN ({id_marks})", ids)
+        conn.execute(f"DELETE FROM research_notes WHERE problem_id IN ({id_marks})", ids)
+        conn.execute(f"DELETE FROM problems WHERE id IN ({id_marks})", ids)
+    for note in list(EXISTING_BOTTLENECK_NOTES) + list(EXISTING_PROBLEM_UPDATES):
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (note["slug"],)).fetchone()
+        if row:
+            conn.execute(
+                "DELETE FROM research_notes WHERE problem_id = ? AND title = ?",
+                (row[0], note["title"]),
+            )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (ACCEPTED_CATALOG_SEED_KEY,))
+    conn.commit()
+    conn.close()
+
+
 def ensure_signed_in(client, handle="curator"):
     """Catalog writes require a signed-in curator; sign one in if nobody is."""
     with client.session_transaction() as sess:

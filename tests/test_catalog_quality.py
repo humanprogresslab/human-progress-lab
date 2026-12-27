@@ -29,7 +29,7 @@ from app.seed_catalog_updates import (
     biosecurity_description,
 )
 from app.seed_data import SAMPLE_PROBLEMS
-from conftest import query
+from conftest import query, strip_accepted_catalog_seed
 
 STATIC_MEDIA_DIR = Path(__file__).resolve().parent.parent / "app" / "static" / "media"
 BIOSECURITY_SLUGS = [p["slug"] for p in BIOSECURITY_EXPANSION_5]
@@ -101,6 +101,7 @@ def _restore_pre_audit_notes(conn):
 
 def _simulate_live_56_problem_v6_db(db_path):
     """Turn a fully seeded DB into the live 56-problem v6 catalog before this release."""
+    strip_accepted_catalog_seed(db_path)
     conn = sqlite3.connect(db_path)
     marks = ",".join("?" for _ in BIOSECURITY_SLUGS)
     bio_ids = [
@@ -147,11 +148,11 @@ def test_bundled_local_images_exist_and_are_valid():
     assert total < 5_500_000
 
 
-def test_fresh_db_has_61_problems_with_media_and_local_images(db_path):
+def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
 
-    assert _count(db_path, "problems") == 61
+    assert _count(db_path, "problems") == 82
     # Existing catalog rows may have only an image or only a video; the 13
     # backfilled problems and 5 Biosecurity problems must have both.
     covered = {row["slug"] for row in query(
@@ -159,7 +160,9 @@ def test_fresh_db_has_61_problems_with_media_and_local_images(db_path):
         "SELECT DISTINCT p.slug FROM problems p "
         "JOIN problem_media pm ON pm.problem_id = p.id",
     )}
-    assert len(covered) == 61
+    assert len(covered) == 81
+    uncovered = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")} - covered
+    assert uncovered == {"securing-biological-ai-design-tools-against-pathogen-misuse"}
     for slug in BACKFILL_SLUGS + BIOSECURITY_SLUGS:
         types = {row["media_type"] for row in _media_for_slug(db_path, slug)}
         assert types == {"image", "video"}, slug
@@ -198,7 +201,8 @@ def test_fresh_db_has_61_problems_with_media_and_local_images(db_path):
     for problem in BIOSECURITY_EXPANSION_5:
         assert problem["title"] in html
     assert "Pandemic early detection and rapid response" in html
-    assert html.count('class="problem-card-title"') == 6
+    assert "Securing biological AI design tools against pathogen misuse with biosecurity evaluations and safeguards" in html
+    assert html.count('class="problem-card-title"') == 7
     assert 'value="Biosecurity"' in client.get("/").get_data(as_text=True)
 
 
@@ -210,12 +214,12 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     _simulate_live_56_problem_v6_db(db_path)
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 61
+    assert _count(db_path, "problems") == 82
     covered = query(
         db_path,
         "SELECT COUNT(DISTINCT problem_id) AS c FROM problem_media",
     )[0]["c"]
-    assert covered == 61
+    assert covered == 81
 
     for fix in LINK_AUDIT_URL_FIXES:
         notes = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, fix["slug"])}
@@ -237,7 +241,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 61
+    assert _count(db_path, "problems") == 82
     assert _count(db_path, "problem_media") == media_count
     assert _count(db_path, "research_notes") == note_count
     dupes = query(

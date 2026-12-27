@@ -986,6 +986,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += backfill_missing_problem_media(conn)
     actions += fix_catalog_link_audit(conn)
     actions += seed_biosecurity_expansion(conn)
+    actions += seed_accepted_catalog_drafts(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1450,6 +1451,99 @@ def seed_biosecurity_expansion(conn) -> list[str]:
     return []
 
 
+def _note_present(conn, problem_id, title) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM research_notes WHERE problem_id = ? AND title = ?",
+        (problem_id, title),
+    ).fetchone()
+    return row is not None
+
+
+def seed_accepted_catalog_drafts(conn) -> list[str]:
+    """Insert accepted revised-batch problems, bottleneck notes, and updates once.
+
+    Matches existing problems by slug. New problems are inserted only when the
+    slug is absent. Notes and media already present are left alone, so curator
+    edits are never overwritten. Grants are omitted because the schema has no
+    grants table. The marker is written only after the existing catalog is
+    present, so an empty unseeded database does not skip this step later.
+    """
+    from .media import insert_seed_media
+    from .seed_accepted_catalog import (
+        ACCEPTED_CATALOG_SEED_KEY,
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        NEW_PROBLEMS,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, ACCEPTED_CATALOG_SEED_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    now = utcnow()
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+
+    existing_slugs = {
+        row[0] for row in conn.execute("SELECT slug FROM problems").fetchall() if row[0]
+    }
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (slug,)).fetchone()
+        if row is None:
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 now, now),
+            )
+            problem_id = cur.lastrowid
+            existing_slugs.add(slug)
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+        for note in problem.get("research_notes") or []:
+            if _note_present(conn, problem_id, note["title"]):
+                continue
+            _insert_note(conn, problem_id, note, now)
+            notes_inserted += 1
+        if "problem_media" in tables:
+            media_inserted += insert_seed_media(conn, problem_id, problem, now)
+
+    for note in list(EXISTING_BOTTLENECK_NOTES) + list(EXISTING_PROBLEM_UPDATES):
+        problem_id = _problem_id_for_slug(conn, note["slug"])
+        if problem_id is None:
+            continue
+        if _note_present(conn, problem_id, note["title"]):
+            continue
+        _insert_note(conn, problem_id, note, now)
+        notes_inserted += 1
+
+    _set_meta(conn, ACCEPTED_CATALOG_SEED_KEY, "done")
+    if inserted or notes_inserted or media_inserted:
+        return [
+            f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
+            f"and {media_inserted} media items"
+        ]
+    return []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1563,6 +1657,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += backfill_missing_problem_media(conn)
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
+        actions += seed_accepted_catalog_drafts(conn)
         actions += seed_open_calls(conn)
         conn.commit()
     finally:
@@ -1586,6 +1681,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += backfill_missing_problem_media(conn)
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
+        actions += seed_accepted_catalog_drafts(conn)
         actions += seed_open_calls(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
