@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Problem suggestions review{% endblock %}
+{% block content %}
+<div class="review-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Curator review</p>
+    <h1>Problem suggestions</h1>
+    <p class="lede">Only approved suggestions are added to the catalog. Submitter contact details are visible only to curators.</p>
+    <p class="small"><a href="{{ url_for('main.index') }}#new-problem">← Back to catalog and add a problem directly</a></p>
+  </section>
+
+  <nav class="type-filters" aria-label="Filter suggestions by review status">
+    {% for s in ['pending', 'approved', 'rejected', 'duplicate'] %}
+      <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('submissions.review_queue', status=s) }}" {% if status == s %}aria-current="page"{% endif %}>{{ s|capitalize }} <span class="chip-count">{{ counts[s] }}</span></a>
+    {% endfor %}
+  </nav>
+
+  <div class="review-list">
+    {% for s in submissions %}
+    <article class="card review-card" id="submission-{{ s.id }}">
+      <div class="review-meta">
+        <span class="eyebrow-domain">{{ s.domain }}</span>
+        <span class="badge">{{ s.status|capitalize }}</span>
+        <span class="muted small">#{{ s.id }} · {{ s.created_at|datetime }}</span>
+      </div>
+      <h2 class="review-title">{{ s.title }}</h2>
+      <p class="review-label">Why it matters</p>
+      <div class="review-text">{{ s.why_it_matters }}</div>
+
+      {% if s.sources %}
+        <p class="review-label">Sources</p>
+        <ul class="review-sources">
+          {% for source in s.sources %}
+            <li>{% if source|safe_url %}<a href="{{ source|safe_url }}" target="_blank" rel="noopener noreferrer nofollow ugc">{{ source }}</a>{% else %}{{ source }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <p class="review-contact small">
+        <span class="muted">Submitted by</span>
+        {{ s.submitter_name or 'Anonymous' }}{% if s.submitter_email %} · {{ s.submitter_email }}{% endif %}
+      </p>
+
+      {% if s.status == 'pending' %}
+        {% if s.similar %}
+          <div class="review-similar">
+            <strong>Possibly similar problems in the catalog</strong>
+            <ul>
+              {% for p in s.similar %}
+                <li><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}" target="_blank" rel="noopener">{{ p.title }}</a> <span class="muted">· {{ p.domain }}</span></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('submissions.review', submission_id=s.id) }}" class="stack review-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <details class="review-edit">
+            <summary>Edit before approving</summary>
+            <div class="stack review-edit-body">
+              <label>Title <span class="req">*</span>
+                <input name="title" maxlength="200" value="{{ s.title }}">
+              </label>
+              <label>Description
+                <textarea name="description" rows="5" maxlength="10000">{{ s.why_it_matters }}</textarea>
+              </label>
+              <div class="grid-3">
+                <label>Domain
+                  <select name="domain" required>
+                    {% for d in domains %}<option value="{{ d }}" {% if d == s.domain %}selected{% endif %}>{{ d }}</option>{% endfor %}
+                  </select>
+                </label>
+                <label>Status
+                  <select name="status">{% for st in statuses %}<option value="{{ st }}" {% if st == 'Open' %}selected{% endif %}>{{ st }}</option>{% endfor %}</select>
+                </label>
+                <label>Priority
+                  <select name="priority">{% for pr in priorities %}<option value="{{ pr }}" {% if pr == 'Medium' %}selected{% endif %}>{{ pr }}</option>{% endfor %}</select>
+                </label>
+              </div>
+            </div>
+          </details>
+
+          {% if s.sources %}
+            <label>Submitted sources
+              <select name="publish_sources">
+                <option value="yes">Publish as research notes if approved</option>
+                <option value="no">Keep private</option>
+              </select>
+            </label>
+          {% endif %}
+
+          <label><span>Private review note <span class="muted small">(optional)</span></span>
+            <input name="review_note" maxlength="1000" placeholder="Only visible to curators">
+          </label>
+
+          <div class="review-decisions">
+            <div class="review-primary-actions">
+              <button class="btn btn-primary" type="submit" name="action" value="approve">Approve and list</button>
+              <button class="btn btn-secondary review-reject" type="submit" name="action" value="reject" formnovalidate>Reject</button>
+            </div>
+            <div class="review-duplicate">
+              <label for="duplicate-{{ s.id }}">Or mark as a duplicate of</label>
+              <div class="review-duplicate-controls">
+                <select id="duplicate-{{ s.id }}" name="duplicate_of_id">
+                  <option value="">Choose a listed problem</option>
+                  {% for p in problems %}<option value="{{ p.id }}">{{ p.title }} ({{ p.domain }})</option>{% endfor %}
+                </select>
+                <button class="btn" type="submit" name="action" value="duplicate" formnovalidate>Mark as duplicate</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      {% else %}
+        <div class="review-result">
+          {% if s.status == 'approved' %}
+            {% if s.approved_problem_id %}
+              <p>Listed as <a href="{{ url_for('main.problem_detail', problem_ref=s.approved_slug or s.approved_problem_id) }}">{{ s.approved_title }}</a> · <a href="{{ url_for('main.problem_detail', problem_ref=s.approved_slug or s.approved_problem_id, edit_problem=1, _anchor='edit') }}">Edit problem</a></p>
+            {% else %}<p>The approved problem is no longer in the catalog.</p>{% endif %}
+          {% elif s.status == 'duplicate' %}
+            {% if s.duplicate_of_id %}
+              <p>Duplicate of <a href="{{ url_for('main.problem_detail', problem_ref=s.duplicate_slug or s.duplicate_of_id) }}">{{ s.duplicate_title }}</a>. Not listed separately.</p>
+            {% else %}<p>Marked as a duplicate of a problem that is no longer in the catalog.</p>{% endif %}
+          {% else %}
+            <p>Rejected. Not listed in the catalog.</p>
+          {% endif %}
+          {% if s.review_note %}<p class="review-text"><span class="muted">Private note:</span> {{ s.review_note }}</p>{% endif %}
+          <p class="muted small">Reviewed {{ s.reviewed_at|datetime }}{% if s.reviewer_handle %} by @{{ s.reviewer_handle }}{% endif %}</p>
+        </div>
+      {% endif %}
+    </article>
+    {% else %}
+      <div class="card empty">
+        <h2>{% if status == 'pending' %}No suggestions waiting for review{% else %}No {{ status }} suggestions{% endif %}</h2>
+        <p>{% if status == 'pending' %}New suggestions from the public form will appear here.{% else %}Suggestions with this decision will appear here.{% endif %}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pages > 1 %}
+    <nav class="review-pagination" aria-label="Review queue pages">
+      {% if page > 1 %}<a class="btn btn-small" href="{{ url_for('submissions.review_queue', status=status, page=page-1) }}">← Previous</a>{% endif %}
+      <span class="muted small">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a class="btn btn-small" href="{{ url_for('submissions.review_queue', status=status, page=page+1) }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

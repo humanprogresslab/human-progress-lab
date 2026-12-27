@@ -38,8 +38,8 @@ def problem_id_for(db_path, slug):
 
 # ------------------------------------------------------------------ schema + seed
 
-def test_schema_version_bumped_to_7():
-    assert SCHEMA_VERSION == 7
+def test_schema_version_bumped_to_8():
+    assert SCHEMA_VERSION == 8
 
 
 def test_schema_and_seed(db_path):
@@ -49,7 +49,7 @@ def test_schema_and_seed(db_path):
             "linked_thread_id", "created_at"} <= cols
     indexes = {r["name"] for r in query(db_path, "SELECT name FROM sqlite_master WHERE type = 'index'")}
     assert {"idx_open_calls_problem_status", "idx_open_calls_status_created"} <= indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "7"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "8"
 
     problems = query(db_path, "SELECT id, slug, priority FROM problems")
     assert len(problems) >= 56

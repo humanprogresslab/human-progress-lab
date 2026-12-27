@@ -88,6 +88,7 @@
         <p>Cataloging real human problems and accelerating progress on them, so science and AI are aimed at outcomes that improve people's lives.</p>
         <nav class="footer-links" aria-label="Footer">
           <a href="{{ url_for('main.index') }}#problems">Problem catalog</a>
+          <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
           <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
           {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
           {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}

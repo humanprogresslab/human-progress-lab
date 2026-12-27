@@ -18,6 +18,7 @@ LIMITS = {
     "signup": (5, 60 * 60),
     "subscribe": (5, 60 * 60),
     "write": (30, 10 * 60),
+    "suggest": (5, 60 * 60),
 }
 
 # Keep rows a bit longer than the longest window (signup/subscribe: 1 hour).
