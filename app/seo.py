@@ -99,24 +99,11 @@ def concise_summary(text: str | None, limit: int = SUMMARY_LIMIT) -> str:
     return cut.rstrip(" ,;:.-\u2013\u2014") + "\u2026"
 
 
-def problem_share_meta(problem, media) -> dict:
-    """Open Graph / canonical values for one problem detail page.
+def problem_share_meta(problem, media=None) -> dict:
+    """Open Graph / canonical values for one problem detail page."""
+    from .og_cards import HEIGHT, WIDTH, share_card_url
 
-    Image preference: first valid image, then a video thumbnail (YouTube),
-    then the default 1200x630 social card.
-    """
-    image = ""
-    for item in media or []:
-        if item.get("kind") == "image" and item.get("url"):
-            image = absolutize_media_url(item["url"])
-            if image:
-                break
-    if not image:
-        for item in media or []:
-            if item.get("thumbnail_url"):
-                image = absolutize_media_url(item["thumbnail_url"])
-                if image:
-                    break
+    image = share_card_url(problem)
     description = concise_summary(problem["description"]) or concise_summary(
         f"{problem['title']}. {DEFAULT_DESCRIPTION}"
     )
@@ -126,6 +113,8 @@ def problem_share_meta(problem, media) -> dict:
         "canonical": problem_canonical_url(problem),
         "image": image or default_og_image_url(),
         "image_is_default": not image,
+        "image_width": WIDTH,
+        "image_height": HEIGHT,
         "type": "article",
     }
 

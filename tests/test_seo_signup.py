@@ -125,29 +125,31 @@ def test_problem_share_tags_with_remote_image(db_path):
         assert meta(html, "name", "description") == desc
         assert meta(html, "property", "og:url") == f"{BASE}/problems/clean-water-for-all"
         assert canonical(html) == f"{BASE}/problems/clean-water-for-all"
-        assert meta(html, "property", "og:image") == "https://example.com/water.jpg"
-        assert meta(html, "name", "twitter:image") == "https://example.com/water.jpg"
+        assert meta(html, "property", "og:image").startswith(f"{BASE}/og/problems/{pid}.png?v=")
+        assert meta(html, "name", "twitter:image") == meta(html, "property", "og:image")
+        assert 'src="https://example.com/water.jpg"' in html
         assert meta(html, "name", "twitter:card") == "summary_large_image"
 
 
-def test_problem_og_image_resolves_local_static_path(db_path):
+def test_problem_with_local_photo_uses_branded_card(db_path):
     pid = make_problem(db_path, "Low-carbon cement", "low-carbon-cement")
     add_media(db_path, pid, "image", "/static/media/low-carbon-cement.jpg")
     html = public_client(db_path).get("/problems/low-carbon-cement").data.decode()
-    assert meta(html, "property", "og:image") == f"{BASE}/static/media/low-carbon-cement.jpg"
+    assert meta(html, "property", "og:image").startswith(f"{BASE}/og/problems/{pid}.png?v=")
+    assert 'src="/static/media/low-carbon-cement.jpg"' in html
 
 
-def test_problem_og_image_uses_youtube_thumbnail_when_video_only(db_path):
+def test_problem_with_video_uses_branded_card(db_path):
     pid = make_problem(db_path, "Video only problem", "video-only-problem")
     add_media(db_path, pid, "video", "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
     html = public_client(db_path).get(f"/problems/{pid}").data.decode()
-    assert meta(html, "property", "og:image") == "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+    assert meta(html, "property", "og:image").startswith(f"{BASE}/og/problems/{pid}.png?v=")
 
 
-def test_problem_og_image_falls_back_to_default_card(db_path):
+def test_problem_without_media_uses_branded_card(db_path):
     pid = make_problem(db_path, "No media problem", "no-media-problem", description="")
     html = public_client(db_path).get(f"/problems/{pid}").data.decode()
-    assert meta(html, "property", "og:image") == f"{BASE}/static/og-default.png"
+    assert meta(html, "property", "og:image").startswith(f"{BASE}/og/problems/{pid}.png?v=")
     assert meta(html, "property", "og:description").startswith("No media problem.")
 
 
