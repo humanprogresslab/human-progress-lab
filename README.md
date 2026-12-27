@@ -31,6 +31,7 @@ Creating or editing problems, changing status, adding, editing or deleting resea
 
 - Development: if `HPL_ADMIN_HANDLES` is empty, any signed-in user can curate.
 - Production: only handles listed in `HPL_ADMIN_HANDLES` (comma-separated) can curate. If the list is empty, nobody can.
+- Public signup cannot claim a configured curator handle, whether the handle is posted or generated from the display name. Existing curator accounts can still sign in.
 
 Curators use the same permissions to review public problem suggestions. Approving a suggestion creates a catalog problem through the existing problem creation flow; rejecting it or marking it as a duplicate keeps it off the catalog. Submitter names and email addresses are visible only to curators. The public form uses CSRF protection, a honeypot field, and a limit of five valid suggestions per hour per IP address.
 

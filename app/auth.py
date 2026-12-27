@@ -8,7 +8,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import ROLE_TYPES, IntegrityError, get_db, utcnow
 from .rate_limit import enforce_rate_limit
-from .security import safe_next
+from .security import admin_handles, safe_next
 
 bp = Blueprint("auth", __name__)
 
@@ -25,6 +25,17 @@ def normalize_email(value: str | None) -> str:
     return (value or "").strip().lower()
 
 
+def normalize_handle(value: str | None) -> str:
+    """Match signup, login, and HPL_ADMIN_HANDLES comparison: strip, drop @, lowercase."""
+    return (value or "").strip().lstrip("@").lower()
+
+
+def handle_is_reserved(handle: str | None) -> bool:
+    """Configured curator handles cannot be claimed by a new public signup."""
+    normalized = normalize_handle(handle)
+    return bool(normalized) and normalized in admin_handles()
+
+
 def validate_signup(form):
     """Validate the streamlined signup form.
 
@@ -37,7 +48,7 @@ def validate_signup(form):
     handle_supplied = bool((form.get("handle") or "").strip())
     data = {
         "email": normalize_email(form.get("email")),
-        "handle": (form.get("handle") or "").strip().lstrip("@").lower(),
+        "handle": normalize_handle(form.get("handle")),
         "handle_supplied": handle_supplied,
         "display_name": (form.get("display_name") or "").strip(),
         "role_type": (form.get("role_type") or "").strip().lower(),
@@ -81,11 +92,17 @@ def handle_base(display_name: str, email: str) -> str:
 def generate_unique_handle(db, display_name: str, email: str) -> str:
     base = handle_base(display_name, email)
     candidate, n = base, 2
-    while db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (candidate,)).fetchone():
+    reserved = admin_handles()
+    while (
+        candidate in reserved
+        or db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (candidate,)).fetchone()
+    ):
         suffix = str(n)
         candidate = base[: 30 - len(suffix)].rstrip("_") + suffix
         n += 1
     return candidate
+
+
 def _safe_next_value(raw: str | None) -> str:
     """Keep only a safe internal relative path so templates never echo an unsafe next."""
     return safe_next(raw, "") if raw else ""
@@ -109,10 +126,14 @@ def signup():
         if db.execute("SELECT 1 FROM users WHERE email = ?", (data["email"],)).fetchone():
             errors.append("An account with that email already exists. Try signing in.")
         if data["handle_supplied"]:
-            if db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (data["handle"],)).fetchone():
+            if handle_is_reserved(data["handle"]):
+                errors.append("That handle is not available.")
+            elif db.execute("SELECT 1 FROM users WHERE LOWER(handle) = ?", (data["handle"],)).fetchone():
                 errors.append("That handle is taken.")
         else:
             data["handle"] = generate_unique_handle(db, data["display_name"], data["email"])
+            if handle_is_reserved(data["handle"]):
+                errors.append("That handle is not available.")
     if errors:
         for e in errors:
             flash(e, "error")

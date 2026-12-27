@@ -3,8 +3,11 @@ import sqlite3
 
 import pytest
 
+from werkzeug.security import generate_password_hash
+
 from app import create_app
 from app.config import TestConfig
+from app.db import connect
 from app.media import (
     normalize_seed_media, validate_media_url, youtube_id,
 )
@@ -315,8 +318,19 @@ def test_anonymous_cannot_add_or_delete_media(client, db_path):
 
 def test_non_curator_cannot_change_media(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), ADMIN_HANDLES="editor")
+    with app.app_context():
+        conn = connect(str(db_path))
+        try:
+            conn.execute(
+                "INSERT INTO users (email, handle, display_name, password_hash, role_type) "
+                "VALUES (?, ?, ?, ?, 'researcher')",
+                ("editor@example.org", "editor", "Editor", generate_password_hash("password123")),
+            )
+            conn.commit()
+        finally:
+            conn.close()
     c = app.test_client()
-    sign_in(c, "editor")
+    assert c.post("/login", data={"email": "editor", "password": "password123"}).status_code == 302
     r = c.post("/problems", data={"title": "Curated problem"})
     pid = int(r.headers["Location"].rstrip("/").split("/")[-1])
     c.post("/logout")
