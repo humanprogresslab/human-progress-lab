@@ -369,8 +369,8 @@ def test_migration_from_v7_is_idempotent_and_preserves_data(client, admin, app, 
     with app.app_context():
         assert init_db() == "no changes"
         init_db()
-    assert SCHEMA_VERSION == 8
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "8"
+    assert SCHEMA_VERSION == 9
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "9"
     assert submission(db_path, sid)["status"] == "pending"
     assert query(db_path, "SELECT title FROM problems WHERE id = ?", (target["id"],))[0][0] == target["title"]
 

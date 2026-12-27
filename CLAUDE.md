@@ -23,7 +23,7 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 - `app/db.py`: raw `sqlite3` or `psycopg` v3 adapter, schema, additive migrations, seed data, vocabularies (`STATUSES`, `THREAD_TYPES`, `ROLE_TYPES`, ...). Routes keep `?` placeholders, `INSERT OR IGNORE`, and `cursor.lastrowid`.
 - `app/security.py`: loads `g.user`, CSRF check on POST/PUT/PATCH/DELETE, `safe_next()`, `curator_required`. Production ignores `HPL_CSRF=0`.
 - `app/rate_limit.py`: DB-backed limits for login, signup, subscribe, and community writes. Fail-open on transient DB errors.
-- Blueprints: `problems.py` (`main`), `auth.py`, `threads.py`, `newsletter.py`, `metrics.py`.
+- Blueprints: `problems.py` (`main`), `auth.py`, `threads.py`, `newsletter.py`, `metrics.py`, `submissions.py`, `inquiries.py`, `open_calls.py`.
 - Templates in `app/templates/`, CSS in `app/static/style.css`. Jinja autoescaping is on.
 - `wsgi.py`: WSGI entry point for Vercel's Flask preset (`app = create_app()`). The preset preserves the original request path.
 

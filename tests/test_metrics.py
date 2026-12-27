@@ -9,7 +9,7 @@ import pytest
 
 from app import create_app
 from app.config import TestConfig, normalize_database_url
-from app.db import SCHEMA_VERSION, init_db
+from app.db import ROLE_TYPES, SCHEMA_VERSION, init_db
 from app.metrics import visitor_hash
 from conftest import query
 
@@ -50,8 +50,8 @@ def _insert_dau(db_path, day, visitor_hash_value, user_id=None):
 
 # ---------------------------------------------------------------- schema v5
 
-def test_schema_version_is_8():
-    assert SCHEMA_VERSION == 8
+def test_schema_version_is_9():
+    assert SCHEMA_VERSION == 9
 
 
 def test_fresh_db_creates_daily_active_visitors(app, db_path):
@@ -61,7 +61,7 @@ def test_fresh_db_creates_daily_active_visitors(app, db_path):
     assert cols == {"day", "visitor_hash", "user_id", "created_at"}
     indexes = {row[1] for row in query(db_path, "PRAGMA index_list(daily_active_visitors)")}
     assert "idx_daily_active_visitors_day" in indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "8"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "9"
     assert _count(db_path, "daily_active_visitors") == 0
 
 
@@ -85,14 +85,14 @@ def test_v4_to_v5_upgrade_is_additive_and_idempotent(db_path):
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problem_media ORDER BY id")] == before_media
     assert [tuple(r) for r in query(db_path, "SELECT id, email, handle FROM users ORDER BY id")] == before_users
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "8"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "9"
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "daily_active_visitors" in tables
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "8"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "9"
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
 
 
@@ -240,14 +240,19 @@ def test_api_metrics_returns_exact_aggregate_counts(db_path):
     datetime.strptime(payload["generated_at"], "%Y-%m-%dT%H:%M:%SZ")
     assert set(payload) == {
         "dau_today", "dau_yesterday", "dau_7d_avg", "registered_users",
-        "total_threads", "total_comments", "total_upvotes", "total_problems",
-        "generated_at",
+        "signup_roles", "total_threads", "total_comments", "total_upvotes",
+        "total_problems", "generated_at",
     }
     for key, value in payload.items():
         if key == "generated_at":
             continue
         if key == "dau_7d_avg":
             assert isinstance(value, float)
+        elif key == "signup_roles":
+            assert isinstance(value, dict)
+            for role, count in value.items():
+                assert isinstance(role, str)
+                assert isinstance(count, int)
         else:
             assert isinstance(value, int)
 
@@ -280,6 +285,77 @@ def test_api_metrics_token_gate(db_path):
     alt = client.get("/api/metrics", headers={"X-Metrics-Token": "secret-metrics-token"})
     assert alt.status_code == 200
     assert alt.headers["Cache-Control"] == "no-store"
+
+
+def test_api_metrics_signup_roles_include_zeros_and_no_pii(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False, SEED_DEMO_USERS=False)
+    client = app.test_client()
+
+    empty = client.get("/api/metrics").get_json()
+    assert empty["registered_users"] == 0
+    assert empty["signup_roles"] == {role: 0 for role in ROLE_TYPES}
+    assert set(empty["signup_roles"]) == set(ROLE_TYPES)
+
+    signups = [
+        ("maya.chen@example.org", "maya_chen", "Maya Chen", "researcher"),
+        ("diego.alvarez@example.org", "diego_builds", "Diego Alvarez", "builder"),
+        ("priya.nair@example.org", "priya_funds", "Priya Nair", "funder"),
+        ("sam.okafor@example.org", "sam_curious", "Sam Okafor", "curious"),
+        ("lena.fischer@example.org", "lena_reports", "Lena Fischer", "journalist"),
+        ("second.funder@example.org", "second_funder", "Second Funder", "funder"),
+    ]
+    for email, handle, name, role in signups:
+        response = client.post("/signup", data={
+            "email": email, "handle": handle, "display_name": name,
+            "role_type": role, "password": "password123",
+        })
+        assert response.status_code == 302
+        client.post("/logout")
+
+    payload = client.get("/api/metrics").get_json()
+    assert payload["registered_users"] == 6
+    assert payload["signup_roles"] == {
+        "researcher": 1,
+        "builder": 1,
+        "funder": 2,
+        "curious": 1,
+        "journalist": 1,
+    }
+    blob = str(payload)
+    for email, handle, name, _role in signups:
+        assert email not in blob
+        assert handle not in blob
+        assert name not in blob
+    for forbidden in ("email", "handle", "display_name", "user_id", "password"):
+        assert forbidden not in payload
+        assert forbidden not in payload["signup_roles"]
+    user_ids = [str(row["id"]) for row in query(db_path, "SELECT id FROM users")]
+    # Role counts are small integers; they must not be confused with leaking ids
+    # by embedding user records. The payload keys stay aggregate-only.
+    assert "users" not in payload
+    assert all(isinstance(v, int) for v in payload["signup_roles"].values())
+    assert sum(payload["signup_roles"].values()) == payload["registered_users"]
+    assert user_ids  # accounts exist, but none of their identifiers are returned
+    for uid in user_ids:
+        assert uid not in payload["signup_roles"]
+
+
+def test_api_metrics_omits_partner_inquiries(client, db_path):
+    client.post("/partner", data={
+        "organization": "Secret Pilot Org",
+        "contact_name": "Hidden Contact",
+        "email": "hidden-inquiry@example.org",
+        "inquiry_type": "funder",
+        "message": "We want to fund a private pilot.",
+    })
+    assert query(db_path, "SELECT COUNT(*) FROM partner_inquiries")[0][0] == 1
+    payload = client.get("/api/metrics").get_json()
+    blob = str(payload)
+    assert "Secret Pilot Org" not in blob
+    assert "Hidden Contact" not in blob
+    assert "hidden-inquiry@example.org" not in blob
+    assert "partner_inquiries" not in payload
+    assert "inquiries" not in payload
 
 
 # ---------------------------------------------------------------- live Postgres
@@ -345,7 +421,7 @@ def test_postgres_schema_v5_dau_and_metrics():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "8"
+        assert version == "9"
         rows = conn.execute(
             "SELECT day, visitor_hash, user_id FROM daily_active_visitors"
         ).fetchall()
@@ -408,7 +484,7 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "8"
+        assert version == "9"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"

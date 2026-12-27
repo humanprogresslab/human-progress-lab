@@ -37,7 +37,7 @@ from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -235,6 +235,18 @@ CREATE TABLE IF NOT EXISTS problem_submissions (
     created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+CREATE TABLE IF NOT EXISTS partner_inquiries (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    organization    TEXT NOT NULL CHECK (length(trim(organization)) > 0),
+    contact_name    TEXT NOT NULL CHECK (length(trim(contact_name)) > 0),
+    email           TEXT NOT NULL CHECK (length(trim(email)) > 0),
+    inquiry_type    TEXT NOT NULL
+                    CHECK (inquiry_type IN ('partner', 'funder', 'sponsor', 'other')),
+    message         TEXT NOT NULL CHECK (length(trim(message)) > 0),
+    submission_key  TEXT UNIQUE,
+    created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -260,6 +272,7 @@ CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON rate_limits(window_start);
 CREATE INDEX IF NOT EXISTS idx_open_calls_problem_status ON open_calls(problem_id, status);
 CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -417,6 +430,19 @@ PG_SCHEMA_STATEMENTS = [
         created_at        TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS partner_inquiries (
+        id              SERIAL PRIMARY KEY,
+        organization    TEXT NOT NULL CHECK (length(trim(organization)) > 0),
+        contact_name    TEXT NOT NULL CHECK (length(trim(contact_name)) > 0),
+        email           TEXT NOT NULL CHECK (length(trim(email)) > 0),
+        inquiry_type    TEXT NOT NULL
+                        CHECK (inquiry_type IN ('partner', 'funder', 'sponsor', 'other')),
+        message         TEXT NOT NULL CHECK (length(trim(message)) > 0),
+        submission_key  TEXT UNIQUE,
+        created_at      TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -444,6 +470,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_open_calls_problem_status ON open_calls(problem_id, status)",
     "CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -451,7 +478,7 @@ PG_INDEX_STATEMENTS = [
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
-    "problem_media", "problem_submissions",
+    "problem_media", "problem_submissions", "partner_inquiries",
 }
 
 _INSERT_TABLE_RE = re.compile(

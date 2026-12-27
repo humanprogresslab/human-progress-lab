@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, current_app, g, jsonify, request
 
-from .db import get_db, utcnow
+from .db import ROLE_TYPES, get_db, utcnow
 
 bp = Blueprint("metrics", __name__)
 
@@ -116,6 +116,19 @@ def _count(db, sql: str, params=()) -> int:
     return int(row[0] if row is not None else 0)
 
 
+def signup_role_counts(db) -> dict:
+    """Aggregate registered-user counts by signup role. Includes zeros; no PII."""
+    counts = {role: 0 for role in ROLE_TYPES}
+    for row in db.execute(
+        "SELECT role_type, COUNT(*) AS c FROM users GROUP BY role_type"
+    ).fetchall():
+        role = row["role_type"]
+        if not role:
+            continue
+        counts[str(role)] = int(row["c"])
+    return counts
+
+
 def collect_metrics(db) -> dict:
     """Return aggregate integer counts. Contains no visitor-level data."""
     today = datetime.now(timezone.utc).date()
@@ -145,6 +158,7 @@ def collect_metrics(db) -> dict:
         "dau_yesterday": dau_yesterday,
         "dau_7d_avg": round(last_7 / 7.0, 1),
         "registered_users": _count(db, "SELECT COUNT(*) FROM users"),
+        "signup_roles": signup_role_counts(db),
         "total_threads": _count(db, "SELECT COUNT(*) FROM threads"),
         "total_comments": _count(db, "SELECT COUNT(*) FROM comments"),
         "total_upvotes": _count(

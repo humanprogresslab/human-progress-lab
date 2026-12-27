@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Partner with the lab{% endblock %}
+{% block meta_description %}Send a partner, funder, or sponsor inquiry to Human Progress Lab. No account is needed.{% endblock %}
+{% block content %}
+<div class="suggest-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Institutions and funders</p>
+    <h1>Partner with the lab</h1>
+    <p class="lede">If your organization wants to partner, fund, or sponsor a pilot, send a short inquiry. You don't need an account. Curators review inquiries privately.</p>
+  </section>
+
+  <section class="card form-card suggest-card" aria-label="Partner inquiry form">
+    {% if errors %}
+      <div class="suggest-errors" role="alert">
+        <strong>Please check your inquiry</strong>
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    <form method="post" action="{{ url_for('inquiries.inquire') }}" class="stack suggest-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="submission_key" value="{{ submission_key }}">
+      <div class="suggest-field">
+        <label for="inquiry-organization"><span>Organization <span class="req">*</span></span></label>
+        <input id="inquiry-organization" name="organization" required maxlength="{{ max_organization }}" autocomplete="organization" value="{{ form.get('organization', '') }}" placeholder="e.g. Progress Foundation">
+      </div>
+      <div class="grid-2">
+        <div class="suggest-field">
+          <label for="inquiry-name"><span>Contact name <span class="req">*</span></span></label>
+          <input id="inquiry-name" name="contact_name" required maxlength="{{ max_name }}" autocomplete="name" value="{{ form.get('contact_name', '') }}">
+        </div>
+        <div class="suggest-field">
+          <label for="inquiry-email"><span>Email <span class="req">*</span></span></label>
+          <input id="inquiry-email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ form.get('email', '') }}">
+        </div>
+      </div>
+      <div class="suggest-field">
+        <label for="inquiry-type"><span>Inquiry type <span class="req">*</span></span></label>
+        <select id="inquiry-type" name="inquiry_type" required>
+          <option value="">Choose a type</option>
+          {% for t in inquiry_types %}<option value="{{ t }}" {% if form.get('inquiry_type') == t %}selected{% endif %}>{{ inquiry_type_labels[t] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="suggest-field">
+        <label for="inquiry-message"><span>Message <span class="req">*</span></span></label>
+        <p class="suggest-hint" id="inquiry-message-hint">A short note on the pilot, partnership, or funding interest is enough.</p>
+        <textarea id="inquiry-message" name="message" rows="6" required maxlength="{{ max_message }}" aria-describedby="inquiry-message-hint">{{ form.get('message', '') }}</textarea>
+      </div>
+
+      <div class="suggest-honeypot" aria-hidden="true">
+        <label for="inquiry-contact-website">Leave this field empty</label>
+        <input id="inquiry-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="suggest-submit">
+        <p class="suggest-hint">Inquiries stay private and are visible only to curators.</p>
+        <div class="suggest-actions">
+          <a class="btn btn-ghost" href="{{ url_for('main.index') }}">Back to catalog</a>
+          <button class="btn btn-primary" type="submit">Send inquiry</button>
+        </div>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
