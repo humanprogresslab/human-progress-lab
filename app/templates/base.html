@@ -1,11 +1,11 @@
-{% set favicon_svg %}<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0c0e12'/><rect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='#2dd4bf' stroke-opacity='.55' stroke-width='2'/><path d='M18 17v30M46 17v30M18 32h28' stroke='#5eead4' stroke-width='6' stroke-linecap='round'/><circle cx='46' cy='17' r='4.5' fill='#f2efe8'/></svg>{% endset %}
+{% set favicon_svg %}<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#FBF9F5'/><rect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='#0F6B63' stroke-opacity='.45' stroke-width='2'/><path d='M18 17v30M46 17v30M18 32h28' stroke='#0F6B63' stroke-width='6' stroke-linecap='round'/><circle cx='46' cy='17' r='4.5' fill='#181C20'/></svg>{% endset %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0c10">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#FBF9F5">
   <title>{% block title %}Problems{% endblock %} · Human Progress Lab</title>
   {# Share metadata. Pages override these blocks; defaults come from app/seo.py via the seo context. #}
   {% set seo = seo|default({}) %}
@@ -33,6 +33,7 @@
   <meta name="twitter:image" content="{{ share_image }}">
   <link rel="icon" href="data:image/svg+xml,{{ favicon_svg|trim|urlencode }}" type="image/svg+xml">
   <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/source-serif-4-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>

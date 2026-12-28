@@ -96,16 +96,16 @@ def embed_snippet(title: str, url: str, stage_label: str, bottleneck: str, updat
     footer = f"Updated {escape(updated)} \u00b7 " if updated else ""
     font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
     return (
-        f'<div style="max-width:520px;box-sizing:border-box;padding:20px 22px;border:1px solid #e3e1db;'
-        f'border-radius:12px;background:#fbfaf7;color:#1d2128;font-family:{font};line-height:1.5;text-align:left">'
+        f'<div style="max-width:520px;box-sizing:border-box;padding:20px 22px;border:1px solid #E6E2D8;'
+        f'border-radius:12px;background:#FBF9F5;color:#181C20;font-family:{font};line-height:1.5;text-align:left">'
         f'<p style="margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;'
-        f'color:#0f766e">{escape(SITE_NAME)} \u00b7 Problem snapshot</p>'
+        f'color:#0F6B63">{escape(SITE_NAME)} \u00b7 Problem snapshot</p>'
         f'<p style="margin:0 0 12px;font-size:19px;font-weight:650;line-height:1.3">'
-        f'<a href="{e_url}" style="color:#1d2128;text-decoration:none" target="_blank" rel="noopener">{e_title}</a></p>'
-        f'<p style="margin:0 0 6px;font-size:14px"><span style="color:#5f6875">Stage:</span> {e_stage}</p>'
-        f'<p style="margin:0 0 14px;font-size:14px"><span style="color:#5f6875">Top bottleneck:</span> {e_bottleneck}</p>'
-        f'<p style="margin:0;padding-top:12px;border-top:1px solid #e3e1db;font-size:12px;color:#5f6875">{footer}'
-        f'<a href="{e_url}" style="color:#0f766e;font-weight:600;text-decoration:none" target="_blank" rel="noopener">'
+        f'<a href="{e_url}" style="color:#181C20;text-decoration:none" target="_blank" rel="noopener">{e_title}</a></p>'
+        f'<p style="margin:0 0 6px;font-size:14px"><span style="color:#525B66">Stage:</span> {e_stage}</p>'
+        f'<p style="margin:0 0 14px;font-size:14px"><span style="color:#525B66">Top bottleneck:</span> {e_bottleneck}</p>'
+        f'<p style="margin:0;padding-top:12px;border-top:1px solid #E6E2D8;font-size:12px;color:#525B66">{footer}'
+        f'<a href="{e_url}" style="color:#0F6B63;font-weight:600;text-decoration:none" target="_blank" rel="noopener">'
         f'View on {escape(SITE_NAME)} \u2192</a></p>'
         f'</div>'
     )
