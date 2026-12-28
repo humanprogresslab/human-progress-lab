@@ -37,7 +37,7 @@ from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -247,6 +247,14 @@ CREATE TABLE IF NOT EXISTS partner_inquiries (
     created_at      TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+CREATE TABLE IF NOT EXISTS problem_endorsements (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    visitor_hash  TEXT NOT NULL,
+    created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    UNIQUE (problem_id, visitor_hash)
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -273,6 +281,7 @@ CREATE INDEX IF NOT EXISTS idx_open_calls_problem_status ON open_calls(problem_i
 CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at);
+CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -443,6 +452,15 @@ PG_SCHEMA_STATEMENTS = [
         created_at      TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS problem_endorsements (
+        id            SERIAL PRIMARY KEY,
+        problem_id    INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        visitor_hash  TEXT NOT NULL,
+        created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        UNIQUE (problem_id, visitor_hash)
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -471,6 +489,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -478,7 +497,7 @@ PG_INDEX_STATEMENTS = [
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
-    "problem_media", "problem_submissions", "partner_inquiries",
+    "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements",
 }
 
 _INSERT_TABLE_RE = re.compile(

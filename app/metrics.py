@@ -167,6 +167,7 @@ def collect_metrics(db) -> dict:
             ("upvote",),
         ),
         "total_problems": _count(db, "SELECT COUNT(*) FROM problems"),
+        "matters_to_me": _count(db, "SELECT COUNT(*) FROM problem_endorsements"),
         "generated_at": utcnow(),
     }
 
