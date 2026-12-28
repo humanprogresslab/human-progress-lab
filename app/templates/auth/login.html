@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<section class="card auth-card">
-  <h1>Welcome back</h1>
-  <p class="muted">Log in to share progress, flag blockers, and upvote what moves problems forward.</p>
+<section class="auth-card split">
+  <div class="callside">
+    <div class="kicker">Account</div>
+    <h1>Welcome back</h1>
+    <p class="lede">Log in to share progress, flag blockers, and upvote what moves problems forward.</p>
+  </div>
   <form method="post" action="{{ url_for('auth.login') }}" class="stack">
+    <h2>Log in</h2>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
     <label>Email or handle
@@ -14,7 +18,7 @@
       <input name="password" type="password" required autocomplete="current-password">
     </label>
     <div><button class="btn btn-primary" type="submit">Log in</button></div>
+    <p class="muted small">New here? <a href="{{ url_for('auth.signup', next=next) }}">Create an account</a>.</p>
   </form>
-  <p class="muted small">New here? <a href="{{ url_for('auth.signup', next=next) }}">Create an account</a>.</p>
 </section>
 {% endblock %}

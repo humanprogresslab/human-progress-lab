@@ -1,11 +1,11 @@
-{% set favicon_svg %}<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#0c0e12'/><rect x='1' y='1' width='62' height='62' rx='13' fill='none' stroke='#2dd4bf' stroke-opacity='.55' stroke-width='2'/><path d='M18 17v30M46 17v30M18 32h28' stroke='#5eead4' stroke-width='6' stroke-linecap='round'/><circle cx='46' cy='17' r='4.5' fill='#f2efe8'/></svg>{% endset %}
+{% set favicon_svg %}<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='#F8F5EE'/><rect x='1.5' y='1.5' width='61' height='61' fill='none' stroke='#161614' stroke-width='2'/><path d='M18 17v30M46 17v30M18 32h28' stroke='#161614' stroke-width='6' stroke-linecap='round'/><circle cx='46' cy='17' r='4.5' fill='#9E3F24'/></svg>{% endset %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0a0c10">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F8F5EE">
   <title>{% block title %}Problems{% endblock %} · Human Progress Lab</title>
   {# Share metadata. Pages override these blocks; defaults come from app/seo.py via the seo context. #}
   {% set seo = seo|default({}) %}
@@ -32,35 +32,70 @@
   <meta name="twitter:description" content="{{ meta_description }}">
   <meta name="twitter:image" content="{{ share_image }}">
   <link rel="icon" href="data:image/svg+xml,{{ favicon_svg|trim|urlencode }}" type="image/svg+xml">
-  <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+  {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{{ url_for('main.index') }}">
-        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M6 5v14M18 5v14M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-        <span class="brand-text">Human Progress Lab <small>Real problems. Measurable progress.</small></span>
-      </a>
-      <nav class="nav" aria-label="Main">
-        <a class="nav-link" href="{{ url_for('main.index') }}#problems">Problems</a>
-        <a class="nav-link" href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
-        <a class="nav-link" href="{{ url_for('main.about') }}">About</a>
-        {% if current_user %}
-          <span class="nav-user">
-            <span class="nav-name">{{ current_user.display_name }}</span>
-            <span class="badge role role-{{ current_user.role_type }}">{{ current_user.role_type }}</span>
-          </span>
-          <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-small" type="submit">Log out</button>
-          </form>
-        {% else %}
-          <a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a>
-          <a class="btn btn-primary btn-small" href="{{ url_for('auth.signup') }}">Join the lab</a>
-        {% endif %}
-      </nav>
+    <div class="container">
+      <div class="edition">
+        <span>Public Problem Catalog · {{ atlas.problem_count }} Problems · {{ atlas.open_call_count }} Open Calls</span>
+        {% if atlas.updated_label %}<span>Updated {{ atlas.updated_label }}</span>{% endif %}
+      </div>
+      <div class="mast">
+        <div>
+          <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-text wordmark">Human Progress Lab</span></a>
+          {% if request.endpoint == 'main.index' %}
+          <div class="deck">A field atlas of real human problems, their bottlenecks, and the notes still missing.</div>
+          {% endif %}
+        </div>
+        <nav class="desk" aria-label="Main">
+          <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
+          <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+          <a href="{{ url_for('main.about') }}">About</a>
+          <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
+          <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
+          {% if current_user %}
+            <span class="nav-user">{{ current_user.display_name }}</span>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-small" type="submit">Log out</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="join" href="{{ url_for('auth.signup') }}">Join</a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="topbar">
+        <a class="brand" href="{{ url_for('main.index') }}"><span class="wordmark">Human Progress Lab</span></a>
+        <details class="menu">
+          <summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menu</summary>
+          <nav class="menu-panel" aria-label="Mobile">
+            <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
+            <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+            <a href="{{ url_for('main.about') }}">About</a>
+            <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
+            <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
+            {% if current_user %}
+              <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Log out</button>
+              </form>
+            {% else %}
+              <a href="{{ url_for('auth.login') }}">Log in</a>
+              <a href="{{ url_for('auth.signup') }}">Join</a>
+            {% endif %}
+          </nav>
+        </details>
+      </div>
+      {% if request.endpoint == 'main.index' %}
+      <div class="edition-m">Public Problem Catalog · {{ atlas.problem_count }} Problems · {{ atlas.open_call_count }} Open Calls{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
+      <p class="deck-mobile deck">A field atlas of real human problems, their bottlenecks, and the notes still missing.</p>
+      {% endif %}
     </div>
   </header>
 
@@ -77,70 +112,62 @@
     {% block content %}{% endblock %}
   </main>
 
-  {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL (see README "Newsletter: switching to Substack").
-     local = email + role form stored in email_subscribers; link = button to Substack; embed = Substack iframe. #}
+  {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL. #}
   {% set nl = newsletter|default({'mode': 'local'}) %}
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-about">
-        <a class="brand footer-brand" href="{{ url_for('main.index') }}">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path d="M6 5v14M18 5v14M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
-          <span class="brand-text">Human Progress Lab</span>
-        </a>
-        <p>Cataloging real human problems and accelerating progress on them, so science and AI are aimed at outcomes that improve people's lives.</p>
-        <nav class="footer-links" aria-label="Footer">
-          <a href="{{ url_for('main.about') }}">About</a>
-          <a href="{{ url_for('main.index') }}#problems">Problem catalog</a>
-          <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
-          <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
-          <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
-          {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
-          <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
-          {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
-        </nav>
+  <div class="container brief" aria-labelledby="subscribe-heading">
+    {% if nl.mode == 'link' %}
+    <div class="subscribe subscribe-card subscribe-link">
+      <h2 class="subscribe-heading" id="subscribe-heading">Weekly Progress Brief</h2>
+      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <div class="subscribe-actions">
+        <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       </div>
-
-      {% if nl.mode == 'link' %}
-      <div class="subscribe subscribe-card subscribe-link" aria-labelledby="subscribe-heading">
-        <p class="subscribe-heading" id="subscribe-heading">Follow real progress</p>
-        <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
-        <div class="subscribe-actions">
-          <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-        </div>
-        <p class="subscribe-note">Free, delivered by Substack. {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role and contribute to problems.{% else %}Thanks for being part of the lab.{% endif %}</p>
-      </div>
-
-      {% elif nl.mode == 'embed' %}
-      <div class="subscribe subscribe-card subscribe-embed-card" aria-labelledby="subscribe-heading">
-        <p class="subscribe-heading" id="subscribe-heading">Follow real progress</p>
-        <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
-        <div class="subscribe-embed">
-          <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="320" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
-        </div>
-        <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · <a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role{% endif %}</p>
-      </div>
-
-      {% else %}
-      <form class="subscribe subscribe-card" method="post" action="{{ url_for('newsletter.subscribe') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="source_page" value="{{ request.path }}">
-        <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-        <label class="subscribe-heading" for="subscribe-email">Follow real progress</label>
-        <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
-        <div class="subscribe-row">
-          <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-          <select name="role_type" aria-label="Which best describes you?">
-            <option value="">Which best describes you?</option>
-            {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
-          </select>
-          <button class="btn btn-primary" type="submit">Keep me posted</button>
-        </div>
-      </form>
-      {% endif %}
+      <p class="subscribe-note">Free, delivered by Substack. {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role and contribute to problems.{% else %}Thanks for being part of the lab.{% endif %}</p>
     </div>
-    <div class="container footer-base">
-      <span>© Human Progress Lab</span>
-      <span>Measured by tangible human progress, not benchmarks.</span>
+    {% elif nl.mode == 'embed' %}
+    <div class="subscribe subscribe-card subscribe-embed-card">
+      <h2 class="subscribe-heading" id="subscribe-heading">Weekly Progress Brief</h2>
+      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <div class="subscribe-embed">
+        <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="180" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
+      </div>
+      <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · <a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role{% endif %}</p>
+    </div>
+    {% else %}
+    <form class="subscribe subscribe-card" method="post" action="{{ url_for('newsletter.subscribe') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source_page" value="{{ request.path }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <label class="subscribe-heading" for="subscribe-email">Weekly Progress Brief</label>
+      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <div class="subscribe-row">
+        <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
+        <select name="role_type" aria-label="Which best describes you?">
+          <option value="">Which best describes you?</option>
+          {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Keep me posted</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+    <div class="container footer-inner footer">
+      <div class="footer-about">
+        <strong>Human Progress Lab</strong>
+        <div>Measured by tangible human progress, not benchmarks.</div>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="{{ url_for('main.about') }}">About</a>
+        <a href="{{ url_for('main.index') }}#catalog">Problem catalog</a>
+        <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
+        <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
+        <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+        {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
+        <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
+        {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
+      </nav>
     </div>
   </footer>
   {% block scripts %}{% endblock %}

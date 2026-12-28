@@ -1,17 +1,34 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<section class="card auth-card">
-  <h1>Join Human Progress Lab</h1>
-  {% if open_call %}
-  <div class="signup-call" role="note">
-    <p>Create an account to answer: <strong>{{ open_call.title }}</strong></p>
-    <p class="muted">A note needs a clear title, a few specific paragraphs, and sources others can check. Your display name appears next to it.</p>
-  </div>
-  {% else %}
-  <p class="muted">Help catalog and accelerate progress on real human problems. Researchers map evidence and existing work, builders share what they are working on and what blocks them, and funders see where support would unlock progress.</p>
-  {% endif %}
+<div class="split">
+  <aside class="callside">
+    {% if open_call %}
+    <div class="kicker">You chose this open call{% if open_call.problem_domain %} · {{ open_call.problem_domain }}{% endif %}</div>
+    <h1>{{ open_call.title }}</h1>
+    <div class="prob">{{ open_call.problem_title }}</div>
+    {% if open_call.brief_hint %}<p class="hint">{{ open_call.brief_hint }}</p>{% endif %}
+    <div class="guide signup-call" role="note">
+      <div class="label">Before you write</div>
+      <p>Create an account to answer: <strong>{{ open_call.title }}</strong></p>
+      <p>A sourced note of about 150–400 words is enough. A note needs a clear title, a few specific paragraphs, and sources others can check. Notes are reviewed before they become part of the record, and your display name stays next to the note.</p>
+    </div>
+    {% else %}
+    <div class="kicker">Join the lab</div>
+    <h1>Why join Human Progress Lab</h1>
+    <div class="why-join">
+      <ol>
+        <li>Follow problems, breakthroughs, and grants</li>
+        <li>Put your paper, startup, or project on the map for collaborators and funders</li>
+        <li>Shape the catalog and write credited notes</li>
+        <li>Get the Weekly Progress Brief</li>
+      </ol>
+    </div>
+    {% endif %}
+  </aside>
   <form method="post" action="{{ url_for('auth.signup') }}" class="stack">
+    <h2>Create an account</h2>
+    <p class="sub muted">{% if open_call %}Join to write this note. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Help catalog and accelerate progress on real human problems.{% endif %}</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
     <label><span>Email <span class="req">*</span></span>
@@ -31,8 +48,8 @@
       <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-hint">
     </label>
     <p class="muted small" id="password-hint">At least 8 characters.</p>
-    <div><button class="btn btn-primary" type="submit">Create account</button></div>
+    <div><button class="btn btn-primary submit" type="submit">Create account</button></div>
+    <p class="muted small login">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Log in</a>.</p>
   </form>
-  <p class="muted small">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Log in</a>.</p>
-</section>
+</div>
 {% endblock %}

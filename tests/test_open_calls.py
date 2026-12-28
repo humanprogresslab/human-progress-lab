@@ -138,8 +138,8 @@ def test_detail_page_renders_open_calls(db_path):
     assert "Open calls — notes we&#39;d like written" in html or "Open calls — notes we'd like written" in html
     assert html.index('id="open-calls"') < html.index('id="existing-work"')
     assert html.index('id="existing-work"') < html.index('id="discussions"')
-    assert html.index('id="discussions"') < html.index('id="media"')
-    assert html.index('id="media"') < html.index('id="cite"')
+    assert html.index('id="media"') < html.index('id="open-calls"')
+    assert html.index('id="cite"') < html.index('id="discussions"')
     for r in calls_for(db_path, "antimicrobial-resistance"):
         assert r["title"] in html
         assert r["brief_hint"] in html

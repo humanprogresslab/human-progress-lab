@@ -2,74 +2,77 @@
 {% block title %}Partner with the lab{% endblock %}
 {% block meta_description %}Send a partner, funder, or sponsor inquiry to Human Progress Lab. No account is needed.{% endblock %}
 {% block content %}
-<div class="suggest-page">
-  <section class="page-intro">
-    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Institutions and funders</p>
+<div class="suggest-page partner-page">
+  <section class="page-intro" style="max-width:820px">
+    <p class="kicker">Institutions and funders</p>
     <h1>Partner with the lab</h1>
-    <p class="lede">If your organization wants to partner, fund, or sponsor a pilot, send a short inquiry. You don't need an account. Curators review inquiries privately.</p>
+    <p class="lede">If your organization wants to partner, fund, or sponsor a pilot, start with the kind of work you have in mind. You don't need an account. Curators review inquiries privately.</p>
   </section>
 
-  <section class="card partner-ways" aria-labelledby="partner-ways-heading">
-    <h2 id="partner-ways-heading">Three ways to partner</h2>
-    <ul>
-      <li><strong>Partner</strong> — work with the lab on mapping a problem, sharing evidence, or connecting researchers and builders already in the field.</li>
-      <li><strong>Fund</strong> — support work on a cataloged problem where a clearer map of bottlenecks would help money reach the right effort.</li>
-      <li><strong>Sponsor a pilot</strong> — back a field trial of a promising approach so results can be recorded against the problem.</li>
-    </ul>
+  <section class="partner-ways" aria-labelledby="partner-ways-heading">
+    <h2 id="partner-ways-heading" class="sr-only">Three ways to partner</h2>
+    <div class="path"><div class="n who">Research institutions</div><h3>Partner</h3><p>Work with the lab on mapping a problem, sharing evidence, or connecting researchers and builders already in the field.</p></div>
+    <div class="path"><div class="n who">Funders</div><h3>Fund</h3><p>Support work on a cataloged problem where a clearer map of bottlenecks would help money reach the right effort.</p></div>
+    <div class="path"><div class="n who">Builder teams and sponsors</div><h3>Sponsor a pilot</h3><p>Back a field trial of a promising approach so results can be recorded against the problem.</p></div>
+  </section>
+  <p class="sr-only">Three ways to partner</p>
+  <div class="example">
+    <div class="label">Example</div>
     <p>Example: a foundation could sponsor a pilot of point-of-care diagnostics for antimicrobial resistance in low-resource clinics, then share what changed in prescribing.</p>
-    <p>After you send the form, curators review the inquiry privately and follow up by email using the contact details you provide. Inquiries are not published on the site.</p>
-  </section>
+  </div>
 
-  <section class="card form-card suggest-card" aria-label="Partner inquiry form">
-    {% if errors %}
-      <div class="suggest-errors" role="alert">
-        <strong>Please check your inquiry</strong>
-        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
-      </div>
-    {% endif %}
-    <form method="post" action="{{ url_for('inquiries.inquire') }}" class="stack suggest-form">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="submission_key" value="{{ submission_key }}">
-      <div class="suggest-field">
-        <label for="inquiry-organization"><span>Organization <span class="req">*</span></span></label>
-        <input id="inquiry-organization" name="organization" required maxlength="{{ max_organization }}" autocomplete="organization" value="{{ form.get('organization', '') }}" placeholder="e.g. Progress Foundation">
-      </div>
-      <div class="grid-2">
+  <div class="after">
+    <div>
+      <h2>After you send an inquiry</h2>
+      <p class="lede">After you send the form, curators review the inquiry privately and follow up by email using the contact details you provide. Inquiries are not published on the site.</p>
+    </div>
+    <section class="suggest-card" aria-label="Partner inquiry form">
+      {% if errors %}
+        <div class="suggest-errors" role="alert">
+          <strong>Please check your inquiry</strong>
+          <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('inquiries.inquire') }}" class="stack suggest-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="submission_key" value="{{ submission_key }}">
         <div class="suggest-field">
-          <label for="inquiry-name"><span>Contact name <span class="req">*</span></span></label>
-          <input id="inquiry-name" name="contact_name" required maxlength="{{ max_name }}" autocomplete="name" value="{{ form.get('contact_name', '') }}">
+          <label for="inquiry-organization"><span>Organization <span class="req">*</span></span></label>
+          <input id="inquiry-organization" name="organization" required maxlength="{{ max_organization }}" autocomplete="organization" value="{{ form.get('organization', '') }}" placeholder="e.g. Progress Foundation">
+        </div>
+        <div class="grid-2">
+          <div class="suggest-field">
+            <label for="inquiry-name"><span>Contact name <span class="req">*</span></span></label>
+            <input id="inquiry-name" name="contact_name" required maxlength="{{ max_name }}" autocomplete="name" value="{{ form.get('contact_name', '') }}">
+          </div>
+          <div class="suggest-field">
+            <label for="inquiry-email"><span>Email <span class="req">*</span></span></label>
+            <input id="inquiry-email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ form.get('email', '') }}">
+          </div>
         </div>
         <div class="suggest-field">
-          <label for="inquiry-email"><span>Email <span class="req">*</span></span></label>
-          <input id="inquiry-email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ form.get('email', '') }}">
+          <label for="inquiry-type"><span>Inquiry type <span class="req">*</span></span></label>
+          <select id="inquiry-type" name="inquiry_type" required>
+            <option value="">Choose a type: Partner, Funder, Sponsor, or other</option>
+            {% for t in inquiry_types %}<option value="{{ t }}" {% if form.get('inquiry_type') == t %}selected{% endif %}>{{ inquiry_type_labels[t] }}</option>{% endfor %}
+          </select>
         </div>
-      </div>
-      <div class="suggest-field">
-        <label for="inquiry-type"><span>Inquiry type <span class="req">*</span></span></label>
-        <select id="inquiry-type" name="inquiry_type" required>
-          <option value="">Choose a type</option>
-          {% for t in inquiry_types %}<option value="{{ t }}" {% if form.get('inquiry_type') == t %}selected{% endif %}>{{ inquiry_type_labels[t] }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="suggest-field">
-        <label for="inquiry-message"><span>Message <span class="req">*</span></span></label>
-        <p class="suggest-hint" id="inquiry-message-hint">A short note on the pilot, partnership, or funding interest is enough.</p>
-        <textarea id="inquiry-message" name="message" rows="6" required maxlength="{{ max_message }}" aria-describedby="inquiry-message-hint">{{ form.get('message', '') }}</textarea>
-      </div>
-
-      <div class="suggest-honeypot" aria-hidden="true">
-        <label for="inquiry-contact-website">Leave this field empty</label>
-        <input id="inquiry-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
-      </div>
-
-      <div class="suggest-submit">
-        <p class="suggest-hint">Inquiries stay private and are visible only to curators.</p>
-        <div class="suggest-actions">
-          <a class="btn btn-ghost" href="{{ url_for('main.index') }}">Back to catalog</a>
-          <button class="btn btn-primary" type="submit">Send inquiry</button>
+        <div class="suggest-field">
+          <label for="inquiry-message"><span>Message <span class="req">*</span></span></label>
+          <p class="suggest-hint" id="inquiry-message-hint">A short note on the pilot, partnership, or funding interest is enough.</p>
+          <textarea id="inquiry-message" name="message" rows="6" required maxlength="{{ max_message }}" aria-describedby="inquiry-message-hint">{{ form.get('message', '') }}</textarea>
         </div>
-      </div>
-    </form>
-  </section>
+        <div class="suggest-honeypot" aria-hidden="true">
+          <label for="inquiry-contact-website">Leave this field empty</label>
+          <input id="inquiry-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="suggest-submit formfoot">
+          <span class="muted">Inquiries stay private and are visible only to curators.</span>
+          <button class="btn btn-primary submit" type="submit">Send inquiry</button>
+        </div>
+        <p><a href="{{ url_for('main.index') }}#catalog">Back to catalog</a></p>
+      </form>
+    </section>
+  </div>
 </div>
 {% endblock %}

@@ -119,6 +119,7 @@ def create_app(config_object=Config, **overrides):
     configure_newsletter(app)
 
     register_share_metadata(app)
+    register_atlas_context(app)
     register_template_helpers(app)
     register_error_handlers(app)
     register_request_logging(app)
@@ -224,6 +225,20 @@ def register_share_metadata(app):
             "url": absolute_url(request.path),
             "image": default_og_image_url(),
         }}
+
+
+def register_atlas_context(app):
+    """Expose catalog counts and the last update date to the Field Atlas chrome."""
+
+    @app.context_processor
+    def inject_atlas():
+        empty = {"problem_count": 0, "open_call_count": 0, "updated_label": ""}
+        try:
+            from .atlas import edition_context
+            from .db import get_db
+            return {"atlas": edition_context(get_db())}
+        except Exception:
+            return {"atlas": empty}
 
 
 def register_template_helpers(app):

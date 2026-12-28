@@ -20,6 +20,10 @@ from .threads import fetch_threads, thread_counts
 from .cite import build_cite_embed, fetch_top_bottleneck
 from .paging import clamp_page, parse_page
 from .seo import problem_share_meta, robots_txt, sitemap_xml
+from .atlas import (
+    domain_index, featured_payload, homepage_open_calls, recently_updated,
+    select_featured_problem, split_overview,
+)
 
 bp = Blueprint("main", __name__)
 
@@ -289,6 +293,10 @@ def index():
         filtered=bool(where),
         total_matching=total_matching, page=page, pages=pages,
         page_size=CATALOG_PAGE_SIZE, pager_args=pager_args,
+        featured=featured_payload(db, select_featured_problem(db)),
+        domain_index=domain_index(db),
+        recent_problems=recently_updated(db),
+        homepage_calls=homepage_open_calls(db),
     )
 
 
@@ -380,10 +388,12 @@ def problem_detail(problem_ref):
     problem_calls = fetch_problem_calls(problem)
     active_call = active_call_for_composer(problem)
     bottleneck = fetch_top_bottleneck(db, problem_id)
+    overview, why_it_matters = split_overview(problem["description"] if problem else "")
 
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
+        overview=overview, why_it_matters=why_it_matters,
         active_type=note_type if note_type in NOTE_TYPES else "",
         media=media,
         share=share,
