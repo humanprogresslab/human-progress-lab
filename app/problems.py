@@ -21,8 +21,8 @@ from .cite import build_cite_embed, fetch_top_bottleneck
 from .paging import clamp_page, parse_page
 from .seo import problem_share_meta, robots_txt, sitemap_xml
 from .atlas import (
-    domain_index, featured_payload, homepage_open_calls, recently_updated,
-    select_featured_problem, split_overview,
+    domain_index, featured_payload, framing_section, homepage_open_calls,
+    recently_updated, select_featured_problem, split_overview,
 )
 
 bp = Blueprint("main", __name__)
@@ -388,12 +388,13 @@ def problem_detail(problem_ref):
     problem_calls = fetch_problem_calls(problem)
     active_call = active_call_for_composer(problem)
     bottleneck = fetch_top_bottleneck(db, problem_id)
-    overview, why_it_matters = split_overview(problem["description"] if problem else "")
+    overview, why_raw = split_overview(problem["description"] if problem else "")
+    why_heading, why_it_matters = framing_section(why_raw)
 
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
-        overview=overview, why_it_matters=why_it_matters,
+        overview=overview, why_it_matters=why_it_matters, why_heading=why_heading,
         active_type=note_type if note_type in NOTE_TYPES else "",
         media=media,
         share=share,

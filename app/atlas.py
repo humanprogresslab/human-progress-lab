@@ -57,6 +57,9 @@ def _row_dict(row) -> dict:
     return data
 
 
+EXISTING_WORK_PREFIX = "Existing work:"
+
+
 def split_overview(description: str | None) -> tuple[str, str]:
     """Return (summary under the title, distinct longer Why it matters text).
 
@@ -73,6 +76,19 @@ def split_overview(description: str | None) -> tuple[str, str]:
         if rest and rest != summary:
             return summary, rest
     return text, ""
+
+
+def framing_section(why_it_matters: str | None) -> tuple[str, str]:
+    """Return (heading, body) for the problem-page framing block.
+
+    Catalog entries that stored an organization list under Why it matters
+    begin with ``Existing work:``. Those pages show that list under an
+    ``Existing work`` heading, with the prefix removed from the paragraph.
+    """
+    text = (why_it_matters or "").strip()
+    if text.startswith(EXISTING_WORK_PREFIX):
+        return "Existing work", text[len(EXISTING_WORK_PREFIX):].lstrip()
+    return "Why it matters", text
 
 
 def featured_pin_slug() -> str:
@@ -218,7 +234,7 @@ def catalog_updated_label(db) -> str:
         if not match:
             return ""
         dt = datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)))
-    return f"{dt.day} {dt.strftime('%B %Y')}"
+    return f"{dt.strftime('%b')} {dt.day}, {dt.year}"
 
 
 def edition_context(db) -> dict:

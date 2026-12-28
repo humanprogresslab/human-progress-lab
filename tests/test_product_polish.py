@@ -22,9 +22,9 @@ def test_mission_hero_and_progress_framing_render(db_path):
     client = _seeded_client(db_path)
     home = client.get("/")
     assert home.status_code == 200
-    assert b"Featured dossier" in home.data
+    assert b"Featured problem" in home.data
     assert b"Browse by domain" in home.data
-    assert b"How to use the Atlas" in home.data
+    assert b"How to use the lab" in home.data
     assert b"Recently updated problems" in home.data
     assert b"Why it matters" in home.data
     assert b"Progress toward solving this" in home.data

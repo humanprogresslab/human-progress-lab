@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}Problems worth solving{% endblock %}
+{% block meta_description %}A field atlas of real human problems. See the bottlenecks, the breakthroughs, and where AI, science, and builders can help.{% endblock %}
 {% block canonical %}{{ seo.base }}/{% endblock %}
 {% block content %}
 {% if featured %}
 <section class="spread">
   <article class="feature">
-    <div class="kicker">Featured dossier · {{ featured.domain }} · {{ featured.priority }} priority</div>
+    <div class="kicker">Featured problem · {{ featured.domain }} · {{ featured.priority }} priority</div>
     <h2 class="feature-title"><a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">{{ featured.title }}</a></h2>
     {% if featured.thumbnail_url %}
       <img class="photo" src="{{ featured.thumbnail_url }}" alt="{{ featured.thumbnail_caption or featured.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
@@ -25,7 +26,7 @@
       </div>
     </div>
     <div class="actions">
-      <a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">Read dossier →</a>
+      <a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">Read problem →</a>
       <a class="calls" href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id, _anchor='open-calls') }}">{{ featured.open_call_count }} open call{{ '' if featured.open_call_count == 1 else 's' }} →</a>
       <span class="stage">Stage: {{ m.stage_label(featured.stage) }} · {{ featured.progress or 0 }}%</span>
     </div>
@@ -58,11 +59,11 @@
 </section>
 
 <section class="use">
-  <h3>How to use the Atlas</h3>
+  <h3>How to use the lab</h3>
   <div class="paths">
     <div><div class="who">Researchers</div><p>Open a call and write the sourced note it asks for. <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls →</a></p></div>
     <div><div class="who">Builders</div><p>Start from a problem’s top bottleneck, then see what is already being tried. <a href="{{ url_for('main.index') }}#catalog">Browse the catalog →</a></p></div>
-    <div><div class="who">Funders</div><p>Compare domains by open calls, then partner with the lab on a pilot. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
+    <div><div class="who">Funders</div><p>See which bottlenecks are still open, who is already working on them, and where a pilot could help. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
   </div>
 </section>
 
@@ -129,7 +130,7 @@
 
 <div class="catalog-head">
   <h2>Problem catalog</h2>
-  <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
+  <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we’d like written →</a></p>
 </div>
 <p class="progress-note catalog-progress-note">The percentage on each card estimates how far that problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 

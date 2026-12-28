@@ -3,7 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from app import create_app
-from app.atlas import iso_week_tuple, select_featured_problem, split_overview
+from app.atlas import framing_section, iso_week_tuple, select_featured_problem, split_overview
 from app.config import TestConfig
 from app.db import get_db
 from conftest import query
@@ -62,7 +62,7 @@ def test_self_hosted_fonts_and_strict_csp(db_path):
 def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
     app, client = seeded(db_path)
     html = client.get("/").get_data(as_text=True)
-    assert "Featured dossier" in html
+    assert "Featured problem" in html
     with app.app_context():
         first = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 10, 1))
         second = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 11, 1))
@@ -75,7 +75,7 @@ def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
 
     pinned_app, pinned_client = seeded(db_path, FEATURED_PROBLEM_SLUG="antimicrobial-resistance")
     pinned = pinned_client.get("/").get_data(as_text=True)
-    assert "Antimicrobial resistance" in pinned.split("Featured dossier", 1)[1][:800]
+    assert "Antimicrobial resistance" in pinned.split("Featured problem", 1)[1][:800]
     with pinned_app.app_context():
         featured = select_featured_problem(get_db())
     assert featured["slug"] == "antimicrobial-resistance"
@@ -86,9 +86,9 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
     _app, client = seeded(db_path)
     plain = client.get("/signup").get_data(as_text=True)
     assert "Why join Human Progress Lab" in plain
-    assert "Follow problems, breakthroughs, and grants" in plain
+    assert "Follow the problems you care about through the Progress Brief on Substack" in plain
     assert "Shape the catalog and write credited notes" in plain
-    assert "Get the Weekly Progress Brief" in plain
+    assert "See open calls where a short sourced note is still missing" in plain
     assert "Create an account to answer:" not in plain
     assert "Create account" in plain
 
@@ -132,10 +132,13 @@ def test_problem_detail_does_not_repeat_intro_paragraph(db_path):
         db_path, "SELECT description FROM problems WHERE slug = 'antimicrobial-resistance'"
     )[0]["description"]
     summary, why = split_overview(description)
+    heading, body = framing_section(why)
     assert html.count(summary) == 1
     if why:
-        assert why in html
-        assert "Why it matters" in html
+        assert body in html
+        assert heading in html
+        if heading == "Existing work":
+            assert "Existing work:" not in html
     else:
         # A single overview paragraph is not copied again under Why it matters.
         assert html.count(description) == 1
@@ -147,9 +150,9 @@ def test_homepage_catalog_login_and_mobile_menu(db_path):
     assert 'id="catalog"' in html
     assert 'href="/login"' in html
     assert ">Log in</a>" in html
-    assert ">Join</a>" in html
+    assert ">Join the lab</a>" in html
     assert "<summary" in html and "Menu" in html
-    assert "Weekly Progress Brief" in html
+    assert "Progress Brief" in html
     domain = client.get("/?domain=Health").get_data(as_text=True)
     assert 'id="catalog"' in domain
     assert "Health" in domain

@@ -438,8 +438,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'progress': 40,
   'research_notes': [{'title': 'AgroCares SoilCares handheld nutrient scanner with smartphone app',
                       'note_type': 'Existing Work',
-                      'content': 'AgroCares SoilCares handheld nutrient scanner with smartphone '
-                                 'app.',
+                      'content': 'Used by farmers and agri-service providers in Africa and elsewhere.',
                       'source_url': 'https://agrocares.com/soilcares/',
                       'author': 'Human Progress Lab'},
                      {'title': 'used by farmers and agri-service providers in Africa and elsewhere',
@@ -733,10 +732,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'priority': 'Medium',
   'stage': 'Scaling',
   'progress': 50,
-  'research_notes': [{'title': "Singapore PUB NEWater, which supplies about 40% of Singapore's "
+  'research_notes': [{'title': "Singapore PUB NEWater supplies about 40% of Singapore's "
                                'water demand',
                       'note_type': 'Existing Work',
-                      'content': "Singapore PUB NEWater, which supplies about 40% of Singapore's "
+                      'content': "Singapore PUB NEWater supplies about 40% of Singapore's "
                                  'water demand.',
                       'source_url': 'https://www.vox.com/future-perfect/513783/wastewater-recycling-toilet-tap-drinking-water-singapore',
                       'author': 'Human Progress Lab'},
@@ -1137,12 +1136,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'priority': 'Medium',
   'stage': 'Scaling',
   'progress': 55,
-  'research_notes': [{'title': 'Carbon Robotics LaserWeeder, which the company says is used by '
-                               'more than 100 growers across North America, Europe and Australia',
+  'research_notes': [{'title': 'Carbon Robotics says its LaserWeeder is used by more than 100 '
+                               'growers across North America, Europe, and Australia',
                       'note_type': 'Existing Work',
-                      'content': 'Carbon Robotics LaserWeeder, which the company says is used by '
-                                 'more than 100 growers across North America, Europe and '
-                                 'Australia.',
+                      'content': 'Carbon Robotics says its LaserWeeder is used by more than 100 '
+                                 'growers across North America, Europe, and Australia.',
                       'source_url': 'https://www.carbonrobotics.com/laserweeder',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
@@ -1510,11 +1508,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'IEA Heat Pump Monitor 2026.',
                       'source_url': 'https://www.iea.org/reports/heat-pump-monitor-2026',
                       'author': 'Human Progress Lab'},
-                     {'title': "Helen's Eiranranta heat pump plant in Helsinki, which began "
+                     {'title': "Helen's Eiranranta heat pump plant in Helsinki began "
                                'operating in 2026 and produces about 300 GWh of district heating a '
                                'year from treated wastewater',
                       'note_type': 'Existing Work',
-                      'content': "Helen's Eiranranta heat pump plant in Helsinki, which began "
+                      'content': "Helen's Eiranranta heat pump plant in Helsinki began "
                                  'operating in 2026 and produces about 300 GWh of district heating '
                                  'a year from treated wastewater.',
                       'source_url': 'https://www.helen.fi/en/news/2026/eiranrannassa-kaynnistyi-uuden-teknologian-lampopumppulaitos--lampoa-talteen-jopa-5-asteisesta-vedesta',
@@ -1546,10 +1544,10 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'Village in Austin.',
                       'source_url': 'https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village',
                       'author': 'Human Progress Lab'},
-                     {'title': 'Modular and panelized apartment projects, which accounted for about '
+                     {'title': 'Modular and panelized construction accounted for about '
                                '3% of U.S. multifamily buildings completed in 2025',
                       'note_type': 'Existing Work',
-                      'content': 'Modular and panelized apartment projects, which accounted for about '
+                      'content': 'Modular and panelized construction accounted for about '
                                  '3% of U.S. multifamily buildings completed in 2025.',
                       'source_url': 'https://www.housingwire.com/articles/modular-housing-was-supposed-to-be-cheaper/',
                       'author': 'Human Progress Lab'}],

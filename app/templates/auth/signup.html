@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
+{% block meta_description %}Join Human Progress Lab to write credited, sourced notes on real human problems.{% endblock %}
 {% block content %}
 <div class="split">
   <aside class="callside">
@@ -18,17 +19,17 @@
     <h1>Why join Human Progress Lab</h1>
     <div class="why-join">
       <ol>
-        <li>Follow problems, breakthroughs, and grants</li>
+        <li>Follow the problems you care about through the Progress Brief on Substack</li>
         <li>Put your paper, startup, or project on the map for collaborators and funders</li>
         <li>Shape the catalog and write credited notes</li>
-        <li>Get the Weekly Progress Brief</li>
+        <li>See open calls where a short sourced note is still missing</li>
       </ol>
     </div>
     {% endif %}
   </aside>
   <form method="post" action="{{ url_for('auth.signup') }}" class="stack">
     <h2>Create an account</h2>
-    <p class="sub muted">{% if open_call %}Join to write this note. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Help catalog and accelerate progress on real human problems.{% endif %}</p>
+    <p class="sub muted">{% if open_call %}Join to write this note. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Create an account to write a credited, sourced note, share work already underway, or flag a blocker.{% endif %}</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
     <label><span>Email <span class="req">*</span></span>
