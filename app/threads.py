@@ -70,7 +70,12 @@ def get_thread_or_404(problem_id, thread_id, viewer_id=None):
 
 
 def problem_url(problem, **kw):
-    return url_for("main.problem_detail", problem_ref=problem["id"], **kw)
+    slug = None
+    try:
+        slug = problem["slug"]
+    except (KeyError, IndexError, TypeError):
+        slug = None
+    return url_for("main.problem_detail", problem_ref=slug or problem["id"], **kw)
 
 
 def validate_thread(form):
@@ -136,7 +141,7 @@ def create_thread(problem_ref):
     db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem["id"]))
     db.commit()
     flash("Thanks for answering this open question. Your note is posted." if call_id is not None else "Thread posted.", "success")
-    return redirect(url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id))
+    return redirect(url_for("threads.thread_detail", problem_ref=problem["slug"] or problem["id"], thread_id=thread_id))
 
 
 @bp.get("/problems/<problem_ref>/threads/<int:thread_id>")

@@ -82,12 +82,12 @@
           <span class="dot-sep" aria-hidden="true">·</span>
           <a class="open-call-problem" href="{{ c.problem_url }}">{{ c.problem_title }}</a>
         </p>
-        <h3 class="open-call-title">{{ c.title }}</h3>
+        <h3 class="open-call-title"><a href="{{ c.question_url }}">{{ c.title }}</a></h3>
         {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
       </div>
       <div class="open-call-action act">
         <p class="open-call-status open-label"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
-        <a class="write" href="{{ c.write_url }}">Answer question →</a>
+        <a class="write" href="{{ c.question_url }}">Answer question →</a>
       </div>
     </li>
     {% endfor %}
@@ -110,7 +110,7 @@
         <span class="dot-sep" aria-hidden="true">·</span>
         <a class="open-call-problem" href="{{ c.problem_url }}">{{ c.problem_title }}</a>
       </p>
-      <h3 class="open-call-title">{{ c.title }}</h3>
+      <h3 class="open-call-title">{% if c.status == 'answered' %}{{ c.title }}{% else %}<a href="{{ c.question_url }}">{{ c.title }}</a>{% endif %}</h3>
       {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
     </div>
     <div class="open-call-action act">
@@ -118,7 +118,7 @@
       {% if c.status == 'answered' %}
         {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read answer <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Answer removed</span>{% endif %}
       {% else %}
-        <a class="write" href="{{ c.write_url }}">Answer question →</a>
+        <a class="write" href="{{ c.question_url }}">Answer question →</a>
       {% endif %}
     </div>
   </li>

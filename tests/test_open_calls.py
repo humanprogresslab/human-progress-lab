@@ -244,7 +244,7 @@ def test_signed_out_write_links_go_to_signup_with_next(db_path):
         parsed = urlparse(link.replace("&amp;", "&"))
         assert parsed.path == "/signup"
         nxt = parse_qs(parsed.query)["next"][0]
-        assert nxt.startswith("/problems/antimicrobial-resistance?call_id=")
+        assert nxt.startswith("/problems/antimicrobial-resistance?question_id=")
         assert nxt.endswith("#new-thread")
 
 

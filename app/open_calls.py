@@ -1,10 +1,12 @@
 """Open questions: unanswered prompts that still need a sourced answer.
 
 An open question is a concrete gap on a problem. Visitors see open questions
-on the problem page and on the public ``/open-questions`` index. "Answer
-question" opens the problem's thread composer pre-filled for that question
-(sending signed-out visitors through sign-up / log-in with a safe ``next``),
-and posting the thread marks the question answered and links the thread.
+on the problem page and on the public ``/open-questions`` index. Clicking a
+question on ``/`` or ``/open-questions`` opens the problem page at that
+question. "Answer this question" on the problem page opens the composer
+pre-filled for that question (sending signed-out visitors through sign-up /
+log-in with a safe ``next``), and posting the thread marks the question
+answered and links the thread.
 
 Internal table names, form fields, and ``?call_id=`` query params stay
 unchanged so existing links and the production schema keep working.
@@ -26,6 +28,7 @@ bp = Blueprint("open_calls", __name__)
 OPEN_CALL_STATUSES = ["open", "claimed", "answered"]
 OPEN_CALL_STATUS_LABELS = {"open": "Open", "claimed": "Claimed", "answered": "Answered"}
 COMPOSER_ANCHOR = "new-thread"
+QUESTION_ANCHOR_PREFIX = "question-"
 OPEN_CALLS_PAGE_SIZE = 20
 STARTER_CALL_COUNT = 5
 
@@ -47,10 +50,26 @@ def requested_question_id() -> int | None:
     return request.args.get("question_id", type=int)
 
 
+def question_anchor(call_id: int) -> str:
+    return f"{QUESTION_ANCHOR_PREFIX}{call_id}"
+
+
+def question_path(problem, call_id: int) -> str:
+    """Public path to a specific open question on its problem page."""
+    return url_for(
+        "main.problem_detail",
+        problem_ref=problem_ref_for(problem),
+        _anchor=question_anchor(call_id),
+    )
+
+
 def composer_path(problem, call_id: int) -> str:
     """Internal path to the problem page with the composer pre-filled for a question."""
     return url_for(
-        "main.problem_detail", problem_ref=problem_ref_for(problem), call_id=call_id, _anchor=COMPOSER_ANCHOR
+        "main.problem_detail",
+        problem_ref=problem_ref_for(problem),
+        question_id=call_id,
+        _anchor=COMPOSER_ANCHOR,
     )
 
 
@@ -79,6 +98,7 @@ def _decorate(rows, problem_lookup):
         )
         path = composer_path(problem, call["id"])
         call["composer_path"] = path
+        call["question_url"] = question_path(problem, call["id"])
         if g.get("user") is not None:
             call["write_url"] = path
         else:
@@ -146,7 +166,7 @@ def pick_starter_calls(calls: list[dict], limit: int = STARTER_CALL_COUNT) -> li
 
 
 def problem_from_next(next_path: str | None):
-    """Return the problem named by a signup ``next`` URL when no question id is present."""
+    """Return the problem named by a signup ``next`` URL."""
     if not next_path:
         return None
     parsed = urlparse(next_path)
@@ -154,8 +174,6 @@ def problem_from_next(next_path: str | None):
     if len(parts) != 2 or parts[0] != "problems":
         return None
     query = parse_qs(parsed.query)
-    if query.get("call_id") or query.get("question_id"):
-        return None
     ref = parts[1]
     db = get_db()
     problem = None

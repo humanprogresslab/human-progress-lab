@@ -102,11 +102,11 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
         "/signup",
         query_string={"next": f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"},
     ).get_data(as_text=True)
-    assert "Why join Human Progress Lab" not in html
-    assert call["title"] in html
-    assert "Create an account to answer:" in html
-    if call["brief_hint"]:
-        assert call["brief_hint"] in html
+    assert "Why join Human Progress Lab" in html
+    assert "Create a free account to post your answer on Antimicrobial resistance" in html
+    assert "You chose this open question" not in html
+    assert "Create an account to answer:" not in html
+    assert f"<h2>{call['title']}</h2>" not in html
 
 
 def test_open_calls_hide_zero_claimed_and_answered_counts(db_path):
