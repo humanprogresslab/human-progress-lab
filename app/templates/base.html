@@ -49,7 +49,7 @@
         <div>
           <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-text wordmark">Human Progress Lab</span></a>
           {% if request.endpoint == 'main.index' %}
-          <div class="deck">A field atlas of real human problems, their bottlenecks, and the notes still missing.</div>
+          <div class="deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</div>
           {% endif %}
         </div>
         <nav class="desk" aria-label="Main">
@@ -94,7 +94,7 @@
       </div>
       {% if request.endpoint == 'main.index' %}
       <div class="edition-m">Public Problem Catalog · {{ atlas.problem_count }} Problems · {{ atlas.open_call_count }} Open Calls{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
-      <p class="deck-mobile deck">A field atlas of real human problems, their bottlenecks, and the notes still missing.</p>
+      <p class="deck-mobile deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</p>
       {% endif %}
     </div>
   </header>
