@@ -3,7 +3,7 @@
   'Exploring': 'Exploring',
   'Researching': 'Research',
   'Prototyping': 'Prototype',
-  'Piloting': 'Field Pilot',
+  'Piloting': 'Field pilot',
   'Scaling': 'Scaling',
   'Solved': 'Widespread'
 } %}
@@ -30,6 +30,30 @@
   'discussion': 'Ask a sharp question or propose an approach that helps people decide what to do next.'
 } %}
 
+{% set status_labels = {
+  'Open': 'Open',
+  'Researching': 'Researching',
+  'In Progress': 'In progress',
+  'Blocked': 'Blocked',
+  'Solved': 'Solved',
+  'Archived': 'Archived'
+} %}
+{% set note_type_labels = {
+  'Research Note': 'Research note',
+  'Existing Work': 'Existing work',
+  'Paper': 'Paper',
+  'Organization': 'Organization',
+  'Bottleneck': 'Bottleneck'
+} %}
+
+{% macro status_label(status) -%}
+{{ status_labels.get(status, status) }}
+{%- endmacro %}
+
+{% macro note_type_label(note_type) -%}
+{{ note_type_labels.get(note_type, note_type) }}
+{%- endmacro %}
+
 {% macro stage_label(stage) -%}
 {{ stage_labels.get(stage, stage or 'Exploring') }}
 {%- endmacro %}
@@ -42,9 +66,11 @@
 {{ thread_labels.get(type, type) }}
 {%- endmacro %}
 
-{% macro progress_phrase(pct) -%}
+{% macro progress_phrase(pct, stage='') -%}
 {%- set pct = pct or 0 -%}
 {%- if pct >= 100 -%}Outcome widely achieved
+{%- elif stage == 'Scaling' -%}Overall progress toward reaching everyone affected
+{%- elif stage == 'Prototyping' -%}Early solutions being tested
 {%- elif pct >= 75 -%}Close to widespread impact
 {%- elif pct >= 40 -%}Solutions being proven in practice
 {%- elif pct >= 15 -%}Early progress, major gaps remain
@@ -56,7 +82,7 @@
 {%- set pct = problem.progress or 0 -%}
 <div class="progress-block {% if compact %}compact{% endif %}">
   <div class="progress-label">
-    <span>{% if compact %}<span class="sr-only">Progress toward solving this · </span>{% else %}Progress toward solving this · {% endif %}{{ progress_phrase(pct) }}</span>
+    <span>{% if compact %}<span class="sr-only">Progress toward solving this · </span>{% else %}Progress toward solving this · {% endif %}{{ progress_phrase(pct, problem.stage) }}</span>
     <strong>{{ pct }}%</strong>
   </div>
   <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Progress toward solving this problem">
@@ -75,7 +101,7 @@
   <input type="hidden" name="next" value="{{ next_url }}">
   <button type="submit" class="upvote {% if thread.voted %}voted{% endif %}"
           aria-pressed="{{ 'true' if thread.voted else 'false' }}"
-          title="{{ 'Remove your upvote' if thread.voted else ('Upvote: this moves the problem forward' if current_user else 'Sign in to upvote') }}">
+          title="{{ 'Remove your upvote' if thread.voted else ('Upvote: this moves the problem forward' if current_user else 'Log in to upvote') }}">
     <span aria-hidden="true">▲</span> <span class="upvote-score">{{ thread.score }}</span>
   </button>
 </form>

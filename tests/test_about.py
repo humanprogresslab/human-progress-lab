@@ -67,6 +67,30 @@ def test_about_page_take_part_links_work(client):
     assert "Browse open calls" in html
     assert 'href="/partner"' in html
     assert "Partner with the lab" in html
+    assert 'href="/signup"' in html
+    assert "Join the lab" in html
+    assert 'href="https://x.com/1000problemsai"' in html
+    assert "Follow on X" in html
+    assert 'rel="noopener noreferrer"' in html
     assert client.get("/suggest").status_code == 200
     assert client.get("/open-calls").status_code == 200
     assert client.get("/partner").status_code == 200
+    assert client.get("/signup").status_code == 200
+
+
+def test_about_browser_title_and_share_title(client):
+    html = client.get("/about").get_data(as_text=True)
+    assert "<title>About · Human Progress Lab</title>" in html
+    assert 'property="og:title" content="About Human Progress Lab"' in html
+    assert "<h1>About Human Progress Lab</h1>" in html
+    assert "About Human Progress Lab · Human Progress Lab" not in html
+
+
+def test_header_and_footer_include_about_and_x(client):
+    html = client.get("/").get_data(as_text=True)
+    header = html.split("<header", 1)[1].split("</header>", 1)[0]
+    assert header.index("Open calls") < header.index(">About</a>") < header.index("Log in")
+    footer = html.split("<footer", 1)[1]
+    assert 'href="https://x.com/1000problemsai"' in footer
+    assert "Follow on X" in footer
+    assert 'rel="noopener noreferrer"' in footer

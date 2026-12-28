@@ -46,6 +46,7 @@
       <nav class="nav" aria-label="Main">
         <a class="nav-link" href="{{ url_for('main.index') }}#problems">Problems</a>
         <a class="nav-link" href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+        <a class="nav-link" href="{{ url_for('main.about') }}">About</a>
         {% if current_user %}
           <span class="nav-user">
             <span class="nav-name">{{ current_user.display_name }}</span>
@@ -94,6 +95,7 @@
           <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
           <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
           {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
+          <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
           {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
         </nav>
       </div>
@@ -127,8 +129,8 @@
         <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
         <div class="subscribe-row">
           <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-          <select name="role_type" aria-label="I am a…">
-            <option value="">I am a…</option>
+          <select name="role_type" aria-label="Which best describes you?">
+            <option value="">Which best describes you?</option>
             {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
           </select>
           <button class="btn btn-primary" type="submit">Keep me posted</button>

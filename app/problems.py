@@ -312,7 +312,13 @@ def problem_detail(problem_ref):
             "SELECT * FROM research_notes WHERE id = ? AND problem_id = ?", (edit_id, problem_id)
         ).fetchone()
     media = fetch_media(db, problem_id)
+    from .content_review import effective_updated_at
+
     share = problem_share_meta(problem, media)
+    problem_updated_at = effective_updated_at(db, problem)
+    if problem_updated_at and problem_updated_at != problem["updated_at"]:
+        problem = dict(problem)
+        problem["updated_at"] = problem_updated_at
     # Imported lazily: app.open_calls imports helpers from this module.
     from .open_calls import active_call_for_composer, composer_path, fetch_problem_calls
 
@@ -326,6 +332,7 @@ def problem_detail(problem_ref):
         media=media,
         share=share,
         cite=build_cite_embed(problem, fetch_top_bottleneck(db, problem_id), share["canonical"]),
+        problem_updated_at=problem_updated_at,
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
         open_calls=problem_calls,
@@ -495,12 +502,14 @@ def edit_note(problem_id, note_id):
         for e in errors:
             flash(e, "error")
         return redirect(url_for("main.problem_detail", problem_ref=problem_id, edit=note_id, _anchor="add-note"))
+    now = utcnow()
     db.execute(
         "UPDATE research_notes SET title = ?, note_type = ?, content = ?, source_url = ?, author = ?, updated_at = ? "
         "WHERE id = ? AND problem_id = ?",
-        (data["title"], data["note_type"], data["content"], data["source_url"], data["author"], utcnow(),
+        (data["title"], data["note_type"], data["content"], data["source_url"], data["author"], now,
          note_id, problem_id),
     )
+    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem_id))
     db.commit()
     flash("Research note updated.", "success")
     return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))
@@ -513,6 +522,7 @@ def delete_note(problem_id, note_id):
     get_problem_or_404(problem_id)
     get_note_or_404(problem_id, note_id)
     db.execute("DELETE FROM research_notes WHERE id = ? AND problem_id = ?", (note_id, problem_id))
+    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (utcnow(), problem_id))
     db.commit()
     flash("Research note deleted.", "success")
     return redirect(url_for("main.problem_detail", problem_ref=problem_id, _anchor="notes"))

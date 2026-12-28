@@ -78,7 +78,7 @@ def test_create_problem_and_detail(client, db_path):
 
     detail = client.get(f"/problems/{pid}")
     assert detail.status_code == 200
-    for text in (b"Clean water", b"A description", b"Health", b"High priority", b"Back to tracker"):
+    for text in (b"Clean water", b"A description", b"Health", b"High priority", b"Back to catalog"):
         assert text in detail.data
     row = query(db_path, "SELECT slug, created_at, updated_at FROM problems WHERE id = ?", (pid,))[0]
     assert row["slug"] == "clean-water" and row["created_at"] and row["updated_at"]

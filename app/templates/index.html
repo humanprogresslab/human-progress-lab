@@ -36,7 +36,7 @@
     <span class="filter-label">Status</span>
     <select name="status">
       <option value="">All</option>
-      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ m.status_label(s) }}</option>{% endfor %}
     </select>
   </label>
   <label class="filter-select">
@@ -100,7 +100,7 @@
         <div class="problem-card-progress">
           <div class="progress-block compact">
             <div class="progress-label">
-              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}<span class="dot-sep" aria-hidden="true">·</span><span class="status-text status-text-{{ p.status|css_key }}">{{ p.status }}</span></span>
+              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}<span class="dot-sep" aria-hidden="true">·</span><span class="status-text status-text-{{ p.status|css_key }}">{{ m.status_label(p.status) }}</span></span>
               <strong><span class="sr-only">Progress toward solving this: </span>{{ p.progress or 0 }}%</strong>
             </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.progress or 0 }}" aria-label="Progress toward solving this problem">
@@ -109,7 +109,7 @@
           </div>
         </div>
         <footer class="problem-card-meta">
-          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }}</span></a>
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }} &amp; existing work</span></a>
           {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
           {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
           {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
@@ -149,7 +149,7 @@
         <datalist id="domain-options">{% for d in domains %}<option value="{{ d }}">{% endfor %}</datalist>
       </label>
       <label>Status
-        <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select>
+        <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ m.status_label(s) }}</option>{% endfor %}</select>
       </label>
       <label>Priority
         <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == 'Medium' %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
