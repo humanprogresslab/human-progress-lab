@@ -110,7 +110,8 @@ def test_hero_in_progress_counts_status_in_progress(db_path):
 
     assert in_progress == 68
     assert broader_active == 82
-    assert ">In progress</option>" in html
+    assert ">All stages</option>" in html
+    assert 'name="stage"' in html
     assert f"{in_progress} problems matching your filters" in filtered
     assert filtered_count == 12
     assert "sorted by priority" in html

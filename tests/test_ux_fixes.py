@@ -33,7 +33,8 @@ def test_problem_page_section_order(db_path):
     assert html.index('id="media"') < html.index('id="bottleneck"')
     assert html.index('id="bottleneck"') < html.index('id="open-calls"')
     assert html.index('id="open-calls"') < html.index('id="notes-heading"')
-    assert html.index("Cite &amp; embed this problem") > html.index("Media &amp; visuals")
+    assert html.index("Share or cite this problem") > html.index("Media &amp; visuals")
+    assert html.index("Where things stand") < html.index("Share or cite this problem")
     overview = html.split("<h1", 1)[1].split("</h1>", 1)[1]
     summary = overview.split('class="overview', 1)[1].split("</p>", 1)[0]
     if "Why it matters" in html:
@@ -102,7 +103,7 @@ def test_homepage_role_links_pagination_open_call_counts_and_catalog_anchor(db_p
     assert "open question" in html
     assert "photo" not in html.split('<section class="problem-list"', 1)[1].split("</section>", 1)[0]
     assert 'class="status-text' not in html.split('<section class="problem-list"', 1)[1]
-    assert "how far that problem is from an outcome" in html
+    assert "An editorial estimate of how widely working solutions reach the people affected" in html
     open_calls = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status <> 'answered'")[0]["c"]
     assert f"{open_calls} open questions" in html
     assert 'stat-label">Solved' not in html
@@ -117,7 +118,7 @@ def test_partner_intro_avoids_founder_language(db_path):
     assert "Three ways to partner" in html
     assert "Partner" in html and "Fund" in html and "Sponsor a pilot" in html
     assert "Example:" in html
-    assert "follow up by email" in html.lower() or "follow up" in html.lower()
+    assert "replies by email" in html.lower()
     lowered = html.lower()
     for banned in ("sumit", "founder", "startup", "start-up", "company he is starting"):
         assert banned not in lowered
@@ -172,4 +173,4 @@ def test_problem_page_related_breadcrumb_empty_discussion_and_newsletter(db_path
     discussions = quiet.split('id="discussions"', 1)[1].split('id="media"', 1)[0] if 'id="media"' in quiet.split('id="discussions"', 1)[1] else quiet.split('id="discussions"', 1)[1]
     assert 'aria-label="Sort threads"' not in discussions
     assert 'aria-label="Filter threads by type"' not in discussions
-    assert "No contributions yet" in quiet
+    assert "No community posts yet" in quiet

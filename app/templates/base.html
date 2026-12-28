@@ -48,9 +48,6 @@
       <div class="mast">
         <div>
           <a class="brand" href="{{ url_for('main.index') }}"><span class="brand-text wordmark">Human Progress Lab</span></a>
-          {% if request.endpoint == 'main.index' %}
-          <div class="deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</div>
-          {% endif %}
         </div>
         <nav class="desk" aria-label="Main">
           <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
@@ -94,10 +91,31 @@
       </div>
       {% if request.endpoint == 'main.index' %}
       <div class="edition-m">Public problem catalog · {{ atlas.problem_count }} problem{{ '' if atlas.problem_count == 1 else 's' }} · {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }}{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
-      <p class="deck-mobile deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</p>
+      <h1 class="deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</h1>
+      <p class="home-intro">This is a free, public catalog of {{ atlas.problem_count }} real human problem{{ '' if atlas.problem_count == 1 else 's' }}. Each problem page shows why it matters, what is blocking progress, who is already working on it, and the open questions that still need sourced answers.</p>
+      <p class="home-ctas">
+        <a class="btn btn-primary" href="#catalog">Browse the problems</a>
+        <a class="btn" href="{{ url_for('open_calls.open_calls_index') }}">Answer an open question</a>
+      </p>
       {% endif %}
     </div>
   </header>
+
+  {% set inner_intro_endpoints = [
+    'main.problem_detail',
+    'open_calls.open_calls_index',
+    'submissions.suggest',
+    'inquiries.inquire',
+    'auth.signup',
+    'auth.login',
+  ] %}
+  {% if request.endpoint in inner_intro_endpoints %}
+  <div class="intro-banner">
+    <div class="container">
+      <p>Human Progress Lab is a public map of real human problems. For each one, we track why it matters, what is blocking progress, who is working on it, and which questions still need answers. <a href="{{ url_for('main.about') }}">What is this?</a></p>
+    </div>
+  </div>
+  {% endif %}
 
   <main class="container" id="main">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -119,7 +137,7 @@
     {% if nl.mode == 'link' %}
     <div class="subscribe subscribe-card subscribe-link">
       <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
-      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
       <div class="subscribe-actions">
         <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       </div>
@@ -128,7 +146,7 @@
     {% elif nl.mode == 'embed' %}
     <div class="subscribe subscribe-card subscribe-embed-card">
       <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
-      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
       <div class="subscribe-embed">
         <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="180" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
       </div>
@@ -140,7 +158,7 @@
       <input type="hidden" name="source_page" value="{{ request.path }}">
       <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
       <label class="subscribe-heading" for="subscribe-email">Progress Brief</label>
-      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
       <div class="subscribe-row">
         <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
         <select name="role_type" aria-label="Which best describes you?">

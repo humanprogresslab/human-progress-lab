@@ -52,7 +52,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     client.application.config["PUBLIC_BASE_URL"] = BASE
     page = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     block = _block(page)
-    assert "Cite &amp; embed this problem" in block
+    assert "Share or cite this problem" in block
     assert "Antimicrobial resistance" in block
     assert "Low-resource clinics lack simple point-of-care diagnostics" in block
     assert f"{BASE}/problems/antimicrobial-resistance" in block

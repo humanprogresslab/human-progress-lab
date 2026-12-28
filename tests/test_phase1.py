@@ -162,7 +162,7 @@ def test_detail_by_id_and_slug(client, db_path):
     assert by_id.status_code == by_slug.status_code == 200
     for page in (by_id.data, by_slug.data):
         assert b"Slug Problem" in page and b"Stage" in page and b"Progress" in page
-        assert b"Discussion threads" in page and b"Existing work &amp; research notes" in page
+        assert b"Community posts" in page and b"Existing work &amp; research notes" in page
     assert client.get("/problems/no-such-slug").status_code == 404
 
 
@@ -205,7 +205,7 @@ def test_logged_out_cannot_post_thread_or_comment(client, db_path):
     pid = make_problem(client)
     client.post("/logout")
     page = client.get(f"/problems/{pid}").data
-    assert b"Log in or create an account to start a thread" in page
+    assert b"Log in or create an account to add a community post" in page
     r = client.post(f"/problems/{pid}/threads", data={"title": "x", "body": "y"})
     assert r.status_code == 302 and "/login" in r.headers["Location"]
     assert query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"] == 0
@@ -399,7 +399,7 @@ def test_phase1_migration_preserves_existing_db(db_path):
 
     client = app.test_client()
     page = client.get("/problems/1")
-    assert page.status_code == 200 and b"Discussion threads" in page.data
+    assert page.status_code == 200 and b"Community posts" in page.data
     tid = query(db_path, "SELECT id FROM threads WHERE problem_id = 1 LIMIT 1")[0]["id"]
     assert client.get(f"/problems/1/threads/{tid}").status_code == 200
     # seeded demo account can log in

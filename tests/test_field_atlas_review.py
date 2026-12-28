@@ -74,10 +74,10 @@ def _meta(html: str) -> list[str]:
 def test_p0_signup_about_homepage_footer_and_problem_join(db_path):
     client = _seeded(db_path).test_client()
     signup = client.get("/signup").get_data(as_text=True)
-    assert "Follow the problems you care about through the Progress Brief on Substack" in signup
+    assert "Answer an open question with a sourced note, credited to you." in signup
     assert "See open questions where a short sourced answer is still needed" in signup
     assert "Put your paper, startup, or project on the map for collaborators and funders" in signup
-    assert "Shape the catalog and write credited notes" in signup
+    assert "Add your work or a sourced answer, with your name on it" in signup
     assert "Follow problems, breakthroughs, and grants" not in signup
     assert "Get the Weekly Progress Brief" not in signup
     assert "Create an account to write a credited, sourced note, share work already underway, or flag a blocker." in signup
@@ -98,7 +98,7 @@ def test_p0_signup_about_homepage_footer_and_problem_join(db_path):
     assert ">Join the lab</a>" in home
     assert "Progress Brief" in home
     assert "Weekly Progress Brief" not in home
-    assert "New problems, meaningful progress, and open blockers where researchers, builders, and funders can help." in home
+    assert "Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon." in home
     assert "Occasional, high-signal updates:" not in home
 
     embed = _seeded(
@@ -245,9 +245,9 @@ def test_terminology_core_meta_and_edition_line(db_path):
         "ORDER BY p.id LIMIT 1",
     )[0]["slug"]
     empty = client.get(f"/problems/{empty_slug}").get_data(as_text=True)
-    assert "Start a thread" in empty
+    assert "Add a post (log in needed)" in empty
     assert ">Contribute to this problem</a>" not in empty
-    assert "Contribute to this problem" in empty
+    assert "Community posts" in empty
 
     suggest = client.get("/suggest").get_data(as_text=True)
     assert "Who is affected, what is missing today, and what progress would look like." in suggest
@@ -339,7 +339,7 @@ def test_protected_claims_and_masthead_are_unchanged(db_path):
     client = _seeded(db_path).test_client()
     home = client.get("/").get_data(as_text=True)
     assert MASTHEAD in home
-    assert f'<div class="deck">{MASTHEAD}</div>' in home
+    assert f'<h1 class="deck">{MASTHEAD}</h1>' in home
     for slug, needle in PROTECTED_NOTES.items():
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         assert html

@@ -86,8 +86,8 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
     _app, client = seeded(db_path)
     plain = client.get("/signup").get_data(as_text=True)
     assert "Why join Human Progress Lab" in plain
-    assert "Follow the problems you care about through the Progress Brief on Substack" in plain
-    assert "Shape the catalog and write credited notes" in plain
+    assert "Answer an open question with a sourced note, credited to you." in plain
+    assert "Add your work or a sourced answer, with your name on it" in plain
     assert "See open questions where a short sourced answer is still needed" in plain
     assert "Create an account to answer:" not in plain
     assert "Create account" in plain
@@ -120,9 +120,10 @@ def test_open_calls_hide_zero_claimed_and_answered_counts(db_path):
     assert "Claimed 0" not in html
     assert "Answered 0" not in html
     claimed = client.get("/open-questions", query_string={"status": "claimed"}).get_data(as_text=True)
-    assert "No claimed questions right now. Claimed questions will show up here." in claimed
+    assert "See questions that need answers" in claimed
     answered = client.get("/open-questions", query_string={"status": "answered"}).get_data(as_text=True)
-    assert "No answered questions yet." in answered
+    assert "No questions have been answered yet. Yours could be the first." in answered
+    assert "See questions that need answers" in answered
 
 
 def test_problem_detail_does_not_repeat_intro_paragraph(db_path):
@@ -167,5 +168,4 @@ def test_homepage_masthead_tagline(db_path):
     )
     assert tagline in html
     assert "A field atlas of real human problems, their bottlenecks, and the notes still missing." not in html
-    assert f'<div class="deck">{tagline}</div>' in html
-    assert f'<p class="deck-mobile deck">{tagline}</p>' in html
+    assert f'<h1 class="deck">{tagline}</h1>' in html
