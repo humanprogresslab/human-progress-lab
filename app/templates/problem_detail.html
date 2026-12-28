@@ -104,7 +104,7 @@
   <div class="main">
     {% if why_it_matters %}
     <section class="framing-block framing-main detail-section">
-      <h2 class="framing-title">Why it matters</h2>
+      <h2 class="framing-title">{{ why_heading or "Why it matters" }}</h2>
       <div class="description">{{ why_it_matters }}</div>
     </section>
     {% endif %}
@@ -127,7 +127,7 @@
     </section>
 
     <section class="open-calls-section detail-section" id="open-calls" aria-labelledby="open-calls-heading">
-      <h2 id="open-calls-heading">Open calls — notes we'd like written</h2>
+      <h2 id="open-calls-heading">Open calls — notes we’d like written</h2>
       <p class="guide muted small section-intro">Sourced note, ~150–400 words, reviewed &amp; credited.{% if open_calls %} {{ open_call_open_count }} open of {{ open_calls|length }}.{% endif %} After review, it becomes part of the record. Pick one and write a sourced note. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
       {% if open_calls %}
       <ol class="open-call-list">
@@ -152,7 +152,7 @@
       <p class="muted">No open calls for this problem yet.</p>
       {% endif %}
       {% if not current_user %}
-      <p class="join-cta">Working on this problem? <a href="{{ url_for('auth.signup') }}">Join</a> to add your work or follow updates.</p>
+      <p class="join-cta">Working on this problem? <a href="{{ url_for('auth.signup', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id)) }}">Join</a> to add your work, share a blocker, or write a sourced note.</p>
       {% endif %}
     </section>
 
@@ -377,7 +377,7 @@
             <li><strong>Builders:</strong> say you're working on this and name the blocker slowing you down.</li>
             <li><strong>Funders:</strong> ask what would unlock progress, or point to a gap worth funding.</li>
           </ul>
-          <a class="btn btn-primary btn-small" href="#new-thread">Contribute to this problem</a>
+          <a class="btn btn-primary btn-small" href="#new-thread">Start a thread</a>
         {% endif %}
       </div>
     {% endfor %}

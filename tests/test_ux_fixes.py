@@ -104,7 +104,7 @@ def test_homepage_role_links_pagination_open_call_counts_and_catalog_anchor(db_p
     assert 'class="status-text' not in html.split('<section class="problem-list"', 1)[1]
     assert "how far that problem is from an outcome" in html
     open_calls = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status <> 'answered'")[0]["c"]
-    assert f"{open_calls} Open Calls" in html
+    assert f"{open_calls} open calls" in html
     assert 'stat-label">Solved' not in html
     filtered = client.get("/?q=antibiotic").get_data(as_text=True)
     assert 'action="/#catalog"' in filtered

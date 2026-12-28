@@ -10,7 +10,7 @@ APPROVED_SENTENCES = [
         "and who is working on it."
     ),
     (
-        "The point is to aim science and AI at outcomes that improve people's lives, and "
+        "The point is to aim AI, science, and builders at outcomes that improve people's lives, and "
         "to judge progress by those outcomes rather than by benchmarks."
     ),
     "How problems are curated",

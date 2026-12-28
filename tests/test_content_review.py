@@ -92,7 +92,8 @@ def test_note_bodies_do_not_repeat_headings(db_path):
     ).get_data(as_text=True)
     heading = "AgroCares SoilCares handheld nutrient scanner with smartphone app"
     assert heading in html
-    assert html.count(heading) == 1 or "used by farmers and agri-service providers" in html
+    assert html.count(heading) == 1
+    assert "Used by farmers and agri-service providers in Africa and elsewhere." in html
 
 
 def test_claimed_and_answered_empty_states(db_path):
@@ -200,7 +201,7 @@ def test_upgrade_from_pre_review_database_is_idempotent(db_path):
         "SELECT content FROM research_notes WHERE title = ?",
         ("AgroCares SoilCares handheld nutrient scanner with smartphone app",),
     )[0]
-    assert "used by farmers and agri-service providers in Africa and elsewhere" in (agro["content"] or "")
+    assert (agro["content"] or "") == "Used by farmers and agri-service providers in Africa and elsewhere."
     heat = query(
         db_path,
         "SELECT description, updated_at FROM problems WHERE slug = ?",

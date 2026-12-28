@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 CONTENT_REVIEW_KEY = "content_review_fixes_v1"
+CONTENT_REVIEW_V2_KEY = "content_review_fixes_v2"
 MERGED_FRAGMENT_NOTES = 2
 
 # Exact replacements keyed by problem slug. Each item matches the current
@@ -19,10 +20,7 @@ NOTE_REWRITES = [
         "slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes",
         "old_title": "AgroCares SoilCares handheld nutrient scanner with smartphone app",
         "new_title": "AgroCares SoilCares handheld nutrient scanner with smartphone app",
-        "new_content": (
-            "AgroCares SoilCares handheld nutrient scanner with smartphone app, "
-            "used by farmers and agri-service providers in Africa and elsewhere."
-        ),
+        "new_content": "Used by farmers and agri-service providers in Africa and elsewhere.",
     },
     {
         "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
@@ -144,11 +142,11 @@ NOTE_REWRITES = [
             "about 3% of US multifamily buildings completed in 2025"
         ),
         "new_title": (
-            "Modular and panelized apartment projects, which accounted for about "
+            "Modular and panelized construction accounted for about "
             "3% of U.S. multifamily buildings completed in 2025"
         ),
         "new_content": (
-            "Modular and panelized apartment projects, which accounted for about "
+            "Modular and panelized construction accounted for about "
             "3% of U.S. multifamily buildings completed in 2025."
         ),
     },
@@ -187,6 +185,82 @@ NOTE_REWRITES = [
         "new_author": "Veterinary and Animal Science",
     },
 ]
+
+# Dec 28 Field Atlas review: complete-sentence titles and the AgroCares body.
+# Matches current production text (including the Dec 27–28 rewrite) so a
+# curator edit is left alone. Safe to run on every startup.
+NOTE_REWRITES_V2 = [
+    {
+        "slug": "building-affordable-housing-faster-and-at-lower-cost",
+        "old_titles": (
+            "Modular and panelized apartment projects, which accounted for about "
+            "3% of U.S. multifamily buildings completed in 2025",
+            "modular apartment projects, which with panelized construction were "
+            "about 3% of US multifamily buildings completed in 2025",
+            "modular apartment projects, which with panelized construction were "
+            "about 3% of U.S. multifamily buildings completed in 2025",
+        ),
+        "new_title": (
+            "Modular and panelized construction accounted for about "
+            "3% of U.S. multifamily buildings completed in 2025"
+        ),
+        "new_content": (
+            "Modular and panelized construction accounted for about "
+            "3% of U.S. multifamily buildings completed in 2025."
+        ),
+    },
+    {
+        "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+        "old_titles": (
+            "Helen's Eiranranta heat pump plant in Helsinki, which began operating "
+            "in 2026 and produces about 300 GWh of district heating a year from "
+            "treated wastewater",
+        ),
+        "new_title": (
+            "Helen's Eiranranta heat pump plant in Helsinki began operating in 2026 "
+            "and produces about 300 GWh of district heating a year from treated wastewater"
+        ),
+        "new_content": (
+            "Helen's Eiranranta heat pump plant in Helsinki began operating in 2026 "
+            "and produces about 300 GWh of district heating a year from treated wastewater."
+        ),
+    },
+    {
+        "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+        "old_titles": (
+            "Singapore PUB NEWater, which supplies about 40% of Singapore's water demand",
+        ),
+        "new_title": "Singapore PUB NEWater supplies about 40% of Singapore's water demand",
+        "new_content": "Singapore PUB NEWater supplies about 40% of Singapore's water demand.",
+    },
+    {
+        "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+        "old_titles": (
+            "Carbon Robotics LaserWeeder, which the company says is used by more "
+            "than 100 growers across North America, Europe, and Australia",
+            "Carbon Robotics LaserWeeder, which the company says is used by more "
+            "than 100 growers across North America, Europe and Australia",
+        ),
+        "new_title": (
+            "Carbon Robotics says its LaserWeeder is used by more than 100 growers "
+            "across North America, Europe, and Australia"
+        ),
+        "new_content": (
+            "Carbon Robotics says its LaserWeeder is used by more than 100 growers "
+            "across North America, Europe, and Australia."
+        ),
+    },
+]
+
+AGROCARES_SLUG = "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes"
+AGROCARES_TITLE = "AgroCares SoilCares handheld nutrient scanner with smartphone app"
+AGROCARES_OLD_BODIES = (
+    "AgroCares SoilCares handheld nutrient scanner with smartphone app, "
+    "used by farmers and agri-service providers in Africa and elsewhere.",
+    "AgroCares SoilCares handheld nutrient scanner with smartphone app.",
+    "AgroCares SoilCares handheld nutrient scanner with smartphone app",
+)
+AGROCARES_NEW_BODY = "Used by farmers and agri-service providers in Africa and elsewhere."
 
 FRAGMENT_DELETES = [
     {
@@ -397,6 +471,17 @@ def note_title_aliases(slug: str, title: str) -> list[str]:
             new_title = item.get("new_title")
             if new_title and new_title not in titles:
                 titles.append(new_title)
+    for item in NOTE_REWRITES_V2:
+        if item["slug"] != slug:
+            continue
+        old_titles = item.get("old_titles") or ()
+        if title in old_titles or title == item.get("new_title"):
+            new_title = item.get("new_title")
+            if new_title and new_title not in titles:
+                titles.append(new_title)
+            for old in old_titles:
+                if old not in titles:
+                    titles.append(old)
     if title == PERFECT_DAY_FRAGMENT_TITLE and PERFECT_DAY_MERGED_TITLE not in titles:
         titles.append(PERFECT_DAY_MERGED_TITLE)
     return titles
@@ -487,6 +572,53 @@ def _rewrite_notes(conn) -> int:
     return updated
 
 
+def _rewrite_notes_v2(conn) -> int:
+    updated = 0
+    for item in NOTE_REWRITES_V2:
+        problem_id = _problem_id(conn, item["slug"])
+        if problem_id is None:
+            continue
+        row = None
+        for old_title in item["old_titles"]:
+            row = conn.execute(
+                "SELECT id, title, content, author FROM research_notes WHERE problem_id = ? AND title = ?",
+                (problem_id, old_title),
+            ).fetchone()
+            if row is not None:
+                break
+        if row is None:
+            continue
+        new_title = item["new_title"]
+        new_content = item["new_content"]
+        if (row["title"], row["content"]) == (new_title, new_content):
+            continue
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ? WHERE id = ?",
+            (new_title, new_content, row["id"]),
+        )
+        updated += 1
+
+    problem_id = _problem_id(conn, AGROCARES_SLUG)
+    if problem_id is not None:
+        row = conn.execute(
+            "SELECT id, title, content FROM research_notes WHERE problem_id = ? AND title = ?",
+            (problem_id, AGROCARES_TITLE),
+        ).fetchone()
+        if row is not None and (row["content"] or "").strip() in AGROCARES_OLD_BODIES:
+            conn.execute(
+                "UPDATE research_notes SET content = ? WHERE id = ?",
+                (AGROCARES_NEW_BODY, row["id"]),
+            )
+            updated += 1
+        elif row is not None and not (row["content"] or "").strip():
+            conn.execute(
+                "UPDATE research_notes SET content = ? WHERE id = ?",
+                (AGROCARES_NEW_BODY, row["id"]),
+            )
+            updated += 1
+    return updated
+
+
 def _delete_fragments(conn) -> int:
     deleted = 0
     for item in FRAGMENT_DELETES:
@@ -564,6 +696,7 @@ def apply_content_review_fixes(conn) -> list[str]:
         return []
 
     rewritten = _rewrite_notes(conn)
+    rewritten += _rewrite_notes_v2(conn)
     deleted = _delete_fragments(conn)
     polished = 0
     polished += _polish_table(conn, "problems", ("title", "description"))
@@ -578,6 +711,7 @@ def apply_content_review_fixes(conn) -> list[str]:
     from .db import _set_meta
 
     _set_meta(conn, CONTENT_REVIEW_KEY, "done")
+    _set_meta(conn, CONTENT_REVIEW_V2_KEY, "done")
     total = rewritten + deleted + polished + cleared + bumped
     if not total:
         return []

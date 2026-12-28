@@ -1216,6 +1216,10 @@ HOUSING_ICON_NOTE_TITLE = (
     "ICON 3D-printed homes, including 100+ homes at Community First! Village in Austin"
 )
 HOUSING_MODULAR_NOTE_TITLE = (
+    "Modular and panelized construction accounted for about "
+    "3% of U.S. multifamily buildings completed in 2025"
+)
+HOUSING_MODULAR_NOTE_TITLE_PREVIOUS = (
     "Modular and panelized apartment projects, which accounted for about "
     "3% of U.S. multifamily buildings completed in 2025"
 )
@@ -1258,7 +1262,11 @@ def fix_catalog_media_and_notes(conn) -> list[str]:
         for titles, old_url, new_url in (
             ((HOUSING_ICON_NOTE_TITLE,), HOUSING_MODULAR_NOTE_URL, HOUSING_ICON_NOTE_URL),
             (
-                (HOUSING_MODULAR_NOTE_TITLE, HOUSING_MODULAR_NOTE_TITLE_LEGACY),
+                (
+                    HOUSING_MODULAR_NOTE_TITLE,
+                    HOUSING_MODULAR_NOTE_TITLE_PREVIOUS,
+                    HOUSING_MODULAR_NOTE_TITLE_LEGACY,
+                ),
                 HOUSING_ICON_NOTE_URL,
                 HOUSING_MODULAR_NOTE_URL,
             ),

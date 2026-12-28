@@ -135,7 +135,7 @@ def test_open_calls_sql_is_postgres_compatible():
 def test_detail_page_renders_open_calls(db_path):
     app = make_app(db_path)
     html = app.test_client().get("/problems/antimicrobial-resistance").data.decode()
-    assert "Open calls — notes we&#39;d like written" in html or "Open calls — notes we'd like written" in html
+    assert "Open calls — notes we’d like written" in html or "Open calls — notes we&#39;d like written" in html
     assert html.index('id="open-calls"') < html.index('id="existing-work"')
     assert html.index('id="existing-work"') < html.index('id="discussions"')
     assert html.index('id="media"') < html.index('id="open-calls"')

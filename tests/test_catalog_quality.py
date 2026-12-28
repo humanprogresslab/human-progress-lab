@@ -190,7 +190,8 @@ def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
         assert detail.status_code == 200
         html = detail.get_data(as_text=True)
         assert problem["title"] in html
-        assert "Existing work:" in html
+        assert "Existing work:" not in html
+        assert ">Existing work</h2>" in html
         from app.content_review import polish_text
 
         for note in problem["research_notes"]:

@@ -42,7 +42,7 @@
   <header class="site-header">
     <div class="container">
       <div class="edition">
-        <span>Public Problem Catalog · {{ atlas.problem_count }} Problems · {{ atlas.open_call_count }} Open Calls</span>
+        <span>Public problem catalog · {{ atlas.problem_count }} problems · {{ atlas.open_call_count }} open calls</span>
         {% if atlas.updated_label %}<span>Updated {{ atlas.updated_label }}</span>{% endif %}
       </div>
       <div class="mast">
@@ -66,7 +66,7 @@
             </form>
           {% else %}
             <a href="{{ url_for('auth.login') }}">Log in</a>
-            <a class="join" href="{{ url_for('auth.signup') }}">Join</a>
+            <a class="join" href="{{ url_for('auth.signup') }}">Join the lab</a>
           {% endif %}
         </nav>
       </div>
@@ -87,13 +87,13 @@
               </form>
             {% else %}
               <a href="{{ url_for('auth.login') }}">Log in</a>
-              <a href="{{ url_for('auth.signup') }}">Join</a>
+              <a href="{{ url_for('auth.signup') }}">Join the lab</a>
             {% endif %}
           </nav>
         </details>
       </div>
       {% if request.endpoint == 'main.index' %}
-      <div class="edition-m">Public Problem Catalog · {{ atlas.problem_count }} Problems · {{ atlas.open_call_count }} Open Calls{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
+      <div class="edition-m">Public problem catalog · {{ atlas.problem_count }} problems · {{ atlas.open_call_count }} open calls{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
       <p class="deck-mobile deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</p>
       {% endif %}
     </div>
@@ -118,8 +118,8 @@
   <div class="container brief" aria-labelledby="subscribe-heading">
     {% if nl.mode == 'link' %}
     <div class="subscribe subscribe-card subscribe-link">
-      <h2 class="subscribe-heading" id="subscribe-heading">Weekly Progress Brief</h2>
-      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
+      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
       <div class="subscribe-actions">
         <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
       </div>
@@ -127,20 +127,20 @@
     </div>
     {% elif nl.mode == 'embed' %}
     <div class="subscribe subscribe-card subscribe-embed-card">
-      <h2 class="subscribe-heading" id="subscribe-heading">Weekly Progress Brief</h2>
-      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
+      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
       <div class="subscribe-embed">
         <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="180" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
       </div>
-      <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · <a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role{% endif %}</p>
+      <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · Or <a href="{{ url_for('auth.signup') }}">join the lab</a> to write credited notes{% endif %}</p>
     </div>
     {% else %}
     <form class="subscribe subscribe-card" method="post" action="{{ url_for('newsletter.subscribe') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="source_page" value="{{ request.path }}">
       <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-      <label class="subscribe-heading" for="subscribe-email">Weekly Progress Brief</label>
-      <p class="subscribe-pitch">Occasional, high-signal updates: new problems added, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
+      <label class="subscribe-heading" for="subscribe-email">Progress Brief</label>
+      <p class="subscribe-pitch">New problems, meaningful progress, and open blockers where researchers, builders, and funders can help.</p>
       <div class="subscribe-row">
         <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
         <select name="role_type" aria-label="Which best describes you?">
