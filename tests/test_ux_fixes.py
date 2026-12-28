@@ -43,9 +43,9 @@ def test_problem_page_section_order(db_path):
 
 def test_open_calls_starters_search_pagination_and_single_status_control(db_path):
     _app, client = seeded(db_path)
-    html = client.get("/open-calls").get_data(as_text=True)
-    assert "Starter calls across domains" in html
-    starter_block = html.split('aria-label="Starter open calls"', 1)[1].split("</ol>", 1)[0]
+    html = client.get("/open-questions").get_data(as_text=True)
+    assert "Starter questions across domains" in html
+    starter_block = html.split('aria-label="Starter open questions"', 1)[1].split("</ol>", 1)[0]
     starter_domains = re.findall(r'<span class="eyebrow-domain">([^<]+)</span>', starter_block)
     assert 4 <= len(starter_domains) <= 6
     assert len(set(starter_domains)) == len(starter_domains)
@@ -54,38 +54,38 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     assert "Example:" in html
     assert 'name="q"' in html
     assert html.count('name="status"') == 1
-    assert 'aria-label="Filter open calls by status"' in html
+    assert 'aria-label="Filter open questions by status"' in html
     assert "<select name=\"status\">" not in html
-    page_cards = html.split('aria-label="Open calls"', 1)[1]
+    page_cards = html.split('aria-label="Open questions"', 1)[1]
     assert page_cards.count('class="open-call open-call-') <= 20
     total_open = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status = 'open'")[0]["c"]
     assert total_open > 20
-    assert f"{total_open} open call" in html
+    assert f"{total_open} open question" in html
     assert "Page 1 of" in html
     starter_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', starter_block))
     listed_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', page_cards))
     assert starter_titles.isdisjoint(listed_titles)
-    page2 = client.get("/open-calls?page=2").get_data(as_text=True)
+    page2 = client.get("/open-questions?page=2").get_data(as_text=True)
     assert "Page 2 of" in page2
     first_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', page_cards))
     second_titles = set(re.findall(
         r'<h3 class="open-call-title">([^<]+)</h3>',
-        page2.split('aria-label="Open calls"', 1)[1],
+        page2.split('aria-label="Open questions"', 1)[1],
     ))
     assert first_titles
     assert second_titles
     assert first_titles.isdisjoint(second_titles)
 
-    search = client.get("/open-calls", query_string={"q": "antibiotic"}).get_data(as_text=True)
+    search = client.get("/open-questions", query_string={"q": "antibiotic"}).get_data(as_text=True)
     assert "antibiotic" in search.lower()
-    assert "Starter calls across domains" not in search
+    assert "Starter questions across domains" not in search
     assert search.count('class="open-call open-call-') <= 20
 
 
 def test_homepage_role_links_pagination_open_call_counts_and_catalog_anchor(db_path):
     _app, client = seeded(db_path)
     html = client.get("/").get_data(as_text=True)
-    assert 'href="/open-calls"' in html
+    assert 'href="/open-questions"' in html
     assert "Researchers" in html and "Builders" in html and "Funders" in html
     assert 'href="/#catalog"' in html or 'href="/?#' not in html
     assert "Builders" in html
@@ -99,12 +99,12 @@ def test_homepage_role_links_pagination_open_call_counts_and_catalog_anchor(db_p
     first = set(re.findall(r'class="problem-card-title"><a href="[^"]+">([^<]+)</a>', html))
     second = set(re.findall(r'class="problem-card-title"><a href="[^"]+">([^<]+)</a>', page2))
     assert first.isdisjoint(second)
-    assert "open call" in html
+    assert "open question" in html
     assert "photo" not in html.split('<section class="problem-list"', 1)[1].split("</section>", 1)[0]
     assert 'class="status-text' not in html.split('<section class="problem-list"', 1)[1]
     assert "how far that problem is from an outcome" in html
     open_calls = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status <> 'answered'")[0]["c"]
-    assert f"{open_calls} open calls" in html
+    assert f"{open_calls} open questions" in html
     assert 'stat-label">Solved' not in html
     filtered = client.get("/?q=antibiotic").get_data(as_text=True)
     assert 'action="/#catalog"' in filtered

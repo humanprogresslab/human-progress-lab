@@ -166,7 +166,7 @@ def sitemap_xml(problems) -> str:
     if latest:
         home += f"<lastmod>{latest}</lastmod>"
     lines.append(home + "</url>")
-    lines.append(f"  <url><loc>{escape(base + '/open-calls')}</loc></url>")
+    lines.append(f"  <url><loc>{escape(base + '/open-questions')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/about')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/suggest')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/partner')}</loc></url>")

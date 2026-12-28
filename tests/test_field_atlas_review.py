@@ -75,7 +75,7 @@ def test_p0_signup_about_homepage_footer_and_problem_join(db_path):
     client = _seeded(db_path).test_client()
     signup = client.get("/signup").get_data(as_text=True)
     assert "Follow the problems you care about through the Progress Brief on Substack" in signup
-    assert "See open calls where a short sourced note is still missing" in signup
+    assert "See open questions where a short sourced answer is still needed" in signup
     assert "Put your paper, startup, or project on the map for collaborators and funders" in signup
     assert "Shape the catalog and write credited notes" in signup
     assert "Follow problems, breakthroughs, and grants" not in signup
@@ -210,7 +210,7 @@ def test_terminology_core_meta_and_edition_line(db_path):
     assert "How to use the Atlas" not in home
     assert "Public problem catalog · " in home
     assert " problems · " in home
-    assert " open calls" in home
+    assert " open questions" in home
     assert "Public Problem Catalog" not in home
     assert re.search(r"Updated [A-Z][a-z]{2} \d{1,2}, \d{4}", home)
     assert "Updated 27 December" not in home
@@ -228,16 +228,15 @@ def test_terminology_core_meta_and_edition_line(db_path):
     assert "Example partnership" in partner
     assert partner.count("Three ways to partner") == 1
 
-    open_calls = client.get("/open-calls").get_data(as_text=True)
-    assert 'content="Write a sourced note on a gap in our catalog of real human problems across energy, health, food, water, biosecurity, and more."' in open_calls
-    assert "Open calls — notes we’d like written" in open_calls
-    assert "Notes we’d like written" in open_calls
-    assert "we haven’t" in open_calls
+    open_questions = client.get("/open-questions").get_data(as_text=True)
+    assert 'content="Answer specific unanswered questions on real human problems in our catalog. A short sourced answer helps researchers, builders, and funders see what to work on next."' in open_questions
+    assert "Open questions" in open_questions
+    assert "we haven’t" in open_questions
 
-    catalog_link = "Open calls: notes we’d like written →"
+    catalog_link = "Browse all open questions →"
     assert catalog_link in home
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
-    assert "Open calls — notes we’d like written" in detail
+    assert "Open questions on this problem" in detail
     assert "notes we'd like written" not in detail
     empty_slug = query(
         db_path,

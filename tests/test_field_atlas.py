@@ -88,7 +88,7 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
     assert "Why join Human Progress Lab" in plain
     assert "Follow the problems you care about through the Progress Brief on Substack" in plain
     assert "Shape the catalog and write credited notes" in plain
-    assert "See open calls where a short sourced note is still missing" in plain
+    assert "See open questions where a short sourced answer is still needed" in plain
     assert "Create an account to answer:" not in plain
     assert "Create account" in plain
 
@@ -111,18 +111,18 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
 
 def test_open_calls_hide_zero_claimed_and_answered_counts(db_path):
     _app, client = seeded(db_path)
-    html = client.get("/open-calls").get_data(as_text=True)
+    html = client.get("/open-questions").get_data(as_text=True)
     total_open = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status = 'open'")[0]["c"]
-    assert f"{total_open} open call" in html
+    assert f"{total_open} open question" in html
     summary = html.split('class="status"', 1)[1].split("</span>", 1)[0]
     assert "Claimed 0" not in summary
     assert "Answered 0" not in summary
     assert "Claimed 0" not in html
     assert "Answered 0" not in html
-    claimed = client.get("/open-calls", query_string={"status": "claimed"}).get_data(as_text=True)
-    assert "No open call is claimed right now. Claimed calls will show up here." in claimed
-    answered = client.get("/open-calls", query_string={"status": "answered"}).get_data(as_text=True)
-    assert "No open call has been answered yet." in answered
+    claimed = client.get("/open-questions", query_string={"status": "claimed"}).get_data(as_text=True)
+    assert "No claimed questions right now. Claimed questions will show up here." in claimed
+    answered = client.get("/open-questions", query_string={"status": "answered"}).get_data(as_text=True)
+    assert "No answered questions yet." in answered
 
 
 def test_problem_detail_does_not_repeat_intro_paragraph(db_path):

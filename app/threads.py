@@ -131,11 +131,11 @@ def create_thread(problem_ref):
     if call_id is not None and not mark_call_answered(db, call_id, problem["id"], thread_id, g.user["id"]):
         # Someone answered this call between validation and insert: undo the thread.
         db.rollback()
-        flash("That open call was just answered by someone else. Your note was not posted.", "error")
+        flash("That open question was just answered by someone else. Your note was not posted.", "error")
         return redirect(problem_url(problem, _anchor="open-calls"))
     db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem["id"]))
     db.commit()
-    flash("Thanks for answering this open call. Your note is posted." if call_id is not None else "Thread posted.", "success")
+    flash("Thanks for answering this open question. Your note is posted." if call_id is not None else "Thread posted.", "success")
     return redirect(url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id))
 
 

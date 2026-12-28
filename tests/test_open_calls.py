@@ -135,7 +135,7 @@ def test_open_calls_sql_is_postgres_compatible():
 def test_detail_page_renders_open_calls(db_path):
     app = make_app(db_path)
     html = app.test_client().get("/problems/antimicrobial-resistance").data.decode()
-    assert "Open calls — notes we’d like written" in html or "Open calls — notes we&#39;d like written" in html
+    assert "Open questions on this problem" in html
     assert html.index('id="open-calls"') < html.index('id="existing-work"')
     assert html.index('id="existing-work"') < html.index('id="discussions"')
     assert html.index('id="media"') < html.index('id="open-calls"')
@@ -143,7 +143,7 @@ def test_detail_page_renders_open_calls(db_path):
     for r in calls_for(db_path, "antimicrobial-resistance"):
         assert r["title"] in html
         assert r["brief_hint"] in html
-    assert "Write this note" in html
+    assert "Answer this question" in html
 
 
 def test_signed_in_composer_prefills_from_call(db_path):
@@ -152,7 +152,7 @@ def test_signed_in_composer_prefills_from_call(db_path):
     signup(client)
     call = calls_for(db_path, "antimicrobial-resistance")[1]
     html = client.get(f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread").data.decode()
-    assert "Answering open call" in html
+    assert "Answering open question" in html
     assert f'name="open_call_id" value="{call["id"]}"' in html
     assert f'value="{call["title"]}"' in html
     assert "Clear" in html
@@ -168,7 +168,7 @@ def test_prefill_ignores_call_from_other_problem_or_answered(db_path):
     signup(client)
     other = calls_for(db_path, "long-duration-energy-storage")[0]
     html = client.get(f"/problems/antimicrobial-resistance?call_id={other['id']}").data.decode()
-    assert "Answering open call" not in html
+    assert "Answering open question" not in html
     assert 'name="open_call_id"' not in html
     html = client.get("/problems/antimicrobial-resistance?call_id=abc").data.decode()
     assert 'name="open_call_id"' not in html
@@ -238,7 +238,7 @@ def test_signed_out_write_links_go_to_signup_with_next(db_path):
     app = make_app(db_path)
     client = app.test_client()
     html = client.get("/problems/antimicrobial-resistance").data.decode()
-    links = re.findall(r'href="([^"]+)"[^>]*>Write this note', html)
+    links = re.findall(r'href="([^"]+)"[^>]*>Answer this question', html)
     assert links
     for link in links:
         parsed = urlparse(link.replace("&amp;", "&"))
@@ -267,7 +267,7 @@ def test_signup_returns_to_prefilled_composer(db_path):
     assert r.status_code == 302
     assert r.headers["Location"] == target
     html = client.get(target.split("#")[0]).data.decode()
-    assert "Answering open call" in html
+    assert "Answering open question" in html
     assert f'name="open_call_id" value="{call["id"]}"' in html
 
 
@@ -331,16 +331,16 @@ def test_next_passes_between_signup_and_login(db_path):
 def test_open_calls_index_and_filters(db_path):
     app = make_app(db_path)
     client = app.test_client()
-    r = client.get("/open-calls")
+    r = client.get("/open-questions")
     assert r.status_code == 200
     html = r.data.decode()
     total_open = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status = 'open'")[0]["c"]
-    assert f"{total_open} open call" in html
+    assert f"{total_open} open question" in html
     assert 'rel="canonical"' in html
 
     health = query(db_path, "SELECT COUNT(*) AS c FROM open_calls oc JOIN problems p ON p.id = oc.problem_id WHERE p.domain = 'Health'")[0]["c"]
-    html = client.get("/open-calls", query_string={"domain": "Health", "status": "all"}).data.decode()
-    assert f"{health} call" in html
+    html = client.get("/open-questions", query_string={"domain": "Health", "status": "all"}).data.decode()
+    assert f"{health} question" in html
     shown = set(re.findall(r'<span class="eyebrow-domain">([^<]+)</span>', html))
     assert shown == {"Health"}
 
@@ -349,19 +349,19 @@ def test_open_calls_index_and_filters(db_path):
     conn.execute("UPDATE open_calls SET status = 'answered' WHERE id = ?", (call["id"],))
     conn.commit()
     conn.close()
-    html = client.get("/open-calls", query_string={"status": "answered"}).data.decode()
+    html = client.get("/open-questions", query_string={"status": "answered"}).data.decode()
     assert call["title"] in html
-    assert "1 answered call" in html
-    html = client.get("/open-calls").data.decode()
+    assert "1 answered question" in html
+    html = client.get("/open-questions").data.decode()
     assert call["title"] not in html
     # Unknown filters fall back safely.
-    assert client.get("/open-calls", query_string={"status": "bogus", "domain": "Nope"}).status_code == 200
+    assert client.get("/open-questions", query_string={"status": "bogus", "domain": "Nope"}).status_code == 200
 
 
 def test_open_calls_linked_from_nav_footer_and_catalog(db_path):
     app = make_app(db_path)
     html = app.test_client().get("/").data.decode()
-    assert html.count('href="/open-calls"') >= 3
+    assert html.count('href="/open-questions"') >= 3
 
 
 def test_detail_pages_do_not_500_for_every_problem(db_path):

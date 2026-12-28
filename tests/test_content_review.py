@@ -98,12 +98,12 @@ def test_note_bodies_do_not_repeat_headings(db_path):
 
 def test_claimed_and_answered_empty_states(db_path):
     client = _seeded(db_path).test_client()
-    claimed = client.get("/open-calls?status=claimed").get_data(as_text=True)
-    answered = client.get("/open-calls?status=answered").get_data(as_text=True)
-    assert "0 claimed calls matching your filters" in claimed
-    assert "0 answered calls matching your filters" in answered
-    assert "0 open calls matching your filters" not in claimed
-    assert "0 open calls matching your filters" not in answered
+    claimed = client.get("/open-questions?status=claimed").get_data(as_text=True)
+    answered = client.get("/open-questions?status=answered").get_data(as_text=True)
+    assert "0 claimed questions matching your filters" in claimed
+    assert "0 answered questions matching your filters" in answered
+    assert "0 open questions matching your filters" not in claimed
+    assert "0 open questions matching your filters" not in answered
 
 
 def test_all_problem_meta_descriptions_are_complete_sentences(db_path):
@@ -131,7 +131,7 @@ def test_labels_and_contribution_copy(db_path):
     assert "Back to tracker" not in detail
     assert "Media &amp; visuals" in detail or "Media & visuals" in detail
     assert "Research note" in detail
-    assert "After review, it becomes part of the record." in detail
+    assert "Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you." in detail
     assert "Pick one, write a sourced note, and it becomes part of the record." not in detail
     assert "Log in or create an account to start a thread." in detail
     assert "Sign in or create an account to start a thread." not in detail

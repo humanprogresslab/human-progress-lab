@@ -127,8 +127,8 @@
     </section>
 
     <section class="open-calls-section detail-section" id="open-calls" aria-labelledby="open-calls-heading">
-      <h2 id="open-calls-heading">Open calls — notes we’d like written</h2>
-      <p class="guide muted small section-intro">Sourced note, ~150–400 words, reviewed &amp; credited.{% if open_calls %} {{ open_call_open_count }} open of {{ open_calls|length }}.{% endif %} After review, it becomes part of the record. Pick one and write a sourced note. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
+      <h2 id="open-calls-heading">Open questions on this problem</h2>
+      <p class="guide muted small section-intro">Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you.{% if open_calls %} {{ open_call_open_count }} open of {{ open_calls|length }}.{% endif %} <a href="{{ url_for('open_calls.open_calls_index') }}">See open questions across all problems →</a></p>
       {% if open_calls %}
       <ol class="open-call-list">
         {% for c in open_calls %}
@@ -142,14 +142,14 @@
             {% if c.status == 'answered' %}
               {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
             {% else %}
-              <a class="write" href="{{ c.write_url }}">Write this note</a>
+              <a class="write" href="{{ c.write_url }}">Answer this question</a>
             {% endif %}
           </div>
         </li>
         {% endfor %}
       </ol>
       {% else %}
-      <p class="muted">No open calls for this problem yet.</p>
+      <p class="muted">No open questions for this problem yet.</p>
       {% endif %}
       {% if not current_user %}
       <p class="join-cta">Working on this problem? <a href="{{ url_for('auth.signup', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id)) }}">Join</a> to add your work, share a blocker, or write a sourced note.</p>
@@ -285,7 +285,7 @@
         {% for p in related_problems %}
         <li class="rel">
           <h4><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h4>
-          <span class="muted small">{{ p.domain }} · {{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span>
+          <span class="muted small">{{ p.domain }} · {{ p.open_call_count or 0 }} open question{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span>
         </li>
         {% endfor %}
       </ul>
@@ -389,7 +389,7 @@
       {% if current_user %}
         {% if active_call %}
         <div class="call-banner" role="note">
-          <p class="call-banner-label">Answering open call</p>
+          <p class="call-banner-label">Answering open question</p>
           <p class="call-banner-title">{{ active_call.title }}</p>
           {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
           <a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>
@@ -422,11 +422,11 @@
       {% else %}
         {% if active_call %}
         <div class="call-banner" role="note">
-          <p class="call-banner-label">Answering open call</p>
+          <p class="call-banner-label">Answering open question</p>
           <p class="call-banner-title">{{ active_call.title }}</p>
           {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
         </div>
-        {{ m.signin_prompt("Create an account or log in to write this note. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
+        {{ m.signin_prompt("Create an account or log in to answer this question. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
         {% else %}
         {{ m.signin_prompt("Log in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
         {% endif %}
