@@ -11,9 +11,9 @@
 {% block og_type %}article{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{{ url_for('main.index') }}#problems"><span aria-hidden="true">←</span> Back to tracker</a>
+  <a href="{{ url_for('main.index') }}#catalog"><span aria-hidden="true">←</span> Back to tracker</a>
   <span class="breadcrumb-sep" aria-hidden="true">/</span>
-  <span class="breadcrumb-current">{{ problem.domain }}</span>
+  <a class="breadcrumb-current" href="{{ url_for('main.index', domain=problem.domain, _anchor='catalog') }}">{{ problem.domain }}</a>
 </nav>
 
 <article class="detail-header">
@@ -54,7 +54,7 @@
     </section>
 
     {{ m.progress_meter(problem) }}
-    <p class="muted small progress-note">Progress estimates how far this problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
+    <p class="muted progress-note">Progress estimates how far this problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 
     <dl class="meta-grid">
       <div><dt>Priority</dt><dd>{{ problem.priority }}</dd></div>
@@ -76,6 +76,260 @@
 </article>
 
 
+<nav class="tabs" aria-label="Problem sections">
+  <a class="tab" href="#open-calls">Open calls <span class="tab-count">{{ open_call_open_count }}</span></a>
+  <a class="tab" href="#existing-work">Existing work &amp; research notes <span class="tab-count">{{ total_notes }}</span></a>
+  <a class="tab" href="#discussions">Discussion threads <span class="tab-count">{{ total_threads }}</span></a>
+</nav>
+
+<section class="bottleneck-section" id="bottleneck" aria-labelledby="bottleneck-heading">
+  <div class="section-head">
+    <h2 id="bottleneck-heading">Top bottleneck</h2>
+  </div>
+  {% if bottleneck %}
+    <p class="bottleneck-title"><a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='Bottleneck', _anchor='note-' ~ bottleneck.id) }}">{{ bottleneck.title }}</a></p>
+  {% else %}
+    <p class="muted">The top bottleneck for this problem has not been identified yet.</p>
+  {% endif %}
+</section>
+
+<section class="open-calls-section" id="open-calls" aria-labelledby="open-calls-heading">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow open-calls-eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Contribute</p>
+      <h2 id="open-calls-heading">Open calls — notes we'd like written</h2>
+    </div>
+    {% if open_calls %}<span class="muted small section-count">{{ open_call_open_count }} open of {{ open_calls|length }}</span>{% endif %}
+  </div>
+  <p class="muted small section-intro">Specific gaps in what we know about this problem. Pick one, write a sourced note, and it becomes part of the record. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
+  {% if open_calls %}
+  <ol class="open-call-list">
+    {% for c in open_calls %}
+    <li class="open-call open-call-{{ c.status }}" id="open-call-{{ c.id }}">
+      <div class="open-call-body">
+        <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
+        <h3 class="open-call-title">{{ c.title }}</h3>
+        {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
+      </div>
+      <div class="open-call-action">
+        {% if c.status == 'answered' %}
+          {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
+        {% else %}
+          <a class="btn btn-small {% if active_call and active_call.id == c.id %}btn-primary{% endif %}" href="{{ c.write_url }}">Write this note</a>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">No open calls for this problem yet.</p>
+  {% endif %}
+</section>
+
+
+<div class="detail-layout" id="existing-work">
+  <section class="notes" id="notes" aria-labelledby="notes-heading">
+    <div class="section-head">
+      <h2 id="notes-heading">Existing work &amp; research notes</h2>
+      <span class="muted">{{ total_notes }} total</span>
+    </div>
+    <p class="muted small section-intro">What is already known and who is already working on this, so new effort builds on it instead of repeating it.</p>
+
+    <div class="type-filters" role="navigation" aria-label="Filter notes by type">
+      <a class="chip {% if not active_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, tab='existing-work', _anchor='existing-work') }}">All ({{ total_notes }})</a>
+      {% for t in note_types %}
+        <a class="chip {% if active_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type=t, _anchor='notes') }}">{{ t }} ({{ counts[t] }})</a>
+      {% endfor %}
+    </div>
+
+    {% for n in notes %}
+      <article class="card note" id="note-{{ n.id }}">
+        <div class="note-head">
+          <span class="badge type type-{{ n.note_type|css_key }}">{{ n.note_type }}</span>
+          <span class="muted small">
+            {% if n.author %}{{ n.author }} · {% endif %}{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}
+          </span>
+        </div>
+        <h3>{{ n.title }}</h3>
+        {% if n.content %}<p class="note-content">{{ n.content }}</p>{% endif %}
+        {% set link = n.source_url|safe_url %}
+        {% if link %}
+          <p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
+        {% endif %}
+        {% if can_curate() %}
+        <div class="note-actions">
+          <a class="btn btn-ghost btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, edit=n.id, _anchor='add-note') }}">Edit</a>
+          <form method="post" action="{{ url_for('main.delete_note', problem_id=problem.id, note_id=n.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost btn-small danger" type="submit">Delete</button>
+          </form>
+        </div>
+        {% endif %}
+      </article>
+    {% else %}
+      <div class="card empty">
+        {% if active_type %}
+          <h3>No “{{ active_type }}” entries yet</h3>
+          <p>Know a {{ active_type|lower }} that belongs here? Share it as an “Existing work” contribution in the discussion, with a source link.</p>
+        {% else %}
+          <h3>No research notes yet</h3>
+          <p>This problem still needs a map of existing work. Researchers can add key papers and organizations, and builders can point to projects already underway, so others can see what is solved and what is still open.</p>
+        {% endif %}
+        <a class="btn btn-small" href="#new-thread">Share existing work</a>
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    {% if can_curate() %}
+    <section class="card form-card" id="add-note">
+      {% set f = edit_note %}
+      <h2>{{ 'Edit note' if f else 'Add research note or existing work' }}</h2>
+      <form method="post" class="stack"
+            action="{{ url_for('main.edit_note', problem_id=problem.id, note_id=f.id) if f else url_for('main.add_note', problem_id=problem.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Title <span class="req">*</span>
+          <input name="title" required maxlength="200" value="{{ f.title if f else '' }}">
+        </label>
+        <label>Type
+          <select name="note_type">
+            {% for t in note_types %}<option value="{{ t }}" {% if f and f.note_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Content
+          <textarea name="content" rows="5" maxlength="20000" placeholder="What exists, what it achieves, and what gap remains…">{{ f.content if f else '' }}</textarea>
+        </label>
+        <label>Source URL
+          <input name="source_url" type="url" maxlength="2000" placeholder="https://" value="{{ f.source_url if f and f.source_url else '' }}">
+        </label>
+        <label>Author / organization
+          <input name="author" maxlength="200" value="{{ f.author if f and f.author else '' }}">
+        </label>
+        <div class="row">
+          <button class="btn btn-primary" type="submit">{{ 'Save changes' if f else 'Add note' }}</button>
+          {% if f %}<a class="btn btn-ghost" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, tab='existing-work') }}">Cancel</a>{% endif %}
+        </div>
+      </form>
+    </section>
+    {% else %}
+    {% if not current_user %}
+    <section class="card form-card" id="add-note">
+      <h2>Know existing work on this problem?</h2>
+      {{ m.signin_prompt("Sign in to share existing work in the discussion. Curated research notes are reviewed by Human Progress Lab.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+    </section>
+    {% endif %}
+    {% endif %}
+    {% if can_curate() %}{{ edit_problem_panel() }}{% endif %}
+  </aside>
+</div>
+
+<div class="detail-layout" id="discussions">
+  <section class="threads" aria-labelledby="threads-heading">
+    <div class="section-head">
+      <h2 id="threads-heading">Discussion threads</h2>
+      {% if total_threads %}
+      <div class="sort" aria-label="Sort threads">
+        <span class="muted small">Sort:</span>
+        {% for s in ['top', 'new'] %}
+          <a class="chip {% if thread_sort == s %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, thread_type=active_thread_type or none, sort=s, _anchor='discussions') }}">{{ s|capitalize }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <p class="muted small section-intro">Progress updates, existing work, people working on this, blockers, and open questions. Upvote what moves the problem forward.</p>
+    {% if total_threads %}
+    <div class="type-filters" role="navigation" aria-label="Filter threads by type">
+      <a class="chip {% if not active_thread_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">All ({{ total_threads }})</a>
+      {% for t in ['progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion'] %}
+        <a class="chip {% if active_thread_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, thread_type=t, sort=thread_sort, _anchor='discussions') }}">{{ m.thread_label(t) }} ({{ thread_counts[t] }})</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
+    {% for t in threads %}
+      <article class="card thread-card">
+        {{ m.upvote(problem, t, list_url) }}
+        <div class="thread-main">
+          <div class="note-head">
+            <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
+            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
+          </div>
+          <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
+          <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
+          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+        </div>
+      </article>
+    {% else %}
+      <div class="card empty">
+        {% if active_thread_type %}
+          <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
+          <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
+          <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">See all contributions</a>
+        {% else %}
+          <h3>No contributions yet. Be the first to move this forward.</h3>
+          <ul class="empty-list">
+            <li><strong>Researchers:</strong> share existing work or a progress update grounded in evidence.</li>
+            <li><strong>Builders:</strong> say you're working on this and name the blocker slowing you down.</li>
+            <li><strong>Funders:</strong> ask what would unlock progress, or point to a gap worth funding.</li>
+          </ul>
+          <a class="btn btn-primary btn-small" href="#new-thread">Contribute to this problem</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  <aside class="side">
+    <section class="card form-card" id="new-thread">
+      <h2>Contribute to this problem</h2>
+      {% if current_user %}
+        {% if active_call %}
+        <div class="call-banner" role="note">
+          <p class="call-banner-label">Answering open call</p>
+          <p class="call-banner-title">{{ active_call.title }}</p>
+          {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
+          <a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>
+        </div>
+        {% endif %}
+        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
+          <label>What kind of contribution?
+            <select name="thread_type" id="thread-type-select">
+              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if active_call and active_call.thread_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
+            </select>
+          </label>
+          <ul class="type-guide small muted">
+            {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
+              <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
+            {% endfor %}
+          </ul>
+          <label>Title <span class="req">*</span>
+            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% endif %}>
+          </label>
+          <label>Details <span class="req">*</span>
+            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
+          </label>
+          <label>Source URL <span class="muted">(optional)</span>
+            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
+          </label>
+          <div><button class="btn btn-primary" type="submit">Share contribution</button></div>
+        </form>
+      {% else %}
+        {% if active_call %}
+        <div class="call-banner" role="note">
+          <p class="call-banner-label">Answering open call</p>
+          <p class="call-banner-title">{{ active_call.title }}</p>
+          {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
+        </div>
+        {{ m.signin_prompt("Create an account or log in to write this note. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
+        {% else %}
+        {{ m.signin_prompt("Sign in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+        {% endif %}
+      {% endif %}
+    </section>
+  </aside>
+</div>
 {% if media or can_curate() %}
 <section class="media-section" id="media" aria-labelledby="media-heading">
   <div class="section-head">
@@ -209,244 +463,43 @@
   <noscript><p class="muted small cite-noscript">Copying with one click needs JavaScript. Open “Citation text” or “Embed code” and copy the text, or copy this link: {{ cite.url }}</p></noscript>
 </section>
 
-<nav class="tabs" aria-label="Problem sections">
-  <a class="tab" href="#existing-work">Existing work &amp; research notes <span class="tab-count">{{ total_notes }}</span></a>
-  <a class="tab" href="#open-calls">Open calls <span class="tab-count">{{ open_call_open_count }}</span></a>
-  <a class="tab" href="#discussions">Discussion threads <span class="tab-count">{{ total_threads }}</span></a>
-</nav>
 
-<div class="detail-layout" id="existing-work">
-  <section class="notes" id="notes" aria-labelledby="notes-heading">
-    <div class="section-head">
-      <h2 id="notes-heading">Existing work &amp; research notes</h2>
-      <span class="muted">{{ total_notes }} total</span>
-    </div>
-    <p class="muted small section-intro">What is already known and who is already working on this, so new effort builds on it instead of repeating it.</p>
-
-    <div class="type-filters" role="navigation" aria-label="Filter notes by type">
-      <a class="chip {% if not active_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, tab='existing-work', _anchor='existing-work') }}">All ({{ total_notes }})</a>
-      {% for t in note_types %}
-        <a class="chip {% if active_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type=t, _anchor='notes') }}">{{ t }} ({{ counts[t] }})</a>
-      {% endfor %}
-    </div>
-
-    {% for n in notes %}
-      <article class="card note" id="note-{{ n.id }}">
-        <div class="note-head">
-          <span class="badge type type-{{ n.note_type|css_key }}">{{ n.note_type }}</span>
-          <span class="muted small">
-            {% if n.author %}{{ n.author }} · {% endif %}{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}
-          </span>
-        </div>
-        <h3>{{ n.title }}</h3>
-        {% if n.content %}<p class="note-content">{{ n.content }}</p>{% endif %}
-        {% set link = n.source_url|safe_url %}
-        {% if link %}
-          <p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
-        {% endif %}
-        {% if can_curate() %}
-        <div class="note-actions">
-          <a class="btn btn-ghost btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, edit=n.id, _anchor='add-note') }}">Edit</a>
-          <form method="post" action="{{ url_for('main.delete_note', problem_id=problem.id, note_id=n.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-ghost btn-small danger" type="submit">Delete</button>
-          </form>
-        </div>
-        {% endif %}
-      </article>
-    {% else %}
-      <div class="card empty">
-        {% if active_type %}
-          <h3>No “{{ active_type }}” entries yet</h3>
-          <p>Know a {{ active_type|lower }} that belongs here? Share it as an “Existing work” contribution in the discussion, with a source link.</p>
-        {% else %}
-          <h3>No research notes yet</h3>
-          <p>This problem still needs a map of existing work. Researchers can add key papers and organizations, and builders can point to projects already underway, so others can see what is solved and what is still open.</p>
-        {% endif %}
-        <a class="btn btn-small" href="#new-thread">Share existing work</a>
-      </div>
-    {% endfor %}
-  </section>
-
-  <aside class="side">
-    {% if can_curate() %}
-    <section class="card form-card" id="add-note">
-      {% set f = edit_note %}
-      <h2>{{ 'Edit note' if f else 'Add research note or existing work' }}</h2>
-      <form method="post" class="stack"
-            action="{{ url_for('main.edit_note', problem_id=problem.id, note_id=f.id) if f else url_for('main.add_note', problem_id=problem.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <label>Title <span class="req">*</span>
-          <input name="title" required maxlength="200" value="{{ f.title if f else '' }}">
-        </label>
-        <label>Type
-          <select name="note_type">
-            {% for t in note_types %}<option value="{{ t }}" {% if f and f.note_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
-          </select>
-        </label>
-        <label>Content
-          <textarea name="content" rows="5" maxlength="20000" placeholder="What exists, what it achieves, and what gap remains…">{{ f.content if f else '' }}</textarea>
-        </label>
-        <label>Source URL
-          <input name="source_url" type="url" maxlength="2000" placeholder="https://" value="{{ f.source_url if f and f.source_url else '' }}">
-        </label>
-        <label>Author / organization
-          <input name="author" maxlength="200" value="{{ f.author if f and f.author else '' }}">
-        </label>
-        <div class="row">
-          <button class="btn btn-primary" type="submit">{{ 'Save changes' if f else 'Add note' }}</button>
-          {% if f %}<a class="btn btn-ghost" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, tab='existing-work') }}">Cancel</a>{% endif %}
-        </div>
-      </form>
-    </section>
-    {% else %}
-    {% if not current_user %}
-    <section class="card form-card" id="add-note">
-      <h2>Know existing work on this problem?</h2>
-      {{ m.signin_prompt("Sign in to share existing work in the discussion. Curated research notes are reviewed by Human Progress Lab.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
-    </section>
-    {% endif %}
-    {% endif %}
-    {% if can_curate() %}{{ edit_problem_panel() }}{% endif %}
-  </aside>
-</div>
-
-<section class="open-calls-section" id="open-calls" aria-labelledby="open-calls-heading">
+{% if related_problems %}
+<section class="related-problems" id="related" aria-labelledby="related-heading">
   <div class="section-head">
-    <div>
-      <p class="eyebrow open-calls-eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Contribute</p>
-      <h2 id="open-calls-heading">Open calls — notes we'd like written</h2>
-    </div>
-    {% if open_calls %}<span class="muted small section-count">{{ open_call_open_count }} open of {{ open_calls|length }}</span>{% endif %}
+    <h2 id="related-heading">Related problems</h2>
   </div>
-  <p class="muted small section-intro">Specific gaps in what we know about this problem. Pick one, write a sourced note, and it becomes part of the record. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
-  {% if open_calls %}
-  <ol class="open-call-list">
-    {% for c in open_calls %}
-    <li class="open-call open-call-{{ c.status }}" id="open-call-{{ c.id }}">
-      <div class="open-call-body">
-        <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
-        <h3 class="open-call-title">{{ c.title }}</h3>
-        {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
-      </div>
-      <div class="open-call-action">
-        {% if c.status == 'answered' %}
-          {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
-        {% else %}
-          <a class="btn btn-small {% if active_call and active_call.id == c.id %}btn-primary{% endif %}" href="{{ c.write_url }}">Write this note</a>
-        {% endif %}
-      </div>
+  <ul class="related-list">
+    {% for p in related_problems %}
+    <li>
+      <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a>
+      <span class="muted small">{{ p.domain }} · {{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span>
     </li>
     {% endfor %}
-  </ol>
+  </ul>
+</section>
+{% endif %}
+
+{% set nl = newsletter|default({'mode': 'local'}) %}
+<section class="problem-newsletter" id="problem-newsletter" aria-labelledby="problem-newsletter-heading">
+  <h2 id="problem-newsletter-heading">Follow progress on problems like this</h2>
+  <p class="muted">Occasional updates on new problems, meaningful progress, and open blockers.</p>
+  {% if nl.mode == 'link' and nl.subscribe_url %}
+    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
+  {% elif nl.mode == 'embed' and nl.subscribe_url %}
+    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
   {% else %}
-  <p class="muted">No open calls for this problem yet.</p>
+    <form class="problem-newsletter-form" method="post" action="{{ url_for('newsletter.subscribe') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source_page" value="{{ request.path }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <label class="sr-only" for="problem-subscribe-email">Email</label>
+      <input id="problem-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
+      <button class="btn btn-primary btn-small" type="submit">Keep me posted</button>
+    </form>
   {% endif %}
 </section>
 
-<div class="detail-layout" id="discussions">
-  <section class="threads" aria-labelledby="threads-heading">
-    <div class="section-head">
-      <h2 id="threads-heading">Discussion threads</h2>
-      <div class="sort" aria-label="Sort threads">
-        <span class="muted small">Sort:</span>
-        {% for s in ['top', 'new'] %}
-          <a class="chip {% if thread_sort == s %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, thread_type=active_thread_type or none, sort=s, _anchor='discussions') }}">{{ s|capitalize }}</a>
-        {% endfor %}
-      </div>
-    </div>
-    <p class="muted small section-intro">Progress updates, existing work, people working on this, blockers, and open questions. Upvote what moves the problem forward.</p>
-    <div class="type-filters" role="navigation" aria-label="Filter threads by type">
-      <a class="chip {% if not active_thread_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">All ({{ total_threads }})</a>
-      {% for t in ['progress_update', 'existing_work', 'working_on_it', 'blocker', 'discussion'] %}
-        <a class="chip {% if active_thread_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, thread_type=t, sort=thread_sort, _anchor='discussions') }}">{{ m.thread_label(t) }} ({{ thread_counts[t] }})</a>
-      {% endfor %}
-    </div>
-
-    {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
-    {% for t in threads %}
-      <article class="card thread-card">
-        {{ m.upvote(problem, t, list_url) }}
-        <div class="thread-main">
-          <div class="note-head">
-            <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
-            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
-          </div>
-          <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
-          <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
-          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
-        </div>
-      </article>
-    {% else %}
-      <div class="card empty">
-        {% if active_thread_type %}
-          <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
-          <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
-          <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">See all contributions</a>
-        {% else %}
-          <h3>No contributions yet. Be the first to move this forward.</h3>
-          <ul class="empty-list">
-            <li><strong>Researchers:</strong> share existing work or a progress update grounded in evidence.</li>
-            <li><strong>Builders:</strong> say you're working on this and name the blocker slowing you down.</li>
-            <li><strong>Funders:</strong> ask what would unlock progress, or point to a gap worth funding.</li>
-          </ul>
-          <a class="btn btn-primary btn-small" href="#new-thread">Contribute to this problem</a>
-        {% endif %}
-      </div>
-    {% endfor %}
-  </section>
-
-  <aside class="side">
-    <section class="card form-card" id="new-thread">
-      <h2>Contribute to this problem</h2>
-      {% if current_user %}
-        {% if active_call %}
-        <div class="call-banner" role="note">
-          <p class="call-banner-label">Answering open call</p>
-          <p class="call-banner-title">{{ active_call.title }}</p>
-          {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
-          <a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>
-        </div>
-        {% endif %}
-        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
-          <label>What kind of contribution?
-            <select name="thread_type" id="thread-type-select">
-              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if active_call and active_call.thread_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
-            </select>
-          </label>
-          <ul class="type-guide small muted">
-            {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
-              <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
-            {% endfor %}
-          </ul>
-          <label>Title <span class="req">*</span>
-            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% endif %}>
-          </label>
-          <label>Details <span class="req">*</span>
-            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
-          </label>
-          <label>Source URL <span class="muted">(optional)</span>
-            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
-          </label>
-          <div><button class="btn btn-primary" type="submit">Share contribution</button></div>
-        </form>
-      {% else %}
-        {% if active_call %}
-        <div class="call-banner" role="note">
-          <p class="call-banner-label">Answering open call</p>
-          <p class="call-banner-title">{{ active_call.title }}</p>
-          {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
-        </div>
-        {{ m.signin_prompt("Create an account or log in to write this note. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
-        {% else %}
-        {{ m.signin_prompt("Sign in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
-        {% endif %}
-      {% endif %}
-    </section>
-  </aside>
-</div>
 {% endblock %}
 
 {% macro edit_problem_panel() %}

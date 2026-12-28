@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_macros.html" as m %}
 {% block title %}Open calls — notes we'd like written{% endblock %}
 {% block meta_description %}Pick an open problem note to write. Concrete missing notes across energy, health, food, water, biosecurity, and more, each tied to a real human problem.{% endblock %}
 {% block og_title %}Open calls — notes we'd like written{% endblock %}
@@ -10,7 +11,49 @@
   <p class="lede">Each open call is a specific gap on a cataloged problem: a bottleneck nobody has pinned down, evidence we haven't gathered, or existing work missing from our map. Pick one and write the note.</p>
 </section>
 
-<form class="filters open-calls-filters" method="get" action="{{ url_for('open_calls.open_calls_index') }}" aria-label="Filter open calls">
+<section class="card open-call-guide" aria-labelledby="open-call-guide-heading">
+  <h2 id="open-call-guide-heading">What a note looks like</h2>
+  <p>Aim for a few short paragraphs, roughly 150–400 words, with sources others can check. Your display name and role appear next to the note on the problem page, so the contribution stays credited to you.</p>
+  <p class="muted">Example: “Point-of-care CRP tests cut antibiotic prescriptions in these three clinic trials, but they still miss viral vs. bacterial calls in infants. Sources: …” That is enough to answer a call; a literature review is not required.</p>
+</section>
+
+{% if starter_calls %}
+<section class="starter-calls" aria-labelledby="starter-calls-heading">
+  <div class="section-head">
+    <h2 id="starter-calls-heading">Starter calls across domains</h2>
+    <span class="muted small">{{ starter_calls|length }} to begin with</span>
+  </div>
+  <p class="muted small section-intro">A short mix of open questions from different fields, so the first page is not only one domain.</p>
+  <ol class="open-call-list open-call-index" aria-label="Starter open calls">
+    {% for c in starter_calls %}
+    <li class="open-call open-call-{{ c.status }}">
+      <div class="open-call-body">
+        <p class="open-call-kicker">
+          <span class="eyebrow-domain">{{ c.problem_domain }}</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <a class="open-call-problem" href="{{ c.problem_url }}">{{ c.problem_title }}</a>
+        </p>
+        <h3 class="open-call-title">{{ c.title }}</h3>
+        {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
+      </div>
+      <div class="open-call-action">
+        <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
+        <a class="btn btn-small" href="{{ c.write_url }}">Write this note</a>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<form class="filters open-calls-filters" method="get" action="{{ url_for('open_calls.open_calls_index') }}" role="search" aria-label="Search and filter open calls">
+  <label class="grow search-field">
+    <span class="filter-label">Search</span>
+    <span class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <input type="search" name="q" value="{{ q }}" placeholder="Search calls, e.g. antibiotics, storage, water">
+    </span>
+  </label>
   <label class="filter-select">
     <span class="filter-label">Domain</span>
     <select name="domain">
@@ -18,13 +61,7 @@
       {% for d in domains %}<option value="{{ d }}" {% if domain == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
     </select>
   </label>
-  <label class="filter-select">
-    <span class="filter-label">Status</span>
-    <select name="status">
-      {% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ status_labels[s] }} ({{ counts[s] }})</option>{% endfor %}
-      <option value="all" {% if status == 'all' %}selected{% endif %}>All ({{ counts['all'] }})</option>
-    </select>
-  </label>
+  <input type="hidden" name="status" value="{{ status }}">
   <div class="filter-actions">
     <button class="btn" type="submit">Filter</button>
     {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('open_calls.open_calls_index') }}">Clear</a>{% endif %}
@@ -33,13 +70,13 @@
 
 <nav class="type-filters open-calls-status" aria-label="Filter open calls by status">
   {% for s in statuses + ['all'] %}
-    <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s) }}">{{ status_labels.get(s, 'All') }} <span class="chip-count">{{ counts[s] }}</span></a>
+    <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s, q=q or none) }}">{{ status_labels.get(s, 'All') }} <span class="chip-count">{{ counts[s] }}</span></a>
   {% endfor %}
 </nav>
 
 <div class="catalog-head">
   <h2>{% if status == 'all' %}All open calls{% else %}{{ status_labels[status] }} calls{% endif %}{% if domain %} · {{ domain }}{% endif %}</h2>
-  <p class="muted small">{{ calls|length }} open call{{ '' if calls|length == 1 else 's' }}{% if domain or status != 'open' %} matching your filters{% endif %} · highest-priority problems first</p>
+  <p class="muted small">{{ total_matching }} {% if status == 'answered' %}answered {% elif status == 'claimed' %}claimed {% elif status == 'all' %}{% else %}open {% endif %}call{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · highest-priority problems first</p>
 </div>
 
 <ol class="open-call-list open-call-index" aria-label="Open calls">
@@ -66,11 +103,18 @@
   {% else %}
   <li class="open-call open-call-empty">
     <div class="open-call-body">
-      <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} calls{% if domain %} in {{ domain }}{% endif %} right now</h3>
-      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% else %}Try another domain or status to see more calls.{% endif %}</p>
+      <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} calls{% if domain %} in {{ domain }}{% endif %}{% if q %} matching “{{ q }}”{% endif %} right now</h3>
+      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% else %}Try another domain, search, or status to see more calls.{% endif %}</p>
       <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index', status='all') }}">Show all open calls</a></p>
     </div>
   </li>
   {% endfor %}
 </ol>
+
+{{ m.pagination(
+    page, pages,
+    url_for('open_calls.open_calls_index', page=page-1, **pager_args),
+    url_for('open_calls.open_calls_index', page=page+1, **pager_args),
+    'Open call pages'
+) }}
 {% endblock %}

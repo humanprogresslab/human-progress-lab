@@ -163,7 +163,7 @@ def test_share_tags_escape_problem_titles(db_path):
 
 def test_catalog_cards_link_to_slugs(db_path):
     pid = make_problem(db_path, "Slug linked problem", "slug-linked-problem")
-    html = public_client(db_path).get("/").data.decode()
+    html = public_client(db_path).get("/?q=Slug+linked+problem").data.decode()
     assert 'href="/problems/slug-linked-problem"' in html
     assert f'href="/problems/{pid}"' not in html
     assert f'href="/problems/{pid}#' not in html
@@ -285,7 +285,7 @@ def test_catalog_images_have_descriptive_alt(db_path):
     add_media(db_path, pid, "image", "https://example.com/a.jpg", "Alt text problem")
     pid2 = make_problem(db_path, "Second problem", "second-problem")
     add_media(db_path, pid2, "image", "https://example.com/b.jpg", "A researcher holding a sample")
-    html = public_client(db_path).get("/").data.decode()
+    html = public_client(db_path).get("/?q=Alt+text+problem").data.decode()
     assert 'alt=""' not in html
     assert 'src="https://example.com/a.jpg" alt="Alt text problem"' in html
 
@@ -294,10 +294,11 @@ def test_imageless_cards_do_not_repeat_domain(db_path):
     make_problem(db_path, "Plate problem", "plate-problem")
     pid = make_problem(db_path, "Thumb problem", "thumb-problem")
     add_media(db_path, pid, "image", "https://example.com/t.jpg")
-    html = public_client(db_path).get("/").data.decode()
-    cards = re.findall(r'<article class="card problem-card.*?</article>', html, flags=re.S)
-    plate = next(c for c in cards if "Plate problem" in c)
-    thumb = next(c for c in cards if "Thumb problem" in c)
+    client = public_client(db_path)
+    plate_html = client.get("/?q=Plate+problem").data.decode()
+    thumb_html = client.get("/?q=Thumb+problem").data.decode()
+    plate = next(c for c in re.findall(r'<article class="card problem-card.*?</article>', plate_html, flags=re.S) if "Plate problem" in c)
+    thumb = next(c for c in re.findall(r'<article class="card problem-card.*?</article>', thumb_html, flags=re.S) if "Thumb problem" in c)
     assert 'card-plate-domain">Health' in plate
     assert 'class="eyebrow-domain"' not in plate
     assert 'class="eyebrow-domain">Health' in thumb

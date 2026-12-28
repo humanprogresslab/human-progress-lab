@@ -109,8 +109,15 @@ def _safe_next_value(raw: str | None) -> str:
 
 
 def _render_signup(form=None, status=200):
-    return render_template("auth/signup.html", roles=ROLE_TYPES, form=form or {},
-                           next=_safe_next_value(request.values.get("next"))), status
+    next_url = _safe_next_value(request.values.get("next"))
+    open_call = None
+    if next_url:
+        from .open_calls import open_call_from_next
+        open_call = open_call_from_next(next_url)
+    return render_template(
+        "auth/signup.html", roles=ROLE_TYPES, form=form or {},
+        next=next_url, open_call=open_call,
+    ), status
 
 
 @bp.route("/signup", methods=["GET", "POST"])

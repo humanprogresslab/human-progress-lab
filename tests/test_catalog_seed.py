@@ -98,8 +98,9 @@ def test_fresh_db_seeds_full_catalog(db_path):
     assert orphans == []
     home = client.get("/")
     assert home.status_code == 200
-    assert b"Finding many cancers early with a single blood test" in home.data
     assert b"Antimicrobial resistance" in home.data
+    cancer = client.get("/?q=Finding+many+cancers+early")
+    assert b"Finding many cancers early with a single blood test" in cancer.data
     for domain in sorted({p["domain"] for p in CATALOG_PROBLEMS} | {"Biosecurity"}):
         assert f">{escape(domain)}<".encode() in home.data
     detail = client.get("/problems/finding-many-cancers-early-with-a-single-blood-test")

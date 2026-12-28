@@ -90,3 +90,13 @@
   </div>
 </div>
 {%- endmacro %}
+
+{% macro pagination(page, pages, prev_url, next_url, label) -%}
+{% if pages > 1 %}
+<nav class="list-pagination" aria-label="{{ label }}">
+  {% if page > 1 %}<a class="btn btn-small" href="{{ prev_url }}">← Previous</a>{% else %}<span class="btn btn-small is-disabled" aria-disabled="true">← Previous</span>{% endif %}
+  <p class="muted small">Page {{ page }} of {{ pages }}</p>
+  {% if page < pages %}<a class="btn btn-small" href="{{ next_url }}">Next →</a>{% else %}<span class="btn btn-small is-disabled" aria-disabled="true">Next →</span>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
