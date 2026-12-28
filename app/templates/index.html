@@ -68,6 +68,7 @@
   <p><strong>Missing a problem?</strong> <span class="muted">Anyone can suggest one. We review suggestions before listing them.</span></p>
   <div class="catalog-suggest-actions">
     {% if can_curate() %}<a class="btn btn-ghost btn-small" href="{{ url_for('submissions.review_queue') }}">Review suggestions</a>{% endif %}
+    {% if can_curate() %}<a class="btn btn-ghost btn-small" href="{{ url_for('inquiries.review_queue') }}">Review inquiries</a>{% endif %}
     <a class="btn btn-secondary btn-small" href="{{ url_for('submissions.suggest', domain=filters.domain or none) }}">Suggest a problem</a>
   </div>
 </div>
@@ -133,7 +134,7 @@
 {% if can_curate() %}
 <section class="card form-card" id="new-problem">
   <h2>Add a problem</h2>
-  <p class="muted small">Describe why it matters, the gap that remains, and who benefits if it is solved. To review problems sent by visitors, open <a href="{{ url_for('submissions.review_queue') }}">problem suggestions</a>.</p>
+  <p class="muted small">Describe why it matters, the gap that remains, and who benefits if it is solved. To review problems sent by visitors, open <a href="{{ url_for('submissions.review_queue') }}">problem suggestions</a>. Partner and funder inquiries are listed under <a href="{{ url_for('inquiries.review_queue') }}">partner inquiries</a>.</p>
   <form method="post" action="{{ url_for('main.create_problem') }}" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Title <span class="req">*</span>

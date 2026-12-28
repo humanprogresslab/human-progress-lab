@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Partner inquiries review{% endblock %}
+{% block content %}
+<div class="review-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Curator review</p>
+    <h1>Partner inquiries</h1>
+    <p class="lede">Institutional pilot inquiries are private. Contact details are visible only to curators.</p>
+    <p class="small"><a href="{{ url_for('main.index') }}">← Back to catalog</a></p>
+  </section>
+
+  <p class="muted small">{{ total }} inquir{{ 'y' if total == 1 else 'ies' }}</p>
+
+  <div class="review-list">
+    {% for item in inquiries %}
+    <article class="card review-card" id="inquiry-{{ item.id }}">
+      <div class="review-meta">
+        <span class="eyebrow-domain">{{ inquiry_type_labels.get(item.inquiry_type, item.inquiry_type) }}</span>
+        <span class="muted small">#{{ item.id }} · {{ item.created_at|datetime }}</span>
+      </div>
+      <h2 class="review-title">{{ item.organization }}</h2>
+      <p class="review-label">Message</p>
+      <div class="review-text">{{ item.message }}</div>
+      <p class="review-contact small">
+        <span class="muted">Contact</span>
+        {{ item.contact_name }} · {{ item.email }}
+      </p>
+    </article>
+    {% else %}
+      <div class="card empty">
+        <h2>No partner inquiries yet</h2>
+        <p>Inquiries sent from the public partner form will appear here.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if pages > 1 %}
+    <nav class="review-pagination" aria-label="Inquiry pages">
+      {% if page > 1 %}<a class="btn btn-small" href="{{ url_for('inquiries.review_queue', page=page-1) }}">← Previous</a>{% endif %}
+      <span class="muted small">Page {{ page }} of {{ pages }}</span>
+      {% if page < pages %}<a class="btn btn-small" href="{{ url_for('inquiries.review_queue', page=page+1) }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

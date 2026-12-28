@@ -15,6 +15,7 @@ community discussion about progress.
 
 - **Problem catalog** at `/` with search and filters (status, domain, priority).
 - **Public problem suggestions** at `/suggest`: anyone can suggest a problem without an account. Suggestions stay pending until a curator reviews them at `/admin/submissions`.
+- **Partner / funder inquiries** at `/partner`: institutions can send a private pilot inquiry without an account. Curators review them at `/admin/inquiries`.
 - **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, media, and discussion threads.
 - **Branded social preview cards**: every problem page, at both its numeric and slug URL, uses a 1200×630 PNG generated from its title, domain, and stage. Pillow renders cards with the bundled Inter font. A bounded in-memory cache and content-versioned URLs keep cards current without writing files or changing the database. If rendering fails, the page uses `/static/og-default.png`. Problem photos remain on the detail page.
 - **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
@@ -23,7 +24,7 @@ community discussion about progress.
 - **Upvotes** on threads (toggle, one per user, enforced by a unique constraint).
 - **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet. The footer can switch to a Substack link or embed via `SUBSTACK_URL` / `SUBSTACK_MODE`.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
-- **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only.
+- **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only, including `signup_roles` (registered users by the role chosen at signup).
 - **DB-backed rate limiting** on login, signup, subscribe, and community writes.
 
 ### Who can change the catalog
@@ -35,6 +36,8 @@ Creating or editing problems, changing status, adding, editing or deleting resea
 - Public signup cannot claim a configured curator handle, whether the handle is posted or generated from the display name. Existing curator accounts can still sign in.
 
 Curators use the same permissions to review public problem suggestions. Approving a suggestion creates a catalog problem through the existing problem creation flow; rejecting it or marking it as a duplicate keeps it off the catalog. Submitter names and email addresses are visible only to curators. The public form uses CSRF protection, a honeypot field, and a limit of five valid suggestions per hour per IP address.
+
+The same curator gate applies to partner inquiries at `/admin/inquiries`. Inquiry contact details stay private and never appear on public pages or in `/api/metrics`. The public `/partner` form uses the same CSRF, honeypot, and five-per-hour IP limit as problem suggestions.
 
 Threads, comments and upvotes only require any signed-in account.
 
@@ -54,6 +57,7 @@ human-progress-lab/
 │   ├── auth.py            # /signup, /login, /logout
 │   ├── threads.py         # threads, comments, upvotes
 │   ├── newsletter.py      # /subscribe
+│   ├── inquiries.py       # /partner intake and /admin/inquiries review
 │   ├── seed_data.py       # sample problems, notes, users, threads
 │   ├── catalog_50.py      # expanded catalog seed
 │   ├── templates/
@@ -84,6 +88,7 @@ human-progress-lab/
 | `daily_active_visitors` | day, visitor_hash, user_id, created_at, PRIMARY KEY (day, visitor_hash) |
 | `rate_limits` | bucket_key, window_start, count, PRIMARY KEY (bucket_key, window_start) |
 | `problem_submissions` | id, title, why_it_matters, domain, source_links, submitter_name, submitter_email, status, approved_problem_id, duplicate_of_id, review_note, reviewed_by, reviewed_at, created_at |
+| `partner_inquiries` | id, organization, contact_name, email, inquiry_type, message, submission_key, created_at |
 | `schema_meta` | key, value |
 
 ## Local development
@@ -185,7 +190,9 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | POST | `/logout` | log out |
 | POST | `/subscribe` | newsletter capture |
 | GET | `/health` | health check |
-| GET | `/api/metrics` | aggregate DAU and catalog counts (no PII) |
+| GET/POST | `/partner` | public partner / funder inquiry form |
+| GET | `/admin/inquiries` | curator review of partner inquiries |
+| GET | `/api/metrics` | aggregate DAU, catalog counts, and signup role counts (no PII) |
 
 ## Newsletter: switching to Substack
 

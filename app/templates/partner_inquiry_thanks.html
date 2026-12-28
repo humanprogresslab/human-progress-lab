@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Inquiry received{% endblock %}
+{% block content %}
+<div class="suggest-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Institutions and funders</p>
+    <h1>Thank you for your inquiry</h1>
+  </section>
+  <section class="card form-card">
+    <p>Your inquiry has been received. A curator will follow up using the contact details you provided. Inquiries are not published on the site.</p>
+    <div class="suggest-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to catalog</a>
+      <a class="btn btn-secondary" href="{{ url_for('inquiries.inquire') }}">Send another inquiry</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
