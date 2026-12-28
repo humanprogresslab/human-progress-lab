@@ -43,7 +43,7 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
     ],
     "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak": [
         ("Which viral families still have no approved antiviral, and why?",
-         "Map approved antivirals by family and identify the families most likely to cause the next outbreak with nothing ready.", EW),
+         "Map approved antivirals by family and identify the families most likely to cause the next outbreak for which no antiviral is ready.", EW),
         ("What stops promising broad-spectrum candidates from reaching stockpiles?",
          "Cover clinical trial design for sporadic outbreaks, manufacturing readiness, and procurement commitments.", PU),
         ("Is there a credible plan to have antivirals ready on day one of an outbreak?",
@@ -100,7 +100,7 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
     "carbon-dioxide-removal-at-scale": [
         ("Which carbon removal pathways can verify permanent storage credibly today?",
          "Compare direct air capture, enhanced weathering, biochar, and biomass storage on measurement and permanence.", EW),
-        ("What does a tonne of durable removal cost now, and what drives it down?",
+        ("What does a metric ton of durable removal cost now, and what drives it down?",
          "Gather current price data from offtake deals and the cost curves companies project.", PU),
     ],
     "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed": [

@@ -23,7 +23,7 @@ STAGE_LABELS = {
     "Exploring": "Exploring",
     "Researching": "Research",
     "Prototyping": "Prototype",
-    "Piloting": "Field Pilot",
+    "Piloting": "Field pilot",
     "Scaling": "Scaling",
     "Solved": "Widespread",
 }
@@ -79,7 +79,7 @@ def fetch_top_bottleneck(db, problem_id) -> dict | None:
 
 
 def citation_text(title: str, url: str, stage_label: str, updated: str) -> str:
-    parts = [f"{SITE_NAME}. \u201c{title}.\u201d {SITE_NAME} Problem Tracker"]
+    parts = [f"{SITE_NAME}. \u201c{title}.\u201d {SITE_NAME} problem catalog"]
     if stage_label:
         parts.append(f"Stage: {stage_label}")
     if updated:

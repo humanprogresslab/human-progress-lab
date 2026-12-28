@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Open calls — notes we'd like written{% endblock %}
-{% block meta_description %}Pick an open problem note to write. Concrete missing notes across energy, health, food, water, biosecurity, and more, each tied to a real human problem.{% endblock %}
+{% block meta_description %}Write a sourced note on a gap in our catalog of real human problems across energy, health, food, water, biosecurity, and more.{% endblock %}
 {% block og_title %}Open calls — notes we'd like written{% endblock %}
 {% block canonical %}{{ seo.base }}/open-calls{% endblock %}
 {% block content %}
@@ -21,8 +21,8 @@
   <label class="filter-select">
     <span class="filter-label">Status</span>
     <select name="status">
-      {% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ status_labels[s] }} ({{ counts[s] }})</option>{% endfor %}
-      <option value="all" {% if status == 'all' %}selected{% endif %}>All ({{ counts['all'] }})</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ status_labels[s] }}</option>{% endfor %}
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All</option>
     </select>
   </label>
   <div class="filter-actions">
@@ -39,7 +39,7 @@
 
 <div class="catalog-head">
   <h2>{% if status == 'all' %}All open calls{% else %}{{ status_labels[status] }} calls{% endif %}{% if domain %} · {{ domain }}{% endif %}</h2>
-  <p class="muted small">{{ calls|length }} open call{{ '' if calls|length == 1 else 's' }}{% if domain or status != 'open' %} matching your filters{% endif %} · highest-priority problems first</p>
+  <p class="muted small">{{ calls|length }} {% if status == 'claimed' %}claimed{% elif status == 'answered' %}answered{% elif status == 'all' %}open{% else %}open{% endif %} call{{ '' if calls|length == 1 else 's' }}{% if domain or status != 'open' %} matching your filters{% endif %} · highest-priority problems first</p>
 </div>
 
 <ol class="open-call-list open-call-index" aria-label="Open calls">
@@ -67,7 +67,7 @@
   <li class="open-call open-call-empty">
     <div class="open-call-body">
       <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} calls{% if domain %} in {{ domain }}{% endif %} right now</h3>
-      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% else %}Try another domain or status to see more calls.{% endif %}</p>
+      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% elif status == 'claimed' %}No open call is claimed right now. Claimed calls will show up here.{% else %}Try another domain or status to see more calls.{% endif %}</p>
       <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index', status='all') }}">Show all open calls</a></p>
     </div>
   </li>

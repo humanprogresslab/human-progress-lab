@@ -101,7 +101,7 @@ def validate_thread(form):
 def create_thread(problem_ref):
     problem = resolve_problem_or_404(problem_ref)
     if g.user is None:
-        return login_redirect("Sign in or create an account to start a thread.")
+        return login_redirect("Log in or create an account to start a thread.")
     limited = enforce_rate_limit("write")
     if limited is not None:
         return limited
@@ -172,7 +172,7 @@ def add_comment(problem_ref, thread_id):
     thread = get_thread_or_404(problem["id"], thread_id)
     dest = url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id, _anchor="comments")
     if g.user is None:
-        return login_redirect("Sign in or create an account to comment.")
+        return login_redirect("Log in or create an account to comment.")
     limited = enforce_rate_limit("write")
     if limited is not None:
         return limited
@@ -214,7 +214,7 @@ def toggle_upvote(problem_ref, thread_id):
     problem = resolve_problem_or_404(problem_ref)
     get_thread_or_404(problem["id"], thread_id)
     if g.user is None:
-        return login_redirect("Sign in to upvote threads.")
+        return login_redirect("Log in to upvote threads.")
     limited = enforce_rate_limit("write")
     if limited is not None:
         return limited

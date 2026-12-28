@@ -124,7 +124,7 @@ def curator_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):
         if g.get("user") is None:
-            return login_redirect("Sign in to add or edit problems and research notes.")
+            return login_redirect("Log in to add or edit problems and research notes.")
         if not can_curate():
             abort(403, description="Only Human Progress Lab curators can change problems and research notes.")
         return view(*args, **kwargs)

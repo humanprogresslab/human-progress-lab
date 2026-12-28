@@ -348,7 +348,7 @@ def test_open_calls_index_and_filters(db_path):
     conn.close()
     html = client.get("/open-calls", query_string={"status": "answered"}).data.decode()
     assert call["title"] in html
-    assert "1 open call" in html
+    assert "1 answered call" in html
     html = client.get("/open-calls").data.decode()
     assert call["title"] not in html
     # Unknown filters fall back safely.

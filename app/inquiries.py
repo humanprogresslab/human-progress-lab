@@ -37,7 +37,7 @@ def reviewer_required(view):
     def wrapper(*args, **kwargs):
         if g.get("user") is None:
             if request.method in ("GET", "HEAD"):
-                return login_redirect("Sign in to review partner inquiries.")
+                return login_redirect("Log in to review partner inquiries.")
             abort(403, description="Only Human Progress Lab curators can review partner inquiries.")
         if not can_curate():
             abort(403, description="Only Human Progress Lab curators can review partner inquiries.")

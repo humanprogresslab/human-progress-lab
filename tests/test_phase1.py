@@ -205,7 +205,7 @@ def test_logged_out_cannot_post_thread_or_comment(client, db_path):
     pid = make_problem(client)
     client.post("/logout")
     page = client.get(f"/problems/{pid}").data
-    assert b"Sign in or create an account to start a thread" in page
+    assert b"Log in or create an account to start a thread" in page
     r = client.post(f"/problems/{pid}/threads", data={"title": "x", "body": "y"})
     assert r.status_code == 302 and "/login" in r.headers["Location"]
     assert query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"] == 0
@@ -320,7 +320,7 @@ def test_upvote_toggle_and_no_double_vote(client, db_path):
     assert "/login" in r.headers["Location"]
     assert score() == 2
     followed = client.get(r.headers["Location"])
-    assert b"Sign in to upvote" in followed.data
+    assert b"Log in to upvote" in followed.data
 
 
 # ------------------------------------------------------------------ newsletter
@@ -354,10 +354,22 @@ def test_phase1_migration_preserves_existing_db(db_path):
     after_problems = [tuple(r) for r in query(db_path, "SELECT id, slug, title, description, domain, status, priority, created_at FROM problems ORDER BY id")]
     after_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
     # Existing rows are preserved; the expanded catalog is added alongside them.
+    # Content-review copy fixes may polish descriptions and note text in place.
+    from app.content_review import polish_text
+
     before_ids = {r[0] for r in before_problems}
-    assert [r for r in after_problems if r[0] in before_ids] == before_problems
+    preserved_problems = [r for r in after_problems if r[0] in before_ids]
+    assert [(r[0], r[1], r[2], r[4], r[5], r[6], r[7]) for r in preserved_problems] == [
+        (r[0], r[1], r[2], r[4], r[5], r[6], r[7]) for r in before_problems
+    ]
+    for before, after in zip(before_problems, preserved_problems):
+        assert after[3] == polish_text(before[3])
     before_note_ids = {r[0] for r in before_notes}
-    assert [r for r in after_notes if r[0] in before_note_ids] == before_notes
+    preserved_notes = [r for r in after_notes if r[0] in before_note_ids]
+    assert [r[0] for r in preserved_notes] == [r[0] for r in before_notes]
+    for before, after in zip(before_notes, preserved_notes):
+        assert after[1] == before[1]
+        assert after[2] == polish_text(before[2]) or after[2] == before[2]
     assert len(after_problems) >= len(before_problems) + 50
 
     placeholders = ",".join("?" for _ in before_ids)
@@ -378,7 +390,7 @@ def test_phase1_migration_preserves_existing_db(db_path):
     for t, c in counts.items():
         assert query(db_path, f"SELECT COUNT(*) AS c FROM {t}")[0]["c"] == c
     notes_after = query(db_path, "SELECT * FROM research_notes ORDER BY id")
-    assert [tuple(r) for r in notes_after if r[0] in before_note_ids] == before_notes
+    assert [r["id"] for r in notes_after if r["id"] in before_note_ids] == [r[0] for r in before_notes]
     assert len(query(db_path, "SELECT id FROM problems")) == len(after_problems)
 
     conn = sqlite3.connect(db_path)

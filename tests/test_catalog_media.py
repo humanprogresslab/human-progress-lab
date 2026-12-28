@@ -92,7 +92,12 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
 
     after_problems = [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")]
     after_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
-    assert after_problems[: len(before_problems)] == before_problems
+    # Content review may bump updated_at so it is never older than the newest note.
+    assert [row[:8] + row[9:] for row in after_problems[: len(before_problems)]] == [
+        row[:8] + row[9:] for row in before_problems
+    ]
+    for before, after in zip(before_problems, after_problems):
+        assert after[8] >= before[8]
     assert after_notes[: len(before_notes)] == before_notes
     assert len(before_problems) == 61
     assert len(after_problems) == 82

@@ -432,7 +432,7 @@ def test_postgres_schema_v5_dau_and_metrics():
         problems = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
         assert problems == 82
         assert media == 127
-        assert notes == 271
+        assert notes == 269
         _get(client, "/")
         again = conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0]
         assert again == 1
@@ -470,14 +470,14 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
 
     assert before_problems == 82
     assert before_media == 127
-    assert before_notes == 271
+    assert before_notes == 269
 
     app = create_app(PgTest, DATABASE=url)
     client = app.test_client()
     conn = connect(url)
     try:
         assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 82
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 271
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 269
         assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 127
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids

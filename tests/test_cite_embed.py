@@ -60,7 +60,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     assert 'aria-live="polite"' in block
     assert 'src="/static/cite.js"' in page
     citation = _textarea(block, "cite-citation")
-    assert citation.startswith("Human Progress Lab. \u201cAntimicrobial resistance.\u201d Human Progress Lab Problem Tracker. Stage: Research.")
+    assert citation.startswith("Human Progress Lab. \u201cAntimicrobial resistance.\u201d Human Progress Lab problem catalog. Stage: Research.")
     assert citation.endswith(f"{BASE}/problems/antimicrobial-resistance")
     assert _textarea(block, "cite-link") == f"{BASE}/problems/antimicrobial-resistance"
     embed = _textarea(block, "cite-embed")
@@ -154,7 +154,7 @@ def test_embed_and_citation_escape_untrusted_text():
 
 def test_citation_omits_missing_stage_and_date():
     assert citation_text("Title", "https://x.test/p", "", "") == (
-        "Human Progress Lab. \u201cTitle.\u201d Human Progress Lab Problem Tracker. https://x.test/p"
+        "Human Progress Lab. \u201cTitle.\u201d Human Progress Lab problem catalog. https://x.test/p"
     )
     assert format_day("2026-12-06T10:00:00Z") == "Dec 6, 2026"
     assert format_day("") == ""
@@ -176,5 +176,5 @@ def test_build_cite_embed_uses_given_canonical():
     cite = build_cite_embed(problem, None, "https://example.org/problems/a-slug")
     assert cite["url"] == "https://example.org/problems/a-slug"
     assert cite["title"] == "A title"
-    assert cite["stage_label"] == "Field Pilot"
+    assert cite["stage_label"] == "Field pilot"
     assert cite["bottleneck_missing"] is True
