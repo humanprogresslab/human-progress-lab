@@ -81,7 +81,7 @@ def test_generated_card_contains_brand_and_problem_data(drawn):
     text = " ".join(drawn)
     assert "Safe drinking water" in text and "sanitation access" in text
     assert "WATER & SANITATION" in "".join(drawn)
-    assert "Stage: Field Pilot" in drawn
+    assert "Stage: Field pilot" in drawn
     assert "A place to start contributing." in drawn
     assert og_cards.FONT_PATH.is_file()
     # Dark branded background with teal accents.

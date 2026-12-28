@@ -227,7 +227,7 @@ def test_add_and_delete_media_and_render(client, db_path):
     assert r.status_code == 302
 
     page = client.get(f"/problems/{pid}").get_data(as_text=True)
-    assert "Media &amp; Visuals" in page
+    assert "Media &amp; visuals" in page
     assert f'<img src="{IMG}"' in page
     assert "Field photo" in page
     assert f"https://www.youtube-nocookie.com/embed/{YT}" in page
@@ -312,7 +312,7 @@ def test_anonymous_cannot_add_or_delete_media(client, db_path):
     assert query(db_path, "SELECT COUNT(*) FROM problem_media")[0][0] == 1
     page = client.get(f"/problems/{pid}").get_data(as_text=True)
     assert "Add media" not in page
-    assert "Media &amp; Visuals" in page
+    assert "Media &amp; visuals" in page
 
 
 def test_non_curator_cannot_change_media(db_path):
@@ -339,7 +339,7 @@ def test_non_curator_cannot_change_media(db_path):
     assert query(db_path, "SELECT COUNT(*) FROM problem_media")[0][0] == 0
     page = c.get(f"/problems/{pid}").get_data(as_text=True)
     assert "Add media" not in page
-    assert "Media &amp; Visuals" not in page
+    assert "Media &amp; visuals" not in page
 
 
 def test_csp_allows_https_images_and_youtube_frames(client):

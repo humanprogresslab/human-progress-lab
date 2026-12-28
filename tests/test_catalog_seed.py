@@ -6,12 +6,14 @@ from app import create_app
 from app.catalog_50 import CATALOG_PROBLEMS
 from app.config import TestConfig
 from app.db import NOTE_TYPES, PRIORITIES, STAGES, STATUSES, init_db
+from app.content_review import MERGED_FRAGMENT_NOTES
 from app.seed_catalog_updates import BIOSECURITY_EXPANSION_5
 from app.seed_data import SAMPLE_PROBLEMS
 from conftest import query, strip_accepted_catalog_seed
 
 CATALOG_NOTES = sum(len(p["research_notes"]) for p in CATALOG_PROBLEMS)
 BIO_NOTES = sum(len(p["research_notes"]) for p in BIOSECURITY_EXPANSION_5)
+SEEDED_NOTES = 14 + CATALOG_NOTES + BIO_NOTES - MERGED_FRAGMENT_NOTES
 ORIGINAL_TITLES = {p["title"] for p in SAMPLE_PROBLEMS}
 
 
@@ -91,7 +93,7 @@ def test_fresh_db_seeds_full_catalog(db_path):
         + len(EXISTING_BOTTLENECK_NOTES)
         + len(EXISTING_PROBLEM_UPDATES)
     )
-    assert _count(db_path, "research_notes") == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
+    assert _count(db_path, "research_notes") == SEEDED_NOTES + extra_notes
     # every problem has at least one research note
     orphans = query(db_path, "SELECT p.id FROM problems p WHERE NOT EXISTS "
                              "(SELECT 1 FROM research_notes n WHERE n.problem_id = p.id)")
@@ -132,7 +134,7 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
         + len(EXISTING_BOTTLENECK_NOTES)
         + len(EXISTING_PROBLEM_UPDATES)
     )
-    assert len(notes) == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
+    assert len(notes) == SEEDED_NOTES + extra_notes
 
 
 def test_reseeding_is_a_noop(db_path):
@@ -154,7 +156,7 @@ def test_reseeding_is_a_noop(db_path):
         + len(EXISTING_BOTTLENECK_NOTES)
         + len(EXISTING_PROBLEM_UPDATES)
     )
-    assert _count(db_path, "research_notes") == notes == 14 + CATALOG_NOTES + BIO_NOTES + extra_notes
+    assert _count(db_path, "research_notes") == notes == SEEDED_NOTES + extra_notes
     dupes = query(db_path, "SELECT slug FROM problems GROUP BY slug HAVING COUNT(*) > 1")
     assert dupes == []
 

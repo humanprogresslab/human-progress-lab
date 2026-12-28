@@ -99,13 +99,39 @@ def concise_summary(text: str | None, limit: int = SUMMARY_LIMIT) -> str:
     return cut.rstrip(" ,;:.-\u2013\u2014") + "\u2026"
 
 
+def complete_meta_description(text: str | None, title: str | None = None, limit: int = SUMMARY_LIMIT) -> str:
+    """Return a complete-sentence description that does not cut off mid-sentence."""
+    clean = re.sub(r"\s+", " ", text or "").strip()
+    sentences = re.findall(r".+?[.!?]+(?:\s+|$)", clean)
+    assembled = ""
+    for sentence in sentences:
+        candidate = f"{assembled} {sentence}".strip()
+        if len(candidate) <= limit:
+            assembled = candidate
+        else:
+            break
+    if assembled:
+        return assembled
+    heading = re.sub(r"\s+", " ", title or "").strip()
+    fallback = (
+        f"{heading}. See what's blocking progress and how to contribute."
+        if heading
+        else DEFAULT_DESCRIPTION
+    )
+    if len(fallback) <= limit:
+        return fallback
+    if heading and len(heading) <= limit:
+        return heading if heading.endswith((".", "!", "?")) else heading + "."
+    return DEFAULT_DESCRIPTION
+
+
 def problem_share_meta(problem, media=None) -> dict:
     """Open Graph / canonical values for one problem detail page."""
     from .og_cards import HEIGHT, WIDTH, share_card_url
 
     image = share_card_url(problem)
-    description = concise_summary(problem["description"]) or concise_summary(
-        f"{problem['title']}. {DEFAULT_DESCRIPTION}"
+    description = complete_meta_description(problem["description"], problem["title"]) or complete_meta_description(
+        f"{problem['title']}. {DEFAULT_DESCRIPTION}", problem["title"]
     )
     return {
         "title": problem["title"],
@@ -140,6 +166,9 @@ def sitemap_xml(problems) -> str:
         home += f"<lastmod>{latest}</lastmod>"
     lines.append(home + "</url>")
     lines.append(f"  <url><loc>{escape(base + '/open-calls')}</loc></url>")
+    lines.append(f"  <url><loc>{escape(base + '/about')}</loc></url>")
+    lines.append(f"  <url><loc>{escape(base + '/suggest')}</loc></url>")
+    lines.append(f"  <url><loc>{escape(base + '/partner')}</loc></url>")
     for loc, lastmod in entries:
         row = f"  <url><loc>{escape(loc)}</loc>"
         if lastmod:

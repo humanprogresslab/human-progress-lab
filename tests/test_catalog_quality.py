@@ -69,12 +69,15 @@ def _magic_kind(data: bytes) -> str | None:
 
 def _restore_pre_audit_notes(conn):
     """Put research notes back into the live pre-audit state."""
+    from app.content_review import note_title_aliases
+
     for fix in LINK_AUDIT_URL_FIXES:
         problem_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (fix["slug"],)).fetchone()[0]
-        conn.execute(
-            "UPDATE research_notes SET source_url = ? WHERE problem_id = ? AND title = ?",
-            (fix["old_url"], problem_id, fix["title"]),
-        )
+        for title in note_title_aliases(fix["slug"], fix["title"]):
+            conn.execute(
+                "UPDATE research_notes SET source_url = ? WHERE problem_id = ? AND title = ?",
+                (fix["old_url"], problem_id, title),
+            )
     wb_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (WORLD_BANK_SLUG,)).fetchone()[0]
     conn.execute(
         "UPDATE research_notes SET source_url = ? WHERE problem_id = ? AND title = ?",
@@ -188,8 +191,10 @@ def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
         html = detail.get_data(as_text=True)
         assert problem["title"] in html
         assert "Existing work:" in html
+        from app.content_review import polish_text
+
         for note in problem["research_notes"]:
-            assert note["title"] in html
+            assert note["title"] in html or polish_text(note["title"]) in html
         image = next(m["url"] for m in problem["media"] if m["media_type"] == "image")
         video = next(m["url"] for m in problem["media"] if m["media_type"] == "video")
         assert image in html
@@ -221,9 +226,13 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     )[0]["c"]
     assert covered == 81
 
+    from app.content_review import note_title_aliases
+
     for fix in LINK_AUDIT_URL_FIXES:
         notes = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, fix["slug"])}
-        assert notes[fix["title"]] == fix["new_url"], (fix["slug"], fix["title"])
+        matched = [notes[title] for title in note_title_aliases(fix["slug"], fix["title"]) if title in notes]
+        assert matched, (fix["slug"], fix["title"])
+        assert all(url == fix["new_url"] for url in matched), (fix["slug"], fix["title"], matched)
     wb = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, WORLD_BANK_SLUG)}
     assert wb[WORLD_BANK_NOTE_TITLE] == WORLD_BANK_NEW_URL
     methane = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, ID30_SLUG)}

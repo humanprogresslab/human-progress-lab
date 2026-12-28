@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}About Human Progress Lab{% endblock %}
+{% block title %}About{% endblock %}
 {% block meta_description %}Human Progress Lab is a public catalog of real human problems, from affordable housing and clean water to disease prevention and energy.{% endblock %}
 {% block og_title %}About Human Progress Lab{% endblock %}
 {% block canonical %}{{ seo.base }}/about{% endblock %}
@@ -33,6 +33,8 @@
       <li><a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a></li>
       <li><a href="{{ url_for('open_calls.open_calls_index') }}">Browse open calls</a></li>
       <li><a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a></li>
+      <li><a href="{{ url_for('auth.signup') }}">Join the lab</a></li>
+      <li><a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a></li>
     </ul>
   </section>
 </div>

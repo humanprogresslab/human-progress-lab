@@ -11,7 +11,7 @@
 {% block og_type %}article{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="{{ url_for('main.index') }}#catalog"><span aria-hidden="true">←</span> Back to tracker</a>
+  <a href="{{ url_for('main.index') }}#catalog"><span aria-hidden="true">←</span> Back to catalog</a>
   <span class="breadcrumb-sep" aria-hidden="true">/</span>
   <a class="breadcrumb-current" href="{{ url_for('main.index', domain=problem.domain, _anchor='catalog') }}">{{ problem.domain }}</a>
 </nav>
@@ -21,7 +21,7 @@
     <p class="detail-kicker">
       <span class="eyebrow-domain">{{ problem.domain }}</span>
       <span class="dot-sep" aria-hidden="true">·</span>
-      <span class="status-text status-text-{{ problem.status|css_key }}">{{ problem.status }}</span>
+      <span class="status-text status-text-{{ problem.status|css_key }}">{{ m.status_label(problem.status) }}</span>
       {% if problem.priority in ['Critical', 'High'] %}
         <span class="dot-sep" aria-hidden="true">·</span>
         <span class="priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
@@ -58,16 +58,16 @@
 
     <dl class="meta-grid">
       <div><dt>Priority</dt><dd>{{ problem.priority }}</dd></div>
-      <div><dt>Status</dt><dd>{{ problem.status }}</dd></div>
+      <div><dt>Status</dt><dd>{{ m.status_label(problem.status) }}</dd></div>
       <div><dt>Contributions</dt><dd>{{ total_threads }}</dd></div>
-      <div><dt>Research notes</dt><dd>{{ total_notes }}</dd></div>
-      <div><dt>Updated</dt><dd>{{ problem.updated_at|date }}</dd></div>
+      <div><dt>Research notes &amp; existing work</dt><dd>{{ total_notes }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ (problem_updated_at or problem.updated_at)|date }}</dd></div>
     </dl>
     {% if can_curate() %}
     <form method="post" action="{{ url_for('main.update_status', problem_id=problem.id) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label>Quick status change
-        <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ m.status_label(s) }}</option>{% endfor %}</select>
       </label>
       <button class="btn" type="submit">Update status</button>
     </form>
@@ -101,7 +101,7 @@
     </div>
     {% if open_calls %}<span class="muted small section-count">{{ open_call_open_count }} open of {{ open_calls|length }}</span>{% endif %}
   </div>
-  <p class="muted small section-intro">Specific gaps in what we know about this problem. Pick one, write a sourced note, and it becomes part of the record. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
+  <p class="muted small section-intro">Specific gaps in what we know about this problem. Pick one and write a sourced note. After review, it becomes part of the record. <a href="{{ url_for('open_calls.open_calls_index') }}">See open calls across all problems →</a></p>
   {% if open_calls %}
   <ol class="open-call-list">
     {% for c in open_calls %}
@@ -138,20 +138,22 @@
     <div class="type-filters" role="navigation" aria-label="Filter notes by type">
       <a class="chip {% if not active_type %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, tab='existing-work', _anchor='existing-work') }}">All ({{ total_notes }})</a>
       {% for t in note_types %}
-        <a class="chip {% if active_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type=t, _anchor='notes') }}">{{ t }} ({{ counts[t] }})</a>
+        <a class="chip {% if active_type == t %}active{% endif %}" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type=t, _anchor='notes') }}">{{ m.note_type_label(t) }} ({{ counts[t] }})</a>
       {% endfor %}
     </div>
 
     {% for n in notes %}
       <article class="card note" id="note-{{ n.id }}">
         <div class="note-head">
-          <span class="badge type type-{{ n.note_type|css_key }}">{{ n.note_type }}</span>
+          <span class="badge type type-{{ n.note_type|css_key }}">{{ m.note_type_label(n.note_type) }}</span>
           <span class="muted small">
             {% if n.author %}{{ n.author }} · {% endif %}{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}
           </span>
         </div>
         <h3>{{ n.title }}</h3>
-        {% if n.content %}<p class="note-content">{{ n.content }}</p>{% endif %}
+        {% set note_body = (n.content or '')|trim %}
+        {% set note_title = (n.title or '')|trim %}
+        {% if note_body and note_body.rstrip('.')|lower != note_title.rstrip('.')|lower %}<p class="note-content">{{ n.content }}</p>{% endif %}
         {% set link = n.source_url|safe_url %}
         {% if link %}
           <p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
@@ -169,8 +171,8 @@
     {% else %}
       <div class="card empty">
         {% if active_type %}
-          <h3>No “{{ active_type }}” entries yet</h3>
-          <p>Know a {{ active_type|lower }} that belongs here? Share it as an “Existing work” contribution in the discussion, with a source link.</p>
+          <h3>No “{{ m.note_type_label(active_type) }}” entries yet</h3>
+          <p>Know a {{ m.note_type_label(active_type)|lower }} that belongs here? Share it as an “Existing work” contribution in the discussion, with a source link.</p>
         {% else %}
           <h3>No research notes yet</h3>
           <p>This problem still needs a map of existing work. Researchers can add key papers and organizations, and builders can point to projects already underway, so others can see what is solved and what is still open.</p>
@@ -193,7 +195,7 @@
         </label>
         <label>Type
           <select name="note_type">
-            {% for t in note_types %}<option value="{{ t }}" {% if f and f.note_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+            {% for t in note_types %}<option value="{{ t }}" {% if f and f.note_type == t %}selected{% endif %}>{{ m.note_type_label(t) }}</option>{% endfor %}
           </select>
         </label>
         <label>Content
@@ -215,7 +217,7 @@
     {% if not current_user %}
     <section class="card form-card" id="add-note">
       <h2>Know existing work on this problem?</h2>
-      {{ m.signin_prompt("Sign in to share existing work in the discussion. Curated research notes are reviewed by Human Progress Lab.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+      {{ m.signin_prompt("Log in to share existing work in the discussion. Curated research notes are reviewed by Human Progress Lab.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
     </section>
     {% endif %}
     {% endif %}
@@ -324,7 +326,7 @@
         </div>
         {{ m.signin_prompt("Create an account or log in to write this note. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
         {% else %}
-        {{ m.signin_prompt("Sign in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+        {{ m.signin_prompt("Log in or create an account to start a thread. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
         {% endif %}
       {% endif %}
     </section>
@@ -333,7 +335,7 @@
 {% if media or can_curate() %}
 <section class="media-section" id="media" aria-labelledby="media-heading">
   <div class="section-head">
-    <h2 id="media-heading">Media &amp; Visuals</h2>
+    <h2 id="media-heading">Media &amp; visuals</h2>
     <span class="muted small section-count">{{ media|length }} item{{ '' if media|length == 1 else 's' }}</span>
   </div>
   {% if media %}
@@ -520,7 +522,7 @@
           </label>
           <div class="grid-2">
             <label>Status
-              <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+              <select name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == problem.status %}selected{% endif %}>{{ m.status_label(s) }}</option>{% endfor %}</select>
             </label>
             <label>Priority
               <select name="priority">{% for p in priorities %}<option value="{{ p }}" {% if p == problem.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>

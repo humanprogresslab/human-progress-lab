@@ -57,13 +57,21 @@ def strip_accepted_catalog_seed(db_path):
         conn.execute(f"DELETE FROM problem_media WHERE problem_id IN ({id_marks})", ids)
         conn.execute(f"DELETE FROM research_notes WHERE problem_id IN ({id_marks})", ids)
         conn.execute(f"DELETE FROM problems WHERE id IN ({id_marks})", ids)
+    from app.content_review import NOTE_REWRITES, polish_text
+
+    rewritten = {(item["slug"], item["old_title"]): item.get("new_title") for item in NOTE_REWRITES}
     for note in list(EXISTING_BOTTLENECK_NOTES) + list(EXISTING_PROBLEM_UPDATES):
         row = conn.execute("SELECT id FROM problems WHERE slug = ?", (note["slug"],)).fetchone()
         if row:
-            conn.execute(
-                "DELETE FROM research_notes WHERE problem_id = ? AND title = ?",
-                (row[0], note["title"]),
-            )
+            titles = {note["title"], polish_text(note["title"])}
+            new_title = rewritten.get((note["slug"], note["title"]))
+            if new_title:
+                titles.add(new_title)
+            for title in titles:
+                conn.execute(
+                    "DELETE FROM research_notes WHERE problem_id = ? AND title = ?",
+                    (row[0], title),
+                )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (ACCEPTED_CATALOG_SEED_KEY,))
     conn.commit()
     conn.close()

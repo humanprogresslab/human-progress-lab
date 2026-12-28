@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
 {% block title %}Open calls — notes we'd like written{% endblock %}
-{% block meta_description %}Pick an open problem note to write. Concrete missing notes across energy, health, food, water, biosecurity, and more, each tied to a real human problem.{% endblock %}
+{% block meta_description %}Write a sourced note on a gap in our catalog of real human problems across energy, health, food, water, biosecurity, and more.{% endblock %}
 {% block og_title %}Open calls — notes we'd like written{% endblock %}
 {% block canonical %}{{ seo.base }}/open-calls{% endblock %}
 {% block content %}
@@ -104,7 +104,7 @@
   <li class="open-call open-call-empty">
     <div class="open-call-body">
       <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} calls{% if domain %} in {{ domain }}{% endif %}{% if q %} matching “{{ q }}”{% endif %} right now</h3>
-      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% else %}Try another domain, search, or status to see more calls.{% endif %}</p>
+      <p class="open-call-hint">{% if status == 'answered' %}No open call has been answered yet. The first note written against a call will show up here.{% elif status == 'claimed' %}No open call is claimed right now. Claimed calls will show up here.{% else %}Try another domain, search, or status to see more calls.{% endif %}</p>
       <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index', status='all') }}">Show all open calls</a></p>
     </div>
   </li>

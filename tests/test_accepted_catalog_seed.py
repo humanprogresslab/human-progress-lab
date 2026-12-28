@@ -110,8 +110,15 @@ def test_fresh_db_seeds_accepted_catalog_and_preserves_existing(db_path):
         assert "Existing work:" in row["description"]
         notes = _notes_for_slug(db_path, problem["slug"])
         titles = {n["title"] for n in notes}
+        from app.content_review import NOTE_REWRITES, polish_text
+
+        rewritten = {
+            (item["slug"], item["old_title"]): item.get("new_title") or item["old_title"]
+            for item in NOTE_REWRITES
+        }
         for note in problem["research_notes"]:
-            assert note["title"] in titles
+            expected = rewritten.get((problem["slug"], note["title"]), polish_text(note["title"]))
+            assert note["title"] in titles or expected in titles
         assert any(n["note_type"] == "Bottleneck" for n in notes)
         detail = client.get(f"/problems/{problem['slug']}")
         assert detail.status_code == 200
@@ -119,7 +126,14 @@ def test_fresh_db_seeds_accepted_catalog_and_preserves_existing(db_path):
 
     for note in EXISTING_BOTTLENECK_NOTES + EXISTING_PROBLEM_UPDATES:
         titles = {n["title"] for n in _notes_for_slug(db_path, note["slug"])}
-        assert note["title"] in titles, (note["slug"], note["title"])
+        from app.content_review import NOTE_REWRITES, polish_text
+
+        rewritten = {
+            (item["slug"], item["old_title"]): item.get("new_title") or item["old_title"]
+            for item in NOTE_REWRITES
+        }
+        expected = rewritten.get((note["slug"], note["title"]), polish_text(note["title"]))
+        assert note["title"] in titles or expected in titles, (note["slug"], note["title"])
 
     all_titles = {r["title"] for r in query(db_path, "SELECT title FROM research_notes")}
     all_urls = {r["source_url"] for r in query(db_path, "SELECT source_url FROM research_notes")}
@@ -155,7 +169,8 @@ def test_fresh_db_seeds_accepted_catalog_and_preserves_existing(db_path):
 
     leak = _notes_for_slug(db_path, "finding-and-fixing-hidden-leaks-in-urban-water-networks")
     leak_bn = next(n for n in leak if n["note_type"] == "Bottleneck")
-    assert "https://iopscience.iop.org/article/10.1088/1748-9326/ac54cb" in leak_bn["content"]
+    assert "Environmental Research Letters, 2022" in leak_bn["content"]
+    assert "https://iopscience.iop.org/article/10.1088/1748-9326/ac54cb" not in leak_bn["content"]
     assert leak_bn["source_url"] == (
         "https://documents1.worldbank.org/curated/en/539681593009432732/pdf/Guidance-Note.pdf"
     )

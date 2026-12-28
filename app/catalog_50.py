@@ -1546,11 +1546,11 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                                  'Village in Austin.',
                       'source_url': 'https://www.axios.com/local/austin/2026/07/15/icon-texas-3d-printed-homes-community-first-village',
                       'author': 'Human Progress Lab'},
-                     {'title': 'modular apartment projects, which with panelized construction were '
-                               'about 3% of US multifamily buildings completed in 2025',
+                     {'title': 'Modular and panelized apartment projects, which accounted for about '
+                               '3% of U.S. multifamily buildings completed in 2025',
                       'note_type': 'Existing Work',
-                      'content': 'modular apartment projects, which with panelized construction '
-                                 'were about 3% of US multifamily buildings completed in 2025.',
+                      'content': 'Modular and panelized apartment projects, which accounted for about '
+                                 '3% of U.S. multifamily buildings completed in 2025.',
                       'source_url': 'https://www.housingwire.com/articles/modular-housing-was-supposed-to-be-cheaper/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',

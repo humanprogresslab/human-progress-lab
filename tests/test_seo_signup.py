@@ -121,7 +121,9 @@ def test_problem_share_tags_with_remote_image(db_path):
         assert meta(html, "name", "twitter:title") == "Clean water for all"
         desc = meta(html, "property", "og:description")
         assert desc.startswith("Billions of people lack safely managed")
-        assert "\n" not in desc and len(desc) <= 190 and desc.endswith("…")
+        assert "\n" not in desc and len(desc) <= 190
+        assert desc.endswith((".", "!", "?"))
+        assert "…" not in desc
         assert meta(html, "name", "description") == desc
         assert meta(html, "property", "og:url") == f"{BASE}/problems/clean-water-for-all"
         assert canonical(html) == f"{BASE}/problems/clean-water-for-all"
@@ -187,6 +189,9 @@ def test_sitemap_lists_home_and_problem_slugs(db_path):
     locs = [e.text for e in root.findall("s:url/s:loc", ns)]
     assert locs[0] == f"{BASE}/"
     assert f"{BASE}/open-calls" in locs
+    assert f"{BASE}/about" in locs
+    assert f"{BASE}/suggest" in locs
+    assert f"{BASE}/partner" in locs
     assert f"{BASE}/problems/alpha-problem" in locs
     assert f"{BASE}/problems/beta-problem" in locs
     assert len(locs) == len(set(locs))

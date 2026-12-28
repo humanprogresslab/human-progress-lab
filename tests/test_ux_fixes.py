@@ -33,7 +33,7 @@ def test_problem_page_section_order(db_path):
     assert "Top bottleneck" in html
     assert html.index('id="bottleneck"') < html.index('id="open-calls"')
     assert html.index('id="open-calls"') < html.index('id="notes-heading"')
-    assert html.index("Cite &amp; embed this problem") > html.index("Media &amp; Visuals")
+    assert html.index("Cite &amp; embed this problem") > html.index("Media &amp; visuals")
 
 
 def test_open_calls_starters_search_pagination_and_single_status_control(db_path):
@@ -136,7 +136,7 @@ def test_signup_open_call_context_and_inline_required_marks(db_path):
     form = re.search(r'<form method="post".*?</form>', html, flags=re.S).group(0)
     assert "<label><span>Email <span class=\"req\">*</span></span>" in form
     assert "<label><span>Display name <span class=\"req\">*</span></span>" in form
-    assert "<label><span>I am a… <span class=\"req\">*</span></span>" in form
+    assert "<label><span>Which best describes you? <span class=\"req\">*</span></span>" in form
     assert "<label><span>Password <span class=\"req\">*</span></span>" in form
     plain = client.get("/signup").get_data(as_text=True)
     assert "Create an account to answer:" not in plain

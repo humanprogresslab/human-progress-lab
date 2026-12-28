@@ -1014,6 +1014,8 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += fix_catalog_link_audit(conn)
     actions += seed_biosecurity_expansion(conn)
     actions += seed_accepted_catalog_drafts(conn)
+    from .content_review import apply_content_review_fixes
+    actions += apply_content_review_fixes(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1214,6 +1216,10 @@ HOUSING_ICON_NOTE_TITLE = (
     "ICON 3D-printed homes, including 100+ homes at Community First! Village in Austin"
 )
 HOUSING_MODULAR_NOTE_TITLE = (
+    "Modular and panelized apartment projects, which accounted for about "
+    "3% of U.S. multifamily buildings completed in 2025"
+)
+HOUSING_MODULAR_NOTE_TITLE_LEGACY = (
     "modular apartment projects, which with panelized construction were "
     "about 3% of US multifamily buildings completed in 2025"
 )
@@ -1249,16 +1255,21 @@ def fix_catalog_media_and_notes(conn) -> list[str]:
     housing = conn.execute("SELECT id FROM problems WHERE slug = ?", (HOUSING_SLUG,)).fetchone()
     if housing is not None:
         problem_id = housing[0]
-        for title, old_url, new_url in (
-            (HOUSING_ICON_NOTE_TITLE, HOUSING_MODULAR_NOTE_URL, HOUSING_ICON_NOTE_URL),
-            (HOUSING_MODULAR_NOTE_TITLE, HOUSING_ICON_NOTE_URL, HOUSING_MODULAR_NOTE_URL),
+        for titles, old_url, new_url in (
+            ((HOUSING_ICON_NOTE_TITLE,), HOUSING_MODULAR_NOTE_URL, HOUSING_ICON_NOTE_URL),
+            (
+                (HOUSING_MODULAR_NOTE_TITLE, HOUSING_MODULAR_NOTE_TITLE_LEGACY),
+                HOUSING_ICON_NOTE_URL,
+                HOUSING_MODULAR_NOTE_URL,
+            ),
         ):
-            cur = conn.execute(
-                "UPDATE research_notes SET source_url = ? "
-                "WHERE problem_id = ? AND title = ? AND source_url = ?",
-                (new_url, problem_id, title, old_url),
-            )
-            updated += int(cur.rowcount or 0)
+            for title in titles:
+                cur = conn.execute(
+                    "UPDATE research_notes SET source_url = ? "
+                    "WHERE problem_id = ? AND title = ? AND source_url = ?",
+                    (new_url, problem_id, title, old_url),
+                )
+                updated += int(cur.rowcount or 0)
 
     _set_meta(conn, CATALOG_DATA_FIX_KEY, "done")
     return [f"fixed {updated} catalog media and note rows"] if updated else []
@@ -1353,16 +1364,19 @@ def fix_catalog_link_audit(conn) -> list[str]:
         return []
 
     updated = 0
+    from .content_review import note_title_aliases
+
     for fix in LINK_AUDIT_URL_FIXES:
         problem_id = _problem_id_for_slug(conn, fix["slug"])
         if problem_id is None:
             continue
-        cur = conn.execute(
-            "UPDATE research_notes SET source_url = ? "
-            "WHERE problem_id = ? AND title = ? AND source_url = ?",
-            (fix["new_url"], problem_id, fix["title"], fix["old_url"]),
-        )
-        updated += int(cur.rowcount or 0)
+        for title in note_title_aliases(fix["slug"], fix["title"]):
+            cur = conn.execute(
+                "UPDATE research_notes SET source_url = ? "
+                "WHERE problem_id = ? AND title = ? AND source_url = ?",
+                (fix["new_url"], problem_id, title, fix["old_url"]),
+            )
+            updated += int(cur.rowcount or 0)
 
     world_bank_id = _problem_id_for_slug(conn, WORLD_BANK_SLUG)
     if world_bank_id is not None:
@@ -1686,6 +1700,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_open_calls(conn)
+        from .content_review import apply_content_review_fixes
+        actions += apply_content_review_fixes(conn)
         conn.commit()
     finally:
         conn.close()
@@ -1710,6 +1726,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_open_calls(conn)
+        from .content_review import apply_content_review_fixes
+        actions += apply_content_review_fixes(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

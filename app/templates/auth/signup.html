@@ -21,7 +21,7 @@
       <input name="display_name" value="{{ form.display_name or '' }}" required maxlength="80" autocomplete="name" aria-describedby="display-name-hint">
     </label>
     <p class="muted small" id="display-name-hint">Shown next to your contributions. We create your @handle from it automatically.</p>
-    <label><span>I am a… <span class="req">*</span></span>
+    <label><span>Which best describes you? <span class="req">*</span></span>
       <select name="role_type" required>
         <option value="">Choose a role</option>
         {% for r in roles %}<option value="{{ r }}" {% if form.role_type == r %}selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}
