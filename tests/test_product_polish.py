@@ -34,7 +34,7 @@ def test_mission_hero_and_progress_framing_render(db_path):
     detail = client.get("/problems/1")
     assert detail.status_code == 200
     assert b"Progress toward solving this" in detail.data
-    assert b"Contribute to this problem" in detail.data
+    assert b"Community posts" in detail.data
     assert b"I&#39;m working on this" in detail.data
 
 

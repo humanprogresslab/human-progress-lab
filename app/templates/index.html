@@ -28,12 +28,13 @@
     <div class="actions">
       <a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">Read problem →</a>
       <a class="calls" href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id, _anchor='open-calls') }}">{{ featured.open_call_count }} open question{{ '' if featured.open_call_count == 1 else 's' }} →</a>
-      <span class="stage">Stage: {{ m.stage_label(featured.stage) }} · {{ featured.progress or 0 }}%</span>
+      <span class="stage">Stage: {{ m.stage_label(featured.stage) }} · Estimated progress: {{ featured.progress or 0 }}%</span>
     </div>
   </article>
   <aside class="rail">
     <h3>Open questions</h3>
     <p class="sub">Real bottlenecks where public data is scattered or missing. Your sourced answer (150–400 words) helps researchers, builders, and funders see what to work on next — and stays credited to you.</p>
+    {{ m.sourced_note_definition() }}
     {% for c in homepage_calls %}
     <div class="call">
       <div class="dom">{{ c.problem_domain }}</div>
@@ -43,6 +44,7 @@
     </div>
     {% endfor %}
     <p class="sub"><a href="{{ url_for('open_calls.open_calls_index') }}">All {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }} →</a></p>
+    {% if not current_user %}<p class="logged-out-notice muted small">You’ll create a free account first, so your name stays credited on your answer.</p>{% endif %}
   </aside>
 </section>
 {% endif %}
@@ -62,7 +64,7 @@
 <section class="use">
   <h3>How to use the lab</h3>
   <div class="paths">
-    <div><div class="who">Researchers</div><p>Pick an open question and write the sourced answer it asks for. <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions →</a></p></div>
+    <div><div class="who">Researchers</div><p>Pick a question we still need answered and write a short answer with sources. <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions →</a></p></div>
     <div><div class="who">Builders</div><p>Start from a problem’s top bottleneck, then see what is already being tried. <a href="{{ url_for('main.index') }}#catalog">Browse the catalog →</a></p></div>
     <div><div class="who">Funders</div><p>See which bottlenecks are still open, who is already working on them, and where a pilot could help. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
   </div>
@@ -84,7 +86,7 @@
         {% if p.thumbnail_is_video %}<span class="badge-video"><span class="play"><i></i></span>Video</span>{% endif %}
       </div>
       {% endif %}
-      <div class="dom">{{ p.domain }} · {{ m.stage_label(p.stage) }} · {{ p.progress or 0 }}%</div>
+      <div class="dom">{{ p.domain }} · {{ m.stage_label(p.stage) }} · {{ p.progress or 0 }}% progress</div>
       <h4><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h4>
       <p>{{ p.description|truncate(180) }}</p>
       <div class="meta">{{ p.note_count }} note{{ '' if p.note_count == 1 else 's' }} · {{ p.open_call_count or 0 }} open question{{ '' if (p.open_call_count or 0) == 1 else 's' }}{% if p.video_count %} · includes video{% endif %}</div>
@@ -103,10 +105,10 @@
     </span>
   </label>
   <label class="filter-select">
-    <span class="filter-label">Status</span>
-    <select name="status">
-      <option value="">All</option>
-      {% for s in statuses %}<option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ m.status_label(s) }}</option>{% endfor %}
+    <span class="filter-label">Stage</span>
+    <select name="stage">
+      <option value="">All stages</option>
+      {% for value, label in stages %}<option value="{{ value }}" {% if filters.stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
   </label>
   <label class="filter-select">
@@ -133,7 +135,7 @@
   <h2>Problem catalog</h2>
   <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Browse all open questions →</a></p>
 </div>
-<p class="progress-note catalog-progress-note">The percentage on each card estimates how far that problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
+<p class="progress-note catalog-progress-note">An editorial estimate of how widely working solutions reach the people affected — a rough guide, not a formal measured score.</p>
 
 <div class="catalog-suggest">
   <p><strong>Missing a problem?</strong> <span class="muted">Anyone can suggest one. We review suggestions before listing them.</span></p>

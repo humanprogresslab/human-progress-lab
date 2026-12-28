@@ -35,6 +35,27 @@ CATALOG_PAGE_SIZE = 12
 RELATED_PROBLEM_COUNT = 3
 
 PRIORITY_ORDER = "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
+# Public catalog Stage filter: display labels mapped to stored stage values.
+PUBLIC_STAGE_FILTERS = (
+    ("Exploring", "Exploring"),
+    ("Researching", "Research"),
+    ("Prototyping", "Prototype"),
+    ("Piloting", "Field pilot"),
+    ("Scaling", "Scaling"),
+)
+STAGE_QUERY_ALIASES = {
+    "Exploring": "Exploring",
+    "Research": "Researching",
+    "Researching": "Researching",
+    "Prototype": "Prototyping",
+    "Prototyping": "Prototyping",
+    "Field pilot": "Piloting",
+    "Field Pilot": "Piloting",
+    "Piloting": "Piloting",
+    "Scaling": "Scaling",
+    "Widespread": "Solved",
+    "Solved": "Solved",
+}
 # Homepage catalog: priority first, then media-backed cards within each priority tier.
 MEDIA_FIRST = (
     "CASE WHEN EXISTS (SELECT 1 FROM problem_media pm_sort WHERE pm_sort.problem_id = p.id) "
@@ -142,6 +163,8 @@ def catalog_filters():
     """Read homepage catalog filters from the query string."""
     q = (request.args.get("q") or "").strip()
     status = request.args.get("status") or ""
+    raw_stage = (request.args.get("stage") or "").strip()
+    stage = STAGE_QUERY_ALIASES.get(raw_stage, "")
     domain = request.args.get("domain") or ""
     priority = request.args.get("priority") or ""
     where, params = [], []
@@ -152,6 +175,9 @@ def catalog_filters():
     if status in STATUSES:
         where.append("p.status = ?")
         params.append(status)
+    if stage in STAGES:
+        where.append("p.stage = ?")
+        params.append(stage)
     if domain:
         where.append("p.domain = ?")
         params.append(domain)
@@ -160,7 +186,7 @@ def catalog_filters():
         params.append(priority)
     clause = ("WHERE " + " AND ".join(where)) if where else ""
     return {
-        "q": q, "status": status, "domain": domain, "priority": priority,
+        "q": q, "status": status, "stage": stage, "domain": domain, "priority": priority,
         "where": where, "params": params, "clause": clause,
     }
 
@@ -281,14 +307,15 @@ def index():
     pager_args = {
         "q": filters["q"] or None,
         "status": filters["status"] or None,
+        "stage": filters["stage"] or None,
         "domain": filters["domain"] or None,
         "priority": filters["priority"] or None,
     }
     return render_template(
         "index.html",
         problems=problems, stats=stats, domains=domains_list(db),
-        statuses=STATUSES, priorities=PRIORITIES,
-        filters={"q": filters["q"], "status": filters["status"],
+        statuses=STATUSES, priorities=PRIORITIES, stages=PUBLIC_STAGE_FILTERS,
+        filters={"q": filters["q"], "status": filters["status"], "stage": filters["stage"],
                  "domain": filters["domain"], "priority": filters["priority"]},
         filtered=bool(where),
         total_matching=total_matching, page=page, pages=pages,

@@ -189,7 +189,7 @@ def test_pr22_and_pr23_copy_remain_intact(db_path):
     assert "How to use the lab" in home
     assert "Progress Brief" in home
     signup = client.get("/signup").get_data(as_text=True)
-    assert "Follow the problems you care about through the Progress Brief on Substack" in signup
+    assert "Answer an open question with a sourced note, credited to you." in signup
     assert "See open questions where a short sourced answer is still needed" in signup
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     assert "Join</a> to add your work, share a blocker, or write a sourced note." in detail

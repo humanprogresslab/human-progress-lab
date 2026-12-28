@@ -9,6 +9,7 @@
     <div class="kicker">Questions we still need answered</div>
     <h1>Open questions</h1>
     <p class="lede">Solving hard problems starts with knowing what is actually blocking them. Each question below is a real gap in our catalog — missing evidence, an unmapped bottleneck, or existing work we haven’t documented yet. Anyone with domain knowledge can write a short sourced answer (150–400 words). Reviewed answers become part of the public problem record, credited to you, so builders, researchers, and funders don’t waste time rediscovering the same gaps.</p>
+    {{ m.sourced_note_definition() }}
   </div>
   <div class="guide">
     <h2 id="open-call-guide-heading">How answers work</h2>
@@ -56,9 +57,12 @@
 </div>
 
 <nav class="type-filters open-calls-status" aria-label="Filter open questions by status">
-  {% for s in statuses + ['all'] %}
+  {% for s in public_statuses + ['all'] %}
     <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s, q=q or none) }}">{{ status_labels.get(s, 'All') }}{% if counts[s] > 0 or s in ('open', 'all') %} <span class="chip-count">{{ counts[s] }}</span>{% endif %}</a>
   {% endfor %}
+  {% if status == 'claimed' %}
+    <a class="chip active" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status='claimed', q=q or none) }}">Claimed{% if counts.claimed > 0 %} <span class="chip-count">{{ counts.claimed }}</span>{% endif %}</a>
+  {% endif %}
 </nav>
 
 {% if starter_calls %}
@@ -121,9 +125,15 @@
   {% else %}
   <li class="open-call open-call-empty">
     <div class="open-call-body">
-      <h3 class="open-call-title">No {{ status_labels.get(status, '')|lower }} questions{% if domain %} in {{ domain }}{% endif %}{% if q %} matching “{{ q }}”{% endif %} right now</h3>
-      <p class="open-call-hint">{% if status == 'answered' %}No answered questions yet. The first sourced answer will show up here.{% elif status == 'claimed' %}No claimed questions right now. Claimed questions will show up here.{% else %}Try another domain, search, or status to see more questions.{% endif %}</p>
+      <h3 class="open-call-title">{% if status == 'answered' %}No questions have been answered yet. Yours could be the first.{% elif status == 'claimed' %}No claimed questions right now.{% else %}No {{ status_labels.get(status, '')|lower }} questions{% if domain %} in {{ domain }}{% endif %}{% if q %} matching “{{ q }}”{% endif %} right now{% endif %}</h3>
+      {% if status not in ('answered', 'claimed') %}
+      <p class="open-call-hint">Try another domain, search, or status to see more questions.</p>
+      {% endif %}
+      {% if status in ('answered', 'claimed') %}
+      <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index') }}">See questions that need answers</a></p>
+      {% else %}
       <p><a class="btn btn-small" href="{{ url_for('open_calls.open_calls_index', status='all') }}">Show all open questions</a></p>
+      {% endif %}
     </div>
   </li>
   {% endfor %}
@@ -135,4 +145,5 @@
     url_for('open_calls.open_calls_index', page=page+1, **pager_args),
     'Open question pages'
 ) }}
+{% if not current_user %}<p class="logged-out-notice muted small">You’ll create a free account first, so your name stays credited on your answer.</p>{% endif %}
 {% endblock %}

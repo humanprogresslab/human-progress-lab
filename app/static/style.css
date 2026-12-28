@@ -140,7 +140,15 @@ main.container { padding: 0 0 12px; min-height: 50vh; }
 }
 .brand { color: var(--ink); }
 .brand:hover { text-decoration: none; }
-.deck { font-style: italic; font-size: 16px; color: #4E4A42; margin-top: 6px; }
+.deck, h1.deck { font-style: italic; font-weight: 400; font-size: 16px; letter-spacing: 0; line-height: 1.35; color: #4E4A42; margin: 6px 0 0; font-family: var(--serif); }
+.home-intro { max-width: 72ch; margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: #2A2824; }
+.home-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 4px; }
+.intro-banner { border-bottom: 1px solid var(--rule); background: var(--paper); }
+.intro-banner p { margin: 0; padding: 8px 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--secondary); }
+.intro-banner a { white-space: nowrap; }
+.intro-banner p, .home-intro, h1.deck, .home-ctas { max-width: 100%; overflow-wrap: break-word; }
+.sourced-note-def, .logged-out-notice, .signup-problem-context, .signup-next, .signup-substack { margin: 10px 0 0; }
+.signup-next h2 { font-size: 18px; margin: 16px 0 6px; }
 nav.desk { display: flex; gap: 18px; align-items: baseline; font-family: var(--sans); font-size: 13.5px; padding-bottom: 4px; white-space: nowrap; }
 nav.desk a { color: var(--ink); }
 nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
@@ -491,6 +499,7 @@ form.inline { display: inline; margin: 0; }
   .callside { border-right: 0; padding-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
   .detail-title, h1.detail-title, .feature h2, .feature-title { font-size: 34px; }
   .wordmark, .mast h1, .brand-text { font-size: 22px; }
+  .mast h1.deck, h1.deck { font-size: 16px; }
 }
 
 @media (max-width: 720px) {
@@ -501,7 +510,9 @@ form.inline { display: inline; margin: 0; }
     padding: 14px 0 12px; border-bottom: 2px solid var(--ink);
   }
   .menu { display: block; }
-  .deck-mobile { display: block; font-style: italic; font-size: 16px; color: #4E4A42; margin-top: 8px; }
+  .deck-mobile { display: none; }
+  h1.deck { display: block; margin-top: 10px; }
+  .home-intro, .home-ctas { margin-top: 10px; }
   .photo { height: 196px; }
   .footer { flex-direction: column; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }

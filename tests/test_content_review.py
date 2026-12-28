@@ -124,7 +124,8 @@ def test_all_problem_meta_descriptions_are_complete_sentences(db_path):
 def test_labels_and_contribution_copy(db_path):
     client = _seeded(db_path).test_client()
     home = client.get("/").get_data(as_text=True)
-    assert ">In progress</option>" in home
+    assert ">All stages</option>" in home
+    assert 'name="stage"' in home
     assert ">In Progress</option>" not in home
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     assert "Back to catalog" in detail
@@ -133,7 +134,7 @@ def test_labels_and_contribution_copy(db_path):
     assert "Research note" in detail
     assert "Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you." in detail
     assert "Pick one, write a sourced note, and it becomes part of the record." not in detail
-    assert "Log in or create an account to start a thread." in detail
+    assert "Log in or create an account to add a community post." in detail
     assert "Sign in or create an account to start a thread." not in detail
     signup = client.get("/signup").get_data(as_text=True)
     assert "Which best describes you?" in signup

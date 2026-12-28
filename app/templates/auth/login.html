@@ -5,13 +5,13 @@
   <div class="callside">
     <div class="kicker">Account</div>
     <h1>Welcome back</h1>
-    <p class="lede">Log in to share progress, flag blockers, and upvote what moves problems forward.</p>
+    <p class="lede">Log in to write a sourced note, share your work, or add an update on a problem.</p>
   </div>
   <form method="post" action="{{ url_for('auth.login') }}" class="stack">
     <h2>Log in</h2>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
-    <label>Email or handle
+    <label>Email or username
       <input name="email" value="{{ identifier or '' }}" required autocomplete="username" autofocus>
     </label>
     <label>Password

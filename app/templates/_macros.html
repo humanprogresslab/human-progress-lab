@@ -8,12 +8,12 @@
   'Solved': 'Widespread'
 } %}
 {% set stage_descriptions = {
-  'Exploring': 'Defining the problem, who it affects, and what is missing.',
-  'Researching': 'Building evidence and mapping existing work and the key gaps.',
-  'Prototyping': 'Early solutions are being built and tested.',
-  'Piloting': 'Promising solutions are being tried in real-world settings.',
-  'Scaling': 'Proven solutions are reaching more people and places.',
-  'Solved': 'The outcome is widely achieved and holding.'
+  'Exploring': 'Just getting started — the problem and its bottlenecks are still being mapped',
+  'Researching': 'Early progress — active research is underway, but major gaps remain',
+  'Prototyping': 'Early solutions are being tested in prototypes',
+  'Piloting': 'Working solutions are being proven in field pilots',
+  'Scaling': 'Working solutions are spreading, but not to everyone yet',
+  'Solved': 'Working solutions are spreading, but not to everyone yet'
 } %}
 {% set thread_labels = {
   'progress_update': 'Progress update',
@@ -67,15 +67,7 @@
 {%- endmacro %}
 
 {% macro progress_phrase(pct, stage='') -%}
-{%- set pct = pct or 0 -%}
-{%- if pct >= 100 -%}Outcome widely achieved
-{%- elif stage == 'Scaling' -%}Overall progress toward reaching everyone affected
-{%- elif stage == 'Prototyping' -%}Early solutions being tested
-{%- elif pct >= 75 -%}Close to widespread impact
-{%- elif pct >= 40 -%}Solutions being proven in practice
-{%- elif pct >= 15 -%}Early progress, major gaps remain
-{%- else -%}Just getting started
-{%- endif -%}
+{{- stage_descriptions.get(stage or "Exploring", stage_descriptions["Exploring"]) -}}
 {%- endmacro %}
 
 {% macro progress_meter(problem, compact=false) -%}
@@ -105,6 +97,10 @@
     <span aria-hidden="true">▲</span> <span class="upvote-score">{{ thread.score }}</span>
   </button>
 </form>
+{%- endmacro %}
+
+{% macro sourced_note_definition() -%}
+<p class="sourced-note-def">A sourced note is a short written answer (about 150–400 words) that links to the evidence behind it.</p>
 {%- endmacro %}
 
 {% macro signin_prompt(message, next_url) -%}

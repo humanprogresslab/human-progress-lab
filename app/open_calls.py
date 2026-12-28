@@ -145,6 +145,31 @@ def pick_starter_calls(calls: list[dict], limit: int = STARTER_CALL_COUNT) -> li
     return picked
 
 
+def problem_from_next(next_path: str | None):
+    """Return the problem named by a signup ``next`` URL when no question id is present."""
+    if not next_path:
+        return None
+    parsed = urlparse(next_path)
+    parts = [part for part in parsed.path.split("/") if part]
+    if len(parts) != 2 or parts[0] != "problems":
+        return None
+    query = parse_qs(parsed.query)
+    if query.get("call_id") or query.get("question_id"):
+        return None
+    ref = parts[1]
+    db = get_db()
+    problem = None
+    if ref.isdigit():
+        problem = db.execute(
+            "SELECT id, title, slug, domain FROM problems WHERE id = ?", (int(ref),)
+        ).fetchone()
+    if problem is None:
+        problem = db.execute(
+            "SELECT id, title, slug, domain FROM problems WHERE slug = ?", (ref.lower(),)
+        ).fetchone()
+    return dict(problem) if problem is not None else None
+
+
 def open_call_from_next(next_path: str | None):
     """Return the unanswered open question named by a signup/login ``next`` URL."""
     if not next_path:
@@ -339,6 +364,7 @@ def open_calls_index():
         "open_calls.html",
         calls=calls, starter_calls=starter_calls, domains=domains, domain=domain,
         status=status, q=q, statuses=OPEN_CALL_STATUSES,
+        public_statuses=["open", "answered"],
         status_labels=OPEN_CALL_STATUS_LABELS, counts=counts,
         filtered=bool(domain) or status != "open" or bool(q),
         total_matching=total_matching, page=page, pages=pages,
