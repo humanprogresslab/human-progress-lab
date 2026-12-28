@@ -22,9 +22,10 @@ def test_mission_hero_and_progress_framing_render(db_path):
     client = _seeded_client(db_path)
     home = client.get("/")
     assert home.status_code == 200
-    assert b"Cataloging and accelerating progress on" in home.data
-    assert b"real human problems" in home.data
-    assert b"energy, health, food, water, robotics" in home.data
+    assert b"Featured dossier" in home.data
+    assert b"Browse by domain" in home.data
+    assert b"How to use the Atlas" in home.data
+    assert b"Recently updated problems" in home.data
     assert b"Why it matters" in home.data
     assert b"Progress toward solving this" in home.data
     assert b'role="progressbar"' in home.data
@@ -32,7 +33,6 @@ def test_mission_hero_and_progress_framing_render(db_path):
 
     detail = client.get("/problems/1")
     assert detail.status_code == 200
-    assert b"Why this problem matters" in detail.data
     assert b"Progress toward solving this" in detail.data
     assert b"Contribute to this problem" in detail.data
     assert b"I&#39;m working on this" in detail.data

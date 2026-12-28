@@ -3,32 +3,95 @@
 {% block title %}Problems worth solving{% endblock %}
 {% block canonical %}{{ seo.base }}/{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Problems worth solving</p>
-      <h1>Cataloging and accelerating progress on <span class="hero-accent">real human problems</span></h1>
-      <p class="lede">Why each problem matters, what already exists, what is blocking progress, and who is working on it, across energy, health, food, water, robotics, and beyond.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#catalog">Explore the problems <span aria-hidden="true">↓</span></a>
-        {% if not current_user %}<a class="btn btn-secondary" href="{{ url_for('auth.signup') }}">Join as a researcher, builder, or funder</a>{% endif %}
-        {% if can_curate() %}<a class="btn btn-ghost" href="#new-problem">+ Add problem</a>{% endif %}
+{% if featured %}
+<section class="spread">
+  <article class="feature">
+    <div class="kicker">Featured dossier · {{ featured.domain }} · {{ featured.priority }} priority</div>
+    <h2 class="feature-title"><a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">{{ featured.title }}</a></h2>
+    {% if featured.thumbnail_url %}
+      <img class="photo" src="{{ featured.thumbnail_url }}" alt="{{ featured.thumbnail_caption or featured.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      {% if featured.thumbnail_caption and featured.thumbnail_caption|trim|lower != featured.title|trim|lower %}
+        <div class="caption">{{ featured.thumbnail_caption }}</div>
+      {% endif %}
+    {% endif %}
+    <div class="cols">
+      <div>
+        <div class="label">Why it matters</div>
+        <p>{{ featured.summary or featured.description }}</p>
       </div>
-      <nav class="role-links" aria-label="Start by role">
-        <a href="{{ url_for('open_calls.open_calls_index') }}"><strong>Researchers</strong> Write an open call</a>
-        <a href="{{ url_for('main.index') }}#catalog"><strong>Builders</strong> Browse bottlenecks</a>
-        <a href="{{ url_for('inquiries.inquire') }}"><strong>Funders</strong> Partner with the lab</a>
-      </nav>
+      <div class="bottleneck">
+        <div class="label">Top bottleneck</div>
+        <p>{{ featured.bottleneck_title or "The top bottleneck for this problem has not been identified yet." }}</p>
+      </div>
     </div>
+    <div class="actions">
+      <a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">Read dossier →</a>
+      <a class="calls" href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id, _anchor='open-calls') }}">{{ featured.open_call_count }} open call{{ '' if featured.open_call_count == 1 else 's' }} →</a>
+      <span class="stage">Stage: {{ m.stage_label(featured.stage) }} · {{ featured.progress or 0 }}%</span>
+    </div>
+  </article>
+  <aside class="rail">
+    <h3>Open calls</h3>
+    <p class="sub">Four questions from different domains. A sourced note of roughly 150–400 words is enough.</p>
+    {% for c in homepage_calls %}
+    <div class="call">
+      <div class="dom">{{ c.problem_domain }}</div>
+      <h4>{{ c.title }}</h4>
+      <div class="prob">{{ c.problem_title }}</div>
+      <a class="write" href="{{ c.write_url }}">Write note →</a>
+    </div>
+    {% endfor %}
+  </aside>
+</section>
+{% endif %}
+
+<section class="below">
+  <h3>Browse by domain</h3>
+  <div class="domains">
+    {% for d in domain_index %}
+      <a class="d" href="{{ url_for('main.index', domain=d.domain, _anchor='catalog') }}">
+        <b>{{ d.domain }}</b>
+        <span>{{ d.problem_count }} problem{{ '' if d.problem_count == 1 else 's' }} · {{ d.open_call_count }} call{{ '' if d.open_call_count == 1 else 's' }}</span>
+      </a>
+    {% endfor %}
   </div>
-  <dl class="hero-stats" aria-label="Summary">
-    <div class="stat"><dt class="stat-label">Problems cataloged</dt><dd class="stat-value">{{ stats.total }}</dd></div>
-    <div class="stat"><dt class="stat-label">In progress</dt><dd class="stat-value">{{ stats.active }}</dd></div>
-    <div class="stat"><dt class="stat-label">Open calls</dt><dd class="stat-value">{{ stats.open_calls }}</dd></div>
-    <div class="stat"><dt class="stat-label">Research notes &amp; existing work</dt><dd class="stat-value">{{ stats.notes }}</dd></div>
-  </dl>
 </section>
 
+<section class="use">
+  <h3>How to use the Atlas</h3>
+  <div class="paths">
+    <div><div class="who">Researchers</div><p>Open a call and write the sourced note it asks for. <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls →</a></p></div>
+    <div><div class="who">Builders</div><p>Start from a problem’s top bottleneck, then see what is already being tried. <a href="{{ url_for('main.index') }}#catalog">Browse the catalog →</a></p></div>
+    <div><div class="who">Funders</div><p>Compare domains by open calls, then partner with the lab on a pilot. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
+  </div>
+</section>
+
+<section class="recent">
+  <div class="recent-head">
+    <h3>Recently updated problems</h3>
+    {% if atlas.updated_label %}<span>Most of the catalog was updated {{ atlas.updated_label }}</span>{% endif %}
+  </div>
+  <div class="trio">
+    {% for p in recent_problems %}
+    <article class="item">
+      {% if p.thumbnail_url %}
+      <div class="thumb">
+        <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">
+          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption or p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </a>
+        {% if p.thumbnail_is_video %}<span class="badge-video"><span class="play"><i></i></span>Video</span>{% endif %}
+      </div>
+      {% endif %}
+      <div class="dom">{{ p.domain }} · {{ m.stage_label(p.stage) }} · {{ p.progress or 0 }}%</div>
+      <h4><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h4>
+      <p>{{ p.description|truncate(180) }}</p>
+      <div class="meta">{{ p.note_count }} note{{ '' if p.note_count == 1 else 's' }} · {{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}{% if p.video_count %} · includes video{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="catalog-section" id="catalog">
 <form class="filters" method="get" action="{{ url_for('main.index') }}#catalog" role="search" id="problems" aria-label="Search and filter problems">
   <label class="grow search-field">
     <span class="filter-label">Search</span>
@@ -64,9 +127,9 @@
   </div>
 </form>
 
-<div class="catalog-head" id="catalog">
+<div class="catalog-head">
   <h2>Problem catalog</h2>
-  <p class="muted small">{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
+  <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
 </div>
 <p class="progress-note catalog-progress-note">The percentage on each card estimates how far that problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 
@@ -90,29 +153,19 @@
       {% else %}
         <div class="card-plate" aria-hidden="true">
           <span class="card-plate-domain">{{ p.domain }}</span>
-          <span class="card-plate-rule"></span>
         </div>
       {% endif %}
       <div class="problem-card-body">
         <div class="problem-card-top">
-          {# The 16:9 plate on image-less cards already shows the domain; don't repeat it. #}
           {% if p.thumbnail_url %}<span class="eyebrow-domain">{{ p.domain }}</span>{% endif %}
           {% if p.priority in ['Critical', 'High'] %}<span class="badge priority priority-{{ p.priority|css_key }}{% if not p.thumbnail_url %} push-end{% endif %}">{{ p.priority }} priority</span>{% endif %}
         </div>
         <h3 class="problem-card-title"><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h3>
         {% if p.description %}
-          <p class="excerpt"><span class="excerpt-label">Why it matters</span> {{ p.description|truncate(180) }}</p>
+          <p class="excerpt">{{ p.description|truncate(180) }}</p>
         {% endif %}
         <div class="problem-card-progress">
-          <div class="progress-block compact">
-            <div class="progress-label">
-              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}</span>
-              <strong><span class="sr-only">Progress toward solving this: </span>{{ p.progress or 0 }}%</strong>
-            </div>
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.progress or 0 }}" aria-label="Progress toward solving this problem">
-              <div class="progress-fill" style="width: {{ p.progress or 0 }}%"></div>
-            </div>
-          </div>
+          {{ m.progress_meter(p, compact=true) }}
         </div>
         <footer class="problem-card-meta">
           <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }} &amp; existing work</span></a>
@@ -142,6 +195,7 @@
     url_for('main.index', page=page+1, _anchor='catalog', **pager_args),
     'Catalog pages'
 ) }}
+</section>
 
 {% if can_curate() %}
 <section class="card form-card" id="new-problem">

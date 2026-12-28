@@ -211,6 +211,10 @@ class Config:
     # e.g. https://human-progress-lab.vercel.app. Empty: use the request's own root.
     PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or "").strip()
 
+    # Optional homepage pin. When set to a catalog slug, that problem is the
+    # featured dossier instead of the weekly ISO-week rotation.
+    FEATURED_PROBLEM_SLUG = (os.environ.get("FEATURED_PROBLEM_SLUG") or "").strip()
+
 class TestConfig(Config):
     TESTING = True
     PRODUCTION = False
@@ -228,6 +232,7 @@ class TestConfig(Config):
     SUBSTACK_URL = ""
     SUBSTACK_MODE = "local"
     METRICS_TOKEN = ""
+    FEATURED_PROBLEM_SLUG = ""
 
 
 # ---------------------------------------------------------------------------

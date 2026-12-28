@@ -94,18 +94,19 @@ def embed_snippet(title: str, url: str, stage_label: str, bottleneck: str, updat
     e_stage = escape(stage_label or STAGE_MISSING)
     e_bottleneck = escape(bottleneck or BOTTLENECK_MISSING)
     footer = f"Updated {escape(updated)} \u00b7 " if updated else ""
-    font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+    font = "Georgia,'Times New Roman',serif"
+    sans = "'Libre Franklin',Arial,sans-serif"
     return (
-        f'<div style="max-width:520px;box-sizing:border-box;padding:20px 22px;border:1px solid #e3e1db;'
-        f'border-radius:12px;background:#fbfaf7;color:#1d2128;font-family:{font};line-height:1.5;text-align:left">'
+        f'<div style="max-width:520px;box-sizing:border-box;padding:20px 22px;border:1px solid #DDD6C8;'
+        f'border-top:2px solid #161614;background:#F8F5EE;color:#161614;font-family:{font};line-height:1.5;text-align:left">'
         f'<p style="margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;'
-        f'color:#0f766e">{escape(SITE_NAME)} \u00b7 Problem snapshot</p>'
-        f'<p style="margin:0 0 12px;font-size:19px;font-weight:650;line-height:1.3">'
-        f'<a href="{e_url}" style="color:#1d2128;text-decoration:none" target="_blank" rel="noopener">{e_title}</a></p>'
-        f'<p style="margin:0 0 6px;font-size:14px"><span style="color:#5f6875">Stage:</span> {e_stage}</p>'
-        f'<p style="margin:0 0 14px;font-size:14px"><span style="color:#5f6875">Top bottleneck:</span> {e_bottleneck}</p>'
-        f'<p style="margin:0;padding-top:12px;border-top:1px solid #e3e1db;font-size:12px;color:#5f6875">{footer}'
-        f'<a href="{e_url}" style="color:#0f766e;font-weight:600;text-decoration:none" target="_blank" rel="noopener">'
+        f'color:#9E3F24;font-family:{sans}">{escape(SITE_NAME)} \u00b7 Problem snapshot</p>'
+        f'<p style="margin:0 0 12px;font-size:20px;font-weight:500;line-height:1.3">'
+        f'<a href="{e_url}" style="color:#161614;text-decoration:none" target="_blank" rel="noopener">{e_title}</a></p>'
+        f'<p style="margin:0 0 6px;font-size:14px"><span style="color:#52504A">Stage:</span> {e_stage}</p>'
+        f'<p style="margin:0 0 14px;font-size:14px"><span style="color:#52504A">Top bottleneck:</span> {e_bottleneck}</p>'
+        f'<p style="margin:0;padding-top:12px;border-top:1px solid #DDD6C8;font-size:12px;color:#52504A;font-family:{sans}">{footer}'
+        f'<a href="{e_url}" style="color:#9E3F24;font-weight:600;text-decoration:none" target="_blank" rel="noopener">'
         f'View on {escape(SITE_NAME)} \u2192</a></p>'
         f'</div>'
     )

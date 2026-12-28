@@ -148,10 +148,10 @@ def open_call_from_next(next_path: str | None):
     db = get_db()
     problem = None
     if ref.isdigit():
-        problem = db.execute("SELECT id, title, slug FROM problems WHERE id = ?", (int(ref),)).fetchone()
+        problem = db.execute("SELECT id, title, slug, domain FROM problems WHERE id = ?", (int(ref),)).fetchone()
     if problem is None:
         problem = db.execute(
-            "SELECT id, title, slug FROM problems WHERE slug = ?", (ref.lower(),)
+            "SELECT id, title, slug, domain FROM problems WHERE slug = ?", (ref.lower(),)
         ).fetchone()
     if problem is None:
         return None
@@ -164,6 +164,7 @@ def open_call_from_next(next_path: str | None):
     call = dict(row)
     call["problem_title"] = problem["title"]
     call["problem_slug"] = problem["slug"]
+    call["problem_domain"] = problem["domain"]
     return call
 
 
