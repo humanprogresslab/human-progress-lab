@@ -109,14 +109,16 @@ def test_signup_from_open_question_keeps_safe_next(db_path):
     )[0]
     target = f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"
     html = client.get("/signup", query_string={"next": target}).get_data(as_text=True)
-    assert "You chose this open question" in html
+    assert "You chose this open question" not in html
+    assert "Create a free account to post your answer on Antimicrobial resistance" in html
     assert f'name="next" value="{target}"' in html
-    assert "See open questions where a short sourced answer is still needed" not in html
+    assert "See open questions where a short sourced answer is still needed" in html
     _assert_no_open_call_copy(html, "/signup?next=...")
 
     alias = f"/problems/antimicrobial-resistance?question_id={call['id']}#new-thread"
     alias_html = client.get("/signup", query_string={"next": alias}).get_data(as_text=True)
-    assert "You chose this open question" in alias_html
+    assert "You chose this open question" not in alias_html
+    assert "Create a free account to post your answer on Antimicrobial resistance" in alias_html
     assert f'name="next" value="{alias}"' in alias_html
 
 

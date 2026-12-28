@@ -2,22 +2,13 @@
 {% block title %}Sign up{% endblock %}
 {% block meta_description %}Join Human Progress Lab to write credited, sourced notes on real human problems.{% endblock %}
 {% block content %}
-<div class="split">
+<div class="split signup-split">
   <aside class="callside">
     <div class="kicker">Join the lab</div>
     <h1>Create a free account to join Human Progress Lab</h1>
     {% if open_call %}
-    <div class="kicker">You chose this open question{% if open_call.problem_domain %} · {{ open_call.problem_domain }}{% endif %}</div>
-    <h2>{{ open_call.title }}</h2>
-    <div class="prob">{{ open_call.problem_title }}</div>
-    {% if open_call.brief_hint %}<p class="hint">{{ open_call.brief_hint }}</p>{% endif %}
-    <div class="guide signup-call" role="note">
-      <div class="label">Before you write</div>
-      <p>Create an account to answer: <strong>{{ open_call.title }}</strong></p>
-      <p>A sourced answer of about 150–400 words is enough. An answer needs a clear title, a few specific paragraphs, and sources others can check. Answers are reviewed before they become part of the record, and your display name stays next to the answer.</p>
-    </div>
-    {% else %}
-    {% if next_problem %}
+    <p class="signup-problem-context">Create a free account to post your answer on {{ open_call.problem_title }}</p>
+    {% elif next_problem %}
     <p class="signup-problem-context">You’re joining to contribute to: {{ next_problem.title }}</p>
     {% endif %}
     <h2>Why join Human Progress Lab</h2>
@@ -29,7 +20,6 @@
         <li>See open questions where a short sourced answer is still needed</li>
       </ol>
     </div>
-    {% endif %}
   </aside>
   <form method="post" action="{{ url_for('auth.signup') }}" class="stack">
     <h2>Create an account</h2>
@@ -58,7 +48,7 @@
     <p class="muted small login">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Log in</a>.</p>
     <div class="signup-next" role="note">
       <h2>What happens next</h2>
-      {% if next_problem %}
+      {% if next_problem or open_call %}
       <p>After you create your account, we’ll take you back to that problem. Notes and posts are reviewed before they appear publicly. Your display name is shown; your email is never shown.</p>
       {% else %}
       <p>After you create your account, notes and posts are reviewed before they appear publicly. Your display name is shown; your email is never shown.</p>

@@ -38,9 +38,9 @@
     {% for c in homepage_calls %}
     <div class="call">
       <div class="dom">{{ c.problem_domain }}</div>
-      <h4>{{ c.title }}</h4>
+      <h4><a href="{{ c.question_url }}">{{ c.title }}</a></h4>
       <div class="prob">{{ c.problem_title }}</div>
-      <a class="write" href="{{ c.write_url }}">Answer question →</a>
+      <a class="write" href="{{ c.question_url }}">Answer question →</a>
     </div>
     {% endfor %}
     <p class="sub"><a href="{{ url_for('open_calls.open_calls_index') }}">All {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }} →</a></p>
@@ -66,7 +66,7 @@
   <div class="paths">
     <div><div class="who">Researchers</div><p>Pick a question we still need answered and write a short answer with sources. <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions →</a></p></div>
     <div><div class="who">Builders</div><p>Start from a problem’s top bottleneck, then see what is already being tried. <a href="{{ url_for('main.index') }}#catalog">Browse the catalog →</a></p></div>
-    <div><div class="who">Funders</div><p>See which bottlenecks are still open, who is already working on them, and where a pilot could help. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
+    <div><div class="who">Funders</div><p>See which bottlenecks are still open, who is already working on them, and where a pilot could help. <a href="/partner">Partner with the lab →</a></p></div>
   </div>
 </section>
 

@@ -131,7 +131,7 @@
       {% if open_calls %}
       <ol class="open-call-list">
         {% for c in open_calls %}
-        <li class="open-call open-call-{{ c.status }} call" id="open-call-{{ c.id }}">
+        <li class="open-call open-call-{{ c.status }} call" id="question-{{ c.id }}">
           <div class="open-call-body">
             <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
             <h3 class="open-call-title">{{ c.title }}</h3>
@@ -427,7 +427,7 @@
         {{ m.signin_prompt("Create an account or log in to answer this question. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
         {% else %}
         <p class="muted small">Add a post (log in needed)</p>
-        {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.id, _anchor='new-thread')) }}
+        {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
         {% endif %}
       {% endif %}
     </section>

@@ -63,14 +63,15 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     assert total_open > 20
     assert f"{total_open} open question" in html
     assert "Page 1 of" in html
-    starter_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', starter_block))
-    listed_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', page_cards))
+    title_re = r'<h3 class="open-call-title">(?:<a href="[^"]+">)?([^<]+)'
+    starter_titles = set(re.findall(title_re, starter_block))
+    listed_titles = set(re.findall(title_re, page_cards))
     assert starter_titles.isdisjoint(listed_titles)
     page2 = client.get("/open-questions?page=2").get_data(as_text=True)
     assert "Page 2 of" in page2
-    first_titles = set(re.findall(r'<h3 class="open-call-title">([^<]+)</h3>', page_cards))
+    first_titles = set(re.findall(title_re, page_cards))
     second_titles = set(re.findall(
-        r'<h3 class="open-call-title">([^<]+)</h3>',
+        title_re,
         page2.split('aria-label="Open questions"', 1)[1],
     ))
     assert first_titles
@@ -135,10 +136,9 @@ def test_signup_open_call_context_and_inline_required_marks(db_path):
     )[0]
     target = f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"
     html = client.get("/signup", query_string={"next": target}).get_data(as_text=True)
-    assert f"Create an account to answer: {call['title']}" in html or (
-        "Create an account to answer:" in html and call["title"] in html
-    )
-    assert "few specific paragraphs" in html
+    assert "Create a free account to post your answer on Antimicrobial resistance" in html
+    assert "You chose this open question" not in html
+    assert "Create an account to answer:" not in html
     form = re.search(r'<form method="post".*?</form>', html, flags=re.S).group(0)
     assert "<label><span>Email <span class=\"req\">*</span></span>" in form
     assert "<label><span>Display name <span class=\"req\">*</span></span>" in form
