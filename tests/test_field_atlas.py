@@ -153,3 +153,16 @@ def test_homepage_catalog_login_and_mobile_menu(db_path):
     domain = client.get("/?domain=Health").get_data(as_text=True)
     assert 'id="catalog"' in domain
     assert "Health" in domain
+
+
+def test_homepage_masthead_tagline(db_path):
+    _app, client = seeded(db_path)
+    html = client.get("/").get_data(as_text=True)
+    tagline = (
+        "Aiming AI, science, and builders at real human problems — "
+        "tracking bottlenecks, breakthroughs, and where help is needed."
+    )
+    assert tagline in html
+    assert "A field atlas of real human problems, their bottlenecks, and the notes still missing." not in html
+    assert f'<div class="deck">{tagline}</div>' in html
+    assert f'<p class="deck-mobile deck">{tagline}</p>' in html
