@@ -1,16 +1,20 @@
-"""Open calls: "notes we'd like written" for each problem.
+"""Open questions: unanswered prompts that still need a sourced answer.
 
-An open call is a concrete missing-note prompt on a problem. Visitors see open
-calls on the problem page and on the public ``/open-calls`` index. "Write this
-note" opens the problem's thread composer pre-filled for that call (sending
-signed-out visitors through sign-up / log-in with a safe ``next``), and posting
-the thread marks the call answered and links the thread.
+An open question is a concrete gap on a problem. Visitors see open questions
+on the problem page and on the public ``/open-questions`` index. "Answer
+question" opens the problem's thread composer pre-filled for that question
+(sending signed-out visitors through sign-up / log-in with a safe ``next``),
+and posting the thread marks the question answered and links the thread.
+
+Internal table names, form fields, and ``?call_id=`` query params stay
+unchanged so existing links and the production schema keep working.
+``?question_id=`` is accepted as an alias for ``?call_id=``.
 """
 from __future__ import annotations
 
 from urllib.parse import parse_qs, quote, urlparse
 
-from flask import Blueprint, g, render_template, request, url_for
+from flask import Blueprint, g, redirect, render_template, request, url_for
 
 from .db import get_db
 from .open_calls_seed import OPEN_CALL_PROMPTS, fallback_prompts
@@ -35,8 +39,16 @@ def problem_ref_for(problem) -> str:
     return slug or str(problem["id"])
 
 
+def requested_question_id() -> int | None:
+    """Read ``?call_id=`` or the ``?question_id=`` alias from the current request."""
+    call_id = request.args.get("call_id", type=int)
+    if call_id:
+        return call_id
+    return request.args.get("question_id", type=int)
+
+
 def composer_path(problem, call_id: int) -> str:
-    """Internal path to the problem page with the composer pre-filled for a call."""
+    """Internal path to the problem page with the composer pre-filled for a question."""
     return url_for(
         "main.problem_detail", problem_ref=problem_ref_for(problem), call_id=call_id, _anchor=COMPOSER_ANCHOR
     )
@@ -93,8 +105,8 @@ def fetch_problem_calls(problem) -> list[dict]:
 
 
 def active_call_for_composer(problem):
-    """Return the open call referenced by ``?call_id=`` if it can still be answered."""
-    call_id = request.args.get("call_id", type=int)
+    """Return the open question referenced by ``?call_id=`` or ``?question_id=``."""
+    call_id = requested_question_id()
     if not call_id:
         return None
     row = get_db().execute(
@@ -118,7 +130,7 @@ def like_term(value: str) -> str:
 
 
 def pick_starter_calls(calls: list[dict], limit: int = STARTER_CALL_COUNT) -> list[dict]:
-    """Pick up to ``limit`` open calls from distinct domains, keeping list order."""
+    """Pick up to ``limit`` open questions from distinct domains, keeping list order."""
     picked, seen = [], set()
     for call in calls:
         if call.get("status") == "answered":
@@ -134,14 +146,15 @@ def pick_starter_calls(calls: list[dict], limit: int = STARTER_CALL_COUNT) -> li
 
 
 def open_call_from_next(next_path: str | None):
-    """Return the unanswered open call named by a signup/login ``next`` URL."""
+    """Return the unanswered open question named by a signup/login ``next`` URL."""
     if not next_path:
         return None
     parsed = urlparse(next_path)
     parts = [part for part in parsed.path.split("/") if part]
     if len(parts) != 2 or parts[0] != "problems":
         return None
-    call_ids = parse_qs(parsed.query).get("call_id") or []
+    query = parse_qs(parsed.query)
+    call_ids = query.get("call_id") or query.get("question_id") or []
     if not call_ids or not str(call_ids[0]).isdigit():
         return None
     ref = parts[1]
@@ -177,19 +190,19 @@ def resolve_call_for_thread(db, problem_id: int, raw_call_id: str | None):
     if not raw:
         return None, None
     if not raw.isdigit():
-        return None, "That open call could not be found on this problem."
+        return None, "That open question could not be found on this problem."
     row = db.execute(
         "SELECT id, status FROM open_calls WHERE id = ? AND problem_id = ?", (int(raw), problem_id)
     ).fetchone()
     if row is None:
-        return None, "That open call could not be found on this problem."
+        return None, "That open question could not be found on this problem."
     if row["status"] == "answered":
-        return None, "That open call has already been answered. Your note was not posted; you can still contribute without the open call."
+        return None, "That open question has already been answered. Your note was not posted; you can still contribute without answering the open question."
     return row["id"], None
 
 
 def mark_call_answered(db, call_id: int, problem_id: int, thread_id: int, user_id: int) -> bool:
-    """Atomically mark a call answered if nobody answered it first."""
+    """Atomically mark a question answered if nobody answered it first."""
     cur = db.execute(
         "UPDATE open_calls SET status = 'answered', linked_thread_id = ?, claimed_by_user_id = ? "
         "WHERE id = ? AND problem_id = ? AND status <> 'answered'",
@@ -199,6 +212,16 @@ def mark_call_answered(db, call_id: int, problem_id: int, thread_id: int, user_i
 
 
 @bp.get("/open-calls")
+def open_calls_legacy_redirect():
+    """Keep old /open-calls URLs working with a permanent redirect."""
+    target = url_for("open_calls.open_calls_index")
+    query = request.query_string.decode()
+    if query:
+        target = f"{target}?{query}"
+    return redirect(target, code=301)
+
+
+@bp.get("/open-questions")
 def open_calls_index():
     db = get_db()
     domains = domains_list(db)

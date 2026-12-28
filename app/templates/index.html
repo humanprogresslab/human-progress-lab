@@ -27,21 +27,22 @@
     </div>
     <div class="actions">
       <a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">Read problem →</a>
-      <a class="calls" href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id, _anchor='open-calls') }}">{{ featured.open_call_count }} open call{{ '' if featured.open_call_count == 1 else 's' }} →</a>
+      <a class="calls" href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id, _anchor='open-calls') }}">{{ featured.open_call_count }} open question{{ '' if featured.open_call_count == 1 else 's' }} →</a>
       <span class="stage">Stage: {{ m.stage_label(featured.stage) }} · {{ featured.progress or 0 }}%</span>
     </div>
   </article>
   <aside class="rail">
-    <h3>Open calls</h3>
-    <p class="sub">Four questions from different domains. A sourced note of roughly 150–400 words is enough.</p>
+    <h3>Open questions</h3>
+    <p class="sub">Real bottlenecks where public data is scattered or missing. Your sourced answer (150–400 words) helps researchers, builders, and funders see what to work on next — and stays credited to you.</p>
     {% for c in homepage_calls %}
     <div class="call">
       <div class="dom">{{ c.problem_domain }}</div>
       <h4>{{ c.title }}</h4>
       <div class="prob">{{ c.problem_title }}</div>
-      <a class="write" href="{{ c.write_url }}">Write note →</a>
+      <a class="write" href="{{ c.write_url }}">Answer question →</a>
     </div>
     {% endfor %}
+    <p class="sub"><a href="{{ url_for('open_calls.open_calls_index') }}">All {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }} →</a></p>
   </aside>
 </section>
 {% endif %}
@@ -52,7 +53,7 @@
     {% for d in domain_index %}
       <a class="d" href="{{ url_for('main.index', domain=d.domain, _anchor='catalog') }}">
         <b>{{ d.domain }}</b>
-        <span>{{ d.problem_count }} problem{{ '' if d.problem_count == 1 else 's' }} · {{ d.open_call_count }} call{{ '' if d.open_call_count == 1 else 's' }}</span>
+        <span>{{ d.problem_count }} problem{{ '' if d.problem_count == 1 else 's' }} · {{ d.open_call_count }} question{{ '' if d.open_call_count == 1 else 's' }}</span>
       </a>
     {% endfor %}
   </div>
@@ -61,7 +62,7 @@
 <section class="use">
   <h3>How to use the lab</h3>
   <div class="paths">
-    <div><div class="who">Researchers</div><p>Open a call and write the sourced note it asks for. <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls →</a></p></div>
+    <div><div class="who">Researchers</div><p>Pick an open question and write the sourced answer it asks for. <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions →</a></p></div>
     <div><div class="who">Builders</div><p>Start from a problem’s top bottleneck, then see what is already being tried. <a href="{{ url_for('main.index') }}#catalog">Browse the catalog →</a></p></div>
     <div><div class="who">Funders</div><p>See which bottlenecks are still open, who is already working on them, and where a pilot could help. <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab →</a></p></div>
   </div>
@@ -86,7 +87,7 @@
       <div class="dom">{{ p.domain }} · {{ m.stage_label(p.stage) }} · {{ p.progress or 0 }}%</div>
       <h4><a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">{{ p.title }}</a></h4>
       <p>{{ p.description|truncate(180) }}</p>
-      <div class="meta">{{ p.note_count }} note{{ '' if p.note_count == 1 else 's' }} · {{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}{% if p.video_count %} · includes video{% endif %}</div>
+      <div class="meta">{{ p.note_count }} note{{ '' if p.note_count == 1 else 's' }} · {{ p.open_call_count or 0 }} open question{{ '' if (p.open_call_count or 0) == 1 else 's' }}{% if p.video_count %} · includes video{% endif %}</div>
     </article>
     {% endfor %}
   </div>
@@ -130,7 +131,7 @@
 
 <div class="catalog-head">
   <h2>Problem catalog</h2>
-  <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we’d like written →</a></p>
+  <p>{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Browse all open questions →</a></p>
 </div>
 <p class="progress-note catalog-progress-note">The percentage on each card estimates how far that problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 
@@ -171,7 +172,7 @@
         <footer class="problem-card-meta">
           <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }} &amp; existing work</span></a>
           {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
-          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='open-calls') }}"><span class="num">{{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span></a>
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='open-calls') }}"><span class="num">{{ p.open_call_count or 0 }} open question{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span></a>
         </footer>
       </div>
     </article>

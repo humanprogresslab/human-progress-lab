@@ -21,7 +21,7 @@ APPROVED_SENTENCES = [
     ),
     (
         "Anyone can suggest a problem. Suggestions are reviewed before they are listed. "
-        "Open calls name the specific notes a problem still needs, such as a bottleneck "
+        "Open questions name the specific unanswered questions a problem still needs, such as a bottleneck "
         "nobody has pinned down or existing work missing from the map."
     ),
     "Who it is for",
@@ -43,7 +43,7 @@ def test_about_page_returns_200(client):
 
 
 def test_footer_links_to_about(client):
-    for path in ("/", "/about", "/suggest", "/open-calls", "/partner"):
+    for path in ("/", "/about", "/suggest", "/open-questions", "/partner"):
         html = client.get(path).get_data(as_text=True)
         assert 'href="/about"' in html
         assert ">About</a>" in html
@@ -63,8 +63,8 @@ def test_about_page_take_part_links_work(client):
     html = client.get("/about").get_data(as_text=True)
     assert 'href="/suggest"' in html
     assert "Suggest a problem" in html
-    assert 'href="/open-calls"' in html
-    assert "Browse open calls" in html
+    assert 'href="/open-questions"' in html
+    assert "Browse open questions" in html
     assert 'href="/partner"' in html
     assert "Partner with the lab" in html
     assert 'href="/signup"' in html
@@ -73,7 +73,7 @@ def test_about_page_take_part_links_work(client):
     assert "Follow on X" in html
     assert 'rel="noopener noreferrer"' in html
     assert client.get("/suggest").status_code == 200
-    assert client.get("/open-calls").status_code == 200
+    assert client.get("/open-questions").status_code == 200
     assert client.get("/partner").status_code == 200
     assert client.get("/signup").status_code == 200
 
@@ -89,7 +89,7 @@ def test_about_browser_title_and_share_title(client):
 def test_header_and_footer_include_about_and_x(client):
     html = client.get("/").get_data(as_text=True)
     header = html.split("<header", 1)[1].split("</header>", 1)[0]
-    assert header.index("Open calls") < header.index(">About</a>") < header.index("Log in")
+    assert header.index("Open questions") < header.index(">About</a>") < header.index("Log in")
     footer = html.split("<footer", 1)[1]
     assert 'href="https://x.com/1000problemsai"' in footer
     assert "Follow on X" in footer

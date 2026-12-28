@@ -42,7 +42,7 @@
   <header class="site-header">
     <div class="container">
       <div class="edition">
-        <span>Public problem catalog · {{ atlas.problem_count }} problems · {{ atlas.open_call_count }} open calls</span>
+        <span>Public problem catalog · {{ atlas.problem_count }} problem{{ '' if atlas.problem_count == 1 else 's' }} · {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }}</span>
         {% if atlas.updated_label %}<span>Updated {{ atlas.updated_label }}</span>{% endif %}
       </div>
       <div class="mast">
@@ -54,7 +54,7 @@
         </div>
         <nav class="desk" aria-label="Main">
           <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
-          <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+          <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
           <a href="{{ url_for('main.about') }}">About</a>
           <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
           <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
@@ -76,7 +76,7 @@
           <summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menu</summary>
           <nav class="menu-panel" aria-label="Mobile">
             <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
-            <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+            <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
             <a href="{{ url_for('main.about') }}">About</a>
             <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
             <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
@@ -93,7 +93,7 @@
         </details>
       </div>
       {% if request.endpoint == 'main.index' %}
-      <div class="edition-m">Public problem catalog · {{ atlas.problem_count }} problems · {{ atlas.open_call_count }} open calls{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
+      <div class="edition-m">Public problem catalog · {{ atlas.problem_count }} problem{{ '' if atlas.problem_count == 1 else 's' }} · {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }}{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
       <p class="deck-mobile deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</p>
       {% endif %}
     </div>
@@ -163,7 +163,7 @@
         <a href="{{ url_for('main.index') }}#catalog">Problem catalog</a>
         <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
         <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
-        <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls</a>
+        <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
         {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
         <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
         {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
