@@ -10,6 +10,25 @@
   <meta property="og:image:height" content="{{ share.image_height }}">{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block content %}
+{% macro share_prompt_card() %}
+<aside class="share-prompt" data-share-prompt {% if not show_share_prompt %}hidden{% endif %}>
+  <p class="share-prompt-copy">Help put this bottleneck on more people's radar.</p>
+  <div class="share-prompt-actions">
+    <a class="btn btn-primary share-prompt-post" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer">Post to X</a>
+    {% if not current_user %}
+    <a class="share-prompt-join" href="{{ url_for('auth.signup', next=x_share.signup_next) }}">Or join the lab to answer an open question →</a>
+    {% endif %}
+  </div>
+</aside>
+{% endmacro %}
+
+{% if posted_confirmation %}
+<section class="growth-confirm" role="status" aria-live="polite">
+  <p class="growth-confirm-copy">Thanks — your contribution is on this problem’s public record.</p>
+  {{ share_prompt_card() }}
+</section>
+{% endif %}
+
 <nav class="crumb breadcrumb" aria-label="Breadcrumb">
   <span><a href="{{ url_for('main.index') }}#catalog">Catalog</a> / <a class="breadcrumb-current" href="{{ url_for('main.index', domain=problem.domain, _anchor='catalog') }}"><b>{{ problem.domain }}</b></a></span>
   <span>Updated {{ (problem_updated_at or problem.updated_at)|date }} · <a href="{{ url_for('main.index') }}#catalog">Back to catalog</a></span>
@@ -29,6 +48,18 @@
     <p class="overview description">{{ overview }}</p>
   {% else %}
     <p class="muted">This problem hasn't been described yet.{% if can_curate() %} <a href="#edit">Add why it matters, the gap, and who benefits</a>.{% endif %}</p>
+  {% endif %}
+  <div class="growth-actions" data-growth-actions>
+    <form method="post" action="{{ url_for('main.toggle_matters', problem_ref=problem.slug or problem.id) }}" class="matters-form" data-matters-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn matters-btn{% if matters_marked %} is-marked{% endif %}" type="submit" data-matters-btn aria-pressed="{{ 'true' if matters_marked else 'false' }}">
+        <span data-matters-label>{{ matters_label }}</span>
+      </button>
+    </form>
+    <a class="btn share-x-btn" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer">Share on X</a>
+  </div>
+  {% if not posted_confirmation %}
+  {{ share_prompt_card() }}
   {% endif %}
 </article>
 
@@ -496,4 +527,5 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
+<script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 {% endblock %}

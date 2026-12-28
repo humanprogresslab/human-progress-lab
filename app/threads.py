@@ -141,7 +141,7 @@ def create_thread(problem_ref):
     db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem["id"]))
     db.commit()
     flash("Thanks for answering this open question. Your note is posted." if call_id is not None else "Thread posted.", "success")
-    return redirect(url_for("threads.thread_detail", problem_ref=problem["slug"] or problem["id"], thread_id=thread_id))
+    return redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions"))
 
 
 @bp.get("/problems/<problem_ref>/threads/<int:thread_id>")

@@ -4,7 +4,7 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 from flask import (
-    Blueprint, Response, abort, flash, g, redirect, render_template, request, url_for,
+    Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, url_for,
 )
 
 from .db import (
@@ -23,6 +23,11 @@ from .seo import problem_share_meta, robots_txt, sitemap_xml
 from .atlas import (
     domain_index, featured_payload, framing_section, homepage_open_calls,
     recently_updated, select_featured_problem, split_overview,
+)
+from .rate_limit import enforce_rate_limit
+from .share import (
+    current_visitor_hash, endorsement_count, matters_label, problem_growth_context,
+    toggle_endorsement,
 )
 
 bp = Blueprint("main", __name__)
@@ -436,7 +441,50 @@ def problem_detail(problem_ref):
         active_call=active_call,
         active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
+        **problem_growth_context(problem, bottleneck),
     )
+
+
+def _wants_json() -> bool:
+    if request.headers.get("X-Requested-With") == "fetch":
+        return True
+    accept = (request.headers.get("Accept") or "").lower()
+    return "application/json" in accept and "text/html" not in accept.split(",")[0]
+
+
+@bp.post("/problems/<problem_ref>/matters")
+def toggle_matters(problem_ref):
+    """No-signup endorsement toggle. JSON for fetch; redirect for plain forms."""
+    problem = resolve_problem_or_404(problem_ref)
+    limited = enforce_rate_limit("matters")
+    if limited is not None:
+        if _wants_json():
+            retry = limited[2].get("Retry-After", "60") if isinstance(limited, tuple) else "60"
+            response = jsonify({"error": "rate_limited", "retry_after": int(retry)})
+            response.status_code = 429
+            response.headers["Retry-After"] = str(retry)
+            response.headers["Cache-Control"] = "no-store"
+            return response
+        return limited
+    db = get_db()
+    visitor_hash = current_visitor_hash()
+    marked = toggle_endorsement(db, problem["id"], visitor_hash)
+    count = endorsement_count(db, problem["id"])
+    slug = problem["slug"] or problem["id"]
+    dest = url_for("main.problem_detail", problem_ref=slug)
+    if marked:
+        dest = url_for("main.problem_detail", problem_ref=slug, matters=1)
+    if _wants_json():
+        payload = {
+            "marked": marked,
+            "count": count,
+            "label": matters_label(marked, count),
+            "show_share_prompt": marked,
+        }
+        response = jsonify(payload)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    return redirect(dest)
 
 
 @bp.get("/og/problems/<problem_ref>.png")

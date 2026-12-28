@@ -38,8 +38,8 @@ def problem_id_for(db_path, slug):
 
 # ------------------------------------------------------------------ schema + seed
 
-def test_schema_version_bumped_to_9():
-    assert SCHEMA_VERSION == 9
+def test_schema_version_bumped_to_10():
+    assert SCHEMA_VERSION == 10
 
 
 def test_schema_and_seed(db_path):
@@ -49,7 +49,7 @@ def test_schema_and_seed(db_path):
             "linked_thread_id", "created_at"} <= cols
     indexes = {r["name"] for r in query(db_path, "SELECT name FROM sqlite_master WHERE type = 'index'")}
     assert {"idx_open_calls_problem_status", "idx_open_calls_status_created"} <= indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "9"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
 
     problems = query(db_path, "SELECT id, slug, priority FROM problems")
     assert len(problems) >= 56
@@ -190,7 +190,8 @@ def test_submitting_thread_answers_call_and_links_thread(db_path):
     thread = query(db_path, "SELECT id, user_id FROM threads WHERE title = ?", (call["title"],))[0]
     assert row["linked_thread_id"] == thread["id"]
     assert row["claimed_by_user_id"] == thread["user_id"]
-    assert f"/threads/{thread['id']}" in r.headers["Location"]
+    assert "/problems/" in r.headers["Location"]
+    assert "posted=1" in r.headers["Location"]
 
     html = client.get("/problems/antimicrobial-resistance").data.decode()
     assert "Read note" in html

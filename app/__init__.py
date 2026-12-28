@@ -116,6 +116,9 @@ def create_app(config_object=Config, **overrides):
         app.register_blueprint(blueprint)
     metrics.init_app(app)
 
+    from . import share
+    share.init_app(app)
+
     configure_newsletter(app)
 
     register_share_metadata(app)
