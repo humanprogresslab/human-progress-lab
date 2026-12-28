@@ -18,6 +18,7 @@ from .media import (
 )
 from .threads import fetch_threads, thread_counts
 from .cite import build_cite_embed, fetch_top_bottleneck
+from .paging import clamp_page, parse_page
 from .seo import problem_share_meta, robots_txt, sitemap_xml
 
 bp = Blueprint("main", __name__)
@@ -26,6 +27,8 @@ MAX_TITLE = 200
 MAX_DESCRIPTION = 10_000
 MAX_CONTENT = 20_000
 MAX_SHORT = 200
+CATALOG_PAGE_SIZE = 12
+RELATED_PROBLEM_COUNT = 3
 
 PRIORITY_ORDER = "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
 # Homepage catalog: priority first, then media-backed cards within each priority tier.
@@ -131,6 +134,62 @@ def with_card_media(row) -> dict:
     return p
 
 
+def catalog_filters():
+    """Read homepage catalog filters from the query string."""
+    q = (request.args.get("q") or "").strip()
+    status = request.args.get("status") or ""
+    domain = request.args.get("domain") or ""
+    priority = request.args.get("priority") or ""
+    where, params = [], []
+    if q:
+        where.append("(p.title LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')")
+        like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        params += [like, like]
+    if status in STATUSES:
+        where.append("p.status = ?")
+        params.append(status)
+    if domain:
+        where.append("p.domain = ?")
+        params.append(domain)
+    if priority in PRIORITIES:
+        where.append("p.priority = ?")
+        params.append(priority)
+    clause = ("WHERE " + " AND ".join(where)) if where else ""
+    return {
+        "q": q, "status": status, "domain": domain, "priority": priority,
+        "where": where, "params": params, "clause": clause,
+    }
+
+
+CATALOG_SELECT = """
+        SELECT p.*, COUNT(n.id) AS note_count,
+               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count,
+               (SELECT COUNT(*) FROM open_calls oc WHERE oc.problem_id = p.id AND oc.status <> 'answered') AS open_call_count,
+               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image') AS image_count,
+               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video') AS video_count,
+               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image' ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_image_url,
+               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video' AND (pm.url LIKE '%youtube.com/%' OR pm.url LIKE '%youtu.be/%' OR pm.url LIKE '%youtube-nocookie.com/%') ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_youtube_url
+        FROM problems p
+        LEFT JOIN research_notes n ON n.problem_id = p.id
+"""
+
+
+def fetch_related_problems(db, problem) -> list[dict]:
+    """Return up to three other problems, preferring the same domain."""
+    rows = db.execute(
+        CATALOG_SELECT
+        + """
+        WHERE p.id <> ?
+        GROUP BY p.id
+        ORDER BY CASE WHEN p.domain = ? THEN 0 ELSE 1 END,
+                 """ + PRIORITY_ORDER + """, p.updated_at DESC, p.id DESC
+        LIMIT ?
+        """,
+        (problem["id"], problem["domain"], RELATED_PROBLEM_COUNT),
+    ).fetchall()
+    return [with_card_media(row) for row in rows]
+
+
 def read_media_form(form, default_type=None):
     """Return (media_type, url, caption, errors) from an attach-media form."""
     media_type = (form.get("media_type") or default_type or "").strip().lower()
@@ -181,42 +240,26 @@ def about():
 @bp.get("/")
 def index():
     db = get_db()
-    q = (request.args.get("q") or "").strip()
-    status = request.args.get("status") or ""
-    domain = request.args.get("domain") or ""
-    priority = request.args.get("priority") or ""
+    filters = catalog_filters()
+    clause, params, where = filters["clause"], filters["params"], filters["where"]
 
-    where, params = [], []
-    if q:
-        where.append("(p.title LIKE ? ESCAPE '\\' OR p.description LIKE ? ESCAPE '\\')")
-        like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        params += [like, like]
-    if status in STATUSES:
-        where.append("p.status = ?")
-        params.append(status)
-    if domain:
-        where.append("p.domain = ?")
-        params.append(domain)
-    if priority in PRIORITIES:
-        where.append("p.priority = ?")
-        params.append(priority)
-    clause = ("WHERE " + " AND ".join(where)) if where else ""
+    total_matching = db.execute(
+        f"SELECT COUNT(*) FROM problems p {clause}",
+        params,
+    ).fetchone()[0]
+    page, pages, offset = clamp_page(
+        total_matching, parse_page(request.args.get("page")), CATALOG_PAGE_SIZE
+    )
 
     problems = db.execute(
-        f"""
-        SELECT p.*, COUNT(n.id) AS note_count,
-               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count,
-               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image') AS image_count,
-               (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video') AS video_count,
-               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image' ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_image_url,
-               (SELECT pm.url FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video' AND (pm.url LIKE '%youtube.com/%' OR pm.url LIKE '%youtu.be/%' OR pm.url LIKE '%youtube-nocookie.com/%') ORDER BY pm.display_order, pm.id LIMIT 1) AS primary_youtube_url
-        FROM problems p
-        LEFT JOIN research_notes n ON n.problem_id = p.id
+        CATALOG_SELECT
+        + f"""
         {clause}
         GROUP BY p.id
         ORDER BY {PRIORITY_ORDER}, {MEDIA_FIRST}, p.updated_at DESC, p.id DESC
+        LIMIT ? OFFSET ?
         """,
-        params,
+        [*params, CATALOG_PAGE_SIZE, offset],
     ).fetchall()
     problems = [with_card_media(row) for row in problems]
 
@@ -227,13 +270,25 @@ def index():
         ).fetchone()[0],
         "solved": db.execute("SELECT COUNT(*) FROM problems WHERE status = 'Solved'").fetchone()[0],
         "notes": db.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0],
+        "open_calls": db.execute(
+            "SELECT COUNT(*) FROM open_calls WHERE status <> 'answered'"
+        ).fetchone()[0],
+    }
+    pager_args = {
+        "q": filters["q"] or None,
+        "status": filters["status"] or None,
+        "domain": filters["domain"] or None,
+        "priority": filters["priority"] or None,
     }
     return render_template(
         "index.html",
         problems=problems, stats=stats, domains=domains_list(db),
         statuses=STATUSES, priorities=PRIORITIES,
-        filters={"q": q, "status": status, "domain": domain, "priority": priority},
+        filters={"q": filters["q"], "status": filters["status"],
+                 "domain": filters["domain"], "priority": filters["priority"]},
         filtered=bool(where),
+        total_matching=total_matching, page=page, pages=pages,
+        page_size=CATALOG_PAGE_SIZE, pager_args=pager_args,
     )
 
 
@@ -324,6 +379,7 @@ def problem_detail(problem_ref):
 
     problem_calls = fetch_problem_calls(problem)
     active_call = active_call_for_composer(problem)
+    bottleneck = fetch_top_bottleneck(db, problem_id)
 
     return render_template(
         "problem_detail.html",
@@ -331,7 +387,9 @@ def problem_detail(problem_ref):
         active_type=note_type if note_type in NOTE_TYPES else "",
         media=media,
         share=share,
-        cite=build_cite_embed(problem, fetch_top_bottleneck(db, problem_id), share["canonical"]),
+        bottleneck=bottleneck,
+        cite=build_cite_embed(problem, bottleneck, share["canonical"]),
+        related_problems=fetch_related_problems(db, problem),
         problem_updated_at=problem_updated_at,
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,

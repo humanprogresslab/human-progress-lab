@@ -240,8 +240,7 @@ def test_add_and_delete_media_and_render(client, db_path):
     home = client.get("/").get_data(as_text=True)
     assert "card-thumb" in home
     assert IMG in home  # image is preferred as the card thumbnail
-    assert "</span> photo" in home
-    assert "</span> videos" in home
+    assert "open call" in home
 
     media_id = query(db_path, "SELECT id FROM problem_media WHERE url = ?", (IMG,))[0][0]
     r = client.post(f"/problems/{pid}/media/{media_id}/delete")
@@ -252,7 +251,7 @@ def test_add_and_delete_media_and_render(client, db_path):
     home = client.get("/").get_data(as_text=True)
     assert f"https://i.ytimg.com/vi/{YT}/hqdefault.jpg" in home
     assert "play-indicator" in home
-    assert "</span> photo" not in home
+    assert "open call" in home
 
 
 def test_rejects_unsafe_media_url(client, db_path):

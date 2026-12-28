@@ -10,21 +10,26 @@
       <h1>Cataloging and accelerating progress on <span class="hero-accent">real human problems</span></h1>
       <p class="lede">Why each problem matters, what already exists, what is blocking progress, and who is working on it, across energy, health, food, water, robotics, and beyond.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#problems">Explore the problems <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-primary" href="#catalog">Explore the problems <span aria-hidden="true">↓</span></a>
         {% if not current_user %}<a class="btn btn-secondary" href="{{ url_for('auth.signup') }}">Join as a researcher, builder, or funder</a>{% endif %}
         {% if can_curate() %}<a class="btn btn-ghost" href="#new-problem">+ Add problem</a>{% endif %}
       </div>
+      <nav class="role-links" aria-label="Start by role">
+        <a href="{{ url_for('open_calls.open_calls_index') }}"><strong>Researchers</strong> Write an open call</a>
+        <a href="{{ url_for('main.index') }}#catalog"><strong>Builders</strong> Browse bottlenecks</a>
+        <a href="{{ url_for('inquiries.inquire') }}"><strong>Funders</strong> Partner with the lab</a>
+      </nav>
     </div>
   </div>
   <dl class="hero-stats" aria-label="Summary">
     <div class="stat"><dt class="stat-label">Problems cataloged</dt><dd class="stat-value">{{ stats.total }}</dd></div>
     <div class="stat"><dt class="stat-label">In progress</dt><dd class="stat-value">{{ stats.active }}</dd></div>
-    <div class="stat"><dt class="stat-label">Solved</dt><dd class="stat-value">{{ stats.solved }}</dd></div>
+    <div class="stat"><dt class="stat-label">Open calls</dt><dd class="stat-value">{{ stats.open_calls }}</dd></div>
     <div class="stat"><dt class="stat-label">Research notes &amp; existing work</dt><dd class="stat-value">{{ stats.notes }}</dd></div>
   </dl>
 </section>
 
-<form class="filters" method="get" action="{{ url_for('main.index') }}" role="search" id="problems" aria-label="Search and filter problems">
+<form class="filters" method="get" action="{{ url_for('main.index') }}#catalog" role="search" id="problems" aria-label="Search and filter problems">
   <label class="grow search-field">
     <span class="filter-label">Search</span>
     <span class="search-wrap">
@@ -55,14 +60,15 @@
   </label>
   <div class="filter-actions">
     <button class="btn" type="submit">Filter</button>
-    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('main.index') }}#problems">Clear</a>{% endif %}
+    {% if filtered %}<a class="btn btn-ghost" href="{{ url_for('main.index') }}#catalog">Clear</a>{% endif %}
   </div>
 </form>
 
-<div class="catalog-head" id="problems-heading">
+<div class="catalog-head" id="catalog">
   <h2>Problem catalog</h2>
-  <p class="muted small">{{ problems|length }} problem{{ '' if problems|length == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
+  <p class="muted small">{{ total_matching }} problem{{ '' if total_matching == 1 else 's' }}{% if filtered %} matching your filters{% endif %} · sorted by priority · <a href="{{ url_for('open_calls.open_calls_index') }}">Open calls: notes we'd like written →</a></p>
 </div>
+<p class="progress-note catalog-progress-note">The percentage on each card estimates how far that problem is from an outcome that reaches the people affected, not how much activity it has attracted.</p>
 
 <div class="catalog-suggest">
   <p><strong>Missing a problem?</strong> <span class="muted">Anyone can suggest one. We review suggestions before listing them.</span></p>
@@ -100,7 +106,7 @@
         <div class="problem-card-progress">
           <div class="progress-block compact">
             <div class="progress-label">
-              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}<span class="dot-sep" aria-hidden="true">·</span><span class="status-text status-text-{{ p.status|css_key }}">{{ m.status_label(p.status) }}</span></span>
+              <span><span class="stage-dot stage-dot-{{ (p.stage or 'Exploring')|css_key }}" aria-hidden="true"></span><span class="sr-only">Stage: </span>{{ m.stage_label(p.stage) }}</span>
               <strong><span class="sr-only">Progress toward solving this: </span>{{ p.progress or 0 }}%</strong>
             </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.progress or 0 }}" aria-label="Progress toward solving this problem">
@@ -111,8 +117,7 @@
         <footer class="problem-card-meta">
           <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='notes') }}"><span class="num">{{ p.note_count }} research note{{ '' if p.note_count == 1 else 's' }} &amp; existing work</span></a>
           {% if p.thread_count %}<a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='discussions') }}"><span class="num">{{ p.thread_count }} thread{{ '' if p.thread_count == 1 else 's' }}</span></a>{% endif %}
-          {% if p.image_count %}<span class="media-pill"><span class="num">{{ p.image_count }}</span> photo{{ '' if p.image_count == 1 else 's' }}</span>{% endif %}
-          {% if p.video_count %}<span class="media-pill media-pill-video"><span class="num">{{ p.video_count }}</span> video{{ '' if p.video_count == 1 else 's' }}</span>{% endif %}
+          <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id, _anchor='open-calls') }}"><span class="num">{{ p.open_call_count or 0 }} open call{{ '' if (p.open_call_count or 0) == 1 else 's' }}</span></a>
         </footer>
       </div>
     </article>
@@ -121,7 +126,7 @@
       {% if filtered %}
         <h2>No problems match this search</h2>
         <p>Try a broader term or clear the filters to see every cataloged problem. If an important problem is missing, it may be one worth adding.</p>
-        <a class="btn" href="{{ url_for('main.index') }}">Show all problems</a>
+        <a class="btn" href="{{ url_for('main.index') }}#catalog">Show all problems</a>
         <a class="btn btn-ghost" href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
       {% else %}
         <h2>No problems yet</h2>
@@ -130,6 +135,13 @@
     </div>
   {% endfor %}
 </section>
+
+{{ m.pagination(
+    page, pages,
+    url_for('main.index', page=page-1, _anchor='catalog', **pager_args),
+    url_for('main.index', page=page+1, _anchor='catalog', **pager_args),
+    'Catalog pages'
+) }}
 
 {% if can_curate() %}
 <section class="card form-card" id="new-problem">

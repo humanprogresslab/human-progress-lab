@@ -136,7 +136,10 @@ def test_detail_page_renders_open_calls(db_path):
     app = make_app(db_path)
     html = app.test_client().get("/problems/antimicrobial-resistance").data.decode()
     assert "Open calls — notes we&#39;d like written" in html or "Open calls — notes we'd like written" in html
-    assert html.index('id="open-calls"') < html.index('id="discussions"')
+    assert html.index('id="open-calls"') < html.index('id="existing-work"')
+    assert html.index('id="existing-work"') < html.index('id="discussions"')
+    assert html.index('id="discussions"') < html.index('id="media"')
+    assert html.index('id="media"') < html.index('id="cite"')
     for r in calls_for(db_path, "antimicrobial-resistance"):
         assert r["title"] in html
         assert r["brief_hint"] in html
@@ -337,7 +340,7 @@ def test_open_calls_index_and_filters(db_path):
 
     health = query(db_path, "SELECT COUNT(*) AS c FROM open_calls oc JOIN problems p ON p.id = oc.problem_id WHERE p.domain = 'Health'")[0]["c"]
     html = client.get("/open-calls", query_string={"domain": "Health", "status": "all"}).data.decode()
-    assert f"{health} open call" in html
+    assert f"{health} call" in html
     shown = set(re.findall(r'<span class="eyebrow-domain">([^<]+)</span>', html))
     assert shown == {"Health"}
 
