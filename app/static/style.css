@@ -902,6 +902,14 @@ article.card.thread-card {
 .catalog-suggest-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
 
 .suggest-page { max-width: 760px; margin: 0 auto var(--s7); }
+.about-page .page-intro { padding-top: var(--s6); }
+.about-card { margin-top: var(--s5); max-width: 760px; }
+.about-card h2 { margin: 0 0 var(--s3); font-size: 1.2rem; letter-spacing: -.02em; }
+.about-card p { margin: 0 0 var(--s3); color: var(--body); max-width: 68ch; }
+.about-card p:last-child { margin-bottom: 0; }
+.about-links { margin: 0; padding-left: 1.15rem; color: var(--body); }
+.about-links li { margin: 0 0 var(--s2); }
+.about-links li:last-child { margin-bottom: 0; }
 .suggest-page .page-intro { padding-top: var(--s6); }
 .suggest-card { margin-top: 0; padding: var(--s6); }
 .suggest-form { gap: var(--s5); margin-top: 0; }
@@ -948,7 +956,7 @@ article.card.thread-card {
 @media (max-width: 640px) {
   .catalog-suggest { align-items: stretch; flex-direction: column; }
   .catalog-suggest-actions .btn { flex: 1 1 auto; }
-  .suggest-page .page-intro, .review-page .page-intro { padding-top: var(--s5); }
+  .about-page .page-intro, .suggest-page .page-intro, .review-page .page-intro { padding-top: var(--s5); }
   .suggest-card, .review-card { padding: var(--s4); }
   .suggest-submit { flex-direction: column; align-items: stretch; }
   .suggest-actions { flex-direction: column-reverse; align-items: stretch; width: 100%; }

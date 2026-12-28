@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}About Human Progress Lab{% endblock %}
+{% block meta_description %}Human Progress Lab is a public catalog of real human problems, from affordable housing and clean water to disease prevention and energy.{% endblock %}
+{% block og_title %}About Human Progress Lab{% endblock %}
+{% block canonical %}{{ seo.base }}/about{% endblock %}
+{% block content %}
+<div class="about-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>About</p>
+    <h1>About Human Progress Lab</h1>
+  </section>
+
+  <section class="card about-card" aria-labelledby="about-what-heading">
+    <h2 id="about-what-heading">What this is</h2>
+    <p>Human Progress Lab is a public catalog of real human problems, from affordable housing and clean water to disease prevention and energy. For each problem, the catalog records why it matters, what already exists, what is blocking progress, and who is working on it.</p>
+    <p>The point is to aim science and AI at outcomes that improve people's lives, and to judge progress by those outcomes rather than by benchmarks.</p>
+  </section>
+
+  <section class="card about-card" aria-labelledby="about-curated-heading">
+    <h2 id="about-curated-heading">How problems are curated</h2>
+    <p>Each problem page brings together sourced research notes and existing work. Notes are reviewed before they become part of the record, and sources stay attached so readers can check them.</p>
+    <p>Anyone can suggest a problem. Suggestions are reviewed before they are listed. Open calls name the specific notes a problem still needs, such as a bottleneck nobody has pinned down or existing work missing from the map.</p>
+  </section>
+
+  <section class="card about-card" aria-labelledby="about-who-heading">
+    <h2 id="about-who-heading">Who it is for</h2>
+    <p>Researchers can add sourced notes on gaps they know well. Builders can see what is already being tried and where progress is stuck. Funders can see which problems are open, what is blocking them, and who is working on them.</p>
+  </section>
+
+  <section class="card about-card" aria-labelledby="about-take-part-heading">
+    <h2 id="about-take-part-heading">How to take part</h2>
+    <ul class="about-links">
+      <li><a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a></li>
+      <li><a href="{{ url_for('open_calls.open_calls_index') }}">Browse open calls</a></li>
+      <li><a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

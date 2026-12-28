@@ -173,6 +173,11 @@ def health():
         return {"status": "error", "database": "unavailable"}, 503
 
 
+@bp.get("/about")
+def about():
+    return render_template("about.html")
+
+
 @bp.get("/")
 def index():
     db = get_db()
