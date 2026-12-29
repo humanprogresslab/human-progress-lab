@@ -1,5 +1,6 @@
 """Shareability, SEO and signup conversion: OG/Twitter cards, canonicals, slug links,
 sitemap/robots, streamlined signup, and catalog/media polish nits."""
+import hashlib
 import re
 import sqlite3
 import struct
@@ -12,6 +13,11 @@ from conftest import query
 
 BASE = "https://human-progress-lab.vercel.app"
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def default_og_image_url(base=BASE):
+    digest = hashlib.sha256((ROOT / "app" / "static" / "og-default.png").read_bytes()).hexdigest()[:20]
+    return f"{base}/static/og-default.png?v={digest}"
 
 
 def meta(html, attr, name):
@@ -72,11 +78,14 @@ def test_homepage_share_tags(db_path):
     assert meta(html, "property", "og:title") == "Problems worth solving · Human Progress Lab"
     assert meta(html, "property", "og:description")
     assert meta(html, "property", "og:url") == f"{BASE}/"
-    assert meta(html, "property", "og:image") == f"{BASE}/static/og-default.png"
+    assert meta(html, "property", "og:image") == default_og_image_url()
+    assert "?v=" in meta(html, "property", "og:image")
+    assert meta(html, "property", "og:image:width") == "1200"
+    assert meta(html, "property", "og:image:height") == "630"
     assert meta(html, "name", "twitter:card") == "summary_large_image"
     assert meta(html, "name", "twitter:title") == meta(html, "property", "og:title")
     assert meta(html, "name", "twitter:description") == meta(html, "property", "og:description")
-    assert meta(html, "name", "twitter:image") == f"{BASE}/static/og-default.png"
+    assert meta(html, "name", "twitter:image") == default_og_image_url()
     assert canonical(html) == f"{BASE}/"
 
 
@@ -86,7 +95,10 @@ def test_other_pages_get_clean_defaults(db_path):
         html = c.get(path).data.decode()
         assert meta(html, "property", "og:site_name") == "Human Progress Lab", path
         assert meta(html, "name", "twitter:card") == "summary_large_image", path
-        assert meta(html, "property", "og:image") == f"{BASE}/static/og-default.png", path
+        assert meta(html, "property", "og:image") == default_og_image_url(), path
+        assert "?v=" in meta(html, "property", "og:image"), path
+        assert meta(html, "property", "og:image:width") == "1200", path
+        assert meta(html, "property", "og:image:height") == "630", path
         assert meta(html, "property", "og:url") == f"{BASE}{path}", path
     assert c.get("/static/og-default.png").status_code == 200
     assert c.get("/static/og-default.png").mimetype == "image/png"
@@ -94,7 +106,7 @@ def test_other_pages_get_clean_defaults(db_path):
 
 def test_base_url_falls_back_to_request_root(client):
     html = client.get("/", base_url="http://localhost:5000/").data.decode()
-    assert meta(html, "property", "og:image") == "http://localhost:5000/static/og-default.png"
+    assert meta(html, "property", "og:image") == default_og_image_url("http://localhost:5000")
     assert canonical(html) == "http://localhost:5000/"
 
 

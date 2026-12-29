@@ -1,3 +1,4 @@
+import hashlib
 import io
 import sqlite3
 import sys
@@ -13,7 +14,18 @@ from conftest import ensure_signed_in, query
 from test_seo_signup import BASE, add_media, make_problem, meta, public_client
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT = f"{BASE}/static/og-default.png"
+DEFAULT_HASH = hashlib.sha256((ROOT / "app/static/og-default.png").read_bytes()).hexdigest()[:20]
+DEFAULT = f"{BASE}/static/og-default.png?v={DEFAULT_HASH}"
+PUBLIC_PAGES = (
+    "/",
+    "/?q=water",
+    "/open-questions",
+    "/about",
+    "/partner",
+    "/signup",
+    "/login",
+    "/suggest",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -77,17 +89,25 @@ def test_generated_card_contains_brand_and_problem_data(drawn):
     }
     image = assert_png(og_cards.get_card(problem))
     assert "Human Progress Lab" in drawn
-    assert "PROBLEMS WORTH SOLVING" in "".join(drawn)
     text = " ".join(drawn)
+    joined = "".join(drawn)
     assert "Safe drinking water" in text and "sanitation access" in text
-    assert "WATER & SANITATION" in "".join(drawn)
-    assert "Stage: Field pilot" in drawn
-    assert "A place to start contributing." in drawn
+    assert "WATER & SANITATION" in joined
+    assert "Stage: Field pilot" in text
+    assert "human-progress-lab.vercel.app" in drawn
+    assert "PROBLEMS WORTH SOLVING" not in joined
+    assert "A place to start contributing." not in drawn
+    assert "open call" not in text.lower()
     assert og_cards.FONT_PATH.is_file()
-    # Dark branded background with teal accents.
-    colors = image.convert("RGB").getcolors(1200 * 630)
-    assert sum(n for n, c in colors if c == (94, 234, 212)) > 100
-    assert sum(image.convert("RGB").getpixel((600, 600))) < 100
+    assert og_cards.SERIF_FONT_PATH.is_file()
+    assert og_cards.SANS_FONT_PATH.is_file()
+    rgb = image.convert("RGB")
+    assert rgb.getpixel((12, 12)) == (248, 245, 238)
+    colors = rgb.getcolors(1200 * 630)
+    assert sum(n for n, c in colors if c == (94, 234, 212)) == 0
+    assert sum(n for n, c in colors if c == (45, 212, 191)) == 0
+    # Paper field, not a dark card.
+    assert sum(rgb.getpixel((600, 600))) > 600
 
 
 @pytest.mark.parametrize("media", [
@@ -181,7 +201,7 @@ def test_curator_create_and_edit_generate_cards(db_path, drawn):
     assert client.get(local(new)).data != old_data
     assert "Edited problem" in " ".join(drawn)
     assert "FOOD" in "".join(drawn)
-    assert "Stage: Scaling" in drawn
+    assert "Stage: Scaling" in " ".join(drawn)
 
 
 def test_cache_reuses_renders_and_is_bounded(db_path, monkeypatch):
@@ -231,7 +251,7 @@ def test_generation_failure_falls_back_and_recovers(db_path, monkeypatch, tmp_pa
         for ref in (str(pid), "fallback-problem"):
             response = client.get(f"/og/problems/{ref}.png")
             assert response.status_code == 302
-            assert response.headers["Location"] == "/static/og-default.png"
+            assert response.headers["Location"] == f"/static/og-default.png?v={DEFAULT_HASH}"
             assert response.headers["Cache-Control"] == "no-store"
             followed = client.get(f"/og/problems/{ref}.png", follow_redirects=True)
             assert followed.status_code == 200
@@ -268,7 +288,7 @@ def test_long_titles_fit_without_losing_text(title, drawn):
     assert "".join("".join(layout["lines"]).split()) == "".join(title.split())
     for left, top, right, bottom in layout["boxes"]:
         assert og_cards.LEFT <= left < right <= og_cards.RIGHT
-        assert 214 < top < bottom < og_cards.FOOTER_Y
+        assert 160 < top < bottom < og_cards.FOOTER_Y
     assert_png(og_cards.render_card({
         "id": 1, "title": title, "domain": "Biosecurity", "stage": "Prototyping",
     }))
@@ -296,3 +316,72 @@ def test_every_seeded_catalog_problem_has_a_card(db_path):
         assert url != DEFAULT
         assert image_url(client, f"/problems/{row['id']}") == url
         assert_png(client.get(local(url)).data)
+
+
+def test_default_card_is_field_atlas_homepage(drawn):
+    data = (ROOT / "app/static/og-default.png").read_bytes()
+    image = assert_png(data)
+    rendered = assert_png(og_cards.render_default_card())
+    assert image.convert("RGB").tobytes() == rendered.convert("RGB").tobytes()
+    text = " ".join(drawn)
+    assert "Human Progress Lab" in drawn
+    assert "Aiming AI, science, and builders at real" in text
+    assert "human-progress-lab.vercel.app" in drawn
+    assert "Cataloging and accelerating" not in text
+    assert "open call" not in text.lower()
+    rgb = image.convert("RGB")
+    assert rgb.getpixel((12, 12)) == (248, 245, 238)
+    colors = rgb.getcolors(1200 * 630)
+    assert sum(n for n, c in colors if c == (94, 234, 212)) == 0
+
+
+def test_public_pages_advertise_versioned_default_image(db_path):
+    client = public_client(db_path)
+    for path in PUBLIC_PAGES:
+        image = image_url(client, path)
+        assert image == DEFAULT, path
+        assert image.startswith(f"{BASE}/static/og-default.png?v=")
+        assert meta(client.get(path).get_data(as_text=True), "name", "twitter:card") == "summary_large_image"
+    response = client.get(f"/static/og-default.png?v={DEFAULT_HASH}")
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert_png(response.data)
+
+
+def test_problem_card_endpoint_returns_png(db_path):
+    pid = make_problem(db_path, "Clean water for all", "clean-water-for-all")
+    client = public_client(db_path)
+    url = image_url(client, f"/problems/{pid}")
+    assert "?v=" in url
+    response = client.get(local(url))
+    assert response.status_code == 200
+    assert response.mimetype == "image/png"
+    assert_png(response.data)
+
+
+def test_card_hash_changes_when_template_version_changes(monkeypatch):
+    problem = {
+        "id": 4, "title": "Safe drinking water and sanitation access",
+        "domain": "Water & Sanitation", "stage": "Piloting",
+    }
+    before = og_cards.card_version(problem)
+    monkeypatch.setattr(og_cards, "DESIGN_VERSION", "design-changed")
+    og_cards.design_fingerprint.cache_clear()
+    after = og_cards.card_version(problem)
+    assert before != after
+    monkeypatch.setattr(og_cards, "DESIGN_VERSION", "2")
+    og_cards.design_fingerprint.cache_clear()
+    assert og_cards.card_version(problem) == before
+
+
+def test_problem_card_copy_never_says_open_call(drawn):
+    og_cards.render_card({
+        "id": 1,
+        "title": "Antimicrobial resistance",
+        "domain": "Health",
+        "stage": "Researching",
+        "progress": 20,
+        "bottleneck": "Low-resource clinics lack simple point-of-care diagnostics.",
+    })
+    og_cards.render_default_card()
+    assert "open call" not in " ".join(drawn).lower()
