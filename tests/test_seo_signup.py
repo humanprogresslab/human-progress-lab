@@ -1,6 +1,5 @@
 """Shareability, SEO and signup conversion: OG/Twitter cards, canonicals, slug links,
 sitemap/robots, streamlined signup, and catalog/media polish nits."""
-import hashlib
 import re
 import sqlite3
 import struct
@@ -15,9 +14,12 @@ BASE = "https://human-progress-lab.vercel.app"
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def default_og_image_url(base=BASE):
-    digest = hashlib.sha256((ROOT / "app" / "static" / "og-default.png").read_bytes()).hexdigest()[:20]
-    return f"{base}/static/og-default.png?v={digest}"
+def default_og_image_url(db_path, base=BASE):
+    app = create_app(TestConfig, DATABASE=str(db_path), PUBLIC_BASE_URL=base)
+    with app.test_request_context("/", base_url=(base or "http://localhost") + "/"):
+        from app.seo import default_og_image_url as live_default_og_image_url
+
+        return live_default_og_image_url()
 
 
 def meta(html, attr, name):
@@ -78,14 +80,16 @@ def test_homepage_share_tags(db_path):
     assert meta(html, "property", "og:title") == "Problems worth solving · Human Progress Lab"
     assert meta(html, "property", "og:description")
     assert meta(html, "property", "og:url") == f"{BASE}/"
-    assert meta(html, "property", "og:image") == default_og_image_url()
+    expected = default_og_image_url(db_path)
+    assert expected.startswith(f"{BASE}/og/default.png?v=")
+    assert meta(html, "property", "og:image") == expected
     assert "?v=" in meta(html, "property", "og:image")
     assert meta(html, "property", "og:image:width") == "1200"
     assert meta(html, "property", "og:image:height") == "630"
     assert meta(html, "name", "twitter:card") == "summary_large_image"
     assert meta(html, "name", "twitter:title") == meta(html, "property", "og:title")
     assert meta(html, "name", "twitter:description") == meta(html, "property", "og:description")
-    assert meta(html, "name", "twitter:image") == default_og_image_url()
+    assert meta(html, "name", "twitter:image") == expected
     assert canonical(html) == f"{BASE}/"
 
 
@@ -95,18 +99,26 @@ def test_other_pages_get_clean_defaults(db_path):
         html = c.get(path).data.decode()
         assert meta(html, "property", "og:site_name") == "Human Progress Lab", path
         assert meta(html, "name", "twitter:card") == "summary_large_image", path
-        assert meta(html, "property", "og:image") == default_og_image_url(), path
+        expected = default_og_image_url(db_path)
+        assert expected.startswith(f"{BASE}/og/default.png?v="), path
+        assert meta(html, "property", "og:image") == expected, path
         assert "?v=" in meta(html, "property", "og:image"), path
         assert meta(html, "property", "og:image:width") == "1200", path
         assert meta(html, "property", "og:image:height") == "630", path
         assert meta(html, "property", "og:url") == f"{BASE}{path}", path
     assert c.get("/static/og-default.png").status_code == 200
     assert c.get("/static/og-default.png").mimetype == "image/png"
+    live = c.get("/og/default.png")
+    assert live.status_code == 200
+    assert live.mimetype == "image/png"
 
 
-def test_base_url_falls_back_to_request_root(client):
+def test_base_url_falls_back_to_request_root(client, db_path):
     html = client.get("/", base_url="http://localhost:5000/").data.decode()
-    assert meta(html, "property", "og:image") == default_og_image_url("http://localhost:5000")
+    expected = default_og_image_url(db_path, base="")
+    # Empty PUBLIC_BASE_URL uses the request root from the live page request.
+    assert meta(html, "property", "og:image").startswith("http://localhost:5000/og/default.png?v=")
+    assert meta(html, "property", "og:image").split("?v=", 1)[1] == expected.split("?v=", 1)[1]
     assert canonical(html) == "http://localhost:5000/"
 
 

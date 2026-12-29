@@ -246,8 +246,11 @@ def test_generation_failure_falls_back_and_recovers(db_path, monkeypatch, tmp_pa
             og_cards._supported_ranges.cache_clear()
         else:
             m.setitem(sys.modules, "PIL", None)
+        advertised = DEFAULT if failure != "render" else image_url(client, "/")
+        if failure == "render":
+            assert advertised.startswith(f"{BASE}/og/default.png?v=")
         for path in (f"/problems/{pid}", "/problems/fallback-problem"):
-            assert image_url(client, path) == DEFAULT
+            assert image_url(client, path) == advertised
         for ref in (str(pid), "fallback-problem"):
             response = client.get(f"/og/problems/{ref}.png")
             assert response.status_code == 302
@@ -261,13 +264,16 @@ def test_generation_failure_falls_back_and_recovers(db_path, monkeypatch, tmp_pa
 
     recovered = image_url(client, f"/problems/{pid}")
     assert recovered != DEFAULT
+    assert recovered.startswith(f"{BASE}/og/problems/{pid}.png?v=")
     assert_png(client.get(local(recovered)).data)
 
 
 def test_unsupported_characters_use_default_card(db_path):
     pid = make_problem(db_path, "清洁饮用水", "unsupported-script")
     client = public_client(db_path)
-    assert image_url(client, f"/problems/{pid}") == DEFAULT
+    advertised = image_url(client, "/")
+    assert advertised.startswith(f"{BASE}/og/default.png?v=")
+    assert image_url(client, f"/problems/{pid}") == advertised
 
 
 LONG_TITLES = [
@@ -345,15 +351,34 @@ def test_default_card_is_field_atlas_homepage(db_path, drawn):
 
 def test_public_pages_advertise_versioned_default_image(db_path):
     client = public_client(db_path)
+    advertised = None
     for path in PUBLIC_PAGES:
         image = image_url(client, path)
-        assert image == DEFAULT, path
-        assert image.startswith(f"{BASE}/static/og-default.png?v=")
-        assert meta(client.get(path).get_data(as_text=True), "name", "twitter:card") == "summary_large_image"
-    response = client.get(f"/static/og-default.png?v={DEFAULT_HASH}")
+        assert image.startswith(f"{BASE}/og/default.png?v="), path
+        assert image != DEFAULT, path
+        if advertised is None:
+            advertised = image
+        else:
+            assert image == advertised, path
+        html = client.get(path).get_data(as_text=True)
+        assert meta(html, "name", "twitter:card") == "summary_large_image"
+        assert meta(html, "property", "og:image") == meta(html, "name", "twitter:image")
+        assert meta(html, "property", "og:url").startswith(BASE)
+    response = client.get(local(advertised))
     assert response.status_code == 200
     assert response.mimetype == "image/png"
     assert_png(response.data)
+    assert "public" in response.headers["Cache-Control"]
+    conditional = client.get(local(advertised), headers={"If-None-Match": response.headers["ETag"]})
+    assert conditional.status_code == 304
+    stale = client.get("/og/default.png")
+    assert stale.status_code == 200
+    assert stale.data == response.data
+    assert "no-cache" in stale.headers["Cache-Control"]
+    fallback = client.get(f"/static/og-default.png?v={DEFAULT_HASH}")
+    assert fallback.status_code == 200
+    assert fallback.mimetype == "image/png"
+    assert_png(fallback.data)
 
 
 def test_problem_card_endpoint_returns_png(db_path):
@@ -505,3 +530,94 @@ def test_problem_card_copy_never_says_open_call(drawn):
     })
     og_cards.render_default_card()
     assert "open call" not in " ".join(drawn).lower()
+
+
+def test_home_deck_uses_live_problem_count():
+    assert og_cards.home_deck(82) == (
+        "A free, public map of 82 real human problems "
+        "and the open questions that still need answers."
+    )
+    assert og_cards.home_deck(1) == (
+        "A free, public map of 1 real human problem "
+        "and the open questions that still need answers."
+    )
+    assert "open call" not in og_cards.home_deck(82).lower()
+
+
+def test_homepage_og_version_changes_when_problem_is_added(db_path, drawn):
+    client = public_client(db_path)
+    before = image_url(client, "/")
+    assert before.startswith(f"{BASE}/og/default.png?v=")
+    before_png = client.get(local(before)).data
+    assert_png(before_png)
+    make_problem(db_path, "Newly published catalog problem", "newly-published-catalog-problem")
+    og_cards.clear_cache()
+    drawn.clear()
+    after = image_url(client, "/")
+    assert after.startswith(f"{BASE}/og/default.png?v=")
+    assert after != before
+    after_png = client.get(local(after)).data
+    assert after_png != before_png
+    assert_png(after_png)
+    with client.application.app_context():
+        count = og_cards.catalog_problem_count()
+        deck = og_cards.home_deck()
+    assert count == 1
+    assert str(count) in deck
+    assert deck in " ".join(drawn) or all(part in " ".join(drawn) for part in deck.split()[:8])
+    text = " ".join(drawn)
+    assert "1 real human problem" in text
+    assert "open call" not in text.lower()
+    for path in PUBLIC_PAGES:
+        assert image_url(client, path) == after, path
+
+
+def test_homepage_card_render_failure_falls_back_to_static(db_path, monkeypatch):
+    client = public_client(db_path)
+    home_csp = client.get("/").headers["Content-Security-Policy"]
+
+    def fail(problem_count=None):
+        raise RuntimeError("homepage render failed")
+
+    with monkeypatch.context() as m:
+        m.setattr(og_cards, "render_default_card", fail)
+        og_cards.clear_cache()
+        for path in PUBLIC_PAGES:
+            assert image_url(client, path) == DEFAULT, path
+        response = client.get("/og/default.png")
+        assert response.status_code == 302
+        assert response.headers["Location"] == f"/static/og-default.png?v={DEFAULT_HASH}"
+        assert response.headers["Cache-Control"] == "no-store"
+        followed = client.get("/og/default.png", follow_redirects=True)
+        assert followed.status_code == 200
+        assert followed.data == (ROOT / "app/static/og-default.png").read_bytes()
+        assert client.get("/").headers["Content-Security-Policy"] == home_csp
+        assert client.get("/og/default.png").headers["Content-Security-Policy"] == home_csp
+
+    recovered = image_url(client, "/")
+    assert recovered.startswith(f"{BASE}/og/default.png?v=")
+    assert_png(client.get(local(recovered)).data)
+    assert client.get("/").headers["Content-Security-Policy"] == home_csp
+    assert "script-src 'self'" in home_csp
+    assert "font-src 'self'" in home_csp
+    assert "object-src 'none'" in home_csp
+
+
+def test_homepage_card_matches_static_fallback_for_current_count(db_path, drawn):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, PUBLIC_BASE_URL=BASE)
+    client = app.test_client()
+    static = assert_png((ROOT / "app/static/og-default.png").read_bytes())
+    url = image_url(client, "/")
+    live = assert_png(client.get(local(url)).data)
+    with app.app_context():
+        count = og_cards.catalog_problem_count()
+        rendered = assert_png(og_cards.get_default_card())
+        deck = og_cards.home_deck()
+    assert count and count >= 61
+    assert str(count) in deck
+    assert live.convert("RGB").tobytes() == rendered.convert("RGB").tobytes()
+    assert static.convert("RGB").tobytes() == rendered.convert("RGB").tobytes()
+    text = " ".join(drawn)
+    assert deck in text or str(count) in text
+    assert "open call" not in text.lower()
+    assert client.get("/").headers["Content-Security-Policy"] == client.get(local(url)).headers["Content-Security-Policy"]

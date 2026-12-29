@@ -487,6 +487,44 @@ def toggle_matters(problem_ref):
     return redirect(dest)
 
 
+def _preview_png_response(data: bytes, version: str):
+    response = Response(data, mimetype="image/png")
+    response.set_etag(version)
+    if request.args.get("v") == version:
+        # The URL changes whenever the rendered content changes.
+        response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400"
+    else:
+        # Unversioned or outdated URLs always serve the current record.
+        response.headers["Cache-Control"] = "public, no-cache"
+    return response.make_conditional(request)
+
+
+def _static_og_fallback():
+    from .seo import default_og_image_version
+
+    response = redirect(
+        url_for("static", filename="og-default.png", v=default_og_image_version()),
+        code=302,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@bp.get("/og/default.png")
+def default_preview_card():
+    """Public homepage / fallback card, rendered with the live catalog count."""
+    from flask import current_app
+    from .og_cards import default_card_version, get_default_card
+
+    try:
+        data = get_default_card()
+        version = default_card_version()
+    except Exception:
+        current_app.logger.exception("Could not serve homepage social preview card")
+        return _static_og_fallback()
+    return _preview_png_response(data, version)
+
+
 @bp.get("/og/problems/<problem_ref>.png")
 def problem_preview_card(problem_ref):
     """Public social card for a problem, addressed by numeric id or slug."""
@@ -501,24 +539,9 @@ def problem_preview_card(problem_ref):
         current_app.logger.exception(
             "Could not serve social preview card for problem %s", problem["id"]
         )
-        from .seo import default_og_image_version
+        return _static_og_fallback()
 
-        response = redirect(
-            url_for("static", filename="og-default.png", v=default_og_image_version()),
-            code=302,
-        )
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
-    response = Response(data, mimetype="image/png")
-    response.set_etag(version)
-    if request.args.get("v") == version:
-        # The URL changes whenever the rendered content changes.
-        response.headers["Cache-Control"] = "public, max-age=3600, s-maxage=86400"
-    else:
-        # Unversioned or outdated URLs always serve the current record.
-        response.headers["Cache-Control"] = "public, no-cache"
-    return response.make_conditional(request)
+    return _preview_png_response(data, version)
 
 
 def thread_context(problem_id):

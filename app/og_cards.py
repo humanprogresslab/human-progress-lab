@@ -188,6 +188,16 @@ def card_version(problem) -> str:
     return hashlib.sha256(payload).hexdigest()[:20]
 
 
+def default_card_version() -> str:
+    """Cache-bust the homepage card when the catalog count or design changes."""
+    count = catalog_problem_count() or 0
+    payload = json.dumps(
+        [DESIGN_VERSION, design_fingerprint(), count],
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()[:20]
+
+
 def clear_cache() -> None:
     with _lock:
         _cache.clear()
@@ -673,19 +683,31 @@ def render_default_card(problem_count: int | None = None) -> bytes:
     return output.getvalue()
 
 
-def get_card(problem) -> bytes:
-    """Return cached PNG bytes, keyed by the current rendered content."""
-    key = card_version(problem)
+def _cached_png(key: str, render) -> bytes:
     with _lock:
         cached = _cache.get(key)
         if cached is not None:
             _cache.move_to_end(key)
             return cached
-        data = render_card(problem)
+        data = render()
         _cache[key] = data
         while len(_cache) > CACHE_LIMIT:
             _cache.popitem(last=False)
         return data
+
+
+def get_card(problem) -> bytes:
+    """Return cached PNG bytes, keyed by the current rendered content."""
+    return _cached_png(card_version(problem), lambda: render_card(problem))
+
+
+def get_default_card() -> bytes:
+    """Return the cached homepage card for the live published problem count."""
+    count = catalog_problem_count()
+    return _cached_png(
+        "home:" + default_card_version(),
+        lambda: render_default_card(problem_count=count),
+    )
 
 
 def card_url(problem) -> str:
@@ -705,4 +727,20 @@ def share_card_url(problem) -> str | None:
         current_app.logger.exception(
             "Could not generate social preview card for problem %s", _value(problem, "id")
         )
+        return None
+
+
+def default_card_url() -> str:
+    from .seo import absolute_url
+
+    return absolute_url(url_for("main.default_preview_card", v=default_card_version()))
+
+
+def share_default_card_url() -> str | None:
+    """Generate before advertising the homepage card, so failures can use the static file."""
+    try:
+        get_default_card()
+        return default_card_url()
+    except Exception:
+        current_app.logger.exception("Could not generate homepage social preview card")
         return None
