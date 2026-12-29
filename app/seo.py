@@ -7,7 +7,9 @@ produce valid absolute URLs.
 """
 from __future__ import annotations
 
+import hashlib
 import re
+from pathlib import Path
 from urllib.parse import quote, urlsplit
 from xml.sax.saxutils import escape
 
@@ -70,8 +72,19 @@ def absolutize_media_url(url: str | None) -> str:
     return value if scheme in ("http", "https") else ""
 
 
+def default_og_image_path() -> Path:
+    return Path(current_app.static_folder) / DEFAULT_OG_IMAGE
+
+
+def default_og_image_version() -> str:
+    """Content hash so social networks refresh the fallback card after a redesign."""
+    return hashlib.sha256(default_og_image_path().read_bytes()).hexdigest()[:20]
+
+
 def default_og_image_url() -> str:
-    return absolute_url(url_for("static", filename=DEFAULT_OG_IMAGE))
+    return absolute_url(url_for(
+        "static", filename=DEFAULT_OG_IMAGE, v=default_og_image_version()
+    ))
 
 
 def problem_ref(problem) -> str:
