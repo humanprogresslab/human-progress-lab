@@ -49,6 +49,20 @@
 </section>
 {% endif %}
 
+{% if outside_contribution %}
+<section class="voice" aria-labelledby="outside-voice-heading">
+  <h3 id="outside-voice-heading">Credited contribution</h3>
+  <p class="voice-by">
+    <b>{{ outside_contribution.display_name }}</b>{% if outside_contribution.role %} · {{ outside_contribution.role }}{% endif %}
+  </p>
+  <blockquote class="voice-excerpt">{{ outside_contribution.excerpt }}</blockquote>
+  <p class="voice-links">
+    <a href="{{ outside_contribution.problem_url }}">{{ outside_contribution.problem_title }}</a>
+    <a href="{{ outside_contribution.anchor_url }}">Read the contribution →</a>
+  </p>
+</section>
+{% endif %}
+
 <section class="below">
   <h3>Browse by domain</h3>
   <div class="domains">
