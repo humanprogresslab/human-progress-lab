@@ -318,17 +318,25 @@ def test_every_seeded_catalog_problem_has_a_card(db_path):
         assert_png(client.get(local(url)).data)
 
 
-def test_default_card_is_field_atlas_homepage(drawn):
+def test_default_card_is_field_atlas_homepage(db_path, drawn):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     data = (ROOT / "app/static/og-default.png").read_bytes()
     image = assert_png(data)
-    rendered = assert_png(og_cards.render_default_card())
+    with app.app_context():
+        count = og_cards.catalog_problem_count()
+        rendered = assert_png(og_cards.render_default_card())
+        deck = og_cards.home_deck()
+    assert count and count >= 61
     assert image.convert("RGB").tobytes() == rendered.convert("RGB").tobytes()
     text = " ".join(drawn)
     assert "Human Progress Lab" in drawn
     assert "Aiming AI, science, and builders at real" in text
     assert "human-progress-lab.vercel.app" in drawn
+    assert "A field atlas of real human problems" not in text
     assert "Cataloging and accelerating" not in text
     assert "open call" not in text.lower()
+    assert str(count) in deck
+    assert "open questions" in deck
     rgb = image.convert("RGB")
     assert rgb.getpixel((12, 12)) == (248, 245, 238)
     colors = rgb.getcolors(1200 * 630)
@@ -369,9 +377,121 @@ def test_card_hash_changes_when_template_version_changes(monkeypatch):
     og_cards.design_fingerprint.cache_clear()
     after = og_cards.card_version(problem)
     assert before != after
-    monkeypatch.setattr(og_cards, "DESIGN_VERSION", "2")
+    monkeypatch.setattr(og_cards, "DESIGN_VERSION", "3")
     og_cards.design_fingerprint.cache_clear()
     assert og_cards.card_version(problem) == before
+
+
+def _assert_word_boundary(original, lines):
+    shown = " ".join(lines).strip()
+    original = " ".join(original.split())
+    if shown.endswith("…"):
+        stem = shown[:-1].rstrip()
+        assert original.startswith(stem)
+        rest = original[len(stem):]
+        assert rest == "" or rest[0].isspace()
+        if stem:
+            assert not (stem[-1].isalnum() and rest[:1].isalnum())
+    else:
+        assert shown == original
+
+
+def test_bottleneck_wraps_on_word_boundaries_without_overlap():
+    problem = {
+        "id": 1,
+        "title": "Antimicrobial resistance",
+        "domain": "Health",
+        "stage": "Researching",
+        "progress": 20,
+        "bottleneck": (
+            "Low-resource clinics lack simple point-of-care diagnostics, "
+            "bacterial-vs-viral biomarker tests, and culture-free bloodstream "
+            "platforms for priority drug-resistant pathogens."
+        ),
+    }
+    placed = og_cards.problem_card_layout(problem)
+    lines = [item["text"] for item in placed["detail_lines"]]
+    assert 1 <= len(lines) <= 3
+    _assert_word_boundary(problem["bottleneck"], lines)
+    assert not any(line.endswith("cult…") or " cult…" in line for line in lines)
+    title_bottom = max(box[3] for box in placed["title"]["boxes"])
+    assert placed["title_detail_gap"] >= 22
+    last_detail = placed["detail_lines"][-1]["box"][3]
+    assert placed["stage"]["box"][1] >= last_detail
+    assert placed["stage"]["box"][3] < og_cards.FOOTER_Y
+    for item in placed["detail_lines"]:
+        assert item["box"][3] < placed["stage"]["box"][1]
+        assert og_cards.LEFT <= item["box"][0] < item["box"][2] <= og_cards.RIGHT
+    assert_png(og_cards.render_card(problem))
+
+
+def test_short_title_allows_three_bottleneck_lines():
+    problem = {
+        "id": 1,
+        "title": "Antimicrobial resistance",
+        "domain": "Health",
+        "stage": "Researching",
+        "progress": 20,
+        "bottleneck": (
+            "Low-resource clinics lack simple point-of-care diagnostics, "
+            "bacterial-vs-viral biomarker tests, and culture-free bloodstream "
+            "platforms for priority drug-resistant pathogens."
+        ),
+    }
+    placed = og_cards.problem_card_layout(problem)
+    assert len(placed["title"]["lines"]) <= 2
+    assert 2 <= len(placed["detail_lines"]) <= 3
+
+
+def test_vague_bottleneck_prefers_problem_summary():
+    problem = {
+        "id": 3,
+        "title": "Foundational learning in low-income countries",
+        "domain": "Education",
+        "stage": "Exploring",
+        "progress": 5,
+        "bottleneck": "Scaling with fidelity inside government systems",
+        "description": (
+            "Hundreds of millions of children are in school but are not learning "
+            "to read or do basic arithmetic. Evidence-backed approaches exist."
+        ),
+    }
+    data = og_cards.card_data(problem)
+    assert data["bottleneck"] == ""
+    assert data["summary"].startswith("Hundreds of millions of children")
+    drawn_problem = dict(problem)
+    placed = og_cards.problem_card_layout(drawn_problem)
+    shown = " ".join(item["text"] for item in placed["detail_lines"])
+    assert "Hundreds of millions of children" in shown
+    assert "Scaling with fidelity inside government systems" not in shown
+
+
+def test_seeded_cards_keep_word_boundaries_and_clear_footer(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import get_db
+
+        rows = get_db().execute("SELECT * FROM problems ORDER BY id").fetchall()
+        assert len(rows) >= 61
+        for row in rows:
+            placed = og_cards.problem_card_layout(row)
+            detail = placed["data"]["bottleneck"] or placed["data"]["summary"]
+            lines = [item["text"] for item in placed["detail_lines"]]
+            if detail and lines:
+                _assert_word_boundary(detail, lines)
+                title_bottom = max(box[3] for box in placed["title"]["boxes"])
+                assert placed["detail_lines"][0]["box"][1] - title_bottom >= 22
+                last = placed["detail_lines"][-1]["box"][3]
+            else:
+                last = max(box[3] for box in placed["title"]["boxes"])
+            if placed["stage"]:
+                assert placed["stage"]["box"][1] >= last
+                assert placed["stage"]["box"][3] < og_cards.FOOTER_Y
+            if row["id"] in (3, 4):
+                shown = " ".join(lines)
+                assert "Scaling with fidelity inside government systems" not in shown
+                assert "Rural water point functionality" not in shown
+                assert placed["data"]["summary"]
 
 
 def test_problem_card_copy_never_says_open_call(drawn):

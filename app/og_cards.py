@@ -20,7 +20,7 @@ from pathlib import Path
 from flask import current_app, has_app_context, url_for
 
 WIDTH, HEIGHT = 1200, 630
-DESIGN_VERSION = "2"
+DESIGN_VERSION = "3"
 SITE_DOMAIN = "human-progress-lab.vercel.app"
 WORDMARK = "Human Progress Lab"
 HOME_KICKER = "Public problem catalog"
@@ -29,9 +29,12 @@ HOME_HEADLINE = (
     "tracking bottlenecks, breakthroughs, and where help is needed."
 )
 HOME_DECK = (
-    "A field atlas of real human problems. See the bottlenecks, the "
-    "breakthroughs, and where AI, science, and builders can help."
+    "A free, public map of real human problems "
+    "and the open questions that still need answers."
 )
+TITLE_DETAIL_GAP = 24
+DETAIL_LINE_GAP = 30
+DETAIL_STAGE_GAP = 18
 
 FONT_DIR = Path(__file__).resolve().parent / "static" / "fonts"
 SERIF_FONT_PATH = FONT_DIR / "newsreader-variable.ttf"
@@ -107,6 +110,37 @@ def _summary_line(problem) -> str:
     return _clean(first_sentence(description).rstrip("."))
 
 
+def _vague_bottleneck(text: str) -> bool:
+    """Short label-like bottleneck titles that say less than the problem summary."""
+    words = text.split()
+    return 0 < len(words) <= 8 and len(text) < 70
+
+
+def catalog_problem_count() -> int | None:
+    if not has_app_context():
+        return None
+    try:
+        from .db import get_db
+
+        row = get_db().execute("SELECT COUNT(*) AS n FROM problems").fetchone()
+        count = int(row["n"] if row is not None else 0)
+    except Exception:
+        return None
+    return count or None
+
+
+def home_deck(problem_count: int | None = None) -> str:
+    if problem_count is None:
+        problem_count = catalog_problem_count()
+    if problem_count:
+        noun = "problem" if problem_count == 1 else "problems"
+        return (
+            f"A free, public map of {problem_count} real human {noun} "
+            "and the open questions that still need answers."
+        )
+    return HOME_DECK
+
+
 def card_data(problem) -> dict:
     from .cite import stage_display
 
@@ -118,7 +152,11 @@ def card_data(problem) -> dict:
     except (TypeError, ValueError):
         progress = None
     bottleneck = _lookup_bottleneck(problem)
-    summary = "" if bottleneck else _summary_line(problem)
+    summary = _summary_line(problem)
+    if bottleneck and summary and _vague_bottleneck(bottleneck):
+        bottleneck = ""
+    elif bottleneck:
+        summary = ""
     return {
         "title": _clean(_value(problem, "title")),
         "domain": _clean(_value(problem, "domain")) or "General",
@@ -353,22 +391,45 @@ def _balanced(text: str, font, width: float, lines: list[str]) -> list[str]:
 
 
 def _fit_line(text: str, font, width: float) -> str:
+    """Fit text on one line, truncating only at a word boundary."""
+    return _truncate_words(text, font, width)
+
+
+def _truncate_words(text: str, font, width: float) -> str:
+    text = _clean(text)
+    if not text:
+        return ""
     if _width(text, font) <= width:
         return text
     ellipsis = "…"
     if _width(ellipsis, font) > width:
         return ""
-    low, high = 0, len(text)
     best = ""
-    while low <= high:
-        mid = (low + high) // 2
-        candidate = text[:mid].rstrip(" ,;:.-") + ellipsis
-        if _width(candidate, font) <= width:
-            best = candidate
-            low = mid + 1
+    current = ""
+    for word in text.split():
+        candidate = f"{current} {word}".strip()
+        marked = candidate + ellipsis
+        if _width(marked, font) <= width:
+            current = candidate
+            best = marked
         else:
-            high = mid - 1
+            break
     return best
+
+
+def wrap_detail(text: str, font, width: float, max_lines: int) -> list[str]:
+    """Wrap a bottleneck or summary, truncating the last line on a word boundary."""
+    text = _clean(text)
+    if not text or max_lines < 1:
+        return []
+    lines = _wrap(text, font, width)
+    if len(lines) <= max_lines:
+        return lines
+    kept = lines[: max_lines - 1]
+    last = _truncate_words(" ".join(lines[max_lines - 1 :]), font, width)
+    if last:
+        kept.append(last)
+    return kept
 
 
 @lru_cache(maxsize=128)
@@ -455,6 +516,102 @@ def _stage_line(data: dict) -> str:
     return " · ".join(parts)
 
 
+def _baseline_for_top(font, text: str, top: float) -> float:
+    box = font.getbbox(text, anchor="ls")
+    return top - box[1]
+
+
+def _text_box(font, text: str, baseline: float) -> tuple[float, float, float, float]:
+    box = font.getbbox(text, anchor="ls")
+    return (LEFT + box[0], baseline + box[1], LEFT + box[2], baseline + box[3])
+
+
+def _reserved_below_title(detail_lines: int, has_stage: bool) -> int:
+    reserved = 16
+    if detail_lines:
+        reserved += TITLE_DETAIL_GAP + detail_lines * DETAIL_LINE_GAP
+    if has_stage:
+        reserved += DETAIL_STAGE_GAP + 24
+    return reserved
+
+
+def problem_card_layout(problem) -> dict:
+    """Geometry for a problem card, used by the renderer and overlap tests."""
+    data = card_data(problem)
+    if not data["title"]:
+        raise ValueError("A preview card needs a title.")
+    detail = data["bottleneck"] or data["summary"]
+    stage_line = _stage_line(data)
+    detail_font = _font(22, 400, "sans")
+    stage_font = _font(18, 500, "sans")
+    stage_line = _fit_line(stage_line, stage_font, CONTENT_WIDTH) if stage_line else ""
+
+    title_top = 176
+    has_stage = bool(stage_line)
+
+    def layout_title(detail_lines: int):
+        bottom = FOOTER_Y - _reserved_below_title(detail_lines if detail else 0, has_stage)
+        return title_layout(data["title"], top=title_top, bottom=bottom)
+
+    try:
+        layout = layout_title(2 if detail else 0)
+    except ValueError:
+        detail = ""
+        layout = title_layout(data["title"], top=title_top, bottom=FOOTER_Y - _reserved_below_title(0, has_stage))
+
+    max_lines = 3 if detail and len(layout["lines"]) <= 2 else 2
+    if detail and max_lines == 3:
+        try:
+            layout = layout_title(3)
+        except ValueError:
+            max_lines = 2
+            layout = layout_title(2)
+        if len(layout["lines"]) > 2:
+            max_lines = 2
+            layout = layout_title(2)
+
+    detail_lines = wrap_detail(detail, detail_font, CONTENT_WIDTH, max_lines) if detail else []
+    title_bottom = max(box[3] for box in layout["boxes"])
+    detail_boxes = []
+    cursor_top = title_bottom + TITLE_DETAIL_GAP
+    for line in detail_lines:
+        baseline = _baseline_for_top(detail_font, line, cursor_top)
+        box = _text_box(detail_font, line, baseline)
+        detail_boxes.append({"text": line, "baseline": baseline, "box": box})
+        cursor_top = box[3] + (DETAIL_LINE_GAP - (box[3] - box[1]))
+        if cursor_top < box[3] + 6:
+            cursor_top = box[3] + 8
+
+    stage_draw = None
+    if stage_line:
+        stage_top = (detail_boxes[-1]["box"][3] if detail_boxes else title_bottom) + DETAIL_STAGE_GAP
+        baseline = _baseline_for_top(stage_font, stage_line, stage_top)
+        box = _text_box(stage_font, stage_line, baseline)
+        if box[3] >= FOOTER_Y - 8 and detail_boxes:
+            detail_boxes = detail_boxes[:-1]
+            stage_top = (detail_boxes[-1]["box"][3] if detail_boxes else title_bottom) + DETAIL_STAGE_GAP
+            baseline = _baseline_for_top(stage_font, stage_line, stage_top)
+            box = _text_box(stage_font, stage_line, baseline)
+        if box[3] < FOOTER_Y - 6:
+            stage_draw = {"text": stage_line, "baseline": baseline, "box": box}
+
+    # Drop detail lines that would collide with the stage or footer.
+    limit = (stage_draw["box"][1] - 8) if stage_draw else (FOOTER_Y - 10)
+    detail_boxes = [item for item in detail_boxes if item["box"][3] <= limit]
+
+    return {
+        "data": data,
+        "title": layout,
+        "detail_lines": detail_boxes,
+        "stage": stage_draw,
+        "detail_font": detail_font,
+        "stage_font": stage_font,
+        "title_detail_gap": (
+            detail_boxes[0]["box"][1] - title_bottom if detail_boxes else None
+        ),
+    }
+
+
 def render_card(problem) -> bytes:
     data = card_data(problem)
     if not data["title"]:
@@ -471,46 +628,31 @@ def render_card(problem) -> bytes:
     image, draw = _new_canvas()
     _draw_chrome(draw, kicker, OLIVE)
 
-    detail_font = _font(22, 400, "sans")
-    detail_line = _fit_line(detail, detail_font, CONTENT_WIDTH) if detail else ""
-    stage_font = _font(18, 500, "sans")
-    stage_line = _fit_line(stage_line, stage_font, CONTENT_WIDTH) if stage_line else ""
-
-    title_top = 176
-    title_bottom = FOOTER_Y - 28
-    reserved = 0
-    if detail_line:
-        reserved += 40
-    if stage_line:
-        reserved += 32
-    layout_bottom = title_bottom - reserved
-    try:
-        layout = title_layout(data["title"], top=title_top, bottom=layout_bottom)
-    except ValueError:
-        detail_line = ""
-        reserved = 32 if stage_line else 0
-        layout = title_layout(data["title"], top=title_top, bottom=title_bottom - reserved)
-
-    font = _font(layout["size"], 500, "serif")
-    for line, position in zip(layout["lines"], layout["positions"]):
+    placed = problem_card_layout(problem)
+    font = _font(placed["title"]["size"], 500, "serif")
+    for line, position in zip(placed["title"]["lines"], placed["title"]["positions"]):
         draw.text(position, line, font=font, fill=INK, anchor="ls")
-
-    cursor = max(box[3] for box in layout["boxes"]) + 32
-    if detail_line and cursor < FOOTER_Y - (40 if stage_line else 16):
-        draw.text((LEFT, cursor), detail_line, font=detail_font, fill=SECONDARY, anchor="ls")
-        cursor += 36
-    if stage_line and cursor < FOOTER_Y - 12:
-        draw.text((LEFT, cursor), stage_line, font=stage_font, fill=OLIVE, anchor="ls")
+    for item in placed["detail_lines"]:
+        draw.text((LEFT, item["baseline"]), item["text"], font=placed["detail_font"], fill=SECONDARY, anchor="ls")
+    if placed["stage"]:
+        draw.text(
+            (LEFT, placed["stage"]["baseline"]),
+            placed["stage"]["text"],
+            font=placed["stage_font"],
+            fill=OLIVE,
+            anchor="ls",
+        )
 
     output = io.BytesIO()
     image.save(output, format="PNG", compress_level=6)
     return output.getvalue()
 
 
-def render_default_card() -> bytes:
+def render_default_card(problem_count: int | None = None) -> bytes:
     """Homepage / fallback card using the current Field Atlas headline."""
+    deck = home_deck(problem_count)
     _check_glyphs(WORDMARK + HOME_HEADLINE, SERIF_ITALIC_FONT_PATH)
-    _check_glyphs(HOME_KICKER + HOME_DECK + SITE_DOMAIN, SANS_FONT_PATH)
+    _check_glyphs(HOME_KICKER + deck + SITE_DOMAIN, SANS_FONT_PATH)
     _check_glyphs(WORDMARK, SERIF_FONT_PATH)
 
     image, draw = _new_canvas()
@@ -523,7 +665,7 @@ def render_default_card() -> bytes:
 
     deck_font = _font(22, 400, "sans")
     deck_top = max(box[3] for box in layout["boxes"]) + 36
-    for i, line in enumerate(_wrap(HOME_DECK, deck_font, CONTENT_WIDTH)[:2]):
+    for i, line in enumerate(_wrap(deck, deck_font, CONTENT_WIDTH)[:2]):
         draw.text((LEFT, deck_top + i * 30), line, font=deck_font, fill=SECONDARY, anchor="ls")
 
     output = io.BytesIO()

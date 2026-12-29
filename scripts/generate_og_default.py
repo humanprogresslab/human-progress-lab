@@ -8,14 +8,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from app import create_app  # noqa: E402
+from app.db import get_db  # noqa: E402
 from app.og_cards import render_default_card  # noqa: E402
 
 OUTPUT = ROOT / "app" / "static" / "og-default.png"
 
 
 def main() -> None:
-    OUTPUT.write_bytes(render_default_card())
-    print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size} bytes)")
+    app = create_app()
+    with app.app_context():
+        count = get_db().execute("SELECT COUNT(*) AS n FROM problems").fetchone()["n"]
+        OUTPUT.write_bytes(render_default_card(problem_count=int(count) or None))
+    print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size} bytes, {count} problems)")
 
 
 if __name__ == "__main__":
