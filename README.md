@@ -17,7 +17,7 @@ community discussion about progress.
 - **Public problem suggestions** at `/suggest`: anyone can suggest a problem without an account. Suggestions stay pending until a curator reviews them at `/admin/submissions`.
 - **Partner / funder inquiries** at `/partner`: institutions can send a private pilot inquiry without an account. Curators review them at `/admin/inquiries`.
 - **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, media, and discussion threads.
-- **Branded social preview cards**: every problem page, at both its numeric and slug URL, uses a 1200×630 Field Atlas PNG generated from its title, domain, bottleneck or summary, stage, and estimated progress. Pillow renders cards with the bundled Newsreader and Libre Franklin fonts. A bounded in-memory cache and content-versioned URLs keep cards current without writing files or changing the database. The homepage card is `/static/og-default.png`, regenerated with `python scripts/generate_og_default.py`. If rendering fails, the page uses that default card. Problem photos remain on the detail page.
+- **Branded social preview cards**: every problem page, at both its numeric and slug URL, uses a 1200×630 Field Atlas PNG generated from its title, domain, bottleneck or summary, stage, and estimated progress. Pillow renders cards with the bundled Newsreader and Libre Franklin fonts. A bounded in-memory cache and content-versioned URLs keep cards current without writing files or changing the database. The homepage and other fallback pages use `/og/default.png`, rendered at request time with the live published problem count. `?v=` includes that count and the design fingerprint, so the advertised URL changes when problems are added or the card template changes. `/static/og-default.png` remains a safe fallback if rendering fails, and can still be regenerated with `python scripts/generate_og_default.py`. Problem photos remain on the detail page.
 - **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
 - **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
 - **Comments** on threads, with one level of replies.
@@ -177,6 +177,7 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | GET | `/` | problem list with search and filters |
 | POST | `/problems` | create a problem (curator) |
 | GET | `/problems/<id>` or `/problems/<slug>` | problem detail |
+| GET | `/og/default.png` | homepage social preview card with the live problem count |
 | GET | `/og/problems/<id or slug>.png` | branded social preview card |
 | POST | `/problems/<id>/edit`, `/problems/<id>/status` | update a problem (curator) |
 | POST | `/problems/<id>/notes[...]` | add, edit, delete research notes (curator) |

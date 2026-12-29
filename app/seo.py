@@ -81,10 +81,18 @@ def default_og_image_version() -> str:
     return hashlib.sha256(default_og_image_path().read_bytes()).hexdigest()[:20]
 
 
-def default_og_image_url() -> str:
+def static_og_image_url() -> str:
+    """Safe fallback card served from the static homepage PNG."""
     return absolute_url(url_for(
         "static", filename=DEFAULT_OG_IMAGE, v=default_og_image_version()
     ))
+
+
+def default_og_image_url() -> str:
+    """Homepage / fallback card: live count when rendering works, else the static PNG."""
+    from .og_cards import share_default_card_url
+
+    return share_default_card_url() or static_og_image_url()
 
 
 def problem_ref(problem) -> str:
