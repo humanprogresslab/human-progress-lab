@@ -501,7 +501,12 @@ def problem_preview_card(problem_ref):
         current_app.logger.exception(
             "Could not serve social preview card for problem %s", problem["id"]
         )
-        response = redirect(url_for("static", filename="og-default.png"), code=302)
+        from .seo import default_og_image_version
+
+        response = redirect(
+            url_for("static", filename="og-default.png", v=default_og_image_version()),
+            code=302,
+        )
         response.headers["Cache-Control"] = "no-store"
         return response
 
