@@ -236,12 +236,22 @@ def register_atlas_context(app):
     @app.context_processor
     def inject_atlas():
         empty = {"problem_count": 0, "open_call_count": 0, "updated_label": ""}
+        empty_payload = {"atlas": empty, "outside_contribution": None}
         try:
-            from .atlas import edition_context
+            from .atlas import edition_context, featured_outside_contribution
             from .db import get_db
-            return {"atlas": edition_context(get_db())}
+            db = get_db()
+            contribution = None
+            try:
+                contribution = featured_outside_contribution(db)
+            except Exception:
+                contribution = None
+            return {
+                "atlas": edition_context(db),
+                "outside_contribution": contribution,
+            }
         except Exception:
-            return {"atlas": empty}
+            return empty_payload
 
 
 def register_template_helpers(app):

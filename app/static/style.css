@@ -225,6 +225,14 @@ nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
 .call .prob { font-family: var(--sans); font-size: 12.5px; color: var(--secondary); }
 .call .write, .write { display: inline-block; margin-top: 6px; font-family: var(--sans); font-size: 13px; color: var(--terra); border-bottom: 1px solid var(--terra); }
 .write:hover { text-decoration: none; }
+.voice { margin-top: 28px; border-top: 2px solid var(--ink); padding-top: 16px; min-width: 0; max-width: 100%; }
+.voice h3 { font-size: 24px; font-weight: 500; margin-bottom: 8px; }
+.voice-by { font-family: var(--sans); font-size: 13.5px; color: var(--secondary); margin-bottom: 8px; }
+.voice-by b { color: var(--ink); font-weight: 600; }
+.voice-excerpt { margin: 0; font-size: 18px; line-height: 1.4; max-width: 68ch; }
+.voice-links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; font-family: var(--sans); font-size: 13.5px; }
+.voice-links a { border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+.voice-links a:hover { text-decoration: none; }
 .below { margin-top: 28px; border-top: 2px solid var(--ink); padding-top: 16px; }
 .below h3, .recent-head h3, .use h3 { font-size: 24px; font-weight: 500; }
 .below h3 { margin-bottom: 12px; }
@@ -576,6 +584,7 @@ form.inline { display: inline; margin: 0; }
   .footer { flex-direction: column; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .feature h2 { font-size: 34px; }
+  .voice-excerpt { font-size: 16.5px; }
 }
 @media (min-width: 721px) {
   .deck-mobile, .edition-m { display: none; }

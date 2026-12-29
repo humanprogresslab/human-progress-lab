@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from flask import current_app, has_app_context
 
 from .cite import fetch_top_bottleneck
+from .config import FEATURED_PROBLEM_SHORTLIST
 from .media import card_media_fields
 from .seo import concise_summary
+from .seed_data import SAMPLE_USERS
 
 PRIORITY_ORDER = (
     "CASE p.priority WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END"
@@ -44,6 +46,21 @@ HAS_MEDIA = (
 HAS_OPEN_CALLS = (
     "EXISTS (SELECT 1 FROM open_calls oc_feat WHERE oc_feat.problem_id = p.id AND oc_feat.status <> 'answered')"
 )
+# Monday of ISO week 53, 2026: rotation index 0 is the first available shortlist slug.
+FEATURED_ROTATION_EPOCH = date.fromisocalendar(2026, 53, 1)
+SEEDED_DEMO_HANDLES = frozenset(
+    (user.get("handle") or "").strip().lstrip("@").lower()
+    for user in SAMPLE_USERS
+    if user.get("handle")
+)
+EDITORIAL_NOTE_AUTHORS = frozenset({
+    "human progress lab",
+    "hpl",
+    "curator",
+    "editor",
+    "editors",
+})
+EXCERPT_LIMIT = 220
 
 
 def _row_dict(row) -> dict:
@@ -99,10 +116,31 @@ def featured_pin_slug() -> str:
     return str(raw or "").strip().lower()
 
 
+def featured_shortlist() -> tuple[str, ...]:
+    raw = FEATURED_PROBLEM_SHORTLIST
+    if has_app_context():
+        configured = current_app.config.get("FEATURED_PROBLEM_SHORTLIST")
+        if configured:
+            raw = configured
+    slugs = []
+    seen = set()
+    for item in raw or ():
+        slug = str(item or "").strip().lower()
+        if slug and slug not in seen:
+            slugs.append(slug)
+            seen.add(slug)
+    return tuple(slugs)
+
+
 def iso_week_tuple(today: date | None = None) -> tuple[int, int]:
     value = today or date.today()
     iso = value.isocalendar()
     return int(iso.year), int(iso.week)
+
+
+def _week_index(today: date | None = None) -> int:
+    iso_year, iso_week = iso_week_tuple(today)
+    return iso_year * 53 + iso_week
 
 
 def _eligible_featured_rows(db):
@@ -118,12 +156,53 @@ def _eligible_featured_rows(db):
     ).fetchall()
 
 
+def _shortlist_featured_rows(db) -> list[dict]:
+    slugs = featured_shortlist()
+    if not slugs:
+        return []
+    placeholders = ", ".join("?" for _ in slugs)
+    rows = db.execute(
+        CATALOG_SELECT
+        + f"""
+        WHERE p.slug IN ({placeholders})
+          AND {HAS_MEDIA}
+        GROUP BY p.id
+        """,
+        slugs,
+    ).fetchall()
+    by_slug = {}
+    for row in rows:
+        problem = _row_dict(row)
+        slug = (problem.get("slug") or "").strip().lower()
+        if slug:
+            by_slug[slug] = problem
+    return [by_slug[slug] for slug in slugs if slug in by_slug]
+
+
+def _fallback_featured_problem(db) -> dict | None:
+    rows = [_row_dict(row) for row in _eligible_featured_rows(db)]
+    if rows:
+        featured = rows[0]
+        featured["featured_pinned"] = False
+        return featured
+    fallback = db.execute(
+        CATALOG_SELECT
+        + f"""
+        WHERE {HAS_MEDIA}
+        GROUP BY p.id
+        ORDER BY {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
+        LIMIT 1
+        """
+    ).fetchone()
+    return _row_dict(fallback) if fallback is not None else None
+
+
 def select_featured_problem(db, today: date | None = None) -> dict | None:
     """Pick the homepage featured dossier.
 
     ``FEATURED_PROBLEM_SLUG`` pins a problem when it matches a catalog slug.
-    Otherwise rotate weekly across domains using ISO year and week, choosing
-    from critical/high problems that have media and open calls.
+    Otherwise rotate weekly through the curated plain-language shortlist,
+    skipping any slug that is missing from the catalog or has no image.
     """
     pin = featured_pin_slug()
     if pin:
@@ -136,34 +215,17 @@ def select_featured_problem(db, today: date | None = None) -> dict | None:
             featured["featured_pinned"] = True
             return featured
 
-    rows = [_row_dict(row) for row in _eligible_featured_rows(db)]
-    if not rows:
-        fallback = db.execute(
-            CATALOG_SELECT
-            + f"""
-            WHERE {HAS_MEDIA}
-            GROUP BY p.id
-            ORDER BY {PRIORITY_ORDER}, p.updated_at DESC, p.id DESC
-            LIMIT 1
-            """
-        ).fetchone()
-        return _row_dict(fallback) if fallback is not None else None
+    shortlist = _shortlist_featured_rows(db)
+    if shortlist:
+        iso_year, iso_week = iso_week_tuple(today)
+        offset = _week_index(today) - _week_index(FEATURED_ROTATION_EPOCH)
+        featured = shortlist[offset % len(shortlist)]
+        featured["featured_pinned"] = False
+        featured["featured_week"] = (iso_year, iso_week)
+        featured["featured_shortlist"] = True
+        return featured
 
-    by_domain: dict[str, list[dict]] = {}
-    for problem in rows:
-        by_domain.setdefault(problem.get("domain") or "General", []).append(problem)
-    domains = sorted(by_domain, key=lambda name: (
-        DOMAIN_ORDER.index(name) if name in DOMAIN_ORDER else 99,
-        name.lower(),
-    ))
-    iso_year, iso_week = iso_week_tuple(today)
-    week_index = iso_year * 53 + iso_week
-    domain = domains[week_index % len(domains)]
-    choices = by_domain[domain]
-    featured = choices[(week_index // len(domains)) % len(choices)]
-    featured["featured_pinned"] = False
-    featured["featured_week"] = (iso_year, iso_week)
-    return featured
+    return _fallback_featured_problem(db)
 
 
 def domain_index(db) -> list[dict]:
@@ -223,18 +285,215 @@ def homepage_open_calls(db, limit: int = 4) -> list[dict]:
     return pick_starter_calls(_decorate(rows, lookup), limit=limit)
 
 
-def catalog_updated_label(db) -> str:
-    raw = db.execute("SELECT MAX(updated_at) FROM problems").fetchone()[0]
-    if not raw:
-        return ""
+def _parse_catalog_timestamp(raw) -> datetime | None:
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text:
+        return None
+    parsed = None
     try:
-        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
-        match = re.match(r"^(\d{4})-(\d{2})-(\d{2})", str(raw))
+        match = re.match(r"^(\d{4})-(\d{2})-(\d{2})", text)
         if not match:
-            return ""
-        dt = datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)))
-    return f"{dt.strftime('%b')} {dt.day}, {dt.year}"
+            return None
+        try:
+            parsed = datetime(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+        except ValueError:
+            return None
+    if parsed.tzinfo is not None:
+        parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
+    return parsed
+
+
+def _latest_catalog_timestamp(db) -> datetime | None:
+    candidates = []
+    queries = (
+        "SELECT MAX(updated_at) FROM problems",
+        "SELECT MAX(updated_at) FROM research_notes",
+        "SELECT MAX(created_at) FROM research_notes",
+        "SELECT MAX(created_at) FROM problem_media",
+    )
+    for sql in queries:
+        try:
+            raw = db.execute(sql).fetchone()[0]
+        except Exception:
+            continue
+        parsed = _parse_catalog_timestamp(raw)
+        if parsed is not None:
+            candidates.append(parsed)
+    if not candidates:
+        return None
+    return max(candidates)
+
+
+def catalog_updated_label(db) -> str:
+    latest = _latest_catalog_timestamp(db)
+    if latest is None:
+        return ""
+    return f"{latest.strftime('%b')} {latest.day}, {latest.year}"
+
+
+def _normalize_handle(value: str | None) -> str:
+    return (value or "").strip().lstrip("@").lower()
+
+
+def _admin_handles() -> set[str]:
+    raw = ""
+    if has_app_context():
+        raw = current_app.config.get("ADMIN_HANDLES") or ""
+    else:
+        raw = os.environ.get("HPL_ADMIN_HANDLES") or ""
+    return {_normalize_handle(part) for part in str(raw).split(",") if part.strip()}
+
+
+def _excerpt(text: str | None, limit: int = EXCERPT_LIMIT) -> str:
+    value = re.sub(r"\s+", " ", (text or "").strip())
+    if len(value) <= limit:
+        return value
+    cut = value[: limit - 1].rsplit(" ", 1)[0].rstrip(".,;:")
+    return (cut or value[: limit - 1]).rstrip() + "…"
+
+
+def _outside_contributor_ok(handle: str | None) -> bool:
+    normalized = _normalize_handle(handle)
+    if not normalized:
+        return False
+    if normalized in SEEDED_DEMO_HANDLES:
+        return False
+    if normalized in _admin_handles():
+        return False
+    return True
+
+
+def featured_outside_contribution(db) -> dict | None:
+    """Most recent approved, credited contribution from a registered outsider.
+
+    Includes community posts, answers/comments, and research notes whose author
+    matches a registered non-admin user. Seeded demo accounts, curator handles,
+    and editorial notes are excluded. Returns None when nothing qualifies.
+    """
+    candidates: list[dict] = []
+
+    thread_rows = db.execute(
+        """
+        SELECT t.id, t.title, t.body, t.created_at, t.problem_id,
+               p.slug AS problem_slug, p.title AS problem_title,
+               u.handle, u.display_name, u.role_type
+        FROM threads t
+        JOIN users u ON u.id = t.user_id
+        JOIN problems p ON p.id = t.problem_id
+        WHERE t.deleted_at IS NULL
+        ORDER BY t.created_at DESC, t.id DESC
+        """
+    ).fetchall()
+    for row in thread_rows:
+        if not _outside_contributor_ok(row["handle"]):
+            continue
+        excerpt = _excerpt(row["body"] or row["title"])
+        if not excerpt:
+            continue
+        slug = row["problem_slug"] or str(row["problem_id"])
+        candidates.append({
+            "kind": "post",
+            "display_name": (row["display_name"] or "").strip() or row["handle"],
+            "role": (row["role_type"] or "").strip(),
+            "excerpt": excerpt,
+            "created_at": row["created_at"] or "",
+            "problem_title": row["problem_title"],
+            "problem_url": f"/problems/{slug}",
+            "anchor_url": f"/problems/{slug}/threads/{row['id']}",
+            "sort_id": int(row["id"]),
+        })
+
+    comment_rows = db.execute(
+        """
+        SELECT c.id, c.body, c.created_at, c.thread_id,
+               t.problem_id, p.slug AS problem_slug, p.title AS problem_title,
+               u.handle, u.display_name, u.role_type
+        FROM comments c
+        JOIN threads t ON t.id = c.thread_id
+        JOIN problems p ON p.id = t.problem_id
+        JOIN users u ON u.id = c.user_id
+        WHERE c.deleted_at IS NULL AND t.deleted_at IS NULL
+        ORDER BY c.created_at DESC, c.id DESC
+        """
+    ).fetchall()
+    for row in comment_rows:
+        if not _outside_contributor_ok(row["handle"]):
+            continue
+        excerpt = _excerpt(row["body"])
+        if not excerpt:
+            continue
+        slug = row["problem_slug"] or str(row["problem_id"])
+        candidates.append({
+            "kind": "answer",
+            "display_name": (row["display_name"] or "").strip() or row["handle"],
+            "role": (row["role_type"] or "").strip(),
+            "excerpt": excerpt,
+            "created_at": row["created_at"] or "",
+            "problem_title": row["problem_title"],
+            "problem_url": f"/problems/{slug}",
+            "anchor_url": f"/problems/{slug}/threads/{row['thread_id']}#comment-{row['id']}",
+            "sort_id": int(row["id"]),
+        })
+
+    note_rows = db.execute(
+        """
+        SELECT n.id, n.title, n.content, n.author, n.created_at, n.problem_id,
+               p.slug AS problem_slug, p.title AS problem_title
+        FROM research_notes n
+        JOIN problems p ON p.id = n.problem_id
+        WHERE n.author IS NOT NULL AND trim(n.author) <> ''
+        ORDER BY n.created_at DESC, n.id DESC
+        """
+    ).fetchall()
+    users = db.execute(
+        "SELECT handle, display_name, role_type FROM users"
+    ).fetchall()
+    users_by_key: dict[str, dict] = {}
+    for user in users:
+        handle = _normalize_handle(user["handle"])
+        name = (user["display_name"] or "").strip().lower()
+        payload = {
+            "handle": handle,
+            "display_name": (user["display_name"] or "").strip() or user["handle"],
+            "role": (user["role_type"] or "").strip(),
+        }
+        if handle:
+            users_by_key[handle] = payload
+        if name:
+            users_by_key.setdefault(name, payload)
+    for row in note_rows:
+        author = (row["author"] or "").strip()
+        if not author or author.lower() in EDITORIAL_NOTE_AUTHORS:
+            continue
+        user = users_by_key.get(author.lower()) or users_by_key.get(_normalize_handle(author))
+        if user is None or not _outside_contributor_ok(user["handle"]):
+            continue
+        excerpt = _excerpt(row["content"] or row["title"])
+        if not excerpt:
+            continue
+        slug = row["problem_slug"] or str(row["problem_id"])
+        candidates.append({
+            "kind": "note",
+            "display_name": user["display_name"],
+            "role": user["role"],
+            "excerpt": excerpt,
+            "created_at": row["created_at"] or "",
+            "problem_title": row["problem_title"],
+            "problem_url": f"/problems/{slug}#note-{row['id']}",
+            "anchor_url": f"/problems/{slug}#note-{row['id']}",
+            "sort_id": int(row["id"]),
+        })
+
+    if not candidates:
+        return None
+    candidates.sort(key=lambda item: (item["created_at"], item["sort_id"]), reverse=True)
+    chosen = candidates[0]
+    chosen.pop("sort_id", None)
+    return chosen
 
 
 def edition_context(db) -> dict:

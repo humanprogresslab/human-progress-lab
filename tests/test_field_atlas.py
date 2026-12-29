@@ -60,6 +60,8 @@ def test_self_hosted_fonts_and_strict_csp(db_path):
 
 
 def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
+    from app.config import FEATURED_PROBLEM_SHORTLIST
+
     app, client = seeded(db_path)
     html = client.get("/").get_data(as_text=True)
     assert "Featured problem" in html
@@ -67,9 +69,13 @@ def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
         first = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 10, 1))
         second = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 11, 1))
         again = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 10, 1))
-    assert first and second and again
+        current = select_featured_problem(get_db(), today=date.fromisocalendar(2026, 53, 1))
+    assert first and second and again and current
     assert first["slug"] == again["slug"]
-    assert first["domain"] != second["domain"]
+    assert first["slug"] in FEATURED_PROBLEM_SHORTLIST
+    assert second["slug"] in FEATURED_PROBLEM_SHORTLIST
+    assert first["slug"] != second["slug"]
+    assert current["slug"] == "antimicrobial-resistance"
     assert first["priority"] in ("Critical", "High")
     assert iso_week_tuple(date.fromisocalendar(2026, 10, 1)) == (2026, 10)
 

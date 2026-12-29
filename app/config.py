@@ -77,6 +77,22 @@ def normalize_database_url(url: str | None) -> str | None:
     return value
 
 
+# Homepage featured rotation is limited to these plain-language catalog slugs.
+# Antimicrobial resistance leads: short title, Critical priority, and a real
+# lab photograph. Lead drinking-water pipes is second. Remaining entries are
+# titles a first-time visitor can understand without specialist vocabulary.
+FEATURED_PROBLEM_SHORTLIST = (
+    "antimicrobial-resistance",
+    "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",
+    "pandemic-early-detection-and-rapid-response",
+    "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+    "foundational-learning-in-low-income-countries",
+    "safe-drinking-water-and-sanitation-access",
+    "long-duration-energy-storage",
+    "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+)
+
+
 def database_url_from_env() -> str | None:
     """Prefer ``DATABASE_URL``, then fall back to ``POSTGRES_URL``."""
     return normalize_database_url(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
@@ -214,6 +230,10 @@ class Config:
     # Optional homepage pin. When set to a catalog slug, that problem is the
     # featured dossier instead of the weekly ISO-week rotation.
     FEATURED_PROBLEM_SLUG = (os.environ.get("FEATURED_PROBLEM_SLUG") or "").strip()
+    # Plain-language homepage shortlist. Weekly rotation stays inside this list
+    # so jargon-heavy catalog titles never lead the homepage. Missing slugs are
+    # skipped at request time. FEATURED_PROBLEM_SLUG still overrides.
+    FEATURED_PROBLEM_SHORTLIST = FEATURED_PROBLEM_SHORTLIST
 
 class TestConfig(Config):
     TESTING = True
@@ -233,6 +253,7 @@ class TestConfig(Config):
     SUBSTACK_MODE = "local"
     METRICS_TOKEN = ""
     FEATURED_PROBLEM_SLUG = ""
+    FEATURED_PROBLEM_SHORTLIST = FEATURED_PROBLEM_SHORTLIST
 
 
 # ---------------------------------------------------------------------------
