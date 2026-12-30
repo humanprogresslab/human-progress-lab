@@ -10,7 +10,7 @@ import pytest
 from app import create_app
 from app.config import TestConfig, normalize_database_url
 from app.db import ROLE_TYPES, SCHEMA_VERSION, init_db
-from app.metrics import visitor_hash
+from app.metrics import is_bot_user_agent, visitor_hash
 from conftest import query
 
 BROWSER_UA = (
@@ -133,6 +133,45 @@ def test_non_200_html_is_not_recorded(client, db_path):
     missing = _get(client, "/problems/does-not-exist-xyz")
     assert missing.status_code == 404
     assert _count(db_path, "daily_active_visitors") == 0
+
+
+REAL_BROWSER_UAS = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
+)
+BOT_UAS = (
+    "Mozilla/5.0 (compatible; Googlebot/2.1)",
+    "Googlebot/2.1",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "bingbot/2.0",
+    "AhrefsBot/7.0",
+    "facebookexternalhit/1.1",
+    "Twitterbot/1.0",
+    "Slackbot-LinkExpanding",
+    "curl/8.0",
+    "python-requests/2.32.0",
+    "wget/1.21",
+)
+
+
+def test_bot_user_agent_tokens_do_not_match_cubot():
+    for ua in REAL_BROWSER_UAS:
+        assert is_bot_user_agent(ua) is False
+    for ua in BOT_UAS:
+        assert is_bot_user_agent(ua) is True
+    assert is_bot_user_agent("") is True
+    assert is_bot_user_agent("   ") is True
+
+
+def test_cubot_user_agent_is_recorded_as_a_visitor(client, db_path):
+    cubot = REAL_BROWSER_UAS[4]
+    response = _get(client, "/", ua=cubot)
+    assert response.status_code == 200
+    assert _count(db_path, "daily_active_visitors") == 1
 
 
 def test_bot_user_agents_are_not_recorded(client, db_path):

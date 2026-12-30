@@ -13,7 +13,7 @@ from flask import (
 
 from .auth import EMAIL_RE, normalize_email
 from .db import IntegrityError, get_db, utcnow
-from .metrics import BOT_UA_MARKERS, utc_day
+from .metrics import is_bot_or_prefetch, utc_day
 from .rate_limit import enforce_rate_limit
 
 bp = Blueprint("findings", __name__)
@@ -353,16 +353,7 @@ def record_metric(db, event: str) -> None:
 
 
 def _is_bot_or_prefetch() -> bool:
-    ua = (request.headers.get("User-Agent") or "").strip()
-    if not ua:
-        return True
-    lowered = ua.lower()
-    if any(marker in lowered for marker in BOT_UA_MARKERS):
-        return True
-    purpose = " ".join(
-        filter(None, [request.headers.get("Purpose"), request.headers.get("Sec-Purpose"), request.headers.get("X-Moz")])
-    ).lower()
-    return "prefetch" in purpose or "preview" in purpose
+    return is_bot_or_prefetch()
 
 
 def maybe_record_homepage_view() -> None:

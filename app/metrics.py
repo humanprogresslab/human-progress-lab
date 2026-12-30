@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, current_app, g, jsonify, request
@@ -18,17 +19,19 @@ bp = Blueprint("metrics", __name__)
 
 EXCLUDED_PATHS = {"/health", "/favicon.ico"}
 EXCLUDED_PREFIXES = ("/api/", "/static/")
-BOT_UA_MARKERS = (
-    "bot",
-    "crawler",
-    "spider",
-    "headless",
-    "curl",
-    "python-urllib",
-    "python-requests",
-    "vercel-screenshot",
-    "uptime",
-    "monitoring",
+# Token match, not substring match. "CUBOT KINGKONG" is a phone model, not a bot.
+# A *bot token must be followed by /, ;, ), _, -, or the end of the string.
+BOT_UA_RE = re.compile(
+    r"(?:"
+    r"(?:^|[\s;(/+_-])(?:"
+    r"[a-z0-9_-]*bot(?:[/;)_-]|$)"
+    r"|(?:crawler|spider|slurp|uptime|monitoring|vercel-screenshot|facebookexternalhit)"
+    r"(?:[/;\s)_-]|$)"
+    r"|headless"
+    r")"
+    r"|(?:^|[\s;(/])(?:curl|wget|python-requests|python-urllib)/"
+    r")",
+    re.IGNORECASE,
 )
 
 INSERT_SQL = (
@@ -52,12 +55,33 @@ def visitor_hash(secret_key, day: str, client_ip: str, user_agent: str) -> str:
     return hmac.new(key, message, hashlib.sha256).hexdigest()[:32]
 
 
-def _is_bot_user_agent(user_agent: str) -> bool:
+def is_bot_user_agent(user_agent: str) -> bool:
     value = (user_agent or "").strip()
     if not value:
         return True
-    lowered = value.lower()
-    return any(marker in lowered for marker in BOT_UA_MARKERS)
+    return BOT_UA_RE.search(value) is not None
+
+
+def is_bot_or_prefetch(req=None) -> bool:
+    """True for missing/bot user agents and prefetch/preview requests."""
+    current = req if req is not None else request
+    if is_bot_user_agent(current.headers.get("User-Agent") or ""):
+        return True
+    purpose = " ".join(
+        filter(
+            None,
+            [
+                current.headers.get("Purpose"),
+                current.headers.get("Sec-Purpose"),
+                current.headers.get("X-Moz"),
+            ],
+        )
+    ).lower()
+    return "prefetch" in purpose or "preview" in purpose
+
+
+def _is_bot_user_agent(user_agent: str) -> bool:
+    return is_bot_user_agent(user_agent)
 
 
 def should_record_dau(response) -> bool:

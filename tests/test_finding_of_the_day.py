@@ -498,6 +498,80 @@ def test_bot_and_prefetch_signups_are_ignored(db_path, monkeypatch):
     assert query(db_path, "SELECT COUNT(*) AS c FROM finding_subscriptions")[0]["c"] == 1
 
 
+REAL_BROWSER_UAS = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
+)
+NAMED_BOT_UAS = (
+    "Mozilla/5.0 (compatible; Googlebot/2.1)",
+    "bingbot/2.0",
+    "AhrefsBot/7.0",
+    "facebookexternalhit/1.1",
+    "Twitterbot/1.0",
+    "Slackbot-LinkExpanding",
+    "curl/8.0",
+    "python-requests/2.32.0",
+    "wget/1.21",
+)
+
+
+def test_real_browser_signups_are_stored_and_bots_are_not(db_path, monkeypatch):
+    app = _app(db_path)
+    client = app.test_client()
+    _insert_finding(db_path)
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    for index, ua in enumerate(REAL_BROWSER_UAS):
+        response = client.post(
+            "/finding/subscribe",
+            data={"email": f"reader{index}@example.org"},
+            headers={"User-Agent": ua},
+        )
+        assert response.status_code == 303
+        assert response.headers["Location"].endswith("/finding/thanks")
+    stored = {row["email"] for row in query(db_path, "SELECT email FROM finding_subscriptions")}
+    assert stored == {f"reader{index}@example.org" for index in range(len(REAL_BROWSER_UAS))}
+
+    for ua in NAMED_BOT_UAS:
+        response = client.post(
+            "/finding/subscribe",
+            data={"email": "bot-signup@example.org"},
+            headers={"User-Agent": ua},
+        )
+        assert response.status_code == 303
+    missing = client.post(
+        "/finding/subscribe",
+        data={"email": "missing-ua@example.org"},
+        headers={"User-Agent": ""},
+    )
+    assert missing.status_code == 303
+    stored = {row["email"] for row in query(db_path, "SELECT email FROM finding_subscriptions")}
+    assert "bot-signup@example.org" not in stored
+    assert "missing-ua@example.org" not in stored
+    metrics = client.get("/api/metrics").get_json()["finding_of_the_day"]
+    assert metrics["signups"] == len(REAL_BROWSER_UAS)
+
+
+def test_cubot_views_and_clicks_are_counted(db_path, monkeypatch):
+    app = _app(db_path)
+    client = app.test_client()
+    _insert_finding(db_path, source_url="https://www.iea.org/reports/heat-pumps")
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    cubot = REAL_BROWSER_UAS[4]
+    _get(client, "/", ua=cubot)
+    source = _get(client, "/go/finding/2026-12-30", ua=cubot)
+    problem = _get(client, "/go/finding/2026-12-30/problem", ua=cubot)
+    assert source.status_code == 302
+    assert problem.status_code == 302
+    metrics = client.get("/api/metrics").get_json()["finding_of_the_day"]
+    assert metrics["homepage_views"] == 1
+    assert metrics["source_clicks"] == 1
+    assert metrics["problem_clicks"] == 1
+
+
 def test_privacy_mentions_finding_consent_version(db_path):
     html = _app(db_path).test_client().get("/privacy").get_data(as_text=True)
     assert "consent version" in html
