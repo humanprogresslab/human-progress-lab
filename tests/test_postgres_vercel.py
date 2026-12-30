@@ -351,13 +351,24 @@ def test_postgres_concurrent_init_is_safe():
             EXISTING_PROBLEM_UPDATES,
             NEW_PROBLEMS,
         )
+        from app.seed_accepted_catalog_v2 import (
+            EXISTING_BOTTLENECK_NOTES as V2_BOTTLENECK_NOTES,
+            EXISTING_PROBLEM_UPDATES as V2_PROBLEM_UPDATES,
+            NEW_PROBLEMS as NEW_PROBLEMS_V2,
+        )
 
         extra_notes = (
             sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
             + len(EXISTING_BOTTLENECK_NOTES)
             + len(EXISTING_PROBLEM_UPDATES)
+            + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_V2)
+            + len(V2_BOTTLENECK_NOTES)
+            + len(V2_PROBLEM_UPDATES)
         )
-        assert problems == 6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5) + len(NEW_PROBLEMS)
+        assert problems == (
+            6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
+            + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2)
+        )
         from app.content_review import MERGED_FRAGMENT_NOTES
 
         assert notes == 14 + catalog_notes + bio_notes + extra_notes - MERGED_FRAGMENT_NOTES

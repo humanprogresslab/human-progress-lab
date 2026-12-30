@@ -44,8 +44,8 @@ def _signup(client, handle="writer"):
 
 # ---------------------------------------------------------------- unit helpers
 
-def test_schema_version_is_10():
-    assert SCHEMA_VERSION == 10
+def test_schema_version_is_11():
+    assert SCHEMA_VERSION == 11
 
 
 def test_window_helpers():
@@ -79,7 +79,7 @@ def test_fresh_db_creates_rate_limits(app, db_path):
     assert cols == {"bucket_key", "window_start", "count"}
     indexes = {row[1] for row in query(db_path, "PRAGMA index_list(rate_limits)")}
     assert "idx_rate_limits_window" in indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
 
 def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
@@ -96,9 +96,9 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     conn.execute("UPDATE schema_meta SET value = '5' WHERE key = 'schema_version'")
     conn.commit()
     conn.close()
-    assert len(before_problems) == 82
-    assert len(before_media) == 127
-    assert len(before_notes) == 269
+    assert len(before_problems) == 95
+    assert len(before_media) == 141
+    assert len(before_notes) == 331
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
@@ -107,12 +107,12 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     assert query(db_path, "SELECT COUNT(*) FROM daily_active_visitors")[0][0] == 1
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "rate_limits" in tables
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 82
+    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 95
     assert query(db_path, "SELECT COUNT(*) FROM daily_active_visitors")[0][0] == 1
 
 
@@ -320,16 +320,16 @@ def test_postgres_schema_v6_rate_limits_and_429():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "10"
+        assert version == "11"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"
             ).fetchall()
         }
         assert "rate_limits" in tables
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 82
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 127
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 269
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 95
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 141
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 331
     finally:
         conn.close()
 
@@ -376,16 +376,16 @@ def test_postgres_v5_to_v6_upgrade_preserves_catalog():
     app = create_app(PgTest, DATABASE=url)
     conn = connect(url)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 82
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 269
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 127
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 95
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 331
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 141
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids
         assert conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0] == 1
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "10"
+        assert version == "11"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"

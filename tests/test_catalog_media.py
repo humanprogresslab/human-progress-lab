@@ -59,10 +59,10 @@ def test_catalog_media_source_has_67_verified_items():
 
 def test_fresh_db_seeds_56_problems_and_67_media(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 82
+    assert _count(db_path, "problems") == 95
     _assert_catalog_media(db_path)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MEDIA_KEY,))[0][0] == "done"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
 
 def _simulate_live_56_problem_db(db_path):
@@ -100,11 +100,11 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
         assert after[8] >= before[8]
     assert after_notes[: len(before_notes)] == before_notes
     assert len(before_problems) == 61
-    assert len(after_problems) == 82
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert len(after_problems) == 95
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
     _assert_catalog_media(db_path)
     counts = dict(query(db_path, "SELECT media_type, COUNT(*) FROM problem_media GROUP BY media_type"))
-    assert counts == {"image": 73, "video": 54}
+    assert counts == {"image": 87, "video": 54}
 
 
 def test_upgrade_keeps_media_already_imported(db_path):
@@ -151,7 +151,7 @@ def test_rerunning_startup_is_noop_and_respects_curator_deletes(db_path):
     conn.commit()
     conn.close()
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problem_media") == 127 - 1
+    assert _count(db_path, "problem_media") == 141 - 1
     dupes = query(
         db_path,
         "SELECT problem_id, url FROM problem_media GROUP BY problem_id, url HAVING COUNT(*) > 1",

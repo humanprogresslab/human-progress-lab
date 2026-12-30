@@ -545,6 +545,84 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
         ("Which lake restoration or nutrient-runoff programs are missing from our map?",
          "Name drinking-water systems tackling toxic freshwater blooms, with sources.", EW),
     ],
+    "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care": [
+        ("What still blocks immediate kangaroo mother care from becoming routine after preterm birth?",
+         "Cover staff shortages, parental knowledge, and newborn-unit practices reported in low- and middle-income studies.", PU),
+        ("Which immediate kangaroo mother care programs are missing from our map?",
+         "Name hospitals or studies integrating immediate kangaroo mother care, with sources.", EW),
+    ],
+    "replacing-polluting-cooking-fuels-with-affordable-clean-cooking": [
+        ("Why do many households counted as having clean cooking still use traditional biomass?",
+         "Look at fuel stacking, affordability, and the gap between access counts and daily use.", PU),
+        ("Which clean cooking programs or stove providers are missing from our map?",
+         "Name delivery models already expanding cleaner cooking, with sources.", EW),
+    ],
+    "recovering-rare-earth-elements-from-used-permanent-magnets": [
+        ("What keeps end-of-life permanent magnet recycling below useful collection rates?",
+         "Cover collection, magnet design, and why recycling still prioritizes other metals.", PU),
+        ("Which rare earth magnet recyclers or recovery processes are missing from our map?",
+         "Name plants or pilots recovering rare earths from used magnets, with sources.", EW),
+    ],
+    "connecting-school-vision-screening-to-eyeglasses-for-children": [
+        ("Why do many children referred after school vision screening never get eyeglasses?",
+         "Compare referral compliance with programs that provide on-site follow-up care.", PU),
+        ("Which school vision screening and eyeglass programs are missing from our map?",
+         "Name screening models that connect children to prescriptions and follow-up, with sources.", EW),
+    ],
+    "restoring-degraded-mangrove-forests-for-coastal-protection": [
+        ("Why do mangrove plantings fail on mudflats, seagrass meadows, and other unsuitable sites?",
+         "Cover site selection, restoring water flows, and assessing natural recovery before planting.", PU),
+        ("Which mangrove restoration projects are missing from our map?",
+         "Name community restoration efforts that combine hydrology repair and planting, with sources.", EW),
+    ],
+    "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": [
+        ("What still keeps cervical screening coverage low in high-burden regions?",
+         "Cover trained staff, screening services, travel distance, and follow-up after abnormal results.", PU),
+        ("Which HPV vaccination or cervical screening programs are missing from our map?",
+         "Name country programs expanding vaccination, screening, or precancer treatment, with sources.", EW),
+    ],
+    "bringing-affordable-electricity-to-people-without-power": [
+        ("Why can households without electricity not afford even basic service?",
+         "Look at connection costs, tariffs, and the gap between being connected and being able to pay.", PU),
+        ("Which electricity-access programs are missing from our map?",
+         "Name grid, mini-grid, or off-grid efforts connecting people who lack power, with sources.", EW),
+    ],
+    "reaching-children-with-severe-wasting-with-therapeutic-food": [
+        ("What still prevents children with severe wasting from receiving timely treatment?",
+         "Cover awareness, time and cost barriers, and the share of children reached with ready-to-use therapeutic food.", PU),
+        ("Which wasting treatment or RUTF programs are missing from our map?",
+         "Name supply, screening, or community treatment efforts, with sources.", EW),
+    ],
+    "giving-every-child-quality-pre-primary-education": [
+        ("What keeps pre-primary enrolment stalled despite the returns to early education?",
+         "Cover financing gaps, trained educators, and access for children entering primary school.", PU),
+        ("Which pre-primary programs or financing efforts are missing from our map?",
+         "Name systems expanding at least one year of quality pre-primary education, with sources.", EW),
+    ],
+    "rewetting-drained-peatlands-to-cut-emissions-and-prevent-fires": [
+        ("What still makes tropical peatland rewetting uneven in its effects on fire and emissions?",
+         "Cover canal blocking, governance, and funding that does not match ecological priorities.", PU),
+        ("Which peatland restoration projects are missing from our map?",
+         "Name rewetting or canal-blocking efforts, with sources.", EW),
+    ],
+    "preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills": [
+        ("Why do many countries still lack national programmes for supervised childcare and swimming lessons?",
+         "Use WHO drowning-prevention implementation figures and the proven measures that remain uncommon.", PU),
+        ("Which drowning-prevention programs are missing from our map?",
+         "Name childcare, barrier, or swim-skill efforts, with sources.", EW),
+    ],
+    "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals": [
+        ("What still keeps people diagnosed with hepatitis C from starting curative treatment?",
+         "Cover stigma, limited infrastructure, weak referral systems, and simplified primary-care treatment.", PU),
+        ("Which hepatitis C testing or treatment programs are missing from our map?",
+         "Name elimination or outreach efforts, with sources.", EW),
+    ],
+    "halting-deforestation-by-protecting-standing-forests": [
+        ("What still leaves forest protection short of the finance needed to keep standing forests intact?",
+         "Cover protected areas, agricultural conversion, and gaps in forest-conservation funding.", PU),
+        ("Which forest protection or anti-deforestation programs are missing from our map?",
+         "Name protected-area or REDD-style efforts, with sources.", EW),
+    ],
 }
 
 

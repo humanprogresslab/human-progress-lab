@@ -37,7 +37,7 @@ from flask import current_app, g
 
 from .config import is_postgres_url, normalize_database_url, redact_database_url
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -255,6 +255,24 @@ CREATE TABLE IF NOT EXISTS problem_endorsements (
     UNIQUE (problem_id, visitor_hash)
 );
 
+CREATE TABLE IF NOT EXISTS grants (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    funder        TEXT NOT NULL,
+    grant_name    TEXT NOT NULL,
+    amount        TEXT,
+    deadline      TEXT,
+    who_can_apply TEXT,
+    status        TEXT,
+    source_url    TEXT,
+    scope_note    TEXT,
+    catalog_ref   TEXT,
+    problem_slug  TEXT,
+    problem_title TEXT,
+    domain        TEXT,
+    created_at    TEXT NOT NULL,
+    UNIQUE (grant_name, problem_slug)
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -282,6 +300,7 @@ CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, c
 CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at);
 CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id);
+CREATE INDEX IF NOT EXISTS idx_grants_problem_slug ON grants(problem_slug);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -461,6 +480,25 @@ PG_SCHEMA_STATEMENTS = [
         UNIQUE (problem_id, visitor_hash)
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS grants (
+        id            SERIAL PRIMARY KEY,
+        funder        TEXT NOT NULL,
+        grant_name    TEXT NOT NULL,
+        amount        TEXT,
+        deadline      TEXT,
+        who_can_apply TEXT,
+        status        TEXT,
+        source_url    TEXT,
+        scope_note    TEXT,
+        catalog_ref   TEXT,
+        problem_slug  TEXT,
+        problem_title TEXT,
+        domain        TEXT,
+        created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        UNIQUE (grant_name, problem_slug)
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -490,6 +528,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at)",
     "CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id)",
+    "CREATE INDEX IF NOT EXISTS idx_grants_problem_slug ON grants(problem_slug)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -497,7 +536,7 @@ PG_INDEX_STATEMENTS = [
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
-    "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements",
+    "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements", "grants",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -1033,6 +1072,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += fix_catalog_link_audit(conn)
     actions += seed_biosecurity_expansion(conn)
     actions += seed_accepted_catalog_drafts(conn)
+    actions += seed_accepted_catalog_drafts_v2(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
     if seed_demo_users:
@@ -1612,6 +1652,112 @@ def seed_accepted_catalog_drafts(conn) -> list[str]:
     return []
 
 
+def seed_accepted_catalog_drafts_v2(conn) -> list[str]:
+    """Insert accepted batch 004/005/006-r2 problems, notes, media, and grants once.
+
+    Matches existing problems by slug. New problems are inserted only when the
+    slug is absent. Notes, media, and grants already present are left alone, so
+    curator edits are never overwritten. Grants go into the separate grants
+    table. The marker is written only after the existing catalog is present, so
+    an empty unseeded database does not skip this step later.
+    """
+    from .media import insert_seed_media
+    from .seed_accepted_catalog_v2 import (
+        ACCEPTED_CATALOG_SEED_V2_KEY,
+        EXISTING_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES,
+        GRANTS,
+        MEDIA_UPDATES,
+        NEW_PROBLEMS,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, ACCEPTED_CATALOG_SEED_V2_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    now = utcnow()
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+    grants_inserted = 0
+
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (slug,)).fetchone()
+        if row is None:
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 now, now),
+            )
+            problem_id = cur.lastrowid
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+        for note in problem.get("research_notes") or []:
+            if _note_present(conn, problem_id, note["title"]):
+                continue
+            _insert_note(conn, problem_id, note, now)
+            notes_inserted += 1
+        if "problem_media" in tables:
+            media_inserted += insert_seed_media(conn, problem_id, problem, now)
+
+    for note in list(EXISTING_BOTTLENECK_NOTES) + list(EXISTING_PROBLEM_UPDATES):
+        problem_id = _problem_id_for_slug(conn, note["slug"])
+        if problem_id is None:
+            continue
+        if _note_present(conn, problem_id, note["title"]):
+            continue
+        _insert_note(conn, problem_id, note, now)
+        notes_inserted += 1
+
+    if "problem_media" in tables:
+        for item in MEDIA_UPDATES:
+            problem_id = _problem_id_for_slug(conn, item["slug"])
+            if problem_id is None:
+                continue
+            media_inserted += insert_seed_media(conn, problem_id, item, now)
+
+    if "grants" in tables:
+        for grant in GRANTS:
+            cur = conn.execute(
+                "INSERT OR IGNORE INTO grants (funder, grant_name, amount, deadline, who_can_apply, "
+                "status, source_url, scope_note, catalog_ref, problem_slug, problem_title, domain, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    grant["funder"], grant["grant_name"], grant.get("amount"), grant.get("deadline"),
+                    grant.get("who_can_apply"), grant.get("status"), grant.get("source_url"),
+                    grant.get("scope_note"), grant.get("catalog_ref"), grant.get("slug"),
+                    grant.get("problem_title"), grant.get("domain"), now,
+                ),
+            )
+            grants_inserted += int(cur.rowcount or 0)
+
+    _set_meta(conn, ACCEPTED_CATALOG_SEED_V2_KEY, "done")
+    if inserted or notes_inserted or media_inserted or grants_inserted:
+        return [
+            f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
+            f"{media_inserted} media items, and {grants_inserted} grants"
+        ]
+    return []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1726,6 +1872,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
+        actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
@@ -1752,6 +1899,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += fix_catalog_link_audit(conn)
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
+        actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
