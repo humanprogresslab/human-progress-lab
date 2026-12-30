@@ -355,7 +355,11 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
  {'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
   'title': 'Eliminating cervical cancer through HPV vaccination, screening, and '
            'treatment of precancer',
-  'description': 'There were around 604,000 new cases of cervical cancer and around '
+  'description': 'England recorded 0 deaths among women aged 20–24 from 2020 to 2024 '
+                 '(Lancet 2026, observational). That compares with 23.1 deaths expected '
+                 'from historical rates. WHO reported in November 2026 that three in '
+                 'five women aged 30–49 have never been screened for cervical cancer. '
+                 'There were around 604,000 new cases of cervical cancer and around '
                  '280,000 deaths from the disease in 2024. Almost all cases are caused '
                  'by persistent infection with cancer-causing types of human '
                  'papillomavirus (HPV). The disease is largely preventable, but the '
@@ -373,7 +377,7 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
   'stage': 'Scaling',
   'progress': 40,
   'source_links': ['https://www.who.int/news-room/fact-sheets/detail/cervical-cancer',
-                   'https://europepmc.org/article/MED/42309117',
+                   'https://doi.org/10.1016/S0140-6736(26)00918-9',
                    'https://www.who.int/news/item/17-11-2026-countries-expand-cervical-cancer-screening-and-treatment--bringing-elimination-closer',
                    'https://europepmc.org/article/PMC/PMC12911285'],
   'research_notes': [{'title': 'WHO sets 90–70–90 targets for eliminating cervical '
@@ -400,7 +404,7 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                                  '88–90% of this group had been vaccinated at ages '
                                  '12–13. The authors describe the findings as '
                                  'observational.',
-                      'source_url': 'https://europepmc.org/article/MED/42309117',
+                      'source_url': 'https://doi.org/10.1016/S0140-6736(26)00918-9',
                       'author': 'Sasieni P, Falcaro M (The Lancet)'},
                      {'title': 'WHO reports expanding cervical cancer screening while '
                                'three in five women aged 30–49 remain unscreened',
@@ -440,9 +444,12 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                  'million of them in Sub-Saharan Africa. The global access rate '
                  'stalled at 92%. Some people who are connected still receive '
                  'poor-quality, unreliable, or unaffordable service.',
-  'existing_work': 'The World Bank Group and African Development Bank Group lead '
-                   'Mission 300, which aims to connect 300 million people in Africa to '
-                   'electricity by 2030 through both on-grid and off-grid connections.',
+  'existing_work': 'Mission 300, led by the World Bank Group and African Development '
+                   'Bank Group, connected more than 50 million people in Africa to '
+                   'electricity by June 2026. That figure is progress for this '
+                   'initiative toward its goal of connecting 300 million people by '
+                   '2030, through both on-grid and off-grid connections. It is not a '
+                   'measure of global electricity access.',
   'domain': 'Energy',
   'status': 'Open',
   'priority': 'High',
@@ -470,11 +477,14 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                       'content': 'On June 16, 2026, the World Bank Group and the '
                                  'African Development Bank Group announced that '
                                  'Mission 300 had connected over 50 million people to '
-                                 'electricity across 40 countries. The initiative '
-                                 'combines government reforms with grants, guarantees, '
-                                 'and concessional loans. In Ethiopia, 4.6 million '
-                                 'people were connected, supported by reforms that '
-                                 'made grid connections more affordable.',
+                                 'electricity across 40 countries in Africa. That '
+                                 'figure is progress for this initiative toward its '
+                                 'goal of connecting 300 million people by 2030. It '
+                                 'is not a measure of global electricity access. The '
+                                 'initiative combines government reforms with grants, '
+                                 'guarantees, and concessional loans. In Ethiopia, 4.6 '
+                                 'million people were connected, supported by reforms '
+                                 'that made grid connections more affordable.',
                       'source_url': 'https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa',
                       'author': 'World Bank Group'},
                      {'title': 'Globally, only 22% of households without electricity '

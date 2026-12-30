@@ -1254,18 +1254,15 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
   'priority': 'Medium',
   'stage': 'Prototyping',
   'progress': 35,
-  'research_notes': [{'title': 'Care robots in Japanese nursing homes',
-                      'note_type': 'Existing Work',
-                      'content': 'Care robots in Japanese nursing homes.',
-                      'source_url': 'https://news.stanford.edu/stories/2026/08/care-robots-japan-employment-labor-shortage-research',
-                      'author': 'Human Progress Lab'},
-                     {'title': 'Stanford-led study (2026) found robot adoption raised care worker '
-                               'employment by 28% and eased retention problems',
-                      'note_type': 'Existing Work',
-                      'content': 'Stanford-led study (2026) found robot adoption raised care '
-                                 'worker employment by 28% and eased retention problems.',
-                      'source_url': 'https://news.stanford.edu/stories/2026/08/care-robots-japan-employment-labor-shortage-research',
-                      'author': 'Human Progress Lab'}],
+  'research_notes': [{'title': 'One 2026 study of Japanese nursing homes linked care robots to 28% more '
+                               'care workers and 39% more nurses',
+                      'note_type': 'Paper',
+                      'content': 'This is one study using 2017 data. Eggleston, Iizuka, Lee, and Xi estimated '
+                                 'that robot adoption in Japanese nursing homes was associated with 28% more '
+                                 'care workers and 39% more nurses. Those staffing increases were entirely '
+                                 'among non-regular employees.',
+                      'source_url': 'https://doi.org/10.3934/har.2026001',
+                      'author': 'Eggleston, Iizuka, Lee, and Xi (Health Affairs Review)'}],
   'media': [{'media_type': 'video',
              'url': 'https://www.youtube.com/watch?v=Ochuq--Agoc',
              'caption': 'Supporting overstretched elder-care workers with care robots'}]},

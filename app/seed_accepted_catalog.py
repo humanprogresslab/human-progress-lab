@@ -281,8 +281,9 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                  'millions of coastal residents from storm surges while supporting fisheries and '
                  'tourism, yet ocean heatwaves are bleaching reefs worldwide faster than natural '
                  'recovery. NOAA reported in June 2026 that the fourth global coral bleaching '
-                 "event (early 2023 to mid-2025) subjected 84% of the world's coral reef area "
+                 "event (early 2023 to mid-2025) exposed 84% of the world's coral reef area "
                  'across at least 83 countries and territories to bleaching-level heat stress. '
+                 'That 84% figure measures exposure to heat stress, not coral death. '
                  'Progress means scalable land- and ocean-based coral propagation, selective '
                  'breeding for thermal tolerance, and automated outplanting that can restore '
                  'kilometer-scale reef ecosystems at viable cost alongside emissions reductions.',
@@ -294,14 +295,15 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
   'priority': 'High',
   'stage': 'Piloting',
   'progress': 25,
-  'research_notes': [{'title': "Fourth global coral bleaching event impacted 84% of the world's "
-                               'reef area',
+  'research_notes': [{'title': "Fourth global coral bleaching event exposed 84% of the world's "
+                               'reef area to bleaching-level heat stress',
                       'note_type': 'Research Note',
                       'content': 'In a June 2, 2026 update, NOAA confirmed that the fourth global '
-                                 'coral bleaching event likely ended in mid-2025 after subjecting '
-                                 '84% of global coral reef area across the Pacific, Atlantic, and '
-                                 'Indian Oceans to bleaching-level heat stress, with mass '
-                                 'bleaching documented in at least 83 countries and territories.',
+                                 'coral bleaching event likely ended in mid-2025 after 84% of '
+                                 'global coral reef area across the Pacific, Atlantic, and '
+                                 'Indian Oceans faced bleaching-level heat stress, with mass '
+                                 'bleaching documented in at least 83 countries and territories. '
+                                 'The 84% figure measures exposure to heat stress, not coral death.',
                       'source_url': 'https://www.nesdis.noaa.gov/news/worlds-fourth-mass-coral-bleaching-event-likely-ended-2025',
                       'author': 'NOAA NESDIS'},
                      {'title': "Australia's RRAP transitions from R&D into Pilot Deployments "
@@ -907,8 +909,9 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
  {'slug': 'cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits',
   'title': 'Cutting road traffic deaths in low- and middle-income countries with AI road-safety '
            'audits',
-  'description': 'Road traffic crashes kill roughly 1.19 million people every year and remain the '
-                 'leading cause of death for children and young adults aged 5–29, with over 90% of '
+  'description': 'WHO reported 1.16 million deaths in 2025 (WHO, Jul 2026). The global road death '
+                 'rate fell 21% from 2011 to 2025. Road crashes remain the leading cause of death '
+                 'for children and young adults aged 5–29, with over 90% of '
                  'fatalities occurring in low- and middle-income countries. AI-powered road-safety '
                  "assessment platforms such as iRAP's AiRAP combine street-level imagery, computer "
                  'vision, LIDAR, and telematics to star-rate road corridors rapidly and pinpoint '
@@ -917,23 +920,15 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                  'automated safety audits and proven low-cost road retrofits into every road '
                  'investment cycle.',
   'existing_work': 'iRAP & AiRAP (AI-accelerated road star-rating using computer vision, LIDAR, '
-                   'and telematics across >100 countries); WHO Global Status Report on Road Safety '
-                   '(2023) & SaveLIVES technical package',
+                   'and telematics across >100 countries); WHO road-safety reporting, including '
+                   '1.16 million deaths in 2025 (WHO, Jul 2026) and a 21% fall in the global road '
+                   'death rate from 2011 to 2025, plus the SaveLIVES technical package',
   'domain': 'Infrastructure',
   'status': 'In Progress',
   'priority': 'High',
   'stage': 'Scaling',
   'progress': 35,
-  'research_notes': [{'title': 'WHO Global Status Report on Road Safety documents 1.19M annual '
-                               'deaths and slow progress',
-                      'note_type': 'Research Note',
-                      'content': "WHO's Global Status Report on Road Safety 2023 found that annual "
-                                 'global road fatalities declined 5% between 2010 and 2021 to 1.19 '
-                                 'million deaths per year, leaving the world far behind the UN '
-                                 'target to halve road deaths by 2030.',
-                      'source_url': 'https://www.who.int/publications/i/item/9789240086517',
-                      'author': 'World Health Organization (WHO)'},
-                     {'title': 'iRAP scales AI-accelerated road safety assessments (AiRAP) across '
+  'research_notes': [{'title': 'iRAP scales AI-accelerated road safety assessments (AiRAP) across '
                                'global networks',
                       'note_type': 'Organization',
                       'content': "iRAP's AiRAP initiative applies computer vision, machine "

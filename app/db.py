@@ -1119,6 +1119,8 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_accepted_catalog_drafts_v2(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
+    from .copy_findings import apply_copy_findings
+    actions += apply_copy_findings(conn)
     actions += seed_researcher_existing_work(conn)
     if seed_demo_users:
         actions += seed_community(conn)
@@ -1987,6 +1989,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
+        from .copy_findings import apply_copy_findings
+        actions += apply_copy_findings(conn)
         actions += seed_researcher_existing_work(conn)
         conn.commit()
     finally:
@@ -2015,6 +2019,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
+        from .copy_findings import apply_copy_findings
+        actions += apply_copy_findings(conn)
         actions += seed_researcher_existing_work(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
