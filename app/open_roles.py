@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import gzip
+import hmac
 import json
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
@@ -12,7 +14,7 @@ from urllib.request import Request, urlopen
 
 import click
 from flask import (
-    Blueprint, abort, current_app, flash, redirect, render_template, request, url_for,
+    Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for,
 )
 from flask.cli import with_appcontext
 
@@ -31,6 +33,11 @@ CACHE_STALE_HOURS = 48
 RETRY_AFTER_FAILURE_MINUTES = 30
 LEASE_SECONDS = 20
 DISPLAY_LIMIT = 5
+PAGE_BUDGET_SECONDS = 2.5
+PAGE_FETCH_TIMEOUT = 2.0
+CRON_FETCH_TIMEOUT = 10.0
+CRON_RETRIES = 1
+WORD_BOUNDARY_KEYWORDS = {"hr", "tax"}
 FETCH_HOSTS = {
     "greenhouse": "boards-api.greenhouse.io",
     "lever": "api.lever.co",
@@ -47,7 +54,7 @@ INACTIVE_BOARD_MARKERS = (
     "job board is no longer",
     "this board is inactive",
 )
-METRIC_EVENTS = ("page_view", "role_click", "signup", "substack_click")
+METRIC_EVENTS = ("page_view", "role_click", "signup", "substack_click", "box_hidden")
 CONSENT_VERSION = "open-roles-v1"
 SUBSTACK_SUBSCRIBE = "https://humanprogresslab.substack.com"
 
@@ -92,7 +99,12 @@ def validate_token(token: str) -> str:
     return value
 
 
-def board_url_for(adapter: str, token: str) -> str:
+def board_url_for(adapter: str, token: str, override: str | None = None) -> str:
+    if override:
+        clean = _https_url(override)
+        if not clean:
+            raise ValueError("invalid board url")
+        return clean
     template = BOARD_URLS.get(adapter)
     if not template:
         raise ValueError("unknown adapter")
@@ -115,18 +127,22 @@ def fetch_url_for(adapter: str, token: str, *, skip: int = 0, limit: int = 100) 
 def _timeout() -> float:
     try:
         return max(0.5, float(current_app.config.get("OPEN_ROLES_TIMEOUT", 3)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RuntimeError):
         return 3.0
 
 
 def fetch_json(url: str, timeout: float | None = None):
-    """GET JSON from a fixed ATS host. Raises on HTTP, timeout, or bad JSON."""
+    """GET JSON from a fixed ATS host. Raises on HTTP, timeout, or bad JSON.
+
+    ``timeout`` must be passed when calling from a worker thread. This function
+    never reads Flask's ``current_app``.
+    """
     parts = urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in set(FETCH_HOSTS.values()):
         raise ValueError("refusing to fetch a non-ATS URL")
     req = Request(url, headers={"User-Agent": "HumanProgressLab/1.0", "Accept": "application/json"})
     try:
-        with urlopen(req, timeout=timeout if timeout is not None else _timeout()) as resp:
+        with urlopen(req, timeout=timeout if timeout is not None else 3.0) as resp:
             raw = resp.read()
             encoding = (resp.headers.get("Content-Encoding") or "").lower()
             if encoding == "gzip":
@@ -263,8 +279,14 @@ def parse_ashby(payload) -> list[dict]:
     return parsed
 
 
-def fetch_source_jobs(adapter: str, token: str, fetcher=None) -> list[dict]:
-    getter = fetcher or fetch_json
+def fetch_source_jobs(adapter: str, token: str, fetcher=None, timeout: float | None = None) -> list[dict]:
+    if fetcher is None:
+        wait = 3.0 if timeout is None else float(timeout)
+
+        def getter(url):
+            return fetch_json(url, timeout=wait)
+    else:
+        getter = fetcher
     if adapter == "greenhouse":
         try:
             meta = getter(fetch_url_for("greenhouse_board", token))
@@ -298,7 +320,16 @@ def fetch_source_jobs(adapter: str, token: str, fetcher=None) -> list[dict]:
 
 def _keyword_hit(text: str, keywords) -> bool:
     haystack = (text or "").lower()
-    return any(str(keyword).lower() in haystack for keyword in keywords if str(keyword).strip())
+    for keyword in keywords:
+        needle = str(keyword).lower().strip()
+        if not needle:
+            continue
+        if needle in WORD_BOUNDARY_KEYWORDS:
+            if re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack):
+                return True
+        elif needle in haystack:
+            return True
+    return False
 
 
 def role_matches_filters(role: dict, filters: dict | None) -> bool:
@@ -328,7 +359,7 @@ def load_filters(raw) -> dict:
 
 
 def seed_open_roles_pilot(conn) -> list[str]:
-    """Upsert curated sources and mappings. Never touches catalog rows or updated_at."""
+    """Insert curated sources and mappings when missing. Never overwrite curator edits."""
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")} if not _is_pg(conn) else None
     if tables is None:
         rows = conn.execute(
@@ -348,7 +379,7 @@ def seed_open_roles_pilot(conn) -> list[str]:
         for org in page["orgs"]:
             adapter = org["adapter"]
             token = validate_token(org["token"])
-            board = board_url_for(adapter, token)
+            board = board_url_for(adapter, token, org.get("board_url"))
             existing = conn.execute(
                 "SELECT id FROM opportunity_sources WHERE adapter = ? AND token = ?",
                 (adapter, token),
@@ -367,11 +398,6 @@ def seed_open_roles_pilot(conn) -> list[str]:
                 ).fetchone()[0]
             else:
                 source_id = existing[0]
-                conn.execute(
-                    "UPDATE opportunity_sources SET organization = ?, board_url = ?, enabled = 1 "
-                    "WHERE id = ?",
-                    (org["organization"], board, source_id),
-                )
             filters_json = json.dumps(mapping_filters(org), sort_keys=True)
             mapped = conn.execute(
                 "SELECT id FROM problem_opportunity_sources "
@@ -386,12 +412,6 @@ def seed_open_roles_pilot(conn) -> list[str]:
                     (problem_id, source_id, filters_json, org.get("evidence_note") or ""),
                 )
                 inserted_maps += 1
-            else:
-                conn.execute(
-                    "UPDATE problem_opportunity_sources SET filters_json = ?, evidence_note = ?, enabled = 1 "
-                    "WHERE id = ?",
-                    (filters_json, org.get("evidence_note") or "", mapped[0]),
-                )
     actions = []
     if inserted_sources:
         actions.append(f"seeded {inserted_sources} opportunity sources")
@@ -482,53 +502,95 @@ def _store_snapshot(db, source, jobs: list[dict], now_s: str) -> None:
     )
 
 
-def refresh_source(db, source, fetcher=None) -> None:
-    now = _now()
-    now_s = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+def _source_dict(row) -> dict:
+    return {key: row[key] for key in row.keys()}
+
+
+def http_status(url: str, timeout: float = 5.0) -> int | None:
+    """Return an HTTP status for a public https URL, or None on network failure."""
+    clean = _https_url(url)
+    if not clean:
+        return None
+    req = Request(
+        clean,
+        headers={"User-Agent": "HumanProgressLab/1.0", "Accept": "text/html,application/json"},
+        method="GET",
+    )
     try:
-        jobs = fetch_source_jobs(source["adapter"], source["token"], fetcher=fetcher)
-        _store_snapshot(db, source, jobs, now_s)
-        db.commit()
-    except Exception as exc:
-        db.rollback()
-        db.execute(
-            "UPDATE opportunity_sources SET last_error = ?, last_attempt_at = ?, refresh_lease_until = NULL "
-            "WHERE id = ?",
-            (str(exc)[:300], now_s, source["id"]),
-        )
-        db.commit()
-        current_app.logger.warning("Open roles refresh failed for %s: %s", source["organization"], exc)
+        with urlopen(req, timeout=timeout) as resp:
+            resp.read(64)
+            return int(getattr(resp, "status", 200) or 200)
+    except HTTPError as exc:
+        return int(exc.code)
+    except Exception:
+        return None
 
 
-def refresh_sources_for_problem(db, problem_id: int, fetcher=None) -> None:
-    if not fetch_enabled() and fetcher is None:
-        return
-    rows = db.execute(
-        "SELECT s.* FROM opportunity_sources s "
-        "JOIN problem_opportunity_sources m ON m.source_id = s.id "
-        "WHERE m.problem_id = ? AND m.enabled = 1 AND s.enabled = 1",
-        (problem_id,),
-    ).fetchall()
-    now = _now()
-    todo = []
-    for row in rows:
-        if _source_needs_refresh(row, now) and _acquire_lease(db, row["id"], now):
-            todo.append(row)
+def link_is_missing(url: str, timeout: float = 5.0, checker=None) -> bool:
+    status = checker(url) if checker is not None else http_status(url, timeout=timeout)
+    return status in (404, 410)
+
+
+def check_source_links(source, jobs: list[dict], timeout: float = 5.0, checker=None) -> bool:
+    """True when the board URL and a sample posting are not 404/410."""
+    board = source["board_url"] if not isinstance(source, dict) else source.get("board_url")
+    if board and link_is_missing(board, timeout=timeout, checker=checker):
+        return False
+    sample = next((job.get("url") for job in jobs if job.get("url")), None)
+    if sample and link_is_missing(sample, timeout=timeout, checker=checker):
+        return False
+    return True
+
+
+def _mark_links(db, source_id: int, ok: bool) -> None:
+    db.execute(
+        "UPDATE opportunity_sources SET links_ok = ? WHERE id = ?",
+        (1 if ok else 0, source_id),
+    )
+
+
+def _fetch_jobs_with_retry(adapter, token, timeout, retries, fetcher=None):
+    last_exc = None
+    attempts = 1 + max(0, int(retries))
+    for _ in range(attempts):
+        try:
+            return fetch_source_jobs(adapter, token, fetcher=fetcher, timeout=timeout)
+        except Exception as exc:
+            last_exc = exc
+    raise last_exc
+
+
+def _refresh_sources(
+    db,
+    sources,
+    *,
+    timeout: float,
+    budget: float,
+    retries: int = 0,
+    fetcher=None,
+    checker=None,
+    check_links: bool = True,
+) -> None:
+    todo = [_source_dict(row) for row in sources]
     if not todo:
         return
-    timeout = _timeout()
-    overall = min(4.0, timeout + 1.0)
+    logger = current_app.logger
+    deadline = time.monotonic() + max(0.2, float(budget))
 
     def _run(source):
-        return source, fetch_source_jobs(source["adapter"], source["token"], fetcher=fetcher)
+        jobs = _fetch_jobs_with_retry(
+            source["adapter"], source["token"], timeout, retries, fetcher=fetcher
+        )
+        return source["id"], jobs
 
     results = {}
     errors = {}
     try:
-        with ThreadPoolExecutor(max_workers=min(4, len(todo))) as pool:
+        with ThreadPoolExecutor(max_workers=min(8, len(todo))) as pool:
             futures = {pool.submit(_run, source): source for source in todo}
+            remaining = max(0.05, deadline - time.monotonic())
             try:
-                for future in as_completed(futures, timeout=overall):
+                for future in as_completed(futures, timeout=remaining):
                     source = futures[future]
                     try:
                         _, jobs = future.result()
@@ -547,6 +609,15 @@ def refresh_sources_for_problem(db, problem_id: int, fetcher=None) -> None:
     for source_id, (source, jobs) in results.items():
         try:
             _store_snapshot(db, source, jobs, now_s)
+            if check_links:
+                remaining = max(0.2, deadline - time.monotonic()) if budget < 30 else timeout
+                ok = check_source_links(source, jobs, timeout=min(timeout, remaining), checker=checker)
+                _mark_links(db, source_id, ok)
+                if not ok:
+                    db.execute(
+                        "UPDATE opportunity_sources SET last_error = ? WHERE id = ?",
+                        ("unhealthy: board or posting returned 404", source_id),
+                    )
             db.commit()
         except Exception as exc:
             db.rollback()
@@ -561,13 +632,80 @@ def refresh_sources_for_problem(db, problem_id: int, fetcher=None) -> None:
             db.commit()
         except Exception:
             db.rollback()
-        current_app.logger.warning("Open roles refresh failed for %s: %s", source["organization"], exc)
+        logger.warning("Open roles refresh failed for %s: %s", source["organization"], exc)
 
 
-def refresh_all_sources(db, fetcher=None) -> None:
-    rows = db.execute("SELECT * FROM opportunity_sources WHERE enabled = 1").fetchall()
+def refresh_source(db, source, fetcher=None, checker=None) -> None:
+    timeout = CRON_FETCH_TIMEOUT
+    try:
+        timeout = max(timeout, float(current_app.config.get("OPEN_ROLES_CRON_TIMEOUT", CRON_FETCH_TIMEOUT)))
+    except (TypeError, ValueError, RuntimeError):
+        pass
+    check_links = fetcher is None or checker is not None
+    _refresh_sources(
+        db,
+        [source],
+        timeout=timeout,
+        budget=timeout * (1 + CRON_RETRIES) + 2,
+        retries=CRON_RETRIES,
+        fetcher=fetcher,
+        checker=checker,
+        check_links=check_links,
+    )
+
+
+def refresh_sources_for_problem(db, problem_id: int, fetcher=None, checker=None) -> None:
+    if not fetch_enabled() and fetcher is None:
+        return
+    rows = db.execute(
+        "SELECT s.* FROM opportunity_sources s "
+        "JOIN problem_opportunity_sources m ON m.source_id = s.id "
+        "WHERE m.problem_id = ? AND m.enabled = 1 AND s.enabled = 1",
+        (problem_id,),
+    ).fetchall()
+    now = _now()
+    todo = []
     for row in rows:
-        refresh_source(db, row, fetcher=fetcher)
+        if _source_needs_refresh(row, now) and _acquire_lease(db, row["id"], now):
+            todo.append(row)
+    if not todo:
+        return
+    try:
+        budget = float(current_app.config.get("OPEN_ROLES_PAGE_BUDGET", PAGE_BUDGET_SECONDS))
+    except (TypeError, ValueError):
+        budget = PAGE_BUDGET_SECONDS
+    timeout = min(PAGE_FETCH_TIMEOUT, max(0.5, budget - 0.3))
+    check_links = fetcher is None or checker is not None
+    _refresh_sources(
+        db,
+        todo,
+        timeout=timeout,
+        budget=budget,
+        retries=0,
+        fetcher=fetcher,
+        checker=checker,
+        check_links=check_links,
+    )
+
+
+def refresh_all_sources(db, fetcher=None, checker=None) -> None:
+    rows = db.execute("SELECT * FROM opportunity_sources WHERE enabled = 1").fetchall()
+    try:
+        timeout = float(current_app.config.get("OPEN_ROLES_CRON_TIMEOUT", CRON_FETCH_TIMEOUT))
+    except (TypeError, ValueError, RuntimeError):
+        timeout = CRON_FETCH_TIMEOUT
+    timeout = max(1.0, timeout)
+    check_links = fetcher is None or checker is not None
+    _refresh_sources(
+        db,
+        rows,
+        timeout=timeout,
+        budget=timeout * (1 + CRON_RETRIES) * 2 + 5,
+        retries=CRON_RETRIES,
+        fetcher=fetcher,
+        checker=checker,
+        check_links=check_links,
+    )
 
 
 def _cache_usable(source, now: datetime | None = None) -> bool:
@@ -577,7 +715,7 @@ def _cache_usable(source, now: datetime | None = None) -> bool:
 
 def relevant_roles_for_problem(db, problem_id: int) -> dict:
     mappings = db.execute(
-        "SELECT m.*, s.organization, s.adapter, s.token, s.board_url, s.last_success_at, s.last_error "
+        "SELECT m.*, s.organization, s.adapter, s.token, s.board_url, s.last_success_at, s.last_error, s.links_ok "
         "FROM problem_opportunity_sources m "
         "JOIN opportunity_sources s ON s.id = m.source_id "
         "WHERE m.problem_id = ? AND m.enabled = 1 AND s.enabled = 1 AND m.opportunity_type = 'role'",
@@ -589,6 +727,8 @@ def relevant_roles_for_problem(db, problem_id: int) -> dict:
     checked = []
     for mapping in mappings:
         if not _cache_usable(mapping, now):
+            continue
+        if mapping["links_ok"] is not None and int(mapping["links_ok"]) == 0:
             continue
         checked.append(mapping["last_success_at"])
         filters = load_filters(mapping["filters_json"])
@@ -701,7 +841,7 @@ def _is_bot_or_prefetch() -> bool:
     return "prefetch" in purpose or "preview" in purpose
 
 
-def maybe_record_pilot_page_view(problem) -> None:
+def maybe_record_pilot_page_view(problem, box_visible: bool = False) -> None:
     try:
         if not enabled() or problem is None:
             return
@@ -710,7 +850,7 @@ def maybe_record_pilot_page_view(problem) -> None:
             return
         if request.method != "GET" or _is_bot_or_prefetch():
             return
-        record_metric(get_db(), problem["id"], "page_view")
+        record_metric(get_db(), problem["id"], "page_view" if box_visible else "box_hidden")
     except Exception as exc:
         try:
             get_db().rollback()
@@ -753,6 +893,7 @@ def collect_open_roles_metrics(db) -> dict:
             "click_rate": round((clicks / views), 4) if views else 0,
             "signups": page_counts["signup"],
             "substack_clicks": page_counts["substack_click"],
+            "box_hidden": page_counts["box_hidden"],
         })
         for event in METRIC_EVENTS:
             totals[event] += page_counts[event]
@@ -764,6 +905,7 @@ def collect_open_roles_metrics(db) -> dict:
         "click_rate": round((clicks / views), 4) if views else 0,
         "signups": totals["signup"],
         "substack_clicks": totals["substack_click"],
+        "box_hidden": totals["box_hidden"],
         "pages": pages,
     }
 
@@ -840,7 +982,8 @@ def go_role(opportunity_id):
     db = get_db()
     problem_ref = (request.args.get("problem") or "").strip()
     row = db.execute(
-        "SELECT o.*, s.organization AS source_org FROM opportunities o "
+        "SELECT o.*, s.organization AS source_org, s.enabled AS source_enabled, "
+        "s.last_success_at, s.links_ok FROM opportunities o "
         "JOIN opportunity_sources s ON s.id = o.source_id WHERE o.id = ?",
         (opportunity_id,),
     ).fetchone()
@@ -872,7 +1015,14 @@ def go_role(opportunity_id):
     if not posting_url_allowed(target):
         abort(404)
     fallback = url_for("main.problem_detail", problem_ref=problem["slug"], _anchor="open-roles")
-    if row["status"] != "open":
+    hidden = (
+        row["status"] != "open"
+        or not int(row["source_enabled"] or 0)
+        or (row["links_ok"] is not None and int(row["links_ok"]) == 0)
+        or not _cache_usable(row)
+        or not role_matches_filters(dict(row), load_filters(mapping["filters_json"]))
+    )
+    if hidden:
         flash("That role is no longer listed.", "error")
         return redirect(fallback)
     if request.method != "HEAD" and not _is_bot_or_prefetch():
@@ -906,6 +1056,33 @@ def go_substack():
     response = redirect(SUBSTACK_SUBSCRIBE, code=302)
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+def _cron_secret() -> str:
+    return (current_app.config.get("CRON_SECRET") or "").strip()
+
+
+def _cron_authorized() -> bool:
+    secret = _cron_secret()
+    if not secret:
+        return False
+    header = request.headers.get("Authorization") or ""
+    expected = f"Bearer {secret}"
+    if len(header) != len(expected):
+        return False
+    return hmac.compare_digest(header, expected)
+
+
+@bp.route("/internal/cron/open-roles", methods=["GET", "POST"])
+def cron_refresh_open_roles():
+    """Daily Vercel Cron target. Requires Authorization: Bearer $CRON_SECRET."""
+    if not _cron_secret():
+        abort(404)
+    if not _cron_authorized():
+        abort(403)
+    db = get_db()
+    refresh_all_sources(db)
+    return jsonify({"ok": True})
 
 
 @click.command("refresh-open-roles")

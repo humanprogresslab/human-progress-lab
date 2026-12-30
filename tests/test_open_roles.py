@@ -96,8 +96,8 @@ def test_schema_includes_opportunity_tables(db_path):
         "opportunity_subscriptions",
         "opportunity_metrics",
     } <= tables
-    assert SCHEMA_VERSION == 12
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "12"
+    assert SCHEMA_VERSION == 13
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "13"
     maps = query(db_path, "SELECT COUNT(*) AS c FROM problem_opportunity_sources WHERE enabled = 1")[0]["c"]
     assert maps == 15
     slugs = {
@@ -212,10 +212,13 @@ def test_pilot_page_shows_top_five_and_see_all(db_path):
     html = client.get(f"/problems/{PILOT_SLUG}").get_data(as_text=True)
     assert 'id="open-roles"' in html
     assert html.count('class="opportunity-title"') == 5
-    assert "See all 6 roles at Form Energy" in html
-    assert "https://jobs.ashbyhq.com/formenergy" in html
-    assert "Get new roles on this problem by email" in html
-    assert "We'll email you when new roles appear" in html
+    assert "See all jobs at Form Energy" in html
+    assert "See all 6 roles" not in html
+    assert "https://formenergy.com/careers/open-jobs/" in html
+    assert "Get occasional updates from Human Progress Lab, including new roles at organizations working on this problem." in html
+    assert "Sign up" in html
+    assert "We'll email you" not in html
+    assert "we'll email you" not in html
     assert "weekly" not in html.lower()
     assert "/privacy" in html
     csp = client.get(f"/problems/{PILOT_SLUG}").headers["Content-Security-Policy"]
@@ -250,7 +253,7 @@ def test_box_hidden_when_no_relevant_roles(db_path):
     )
     html = client.get(f"/problems/{RECYCLE_SLUG}").get_data(as_text=True)
     assert 'id="open-roles"' not in html
-    assert "Get new roles on this problem by email" not in html
+    assert "Get occasional updates from Human Progress Lab" not in html
 
 
 def test_stale_cache_older_than_48_hours_is_hidden(db_path):
@@ -325,7 +328,7 @@ def test_non_pilot_pages_are_unchanged(db_path):
     client = app.test_client()
     html = client.get(f"/problems/{NON_PILOT_SLUG}").get_data(as_text=True)
     assert 'id="open-roles"' not in html
-    assert "Get new roles on this problem by email" not in html
+    assert "Get occasional updates from Human Progress Lab" not in html
     assert "Existing work" in html
 
 
@@ -366,6 +369,9 @@ def test_signup_validation_dedupe_csrf_and_rate_limit(db_path, freeze_rate_limit
     thanks = client.get(first.headers["Location"])
     assert thanks.status_code == 200
     assert b"Subscribe on Substack" in thanks.data
+    assert b"Thanks! One more step: subscribe on Substack to get updates." in thanks.data
+    assert b"We'll email you" not in thanks.data
+    assert b"we'll email you" not in thanks.data
     assert b"weekly" not in thanks.data.lower()
     assert b"humanprogresslab.substack.com" in thanks.data
     again = client.post(
@@ -466,3 +472,185 @@ def test_csp_unchanged_on_pilot_and_thanks(db_path):
     assert client.get(f"/problems/{PILOT_SLUG}").headers["Content-Security-Policy"] == baseline
     thanks = client.get(f"/problems/{PILOT_SLUG}/roles/thanks")
     assert thanks.headers["Content-Security-Policy"] == baseline
+
+
+def test_off_topic_titles_are_excluded():
+    focused = {"include_keywords": [], "exclude_keywords": list(DEFAULT_EXCLUDE_KEYWORDS)}
+    titles = [
+        "Talent Acquisition Coordinator",
+        "Administrative Assistant, Nuclear QA",
+        "Tax Planning Manager",
+        "Sr Mgr Indirect & Technology Tax",
+        "People Operations & Mobility Specialist",
+        "Purchasing Operations Associate",
+        "Senior Buyer",
+        "Contract Administrator",
+        "Senior Contract Specialist",
+    ]
+    for title in titles:
+        assert not role_matches_filters({"title": title, "department": ""}, focused), title
+    assert role_matches_filters({"title": "Senior Manufacturing Engineer", "department": ""}, focused)
+    assert role_matches_filters({"title": "Controls Engineer", "department": "Hardware"}, focused)
+
+
+def test_cold_page_view_fills_cache(db_path, monkeypatch):
+    app = _app(db_path, OPEN_ROLES_FETCH=True)
+    client = app.test_client()
+    payload = _load("ashby_jobs.json")
+
+    def fake_fetch(url, timeout=None):
+        assert "formenergy" in url
+        return payload
+
+    monkeypatch.setattr("app.open_roles.fetch_json", fake_fetch)
+    monkeypatch.setattr("app.open_roles.http_status", lambda url, timeout=5.0: 200)
+    html = client.get(f"/problems/{PILOT_SLUG}", headers={"User-Agent": BROWSER_UA}).get_data(as_text=True)
+    assert "Senior Manufacturing Engineer" in html
+    assert 'id="open-roles"' in html
+    source = query(db_path, "SELECT last_success_at, last_error FROM opportunity_sources WHERE token = 'formenergy'")[0]
+    assert source["last_success_at"]
+    count = query(db_path, "SELECT COUNT(*) AS c FROM opportunities WHERE status = 'open'")[0]["c"]
+    assert count >= 2
+
+
+def test_fetch_source_jobs_does_not_need_app_context(monkeypatch):
+    payload = _load("ashby_jobs.json")
+
+    def fake_urlopen(req, timeout=None):
+        class Resp:
+            status = 200
+            headers = {"Content-Encoding": ""}
+
+            def read(self):
+                return json.dumps(payload).encode("utf-8")
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        return Resp()
+
+    monkeypatch.setattr("app.open_roles.urlopen", fake_urlopen)
+    from concurrent.futures import ThreadPoolExecutor
+    from app.open_roles import fetch_source_jobs as fetch_jobs
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        jobs = pool.submit(fetch_jobs, "ashby", "formenergy", None, 2.0).result(timeout=5)
+    assert [job["title"] for job in jobs][:1] == ["Senior Manufacturing Engineer"]
+
+
+def test_link_health_404_hides_roles(db_path, monkeypatch):
+    app = _app(db_path, OPEN_ROLES_FETCH=True)
+    client = app.test_client()
+    payload = _load("ashby_jobs.json")
+
+    def fake_fetch(url, timeout=None):
+        return payload
+
+    def checker(url):
+        return 404
+
+    monkeypatch.setattr("app.open_roles.fetch_json", fake_fetch)
+    monkeypatch.setattr("app.open_roles.http_status", lambda url, timeout=5.0: checker(url))
+    html = client.get(f"/problems/{PILOT_SLUG}").get_data(as_text=True)
+    assert 'id="open-roles"' not in html
+    links_ok = query(db_path, "SELECT links_ok FROM opportunity_sources WHERE token = 'formenergy'")[0]["links_ok"]
+    assert int(links_ok) == 0
+
+
+def test_curator_edits_survive_reseed(db_path):
+    app = _app(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE opportunity_sources SET organization = ?, enabled = 0 WHERE token = 'formenergy'",
+        ("Form Energy Labs",),
+    )
+    conn.execute(
+        "UPDATE problem_opportunity_sources SET filters_json = ?, enabled = 0 "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'formenergy')",
+        ('{"exclude_keywords":["custom-curator-filter"]}',),
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        init_db()
+    source = query(db_path, "SELECT organization, enabled FROM opportunity_sources WHERE token = 'formenergy'")[0]
+    mapping = query(
+        db_path,
+        "SELECT filters_json, enabled FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'formenergy')",
+    )[0]
+    assert source["organization"] == "Form Energy Labs"
+    assert int(source["enabled"]) == 0
+    assert "custom-curator-filter" in mapping["filters_json"]
+    assert int(mapping["enabled"]) == 0
+
+
+def test_cron_refresh_requires_secret(db_path, monkeypatch):
+    missing = _app(db_path)
+    client = missing.test_client()
+    assert client.get("/internal/cron/open-roles").status_code == 404
+
+    app = _app(db_path, CRON_SECRET="cron-test-secret", OPEN_ROLES_FETCH=True)
+    client = app.test_client()
+    assert client.get("/internal/cron/open-roles").status_code == 403
+    called = {"n": 0}
+
+    def fake_refresh(db, fetcher=None, checker=None):
+        called["n"] += 1
+
+    monkeypatch.setattr("app.open_roles.refresh_all_sources", fake_refresh)
+    ok = client.get(
+        "/internal/cron/open-roles",
+        headers={"Authorization": "Bearer cron-test-secret"},
+    )
+    assert ok.status_code == 200
+    assert ok.get_json()["ok"] is True
+    assert called["n"] == 1
+
+
+def test_hidden_box_logs_box_hidden_not_page_view(db_path):
+    app = _app(db_path)
+    client = app.test_client()
+    client.get(f"/problems/{PILOT_SLUG}", headers={"User-Agent": BROWSER_UA})
+    views = query(db_path, "SELECT SUM(count) AS c FROM opportunity_metrics WHERE event = 'page_view'")[0]["c"]
+    hidden = query(db_path, "SELECT SUM(count) AS c FROM opportunity_metrics WHERE event = 'box_hidden'")[0]["c"]
+    assert not views
+    assert hidden == 1
+
+
+def test_go_role_rejects_filtered_and_stale_roles(db_path):
+    app = _app(db_path)
+    client = app.test_client()
+    filtered_id = _insert_role(
+        db_path,
+        "formenergy",
+        "tax-1",
+        "Tax Planning Manager",
+        "https://jobs.ashbyhq.com/formenergy/tax-1",
+    )
+    filtered = client.get(
+        f"/go/role/{filtered_id}?problem={PILOT_SLUG}",
+        headers={"User-Agent": BROWSER_UA},
+        follow_redirects=False,
+    )
+    assert filtered.status_code in (302, 404)
+    if filtered.status_code == 302:
+        assert f"/problems/{PILOT_SLUG}" in filtered.headers["Location"]
+
+    stale_id = _insert_role(
+        db_path,
+        "helion",
+        "old-helion",
+        "Senior Electrical Engineer",
+        "https://jobs.ashbyhq.com/helion/old-helion",
+    )
+    _mark_success(db_path, "helion", _hours_ago(49))
+    stale = client.get(
+        f"/go/role/{stale_id}?problem={FUSION_SLUG}",
+        headers={"User-Agent": BROWSER_UA},
+        follow_redirects=False,
+    )
+    assert stale.status_code in (302, 404)

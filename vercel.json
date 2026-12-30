@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/internal/cron/open-roles",
+      "schedule": "0 7 * * *"
+    }
+  ]
+}

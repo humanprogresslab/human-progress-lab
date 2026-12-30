@@ -485,7 +485,7 @@ def problem_detail(problem_ref):
     from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
 
     opportunities_ctx = problem_opportunities_context(problem)
-    maybe_record_pilot_page_view(problem)
+    maybe_record_pilot_page_view(problem, box_visible=bool(opportunities_ctx.get("opportunities")))
 
     return render_template(
         "problem_detail.html",

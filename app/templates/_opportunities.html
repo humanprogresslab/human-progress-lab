@@ -18,13 +18,13 @@
   {% if opportunities.see_all %}
   <ul class="opportunity-see-all">
     {% for org in opportunities.see_all %}
-    <li><a href="{{ org.board_url }}" target="_blank" rel="noopener noreferrer">See all {{ org.count }} roles at {{ org.organization }}</a></li>
+    <li><a href="{{ org.board_url }}" target="_blank" rel="noopener noreferrer">See all jobs at {{ org.organization }}</a></li>
     {% endfor %}
   </ul>
   {% endif %}
   <div class="opportunity-signup">
-    <h3>Get new roles on this problem by email</h3>
-    <p class="muted small">We'll email you when new roles appear at organizations working on this problem. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <h3>Get occasional updates</h3>
+    <p class="muted small">Get occasional updates from Human Progress Lab, including new roles at organizations working on this problem. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
     <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="suggest-honeypot" aria-hidden="true">
@@ -33,7 +33,7 @@
       </div>
       <label class="sr-only" for="roles-subscribe-email">Email</label>
       <input id="roles-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-      <button class="btn btn-primary btn-small" type="submit">Get new roles by email</button>
+      <button class="btn btn-primary btn-small" type="submit">Sign up</button>
     </form>
   </div>
 </section>

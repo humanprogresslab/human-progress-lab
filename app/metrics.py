@@ -25,6 +25,7 @@ BOT_UA_MARKERS = (
     "headless",
     "curl",
     "python-urllib",
+    "python-requests",
     "vercel-screenshot",
     "uptime",
     "monitoring",

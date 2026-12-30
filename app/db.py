@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 13
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -313,6 +313,7 @@ CREATE TABLE IF NOT EXISTS opportunity_sources (
     last_attempt_at     TEXT,
     last_error          TEXT,
     refresh_lease_until TEXT,
+    links_ok            INTEGER NOT NULL DEFAULT 1,
     UNIQUE (adapter, token)
 );
 
@@ -635,6 +636,7 @@ PG_SCHEMA_STATEMENTS = [
         last_attempt_at     TEXT,
         last_error          TEXT,
         refresh_lease_until TEXT,
+        links_ok            INTEGER NOT NULL DEFAULT 1,
         UNIQUE (adapter, token)
     )
     """,
@@ -1098,6 +1100,23 @@ def _ensure_problem_columns(conn, legacy_cols: set[str]) -> list[str]:
     return actions
 
 
+def _ensure_opportunity_source_columns(conn) -> list[str]:
+    if "opportunity_sources" not in _tables(conn):
+        return []
+    current_cols = _columns(conn, "opportunity_sources")
+    if "links_ok" in current_cols:
+        return []
+    if _is_postgres(conn):
+        conn.execute(
+            "ALTER TABLE opportunity_sources ADD COLUMN IF NOT EXISTS links_ok INTEGER NOT NULL DEFAULT 1"
+        )
+    else:
+        conn.execute(
+            "ALTER TABLE opportunity_sources ADD COLUMN links_ok INTEGER NOT NULL DEFAULT 1"
+        )
+    return ["added opportunity_sources.links_ok"]
+
+
 def _backfill_problems(conn) -> list[str]:
     actions: list[str] = []
     now = utcnow()
@@ -1167,6 +1186,7 @@ def migrate_sqlite(conn: sqlite3.Connection) -> list[str]:
 
     conn.executescript(SCHEMA_SQL)
     actions += _ensure_problem_columns(conn, legacy_cols)
+    actions += _ensure_opportunity_source_columns(conn)
 
     legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
     if legacy_domain and "domain" not in legacy_cols:
@@ -1202,6 +1222,7 @@ def migrate_postgres(conn: PgConnection) -> list[str]:
     for statement in PG_SCHEMA_STATEMENTS:
         conn.execute(statement)
     actions += _ensure_problem_columns(conn, legacy_cols)
+    actions += _ensure_opportunity_source_columns(conn)
     actions += _backfill_problems(conn)
     for statement in PG_INDEX_STATEMENTS:
         conn.execute(statement)
