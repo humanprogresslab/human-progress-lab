@@ -85,8 +85,8 @@ def test_schema_creates_problem_endorsements(app, db_path):
     finally:
         conn.close()
     assert ["problem_id", "visitor_hash"] in unique_cols
-    assert SCHEMA_VERSION == 10
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert SCHEMA_VERSION == 11
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
 
 def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
@@ -104,13 +104,13 @@ def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
     assert "problem_endorsements" in tables
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         init_db()
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 82
+    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 95
     assert query(db_path, "SELECT COUNT(*) FROM problem_endorsements")[0][0] == 0
 
 
@@ -233,7 +233,7 @@ def test_metrics_include_matters_to_me_total(db_path):
     payload = client.get("/api/metrics").get_json()
     assert payload["matters_to_me"] == 2
     assert isinstance(payload["matters_to_me"], int)
-    assert payload["total_problems"] == 82
+    assert payload["total_problems"] == 95
 
 
 # ---------------------------------------------------------------- X intent helper
@@ -263,7 +263,7 @@ def test_x_intent_url_encoding_and_canonical_host(db_path):
 def test_x_share_text_stays_under_limit_for_all_catalog_problems(db_path):
     app = _seeded(db_path)
     rows = query(db_path, "SELECT * FROM problems ORDER BY id")
-    assert len(rows) == 82
+    assert len(rows) == 95
     with app.app_context():
         from app.db import get_db
         db = get_db()

@@ -89,6 +89,7 @@ human-progress-lab/
 | `rate_limits` | bucket_key, window_start, count, PRIMARY KEY (bucket_key, window_start) |
 | `problem_submissions` | id, title, why_it_matters, domain, source_links, submitter_name, submitter_email, status, approved_problem_id, duplicate_of_id, review_note, reviewed_by, reviewed_at, created_at |
 | `partner_inquiries` | id, organization, contact_name, email, inquiry_type, message, submission_key, created_at |
+| `grants` | id, funder, grant_name, amount, deadline, who_can_apply, status, source_url, scope_note, catalog_ref, problem_slug, problem_title, domain, created_at |
 | `schema_meta` | key, value |
 
 ## Local development

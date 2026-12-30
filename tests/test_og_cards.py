@@ -512,11 +512,14 @@ def test_seeded_cards_keep_word_boundaries_and_clear_footer(db_path):
             if placed["stage"]:
                 assert placed["stage"]["box"][1] >= last
                 assert placed["stage"]["box"][3] < og_cards.FOOTER_Y
-            if row["id"] in (3, 4):
+            if row["id"] == 3:
                 shown = " ".join(lines)
                 assert "Scaling with fidelity inside government systems" not in shown
-                assert "Rural water point functionality" not in shown
                 assert placed["data"]["summary"]
+            if row["id"] == 4:
+                shown = " ".join(lines)
+                assert "Rural water point functionality" not in shown
+                assert "faecal sludge" in shown.lower()
 
 
 def test_problem_card_copy_never_says_open_call(drawn):

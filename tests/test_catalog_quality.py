@@ -151,11 +151,11 @@ def test_bundled_local_images_exist_and_are_valid():
     assert total < 5_500_000
 
 
-def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
+def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
 
-    assert _count(db_path, "problems") == 82
+    assert _count(db_path, "problems") == 95
     # Existing catalog rows may have only an image or only a video; the 13
     # backfilled problems and 5 Biosecurity problems must have both.
     covered = {row["slug"] for row in query(
@@ -163,9 +163,9 @@ def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
         "SELECT DISTINCT p.slug FROM problems p "
         "JOIN problem_media pm ON pm.problem_id = p.id",
     )}
-    assert len(covered) == 81
+    assert len(covered) == 95
     uncovered = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")} - covered
-    assert uncovered == {"securing-biological-ai-design-tools-against-pathogen-misuse"}
+    assert uncovered == set()
     for slug in BACKFILL_SLUGS + BIOSECURITY_SLUGS:
         types = {row["media_type"] for row in _media_for_slug(db_path, slug)}
         assert types == {"image", "video"}, slug
@@ -180,7 +180,7 @@ def test_fresh_db_has_82_problems_with_media_and_local_images(db_path):
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MEDIA_BACKFILL_KEY,))[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (LINK_AUDIT_KEY,))[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (BIOSECURITY_SEED_KEY,))[0][0] == "done"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "10"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"
 
     for problem in BIOSECURITY_EXPANSION_5:
         row = query(db_path, "SELECT description, domain FROM problems WHERE slug = ?", (problem["slug"],))[0]
@@ -220,12 +220,12 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     _simulate_live_56_problem_v6_db(db_path)
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 82
+    assert _count(db_path, "problems") == 95
     covered = query(
         db_path,
         "SELECT COUNT(DISTINCT problem_id) AS c FROM problem_media",
     )[0]["c"]
-    assert covered == 81
+    assert covered == 95
 
     from app.content_review import note_title_aliases
 
@@ -251,7 +251,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 82
+    assert _count(db_path, "problems") == 95
     assert _count(db_path, "problem_media") == media_count
     assert _count(db_path, "research_notes") == note_count
     dupes = query(

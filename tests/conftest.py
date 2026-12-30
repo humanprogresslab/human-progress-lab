@@ -35,20 +35,29 @@ def query(db_path, sql, params=()):
 
 
 def strip_accepted_catalog_seed(db_path):
-    """Remove this release's catalog additions so older upgrade tests still apply."""
+    """Remove accepted catalog draft additions so older upgrade tests still apply."""
+    from app.content_review import NOTE_REWRITES, polish_text
     from app.seed_accepted_catalog import (
         ACCEPTED_CATALOG_SEED_KEY,
         EXISTING_BOTTLENECK_NOTES,
         EXISTING_PROBLEM_UPDATES,
         NEW_PROBLEM_SLUGS,
     )
+    from app.seed_accepted_catalog_v2 import (
+        ACCEPTED_CATALOG_SEED_V2_KEY,
+        EXISTING_BOTTLENECK_NOTES as V2_BOTTLENECK_NOTES,
+        EXISTING_PROBLEM_UPDATES as V2_PROBLEM_UPDATES,
+        MEDIA_UPDATES,
+        NEW_PROBLEM_SLUGS as V2_NEW_PROBLEM_SLUGS,
+    )
 
     conn = sqlite3.connect(db_path)
-    marks = ",".join("?" for _ in NEW_PROBLEM_SLUGS)
+    slugs = tuple(NEW_PROBLEM_SLUGS) + tuple(V2_NEW_PROBLEM_SLUGS)
+    marks = ",".join("?" for _ in slugs)
     ids = [
         row[0]
         for row in conn.execute(
-            f"SELECT id FROM problems WHERE slug IN ({marks})", NEW_PROBLEM_SLUGS
+            f"SELECT id FROM problems WHERE slug IN ({marks})", slugs
         )
     ]
     if ids:
@@ -57,10 +66,14 @@ def strip_accepted_catalog_seed(db_path):
         conn.execute(f"DELETE FROM problem_media WHERE problem_id IN ({id_marks})", ids)
         conn.execute(f"DELETE FROM research_notes WHERE problem_id IN ({id_marks})", ids)
         conn.execute(f"DELETE FROM problems WHERE id IN ({id_marks})", ids)
-    from app.content_review import NOTE_REWRITES, polish_text
-
     rewritten = {(item["slug"], item["old_title"]): item.get("new_title") for item in NOTE_REWRITES}
-    for note in list(EXISTING_BOTTLENECK_NOTES) + list(EXISTING_PROBLEM_UPDATES):
+    notes = (
+        list(EXISTING_BOTTLENECK_NOTES)
+        + list(EXISTING_PROBLEM_UPDATES)
+        + list(V2_BOTTLENECK_NOTES)
+        + list(V2_PROBLEM_UPDATES)
+    )
+    for note in notes:
         row = conn.execute("SELECT id FROM problems WHERE slug = ?", (note["slug"],)).fetchone()
         if row:
             titles = {note["title"], polish_text(note["title"])}
@@ -72,7 +85,22 @@ def strip_accepted_catalog_seed(db_path):
                     "DELETE FROM research_notes WHERE problem_id = ? AND title = ?",
                     (row[0], title),
                 )
-    conn.execute("DELETE FROM schema_meta WHERE key = ?", (ACCEPTED_CATALOG_SEED_KEY,))
+    for item in MEDIA_UPDATES:
+        row = conn.execute("SELECT id FROM problems WHERE slug = ?", (item["slug"],)).fetchone()
+        if not row:
+            continue
+        for media in item.get("media") or []:
+            conn.execute(
+                "DELETE FROM problem_media WHERE problem_id = ? AND url = ?",
+                (row[0], media["url"]),
+            )
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "grants" in tables:
+        conn.execute("DELETE FROM grants")
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key IN (?, ?)",
+        (ACCEPTED_CATALOG_SEED_KEY, ACCEPTED_CATALOG_SEED_V2_KEY),
+    )
     conn.commit()
     conn.close()
 
