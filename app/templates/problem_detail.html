@@ -10,11 +10,11 @@
   <meta property="og:image:height" content="{{ share.image_height }}">{% endblock %}
 {% block og_type %}article{% endblock %}
 {% block content %}
-{% macro share_prompt_card() %}
+{% macro share_prompt_card(source='share card') %}
 <aside class="share-prompt" data-share-prompt {% if not show_share_prompt %}hidden{% endif %}>
   <p class="share-prompt-copy">Help put this bottleneck on more people's radar.</p>
   <div class="share-prompt-actions">
-    <a class="btn btn-primary share-prompt-post" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer">Post to X</a>
+    <a class="btn btn-primary share-prompt-post" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer" data-event="post_to_x_clicked" data-source="{{ source }}">Post to X</a>
     {% if not current_user %}
     <a class="share-prompt-join" href="{{ url_for('auth.signup', next=x_share.signup_next) }}">Or join the lab to answer an open question →</a>
     {% endif %}
@@ -25,7 +25,7 @@
 {% if posted_confirmation %}
 <section class="growth-confirm" role="status" aria-live="polite">
   <p class="growth-confirm-copy">Thanks — your contribution is on this problem’s public record.</p>
-  {{ share_prompt_card() }}
+  {{ share_prompt_card('post-submit') }}
 </section>
 {% endif %}
 
@@ -34,7 +34,7 @@
   <span>Updated {{ (problem_updated_at or problem.updated_at)|date }} · <a href="{{ url_for('main.index') }}#catalog">Back to catalog</a></span>
 </nav>
 
-<article class="detail-header">
+<article class="detail-header" data-event-load="problem_opened" data-slug="{{ problem.slug or problem.id }}" data-domain="{{ problem.domain }}">
   <div class="meta-row">
     {% if problem.priority in ['Critical', 'High'] %}
       <span class="crit priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
@@ -52,11 +52,11 @@
   <div class="growth-actions" data-growth-actions>
     <form method="post" action="{{ url_for('main.toggle_matters', problem_ref=problem.slug or problem.id) }}" class="matters-form" data-matters-form>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button class="btn matters-btn{% if matters_marked %} is-marked{% endif %}" type="submit" data-matters-btn aria-pressed="{{ 'true' if matters_marked else 'false' }}">
+      <button class="btn matters-btn{% if matters_marked %} is-marked{% endif %}" type="submit" data-matters-btn data-event="matters_to_me_clicked" data-slug="{{ problem.slug or problem.id }}" aria-pressed="{{ 'true' if matters_marked else 'false' }}">
         <span data-matters-label>{{ matters_label }}</span>
       </button>
     </form>
-    <a class="btn share-x-btn" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer">Share on X</a>
+    <a class="btn share-x-btn" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer" data-event="post_to_x_clicked" data-source="action bar">Share on X</a>
   </div>
   {% if not posted_confirmation %}
   {{ share_prompt_card() }}
@@ -172,7 +172,7 @@
             {% if c.status == 'answered' %}
               {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
             {% else %}
-              <a class="write" href="{{ c.write_url }}">Answer this question</a>
+              <a class="write" href="{{ c.write_url }}" data-event="open_question_clicked" data-slug="{{ problem.slug or problem.id }}" data-question-id="{{ c.id }}">Answer this question</a>
             {% endif %}
           </div>
         </li>

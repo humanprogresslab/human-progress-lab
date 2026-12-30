@@ -162,6 +162,9 @@ def signup():
         return _render_signup(data, 400)
     session.clear()
     session["user_id"] = cur.lastrowid
+    from .analytics import mark_signup_completed
+
+    mark_signup_completed()
     flash(f"Welcome, {data['display_name']}! Your account is ready.", "success")
     return redirect(safe_next(_safe_next_value(request.form.get("next"))))
 

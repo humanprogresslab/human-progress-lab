@@ -151,6 +151,8 @@ flask --app wsgi init-db
 | `FLASK_DEBUG` | `0` | Dev server debugger. |
 | `SUBSTACK_URL` | `https://humanprogresslab.substack.com` | Substack publication URL (https only). Used by the footer when `SUBSTACK_MODE` is `link` or `embed`. |
 | `SUBSTACK_MODE` | `embed` | Footer newsletter mode: `embed` (Substack iframe, default), `link` (Substack button) or `local` (email + role form). See [Newsletter: switching to Substack](#newsletter-switching-to-substack). |
+| `POSTHOG_KEY` | unset | PostHog project token. When unset or empty, analytics stays off: no script tags, no PostHog network calls, and the Content-Security-Policy is unchanged. |
+| `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingest origin. Used only when `POSTHOG_KEY` is set. EU cloud is `https://eu.i.posthog.com`. |
 
 ## Deploy on Vercel
 
@@ -164,6 +166,8 @@ Vercel runs the Flask app as a Python serverless function. The project filesyste
    - `HPL_ADMIN_HANDLES` — curator handles
    - `HPL_SEED_DEMO_USERS=0`
    - `METRICS_TOKEN` — optional, gates `/api/metrics`
+   - `POSTHOG_KEY` — optional; leave unset until the PostHog project exists
+   - `POSTHOG_HOST` — optional, defaults to `https://us.i.posthog.com`
 4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`.
 
 `postgres://` URLs from hosted providers are accepted. Schema creation and sample seeding take a Postgres advisory lock so concurrent cold starts stay safe.
@@ -194,6 +198,20 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | GET/POST | `/partner` | public partner / funder inquiry form |
 | GET | `/admin/inquiries` | curator review of partner inquiries |
 | GET | `/api/metrics` | aggregate DAU, catalog counts, and signup role counts (no PII) |
+
+## Product analytics (PostHog)
+
+PostHog is optional and off by default. Leave `POSTHOG_KEY` unset to keep the current Content-Security-Policy and to load no analytics scripts.
+
+When `POSTHOG_KEY` is set:
+
+- The app serves a pinned `posthog-js` build from `app/static/vendor/` and initializes it from `app/static/analytics.js`. The init file reads the token and host from `data-` attributes.
+- Pageviews and pageleave are captured. Autocapture is off. Session recording is off; if it is turned on later, `maskAllInputs` stays true.
+- Person profiles are `identified_only`. After login the browser identifies a hashed internal user id, never an email or display name.
+- Do Not Track is respected.
+- Custom events use `data-event` / `data-event-load` attributes in templates, including a generic `data-event="suggest_correction_submitted"` hook for the correction form.
+
+The CSP adds `connect-src` for `'self'`, `POSTHOG_HOST`, and the matching PostHog assets host. `script-src` stays `'self'` because the SDK is self-hosted. `unsafe-inline` and `unsafe-eval` are not added.
 
 ## Newsletter: switching to Substack
 
