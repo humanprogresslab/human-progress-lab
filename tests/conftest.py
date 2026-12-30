@@ -52,6 +52,9 @@ def query(db_path, sql, params=()):
 
 def strip_accepted_catalog_seed(db_path):
     """Remove accepted catalog draft additions so older upgrade tests still apply."""
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     from app.content_review import NOTE_REWRITES, polish_text
     from app.seed_accepted_catalog import (
         ACCEPTED_CATALOG_SEED_KEY,

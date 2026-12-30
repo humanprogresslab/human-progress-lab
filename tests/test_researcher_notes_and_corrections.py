@@ -96,6 +96,8 @@ def test_verified_researcher_notes_are_seeded_with_exact_citation_fields(seeded,
     assert housing["note_type"] == "Existing Work"
     assert housing["author"] == PLESS_NOTE_AUTHORS
     assert housing["source_url"] == PLESS_NOTE_URL
+    from plain_copy import shown_note_content
+
     assert housing["content"] == PLESS_NOTE_CONTENT
     assert "2026" in housing["content"]
     assert "ACEEE" in housing["content"]
@@ -106,7 +108,7 @@ def test_verified_researcher_notes_are_seeded_with_exact_citation_fields(seeded,
     assert amr["note_type"] == "Existing Work"
     assert amr["author"] == OUTTERSON_NOTE_AUTHORS
     assert amr["source_url"] == OUTTERSON_NOTE_URL
-    assert amr["content"] == OUTTERSON_NOTE_CONTENT
+    assert amr["content"] == shown_note_content(AMR_SLUG, OUTTERSON_NOTE_TITLE, OUTTERSON_NOTE_CONTENT)
     assert "2021" in amr["content"]
     assert "Health Affairs" in amr["content"]
     html = seeded[1].get(f"/problems/{HOUSING_SLUG}").get_data(as_text=True)

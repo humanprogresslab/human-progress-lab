@@ -114,6 +114,9 @@ def _description(db_path, slug):
 
 def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared"):
     """Put a seeded DB back into the live pre-fix catalog wording."""
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
 
@@ -648,17 +651,19 @@ def test_copy_findings_repoints_corrections_instead_of_orphaning_them(db_path):
     assert len(rows) == 2
     assert all(row["status"] == "pending" for row in rows)
     assert all(row["note_id"] is not None for row in rows)
+    from plain_copy import shown_note_title
+
     road_replacement = query(
         db_path,
         "SELECT n.id FROM research_notes n JOIN problems p ON p.id = n.problem_id "
         "WHERE p.slug = ? AND n.title = ?",
-        (ROAD_SLUG, ROAD_2026_NOTE_TITLE),
+        (ROAD_SLUG, shown_note_title(ROAD_SLUG, ROAD_2026_NOTE_TITLE)),
     )[0]["id"]
     care_replacement = query(
         db_path,
         "SELECT n.id FROM research_notes n JOIN problems p ON p.id = n.problem_id "
         "WHERE p.slug = ? AND n.title = ?",
-        (CARE_SLUG, CARE_NEW_NOTE["title"]),
+        (CARE_SLUG, shown_note_title(CARE_SLUG, CARE_NEW_NOTE["title"])),
     )[0]["id"]
     by_text = {row["what_should_change"]: row["note_id"] for row in rows}
     assert by_text["Please check the 1.19 million figure."] == road_replacement
@@ -672,6 +677,9 @@ def test_copy_findings_repoints_corrections_instead_of_orphaning_them(db_path):
 
 def test_copy_findings_upgrades_v1_cervical_opening_without_duplicating(db_path):
     _seeded(db_path)
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     conn = sqlite3.connect(db_path)
     description = conn.execute(
         "SELECT description FROM problems WHERE slug = ?", (CERVICAL_SLUG,)

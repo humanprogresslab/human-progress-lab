@@ -1992,6 +1992,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         from .copy_findings import apply_copy_findings
         actions += apply_copy_findings(conn)
         actions += seed_researcher_existing_work(conn)
+        from .copy_plain_language import apply_copy_plain_language
+        actions += apply_copy_plain_language(conn)
         conn.commit()
     finally:
         conn.close()
@@ -2022,6 +2024,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         from .copy_findings import apply_copy_findings
         actions += apply_copy_findings(conn)
         actions += seed_researcher_existing_work(conn)
+        from .copy_plain_language import apply_copy_plain_language
+        actions += apply_copy_plain_language(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

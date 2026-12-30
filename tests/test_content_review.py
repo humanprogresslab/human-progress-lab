@@ -70,7 +70,10 @@ def test_fragment_and_lowercase_notes_are_rewritten(db_path):
         if item.get("new_title"):
             assert item["old_title"] not in titles or item["old_title"] == item["new_title"]
             if item["old_title"] != item.get("new_title"):
-                assert item["new_title"] in titles
+                from plain_copy import shown_note_title
+
+                shown = shown_note_title(item["slug"], item["new_title"])
+                assert item["new_title"] in titles or shown in titles
     leftover = [
         title
         for title in titles

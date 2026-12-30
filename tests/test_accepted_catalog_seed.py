@@ -118,11 +118,22 @@ def test_fresh_db_seeds_accepted_catalog_and_preserves_existing(db_path):
         }
         for note in problem["research_notes"]:
             expected = rewritten.get((problem["slug"], note["title"]), polish_text(note["title"]))
-            assert note["title"] in titles or expected in titles
+            from plain_copy import shown_note_title
+
+            shown = shown_note_title(problem["slug"], expected)
+            shown_seed = shown_note_title(problem["slug"], note["title"])
+            assert (
+                note["title"] in titles
+                or expected in titles
+                or shown in titles
+                or shown_seed in titles
+            )
         assert any(n["note_type"] == "Bottleneck" for n in notes)
         detail = client.get(f"/problems/{problem['slug']}")
         assert detail.status_code == 200
-        assert problem["title"].encode() in detail.data
+        from plain_copy import shown_problem_title
+
+        assert shown_problem_title(problem["title"]).encode() in detail.data
 
     for note in EXISTING_BOTTLENECK_NOTES + EXISTING_PROBLEM_UPDATES:
         titles = {n["title"] for n in _notes_for_slug(db_path, note["slug"])}
@@ -133,7 +144,16 @@ def test_fresh_db_seeds_accepted_catalog_and_preserves_existing(db_path):
             for item in NOTE_REWRITES
         }
         expected = rewritten.get((note["slug"], note["title"]), polish_text(note["title"]))
-        assert note["title"] in titles or expected in titles, (note["slug"], note["title"])
+        from plain_copy import shown_note_title
+
+        shown = shown_note_title(note["slug"], expected)
+        shown_seed = shown_note_title(note["slug"], note["title"])
+        assert (
+            note["title"] in titles
+            or expected in titles
+            or shown in titles
+            or shown_seed in titles
+        ), (note["slug"], note["title"])
 
     all_titles = {r["title"] for r in query(db_path, "SELECT title FROM research_notes")}
     all_urls = {r["source_url"] for r in query(db_path, "SELECT source_url FROM research_notes")}
@@ -191,10 +211,16 @@ def test_upgrade_from_61_problem_db_adds_accepted_items_once(db_path):
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     after = [tuple(r) for r in query(db_path, "SELECT id, slug, title FROM problems ORDER BY id")]
-    assert after[:61] == before
+    from plain_copy import shown_note_title, shown_problem_title
+
+    slug_by_id = {row[0]: row[1] for row in before}
+    assert [(row[0], row[1], shown_problem_title(row[2])) for row in before] == after[:61]
     assert len(after) == 95
     after_notes = [tuple(r) for r in query(db_path, "SELECT id, problem_id, title FROM research_notes ORDER BY id")]
-    assert after_notes[: len(before_notes)] == before_notes
+    assert [
+        (row[0], row[1], shown_note_title(slug_by_id[row[1]], row[2]))
+        for row in before_notes
+    ] == after_notes[: len(before_notes)]
 
     problems = _count(db_path, "problems")
     notes = _count(db_path, "research_notes")

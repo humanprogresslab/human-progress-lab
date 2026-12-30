@@ -93,12 +93,43 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
     after_problems = [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")]
     after_notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
     # Content review may bump updated_at so it is never older than the newest note.
+    # Plain-language rewrite may also change title and description on exact originals.
+    from plain_copy import (
+        REWRITES,
+        shown_note_author,
+        shown_note_content,
+        shown_note_title,
+        shown_problem_title,
+    )
+
+    rewrites = {item["slug"]: item for item in REWRITES["problems"]}
+    slug_by_id = {row[0]: row[1] for row in before_problems}
+    expected_problems = []
+    for row in before_problems:
+        item = list(row)
+        item[2] = shown_problem_title(row[2])
+        rewrite = rewrites.get(row[1])
+        if rewrite and row[3] == rewrite["old_description"]:
+            item[3] = rewrite["new_description"]
+        expected_problems.append(tuple(item))
     assert [row[:8] + row[9:] for row in after_problems[: len(before_problems)]] == [
-        row[:8] + row[9:] for row in before_problems
+        row[:8] + row[9:] for row in expected_problems
     ]
     for before, after in zip(before_problems, after_problems):
         assert after[8] >= before[8]
-    assert after_notes[: len(before_notes)] == before_notes
+    expected_notes = []
+    for row in before_notes:
+        item = list(row)
+        slug = slug_by_id[row[1]]
+        item[2] = shown_note_title(slug, row[2])
+        item[4] = shown_note_content(slug, row[2], row[4])
+        item[6] = shown_note_author(slug, row[2], row[6])
+        expected_notes.append(tuple(item))
+    assert [row[:8] for row in after_notes[: len(before_notes)]] == [
+        row[:8] for row in expected_notes
+    ]
+    for before, after in zip(expected_notes, after_notes):
+        assert after[8] >= before[8]
     assert len(before_problems) == 61
     assert len(after_problems) == 95
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"

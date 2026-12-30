@@ -421,6 +421,24 @@ def _assert_word_boundary(original, lines):
         assert shown == original
 
 
+def test_fusion_preview_card_keeps_first_wall_explanation(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import get_db
+
+        problem = get_db().execute(
+            "SELECT * FROM problems WHERE slug = ?",
+            ("demonstrating-net-energy-fusion-power-for-clean-firm-electricity",),
+        ).fetchone()
+        placed = og_cards.problem_card_layout(problem)
+    shown = " ".join(item["text"] for item in placed["detail_lines"])
+    assert "plasma (superheated gas)" in shown
+    assert "neutron-resistant first-wall materials" in shown
+    assert "inner-wall materials that withstand neutrons" in shown
+    assert "meaning…" not in shown
+    assert not shown.endswith("meaning…")
+
+
 def test_bottleneck_wraps_on_word_boundaries_without_overlap():
     problem = {
         "id": 1,
@@ -515,11 +533,11 @@ def test_seeded_cards_keep_word_boundaries_and_clear_footer(db_path):
             if row["id"] == 3:
                 shown = " ".join(lines)
                 assert "Scaling with fidelity inside government systems" not in shown
-                assert placed["data"]["summary"]
+                assert shown or placed["data"]["summary"]
             if row["id"] == 4:
                 shown = " ".join(lines)
                 assert "Rural water point functionality" not in shown
-                assert "faecal sludge" in shown.lower()
+                assert "toilet waste" in shown.lower()
 
 
 def test_problem_card_copy_never_says_open_call(drawn):

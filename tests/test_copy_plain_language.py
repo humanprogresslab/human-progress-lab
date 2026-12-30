@@ -1,0 +1,444 @@
+"""Fingerprint-safe plain-language catalog migration."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from app import create_app
+from app.config import TestConfig
+from app.copy_plain_language import (
+    COPY_PLAIN_LANGUAGE_B1_KEY,
+    COPY_PLAIN_LANGUAGE_B1V2_KEY,
+    COPY_PLAIN_LANGUAGE_KEY,
+    apply_copy_plain_language,
+)
+from app.db import connect, init_db
+from conftest import query
+
+REWRITES = json.loads(
+    (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites.json").read_text()
+)
+SAMPLE = next(item for item in REWRITES["problems"] if item["old_title"] != item["new_title"])
+NOTE_SAMPLE = next(
+    note
+    for item in REWRITES["problems"]
+    for note in item["notes"]
+    if (note["old_title"], note["old_content"], note["old_author"])
+    != (note["new_title"], note["new_content"], note["new_author"])
+)
+NOTE_SLUG = next(
+    item["slug"]
+    for item in REWRITES["problems"]
+    if NOTE_SAMPLE in item["notes"]
+)
+
+
+def _seeded(db_path):
+    return create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+
+
+def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
+    _seeded(db_path)
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 95
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+    row = query(
+        db_path,
+        "SELECT title, description FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]
+    assert row["title"] == SAMPLE["new_title"]
+    assert row["description"] == SAMPLE["new_description"]
+    later = query(db_path, "SELECT title FROM problems WHERE id = 26")[0]
+    assert later["title"] == "Destroying PFAS 'forever chemicals' in water and waste"
+
+
+def test_plain_language_upgrade_rewrites_exact_originals_only(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (SAMPLE["old_title"], SAMPLE["old_description"], SAMPLE["slug"]),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? "
+        "WHERE title = ? AND content = ?",
+        (
+            NOTE_SAMPLE["old_title"],
+            NOTE_SAMPLE["old_content"],
+            NOTE_SAMPLE["old_author"],
+            NOTE_SAMPLE["new_title"],
+            NOTE_SAMPLE["new_content"],
+        ),
+    )
+    curator_slug = SAMPLE["slug"]
+    # A second problem keeps a curator edit and must stay untouched.
+    other = next(item for item in REWRITES["problems"] if item["slug"] != SAMPLE["slug"])
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        ("Curator kept this plain-language summary.", other["slug"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, description FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]
+    assert row["title"] == SAMPLE["new_title"]
+    assert row["description"] == SAMPLE["new_description"]
+    notes = query(
+        db_path,
+        "SELECT n.title, n.content, n.author FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id WHERE p.slug = ?",
+        (NOTE_SLUG,),
+    )
+    assert any(
+        note["title"] == NOTE_SAMPLE["new_title"]
+        and note["content"] == NOTE_SAMPLE["new_content"]
+        and note["author"] == NOTE_SAMPLE["new_author"]
+        for note in notes
+    )
+    kept = query(
+        db_path,
+        "SELECT description FROM problems WHERE slug = ?",
+        (other["slug"],),
+    )[0]["description"]
+    assert kept == "Curator kept this plain-language summary."
+    assert curator_slug == SAMPLE["slug"]
+
+
+def test_plain_language_leaves_curator_edited_notes(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    problem_id = conn.execute(
+        "SELECT id FROM problems WHERE slug = ?", (NOTE_SLUG,)
+    ).fetchone()["id"]
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? "
+        "WHERE problem_id = ? AND title = ?",
+        (
+            NOTE_SAMPLE["old_title"],
+            "Curator rewrote this note body.",
+            NOTE_SAMPLE["old_author"],
+            problem_id,
+            NOTE_SAMPLE["new_title"],
+        ),
+    )
+    conn.execute(
+        "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, '2026-12-30T00:00:00Z', '2026-12-30T00:00:00Z')",
+        (
+            problem_id,
+            "Curator added a separate note",
+            NOTE_SAMPLE["note_type"],
+            "Curator kept this extra note.",
+            NOTE_SAMPLE["source_url"],
+            "Curator",
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    notes = query(
+        db_path,
+        "SELECT n.title, n.content, n.author FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id WHERE p.slug = ?",
+        (NOTE_SLUG,),
+    )
+    edited = next(note for note in notes if note["title"] == NOTE_SAMPLE["old_title"])
+    assert edited["content"] == "Curator rewrote this note body."
+    added = next(note for note in notes if note["title"] == "Curator added a separate note")
+    assert added["content"] == "Curator kept this extra note."
+    assert added["author"] == "Curator"
+
+
+def test_plain_language_marker_short_circuits_startup(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (SAMPLE["old_title"], SAMPLE["old_description"], SAMPLE["slug"]),
+    )
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (COPY_PLAIN_LANGUAGE_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    app = _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, description FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]
+    assert row["title"] == SAMPLE["old_title"]
+    assert row["description"] == SAMPLE["old_description"]
+    with app.app_context():
+        assert init_db() == "no changes"
+    conn = connect(str(db_path))
+    try:
+        assert apply_copy_plain_language(conn) == []
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_plain_language_leaves_identical_comment_from_another_user(db_path):
+    _seeded(db_path)
+    comment = REWRITES["comments"][0]
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    thread = conn.execute(
+        "SELECT t.id FROM threads t JOIN problems p ON p.id = t.problem_id "
+        "WHERE p.slug = ? AND t.title = ?",
+        (comment["slug"], "More systems adopting teaching at the right level"),
+    ).fetchone()
+    other = conn.execute(
+        "SELECT id FROM users WHERE handle = ?", ("sam_curious",)
+    ).fetchone()
+    conn.execute(
+        "UPDATE comments SET body = ? WHERE body = ? AND user_id = ("
+        "SELECT id FROM users WHERE handle = ?"
+        ")",
+        (comment["old_body"], comment["new_body"], comment["author"]),
+    )
+    conn.execute(
+        "INSERT INTO comments (thread_id, user_id, body, created_at, updated_at) "
+        "VALUES (?, ?, ?, '2026-12-30T00:00:00Z', '2026-12-30T00:00:00Z')",
+        (thread["id"], other["id"], comment["old_body"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    rows = query(
+        db_path,
+        "SELECT u.handle, c.body FROM comments c JOIN users u ON u.id = c.user_id "
+        "WHERE c.body IN (?, ?)",
+        (comment["old_body"], comment["new_body"]),
+    )
+    bodies = {(row["handle"], row["body"]) for row in rows}
+    assert (comment["author"], comment["new_body"]) in bodies
+    assert ("sam_curious", comment["old_body"]) in bodies
+    assert ("sam_curious", comment["new_body"]) not in bodies
+
+
+def _catalog_order_snapshot(app, db_path):
+    from datetime import date
+
+    from app.atlas import featured_shortlist, recently_updated, select_featured_problem
+    from app.db import get_db
+    from app.problems import fetch_related_problems
+
+    problems = query(
+        db_path,
+        "SELECT id, slug, updated_at FROM problems ORDER BY id",
+    )
+    notes = query(
+        db_path,
+        "SELECT id, updated_at FROM research_notes ORDER BY id",
+    )
+    related = {}
+    with app.app_context():
+        db = get_db()
+        for problem in problems:
+            row = db.execute(
+                "SELECT * FROM problems WHERE id = ?", (problem["id"],)
+            ).fetchone()
+            related[problem["slug"]] = [
+                item["slug"] for item in fetch_related_problems(db, row)
+            ]
+        featured = select_featured_problem(db, today=date(2026, 12, 30))
+        recent = [item["slug"] for item in recently_updated(db)]
+        shortlist = list(featured_shortlist())
+    return {
+        "problem_updated_at": [(row["slug"], row["updated_at"]) for row in problems],
+        "note_updated_at": [(row["id"], row["updated_at"]) for row in notes],
+        "related": related,
+        "featured": None if featured is None else featured["slug"],
+        "recent": recent,
+        "shortlist": shortlist,
+    }
+
+
+def _rewind_copy_keep_timestamps(db_path):
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
+
+
+def test_plain_language_migration_preserves_related_and_featured_order(db_path, tmp_path):
+    fresh_path = tmp_path / "fresh.db"
+    fresh_app = _seeded(fresh_path)
+    fresh_after_seed = _catalog_order_snapshot(fresh_app, fresh_path)
+    _rewind_copy_keep_timestamps(fresh_path)
+    fresh_before = _catalog_order_snapshot(fresh_app, fresh_path)
+    fresh_app = _seeded(fresh_path)
+    fresh_after = _catalog_order_snapshot(fresh_app, fresh_path)
+    assert fresh_before["related"] == fresh_after["related"]
+    assert fresh_before["featured"] == fresh_after["featured"]
+    assert fresh_before["shortlist"] == fresh_after["shortlist"]
+    assert fresh_before["recent"] == fresh_after["recent"]
+    assert fresh_before["problem_updated_at"] == fresh_after["problem_updated_at"]
+    assert fresh_before["note_updated_at"] == fresh_after["note_updated_at"]
+    assert fresh_after_seed["related"] == fresh_after["related"]
+    assert fresh_after_seed["featured"] == fresh_after["featured"]
+
+    existing_app = _seeded(db_path)
+    _rewind_copy_keep_timestamps(db_path)
+    existing_before = _catalog_order_snapshot(existing_app, db_path)
+    existing_app = _seeded(db_path)
+    existing_after = _catalog_order_snapshot(existing_app, db_path)
+    assert existing_before["related"] == existing_after["related"]
+    assert existing_before["featured"] == existing_after["featured"]
+    assert existing_before["shortlist"] == existing_after["shortlist"]
+    assert existing_before["recent"] == existing_after["recent"]
+    assert existing_before["problem_updated_at"] == existing_after["problem_updated_at"]
+    assert existing_before["note_updated_at"] == existing_after["note_updated_at"]
+    rewritten = query(
+        db_path,
+        "SELECT title FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]["title"]
+    assert rewritten == SAMPLE["new_title"]
+
+
+def test_plain_language_upgrade_is_idempotent(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (SAMPLE["old_title"], SAMPLE["old_description"], SAMPLE["slug"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()
+
+    app = _seeded(db_path)
+    snapshot = query(
+        db_path,
+        "SELECT slug, title, description FROM problems ORDER BY slug",
+    )
+    with app.app_context():
+        assert init_db() == "no changes"
+    again = query(
+        db_path,
+        "SELECT slug, title, description FROM problems ORDER BY slug",
+    )
+    assert [tuple(row) for row in again] == [tuple(row) for row in snapshot]
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 95
+
+
+def test_batch1_marker_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_path):
+    _seeded(db_path)
+    previous = next(
+        note
+        for item in REWRITES["problems"]
+        for note in item["notes"]
+        if note.get("prev_new_content") and note["prev_new_content"] != note["new_content"]
+    )
+    slug = next(item["slug"] for item in REWRITES["problems"] if previous in item["notes"])
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ? AND n.content = ?",
+        (slug, previous["new_title"], previous["new_content"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            previous["prev_new_title"],
+            previous["prev_new_content"],
+            previous["prev_new_author"],
+            before["id"],
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (COPY_PLAIN_LANGUAGE_B1_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, author, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == previous["new_title"]
+    assert row["content"] == previous["new_content"]
+    assert row["author"] == previous["new_author"]
+    assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_b1v2_marker_upgrade_rewrites_fusion_title_and_keeps_timestamps(db_path):
+    _seeded(db_path)
+    previous = next(
+        note
+        for item in REWRITES["problems"]
+        for note in item["notes"]
+        if note.get("prior_b1v2_title")
+    )
+    slug = next(item["slug"] for item in REWRITES["problems"] if previous in item["notes"])
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ? AND n.content = ?",
+        (slug, previous["new_title"], previous["new_content"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            previous["prior_b1v2_title"],
+            previous["prior_b1v2_content"],
+            previous["prior_b1v2_author"],
+            before["id"],
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (COPY_PLAIN_LANGUAGE_B1V2_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, author, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == previous["new_title"]
+    assert row["content"] == previous["new_content"]
+    assert row["author"] == previous["new_author"]
+    assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
