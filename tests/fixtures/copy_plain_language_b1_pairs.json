@@ -851,7 +851,7 @@
       "slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic",
       "field": "note_content:2",
       "original": "A 2025 BMC Pregnancy and Childbirth health-system study in LMICs found that even when AI simplifies scan acquisition, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of emergency obstetric referral capacity constrain clinical benefit.",
-      "rewritten": "A 2025 BioMed Central (BMC) Pregnancy and Childbirth health-system study in low- and middle-income countries found that even when artificial intelligence (AI) simplifies taking the scan, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of emergency obstetric referral capacity, meaning ultrasound in pregnancy and the ability to send a pregnant woman onward for emergency birth care, constrain clinical benefit."
+      "rewritten": "A 2025 BioMed Central (BMC) Pregnancy and Childbirth health-system study in low- and middle-income countries found that even when artificial intelligence (AI) simplifies taking the scan, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of emergency obstetric referral capacity, meaning the ability to send a pregnant woman onward for emergency birth care, constrain clinical benefit."
     },
     {
       "id": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic:caption:0",
@@ -1257,7 +1257,7 @@
       "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
       "field": "note_title:2",
       "original": "Beyond plasma net energy, fusion power plants still lack qualified neutron-resistant first-wall materials and a closed tritium breeding fuel cycle.",
-      "rewritten": "Beyond plasma net energy, meaning net energy from plasma, the superheated gas where fusion happens, fusion power plants still lack qualified neutron-resistant first-wall materials, meaning materials for the reactor's inner wall that can withstand constant neutron bombardment, and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel."
+      "rewritten": "Beyond plasma net energy, meaning net energy from plasma, fusion power plants still lack qualified neutron-resistant first-wall materials, meaning inner-wall materials that withstand neutrons, and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel."
     },
     {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_content:2",
@@ -1306,7 +1306,7 @@
       "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
       "field": "note_title:1",
       "original": "Proving 25-year outdoor durability and moisture/heat stability for the perovskite top cell remains the main hurdle to bankable utility-scale adoption.",
-      "rewritten": "Proving 25-year outdoor durability and moisture/heat stability for the perovskite top cell remains the main hurdle to bankable utility-scale adoption, meaning proven enough for banks to finance large power-plant projects."
+      "rewritten": "Proving 25-year outdoor durability and moisture/heat stability for the perovskite top cell remains the main hurdle to bankable utility-scale adoption, meaning proven enough for banks to finance large plants."
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:title",

@@ -105,7 +105,10 @@ def _rewrite_notes(conn, problem_id, notes) -> int:
             matched_previous = "prev_new_title" in expected and _note_fingerprint_matches(
                 note, expected, "prev_new_title", "prev_new_content", "prev_new_author"
             )
-            if not matched_original and not matched_previous:
+            matched_prior_v2 = "prior_v2_title" in expected and _note_fingerprint_matches(
+                note, expected, "prior_v2_title", "prior_v2_content", "prior_v2_author"
+            )
+            if not matched_original and not matched_previous and not matched_prior_v2:
                 continue
             if (
                 (note["title"] or "") == (expected["new_title"] or "")

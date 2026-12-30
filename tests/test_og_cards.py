@@ -421,6 +421,23 @@ def _assert_word_boundary(original, lines):
         assert shown == original
 
 
+def test_fusion_preview_card_keeps_first_wall_explanation(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import get_db
+
+        problem = get_db().execute(
+            "SELECT * FROM problems WHERE slug = ?",
+            ("demonstrating-net-energy-fusion-power-for-clean-firm-electricity",),
+        ).fetchone()
+        placed = og_cards.problem_card_layout(problem)
+    shown = " ".join(item["text"] for item in placed["detail_lines"])
+    assert "neutron-resistant first-wall materials" in shown
+    assert "inner-wall materials that withstand neutrons" in shown
+    assert "meaning…" not in shown
+    assert not shown.endswith("meaning…")
+
+
 def test_bottleneck_wraps_on_word_boundaries_without_overlap():
     problem = {
         "id": 1,

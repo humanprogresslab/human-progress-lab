@@ -169,6 +169,10 @@ def new_term_failures(pairs: list[dict], rewrites: dict, glossary: list[dict], w
                 explanation = (item.get("explanation") or "").lower()
                 if explanation and explanation in context.lower():
                     continue
+                # A same-string "meaning" clause also explains the term, even when
+                # the glossary's usual gloss belongs to a different first use.
+                if _explained(term, rewritten, None, None):
+                    continue
             elif _explained(term, rewritten, item, glossary) or _explained(term, context, item, glossary):
                 continue
             reason = "introduced" if introduced else "unexplained"

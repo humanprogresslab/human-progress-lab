@@ -1165,7 +1165,7 @@ terms:
   why: Finance term; keep it and explain it on first use.
 - term: bankable utility-scale adoption
   kind: needs-explanation
-  explanation: proven enough for banks to finance large power-plant projects
+  explanation: proven enough for banks to finance large plants
   why: Finance term on the solar bottleneck and preview card; keep it and explain it.
 - term: gigafactories
   kind: needs-explanation
@@ -1177,11 +1177,11 @@ terms:
   why: Geothermal drilling term; keep it and explain it on first use.
 - term: plasma net energy
   kind: needs-explanation
-  explanation: net energy from plasma, the superheated gas where fusion happens
+  explanation: net energy from plasma
   why: Fusion term on the bottleneck and preview card; keep it and explain it.
 - term: neutron-resistant first-wall materials
   kind: needs-explanation
-  explanation: materials for the reactor's inner wall that can withstand constant neutron bombardment
+  explanation: inner-wall materials that withstand neutrons
   why: Fusion materials term on the bottleneck and preview card; keep it and explain it.
 - term: HTS
   kind: needs-expansion
