@@ -1,0 +1,8 @@
+## demonstrating-net-energy-fusion-power-for-clean-firm-electricity (full replacement)
+Fusion could provide abundant, low-carbon electricity available whenever it is needed, but no fusion machine has yet produced more energy than it consumes in a power-plant-relevant way. On September 9, 2026, Tokamak Energy announced completion of a 14-month test campaign on its Demo4 fusion magnet system. Beyond net energy from plasma, meaning an electrically charged gas, fusion power plants still lack qualified neutron-resistant first-wall materials, meaning materials for the inner wall that directly faces the plasma, and a closed tritium breeding fuel cycle, meaning a way for the plant to produce its own tritium fuel.
+
+## securing-biological-ai-design-tools-against-pathogen-misuse (full replacement)
+Protein language models and AI-enabled biological design tools accelerate vaccine and therapeutic discovery, but when paired with automated laboratory workflows they also create dual-use risks, meaning the same tools can be used for benefit or harm, including generating synthetic protein homologs, meaning similar versions of existing proteins, that can evade biosecurity screening or optimizing viral fitness. No responsive governance framework ties biosecurity guardrails to AI biological tool advances, even as many of 21 identified hazardous capabilities already reach moderate risk.
+
+## halting-deforestation-by-protecting-standing-forests (replace the THIRD sentence only)
+After the 31st United Nations climate conference (COP31), the Tropical Forest Forever Facility had far less capital announced than its proposed sponsor tranche, meaning the share of funding that sponsors were proposed to provide.

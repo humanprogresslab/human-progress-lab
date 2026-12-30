@@ -99,6 +99,7 @@ PROBLEM_COLUMNS = {
     # Phase 1
     "stage": "TEXT",
     "progress": "INTEGER",
+    "short_answer": "TEXT",
 }
 
 SCHEMA_SQL = """
@@ -2270,6 +2271,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_roles_pilot(conn)
         from .findings import load_findings
         actions += load_findings(conn)
+        from .short_answers import seed_short_answers
+        actions += seed_short_answers(conn)
         conn.commit()
     finally:
         conn.close()
@@ -2311,6 +2314,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_roles_pilot(conn)
         from .findings import load_findings
         actions += load_findings(conn)
+        from .short_answers import seed_short_answers
+        actions += seed_short_answers(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

@@ -21,6 +21,8 @@ from .threads import fetch_threads, thread_counts
 from .cite import build_cite_embed, fetch_top_bottleneck
 from .paging import clamp_page, parse_page
 from .seo import problem_share_meta, robots_txt, sitemap_xml
+from .jsonld import homepage_jsonld_script, problem_jsonld_script
+from .llms_txt import render_llms_txt
 from .atlas import (
     domain_index, featured_payload, framing_section, homepage_open_calls,
     recently_updated, select_featured_problem, split_overview,
@@ -38,6 +40,7 @@ bp = Blueprint("main", __name__)
 
 MAX_TITLE = 200
 MAX_DESCRIPTION = 10_000
+MAX_SHORT_ANSWER = 4_000
 MAX_CONTENT = 20_000
 MAX_SHORT = 200
 CATALOG_PAGE_SIZE = 12
@@ -176,6 +179,7 @@ def validate_problem(form):
         "priority": (form.get("priority") or "Medium").strip(),
         "stage": (form.get("stage") or "").strip() or None,
         "progress": None,
+        "short_answer": (form.get("short_answer") or "").strip() if "short_answer" in form else None,
     }
     errors = []
     if data["stage"] is not None and data["stage"] not in STAGES:
@@ -201,6 +205,8 @@ def validate_problem(form):
         errors.append("Choose a valid status.")
     if data["priority"] not in PRIORITIES:
         errors.append("Choose a valid priority.")
+    if data["short_answer"] is not None and len(data["short_answer"]) > MAX_SHORT_ANSWER:
+        errors.append("Short answer is too long.")
     return data, errors
 
 
@@ -313,6 +319,14 @@ def robots():
     return Response(robots_txt(), content_type="text/plain; charset=utf-8")
 
 
+@bp.get("/llms.txt")
+def llms_txt():
+    body = render_llms_txt(get_db())
+    response = Response(body, content_type="text/plain; charset=utf-8")
+    response.headers["Cache-Control"] = "public, max-age=300, s-maxage=3600"
+    return response
+
+
 @bp.get("/health")
 def health():
     try:
@@ -389,6 +403,7 @@ def index():
         domain_index=domain_index(db),
         recent_problems=recently_updated(db),
         homepage_calls=homepage_open_calls(db),
+        json_ld=homepage_jsonld_script(),
         **_homepage_finding(),
     )
 
@@ -489,6 +504,16 @@ def problem_detail(problem_ref):
     bottleneck = fetch_top_bottleneck(db, problem_id)
     overview, why_raw = split_overview(problem["description"] if problem else "")
     why_heading, why_it_matters = framing_section(why_raw)
+    jsonld_notes = db.execute(
+        "SELECT title, note_type, source_url, author FROM research_notes "
+        "WHERE problem_id = ? ORDER BY id",
+        (problem_id,),
+    ).fetchall()
+    short_answer = ""
+    try:
+        short_answer = (problem["short_answer"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        short_answer = ""
 
     from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
 
@@ -507,6 +532,8 @@ def problem_detail(problem_ref):
         cite=build_cite_embed(problem, bottleneck, share["canonical"]),
         related_problems=fetch_related_problems(db, problem),
         problem_updated_at=problem_updated_at,
+        short_answer=short_answer,
+        json_ld=problem_jsonld_script(problem, jsonld_notes, updated_at=problem_updated_at),
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
         open_calls=problem_calls,
@@ -651,11 +678,17 @@ def update_problem(problem_id):
         slug = unique_slug(db, data["title"], problem_id)
     stage = data["stage"] or problem["stage"] or STAGE_FOR_STATUS.get(data["status"], "Exploring")
     progress = data["progress"] if data["progress"] is not None else problem["progress"]
+    short_answer = data["short_answer"]
+    if short_answer is None:
+        try:
+            short_answer = problem["short_answer"]
+        except (KeyError, IndexError, TypeError):
+            short_answer = None
     db.execute(
         "UPDATE problems SET title = ?, slug = ?, description = ?, domain = ?, status = ?, priority = ?, "
-        "stage = ?, progress = ?, updated_at = ? WHERE id = ?",
+        "stage = ?, progress = ?, short_answer = ?, updated_at = ? WHERE id = ?",
         (data["title"], slug, data["description"], data["domain"], data["status"], data["priority"],
-         stage, progress if progress is not None else 0, utcnow(), problem_id),
+         stage, progress if progress is not None else 0, short_answer, utcnow(), problem_id),
     )
     db.commit()
     flash("Problem updated.", "success")

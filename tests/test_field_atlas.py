@@ -6,7 +6,7 @@ from app import create_app
 from app.atlas import framing_section, iso_week_tuple, select_featured_problem, split_overview
 from app.config import TestConfig
 from app.db import get_db
-from conftest import query
+from conftest import query, without_jsonld, without_short_answer
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "app" / "static" / "style.css").read_text()
@@ -134,7 +134,9 @@ def test_open_calls_hide_zero_claimed_and_answered_counts(db_path):
 
 def test_problem_detail_does_not_repeat_intro_paragraph(db_path):
     _app, client = seeded(db_path)
-    html = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
+    html = without_short_answer(without_jsonld(
+        client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
+    ))
     description = query(
         db_path, "SELECT description FROM problems WHERE slug = 'antimicrobial-resistance'"
     )[0]["description"]

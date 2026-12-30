@@ -8,7 +8,8 @@ from pathlib import Path
 
 from app import create_app
 from app.config import TestConfig
-from conftest import query
+from app.short_answers import load_short_answer_rows
+from conftest import query, without_short_answer
 
 GLOSSARY_PATH = Path(__file__).with_name("jargon_glossary.yml")
 CREDIT_RE = re.compile(
@@ -212,11 +213,23 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
         item for item in glossary["terms"] if item["kind"] == "needs-explanation"
     ]
 
+    sme_slugs = {
+        row["slug"]
+        for row in load_short_answer_rows()
+        if row["source_fields_used"] in {
+            "SME domain review replacement",
+            "CPO rule 1 rewrite",
+        }
+    }
     failures = []
     for slug in cleaned:
         response = client.get(f"/problems/{slug}")
         assert response.status_code == 200, slug
-        text = visible_text(response.get_data(as_text=True))
+        html = response.get_data(as_text=True)
+        # SME replacements are stored verbatim; first-use checks stay on the rest of the page.
+        if slug in sme_slugs:
+            html = without_short_answer(html)
+        text = visible_text(html)
         lowered = text.lower()
         for term in banned:
             if term.lower() in lowered:

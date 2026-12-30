@@ -9,6 +9,7 @@
   <meta property="og:image:width" content="{{ share.image_width }}">
   <meta property="og:image:height" content="{{ share.image_height }}">{% endblock %}
 {% block og_type %}article{% endblock %}
+{% block jsonld %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
 {% block content %}
 {% macro share_prompt_card(source='share card') %}
 <aside class="share-prompt" data-share-prompt {% if not show_share_prompt %}hidden{% endif %}>
@@ -44,10 +45,17 @@
     </span>
   </div>
   <h1 class="detail-title">{{ problem.title }}</h1>
+  <p class="last-updated">Last updated: {{ (problem_updated_at or problem.updated_at)|date }}</p>
   {% if overview %}
     <p class="overview description">{{ overview }}</p>
   {% else %}
     <p class="muted">This problem hasn't been described yet.{% if can_curate() %} <a href="#edit">Add why it matters, the gap, and who benefits</a>.{% endif %}</p>
+  {% endif %}
+  {% if short_answer %}
+  <aside class="short-answer" aria-labelledby="short-answer-heading">
+    <h2 id="short-answer-heading" class="short-answer-label">Short answer</h2>
+    <p>{{ short_answer }}</p>
+  </aside>
   {% endif %}
   <div class="growth-actions" data-growth-actions>
     <form method="post" action="{{ url_for('main.toggle_matters', problem_ref=problem.slug or problem.id) }}" class="matters-form" data-matters-form>
@@ -505,6 +513,9 @@
           </label>
           <label>Description
             <textarea name="description" rows="6" maxlength="10000">{{ problem.description }}</textarea>
+          </label>
+          <label>Short answer
+            <textarea name="short_answer" rows="4" maxlength="4000">{{ problem.short_answer or '' }}</textarea>
           </label>
           <label>Domain
             <input name="domain" list="domain-options" maxlength="200" value="{{ problem.domain }}">
