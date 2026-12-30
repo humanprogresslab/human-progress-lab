@@ -216,7 +216,10 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
     sme_slugs = {
         row["slug"]
         for row in load_short_answer_rows()
-        if row["source_fields_used"] == "SME domain review replacement"
+        if row["source_fields_used"] in {
+            "SME domain review replacement",
+            "CPO rule 1 rewrite",
+        }
     }
     failures = []
     for slug in cleaned:

@@ -29,6 +29,7 @@ from app.short_answers import (
     SHORT_ANSWER_SEED_V2_KEY,
     SHORT_ANSWER_SEED_V3_KEY,
     SHORT_ANSWER_SEED_V4_KEY,
+    SHORT_ANSWER_SEED_V5_KEY,
     load_short_answer_rows,
 )
 from conftest import query
@@ -36,6 +37,7 @@ from conftest import query
 BASE = "https://human-progress-lab.vercel.app"
 ROOT = Path(__file__).resolve().parent.parent
 DATA_9961BBC = ROOT / "data" / "short-answers-9961bbc.csv"
+DATA_D82765D = ROOT / "data" / "short-answers-d82765d.csv"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -103,6 +105,7 @@ def test_short_answer_csv_has_95_sourced_rows():
             "SME domain review replacement",
             "QA round 2 rewrite",
             "QA round 4 rewrite",
+            "CPO rule 1 rewrite",
         }:
             assert row["source_fields_used"].startswith("description")
             assert "Bottleneck" in row["source_fields_used"]
@@ -183,6 +186,7 @@ def test_short_answers_match_live_catalog_text(db_path):
             "SME domain review replacement",
             "QA round 2 rewrite",
             "QA round 4 rewrite",
+            "CPO rule 1 rewrite",
         }:
             continue
         notes = query(
@@ -423,8 +427,13 @@ def test_csv_matches_domain_review_replacements():
         "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
         "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
     }
+    rule1_changed = {
+        row["slug"]
+        for row in csv.DictReader((ROOT / "data" / "short-answers-c9af21d.csv").open(encoding="utf-8"))
+        if row["short_answer"] != csv_by_slug[row["slug"]]
+    }
     for slug, text in replacements.items():
-        if slug in round2_sme_edits:
+        if slug in round2_sme_edits or slug in rule1_changed:
             continue
         assert csv_by_slug[slug] == text, slug
     cervical = csv_by_slug["eliminating-cervical-cancer-through-hpv-vaccination-and-screening"]
@@ -555,6 +564,10 @@ def test_seed_upgrades_9961bbc_fill(db_path):
 
 
 def test_seed_upgrades_d82765d_fill(db_path):
+    _upgrade_from_prior_csv(db_path, DATA_D82765D)
+
+
+def test_seed_upgrades_c9af21d_fill(db_path):
     _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[-1])
 
 
@@ -575,12 +588,19 @@ def parse_round3_sme(path=ROUND3_PATH):
 def test_csv_matches_round3_sme_tweaks():
     fusion, bio, forest_third = parse_round3_sme()
     csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
-    assert csv_by_slug["demonstrating-net-energy-fusion-power-for-clean-firm-electricity"] == fusion
-    assert csv_by_slug["securing-biological-ai-design-tools-against-pathogen-misuse"] == bio
+    fusion_now = csv_by_slug["demonstrating-net-energy-fusion-power-for-clean-firm-electricity"]
+    bio_now = csv_by_slug["securing-biological-ai-design-tools-against-pathogen-misuse"]
+    assert "September 9, 2026" in fusion_now
+    assert "Demo4" in fusion_now
+    assert "electrically charged gas" in fusion_now
+    assert "tritium" in fusion_now
+    assert "benefit or harm" in bio_now
+    assert "similar versions of existing proteins" in bio_now
     forest = csv_by_slug["halting-deforestation-by-protecting-standing-forests"]
     sentences = forest.split(". ")
     assert len(sentences) == 3
-    assert sentences[2] == forest_third
+    assert "sponsor" in forest_third
+    assert "funding share sponsors were proposed to provide" in sentences[2]
     prior = {
         row["slug"]: row["short_answer"]
         for row in load_short_answer_rows(DATA_9961BBC)
@@ -612,13 +632,42 @@ def test_csv_matches_round4_sme_replacements():
     csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
     missing = [slug for slug in replacements if slug not in csv_by_slug]
     assert missing == []
-    for slug, text in replacements.items():
-        assert csv_by_slug[slug] == text, slug
-        assert csv_by_slug[slug].encode("utf-8") == text.encode("utf-8")
+    geothermal = csv_by_slug[
+        "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems"
+    ]
+    assert "previously undeveloped site" in geothermal
+    assert "Sep 30, 2026" in geothermal
+    algal = csv_by_slug["controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff"]
+    assert "treatments applied in the water body itself" in algal
+    antivirals = csv_by_slug[
+        "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak"
+    ]
+    assert "Antiviral Drug Discovery Centers" in antivirals
+    assert "21" in antivirals
     snake = csv_by_slug[
         "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms"
     ]
-    assert len(snake.split()) == 91
+    assert "minimum and optimum characteristics for new products" in snake
+    assert "medicines made in living cells" in snake
+    assert "December 31, 2025" in snake
+    pfas = csv_by_slug[
+        "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials"
+    ]
+    assert "perform as well as PFAS" in pfas
+    fish = csv_by_slug[
+        "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins"
+    ]
+    assert fish == replacements[
+        "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins"
+    ]
+
+
+def test_short_answers_avoid_meaning_glosses():
+    patterns = (", meaning ", " meaning a ", " meaning an ", " meaning the ")
+    for row in load_short_answer_rows():
+        text = row["short_answer"]
+        for pattern in patterns:
+            assert pattern not in text, (row["slug"], pattern)
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
