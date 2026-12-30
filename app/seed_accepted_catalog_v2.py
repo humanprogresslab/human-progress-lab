@@ -355,12 +355,12 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
  {'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
   'title': 'Eliminating cervical cancer through HPV vaccination, screening, and '
            'treatment of precancer',
-  'description': 'England recorded 0 deaths among women aged 20–24 from 2020 to 2024 '
-                 '(Lancet 2026, observational). That compares with 23.1 deaths expected '
-                 'from historical rates. WHO reported in November 2026 that three in '
-                 'five women aged 30–49 have never been screened for cervical cancer. '
-                 'There were around 604,000 new cases of cervical cancer and around '
-                 '280,000 deaths from the disease in 2024. Almost all cases are caused '
+  'description': 'England recorded zero cervical cancer deaths among women aged 20–24 '
+                 'from 2020 to 2024, against 23.1 expected (The Lancet, 2026). WHO '
+                 'reported in November 2026 that three in five women aged 30–49 have '
+                 'never been screened for cervical cancer. There were around 604,000 '
+                 'new cases of cervical cancer and around 280,000 deaths from the '
+                 'disease in 2024. Almost all cases are caused '
                  'by persistent infection with cancer-causing types of human '
                  'papillomavirus (HPV). The disease is largely preventable, but the '
                  'highest incidence and mortality are in low- and middle-income '
@@ -402,8 +402,8 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                                  'aged 20–24 between 2020 and 2024, compared with 23.1 '
                                  'expected deaths based on historical rates. Around '
                                  '88–90% of this group had been vaccinated at ages '
-                                 '12–13. The authors describe the findings as '
-                                 'observational.',
+                                 '12–13. The authors describe this as an observational '
+                                 'study, so it shows a link, not proof of cause.',
                       'source_url': 'https://doi.org/10.1016/S0140-6736(26)00918-9',
                       'author': 'Sasieni P, Falcaro M (The Lancet)'},
                      {'title': 'WHO reports expanding cervical cancer screening while '
@@ -446,9 +446,9 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                  'poor-quality, unreliable, or unaffordable service.',
   'existing_work': 'Mission 300, led by the World Bank Group and African Development '
                    'Bank Group, connected more than 50 million people in Africa to '
-                   'electricity by June 2026. That figure is progress for this '
-                   'initiative toward its goal of connecting 300 million people by '
-                   '2030, through both on-grid and off-grid connections. It is not a '
+                   'electricity by June 2026, through both on-grid and off-grid '
+                   'connections. That figure is progress for this initiative toward '
+                   'its goal of connecting 300 million people by 2030. It is not a '
                    'measure of global electricity access.',
   'domain': 'Energy',
   'status': 'Open',
@@ -482,7 +482,8 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                                  'goal of connecting 300 million people by 2030. It '
                                  'is not a measure of global electricity access. The '
                                  'initiative combines government reforms with grants, '
-                                 'guarantees, and concessional loans. In Ethiopia, 4.6 '
+                                 'guarantees, and concessional loans, meaning loans '
+                                 'offered on better-than-market terms. In Ethiopia, 4.6 '
                                  'million people were connected, supported by reforms '
                                  'that made grid connections more affordable.',
                       'source_url': 'https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa',

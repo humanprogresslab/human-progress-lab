@@ -1260,7 +1260,7 @@ CATALOG_PROBLEMS = [{'slug': 'finding-many-cancers-early-with-a-single-blood-tes
                       'content': 'This is one study using 2017 data. Eggleston, Iizuka, Lee, and Xi estimated '
                                  'that robot adoption in Japanese nursing homes was associated with 28% more '
                                  'care workers and 39% more nurses. Those staffing increases were entirely '
-                                 'among non-regular employees.',
+                                 'among part-time or temporary staff.',
                       'source_url': 'https://doi.org/10.3934/har.2026001',
                       'author': 'Eggleston, Iizuka, Lee, and Xi (Health Affairs Review)'}],
   'media': [{'media_type': 'video',

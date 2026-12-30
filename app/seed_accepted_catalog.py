@@ -280,10 +280,12 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
   'description': 'Coral reefs shelter roughly a quarter of marine species and buffer hundreds of '
                  'millions of coastal residents from storm surges while supporting fisheries and '
                  'tourism, yet ocean heatwaves are bleaching reefs worldwide faster than natural '
-                 'recovery. NOAA reported in June 2026 that the fourth global coral bleaching '
+                 'recovery. The US National Oceanic and Atmospheric Administration (NOAA) '
+                 'reported in June 2026 that the fourth global coral bleaching '
                  "event (early 2023 to mid-2025) exposed 84% of the world's coral reef area "
-                 'across at least 83 countries and territories to bleaching-level heat stress. '
-                 'That 84% figure measures exposure to heat stress, not coral death. '
+                 'to bleaching-level heat stress. Mass bleaching was documented in at least '
+                 '83 countries and territories. That 84% figure measures exposure to heat '
+                 'stress, not coral death. '
                  'Progress means scalable land- and ocean-based coral propagation, selective '
                  'breeding for thermal tolerance, and automated outplanting that can restore '
                  'kilometer-scale reef ecosystems at viable cost alongside emissions reductions.',
@@ -298,12 +300,14 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
   'research_notes': [{'title': "Fourth global coral bleaching event exposed 84% of the world's "
                                'reef area to bleaching-level heat stress',
                       'note_type': 'Research Note',
-                      'content': 'In a June 2, 2026 update, NOAA confirmed that the fourth global '
-                                 'coral bleaching event likely ended in mid-2025 after 84% of '
-                                 'global coral reef area across the Pacific, Atlantic, and '
-                                 'Indian Oceans faced bleaching-level heat stress, with mass '
-                                 'bleaching documented in at least 83 countries and territories. '
-                                 'The 84% figure measures exposure to heat stress, not coral death.',
+                      'content': 'In a June 2, 2026 update, the US National Oceanic and '
+                                 'Atmospheric Administration (NOAA) confirmed that the fourth '
+                                 'global coral bleaching event likely ended in mid-2025 after '
+                                 '84% of global coral reef area across the Pacific, Atlantic, '
+                                 'and Indian Oceans faced bleaching-level heat stress. Mass '
+                                 'bleaching was documented in at least 83 countries and '
+                                 'territories. The 84% figure measures exposure to heat stress, '
+                                 'not coral death.',
                       'source_url': 'https://www.nesdis.noaa.gov/news/worlds-fourth-mass-coral-bleaching-event-likely-ended-2025',
                       'author': 'NOAA NESDIS'},
                      {'title': "Australia's RRAP transitions from R&D into Pilot Deployments "
@@ -909,7 +913,8 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
  {'slug': 'cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits',
   'title': 'Cutting road traffic deaths in low- and middle-income countries with AI road-safety '
            'audits',
-  'description': 'WHO reported 1.16 million deaths in 2025 (WHO, Jul 2026). The global road death '
+  'description': 'Road crashes killed 1.16 million people in 2025, the World Health Organization '
+                 '(WHO) reported in July 2026. The global road death '
                  'rate fell 21% from 2011 to 2025. Road crashes remain the leading cause of death '
                  'for children and young adults aged 5–29, with over 90% of '
                  'fatalities occurring in low- and middle-income countries. AI-powered road-safety '
@@ -921,8 +926,9 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                  'investment cycle.',
   'existing_work': 'iRAP & AiRAP (AI-accelerated road star-rating using computer vision, LIDAR, '
                    'and telematics across >100 countries); WHO road-safety reporting, including '
-                   '1.16 million deaths in 2025 (WHO, Jul 2026) and a 21% fall in the global road '
-                   'death rate from 2011 to 2025, plus the SaveLIVES technical package',
+                   'that road crashes killed 1.16 million people in 2025 (WHO, July 2026) and '
+                   'that the global road death rate fell 21% from 2011 to 2025, plus WHO\'s '
+                   'Save LIVES package of proven road-safety measures',
   'domain': 'Infrastructure',
   'status': 'In Progress',
   'priority': 'High',
