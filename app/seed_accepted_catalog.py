@@ -291,7 +291,7 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                  'so restoration can rebuild large reef areas at a workable cost alongside '
                  'emissions reductions.',
   'existing_work': 'US National Oceanic and Atmospheric Administration (NOAA) Coral Reef Watch; '
-                   'Australian Institute of Marine Science (AIMS) Reef Restoration and '
+                   'Australian Institute of Marine Science Reef Restoration and '
                    'Adaptation Program and its pilot deployments; Coral Vita land-based farms '
                    'that grow small pieces of coral',
   'domain': 'Climate',
@@ -315,20 +315,18 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                      {'title': "Australia's Reef Restoration and Adaptation Program moves from "
                                'research into pilot deployments in 2026',
                       'note_type': 'Organization',
-                      'content': 'The Reef Restoration and Adaptation Program (RRAP), led with the '
-                                 'Australian Institute of Marine Science (AIMS), concluded its '
-                                 'foundational R&D phase in 2026—including assisted evolution work '
-                                 'on selectively bred coral hosts and heat-tolerant algal '
-                                 'symbionts—and moved into the Reef Trust-funded Pilot Deployments '
-                                 'Program.',
+                      'content': 'Australia\'s Reef Restoration and Adaptation Program, led with the '
+                                 'Australian Institute of Marine Science, finished its first research '
+                                 'phase in 2026. That work included breeding coral, and the algae that '
+                                 'live inside coral, so they can better handle heat. The program then '
+                                 'moved into early field projects paid for by the Reef Trust.',
                       'source_url': 'https://www.aims.gov.au/research/reef-recovery/RRAP',
-                      'author': 'Australian Institute of Marine Science (AIMS)'},
-                     {'title': 'Coral Vita raises $8M+ Series A to scale land-based resilient '
-                               'coral farming',
+                      'author': 'Australian Institute of Marine Science'},
+                     {'title': 'Coral Vita raises more than $8 million to grow coral on land',
                       'note_type': 'Existing Work',
                       'content': 'In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 '
-                                 'million in Series A funding led by Builders Vision to expand '
-                                 'commercial land-based coral farms that grow small pieces of '
+                                 'million in a funding round led by Builders Vision to expand '
+                                 'commercial coral farms on land that grow small pieces of '
                                  'coral and breed coral that can better handle heat.',
                       'source_url': 'https://www.globenewswire.com/news-release/2025/07/24/3121012/0/en/coral-vita-raises-8-million-in-series-a-funding-to-scale-global-coral-reef-restoration.html',
                       'author': 'Coral Vita / GlobeNewswire'},
@@ -912,8 +910,8 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
              'caption': 'Excavation and replacement of a buried lead drinking water line in '
                         'Washington, D.C. (Wikimedia Commons, CC BY 2.0).'}]},
  {'slug': 'cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits',
-  'title': 'Cutting road traffic deaths in low- and middle-income countries with artificial '
-           'intelligence (AI) road-safety audits',
+  'title': 'Cutting road traffic deaths in low- and middle-income countries with AI road-safety '
+           'audits',
   'description': 'Road crashes killed 1.16 million people in 2025, the World Health Organization '
                  '(WHO) reported in July 2026. The global road death '
                  'rate fell 21% from 2011 to 2025. Road crashes remain the leading cause of death '
@@ -960,7 +958,8 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                                'cover domestically funded roads.',
                       'note_type': 'Bottleneck',
                       'content': 'The 2018 Practical Guide for Road Safety Auditors and '
-                                 'Inspectors, prepared with PIARC support, says there is little '
+                                 'Inspectors, prepared with support from the World Road '
+                                 'Association, says there is little '
                                  'systematic application or acceptance of road safety audits in '
                                  'low- and middle-income countries. Audits that are done are '
                                  'mostly required by international financial institutions and '

@@ -2,7 +2,7 @@
 
 Fresh databases seed the updated catalog text. Existing production databases
 still hold the previous wording, so this module rewrites matching rows once.
-``copy_shareable_findings_v2`` is checked first: if the marker exists, the
+``copy_shareable_findings_v3`` is checked first: if the marker exists, the
 migration returns immediately and does not run again on startup.
 
 Each of the five problems is handled on its own. A missing problem is skipped
@@ -22,8 +22,9 @@ Compatible with SQLite and PostgreSQL.
 """
 from __future__ import annotations
 
-COPY_FINDINGS_KEY = "copy_shareable_findings_v2"
+COPY_FINDINGS_KEY = "copy_shareable_findings_v3"
 COPY_FINDINGS_V1_KEY = "copy_shareable_findings_v1"
+COPY_FINDINGS_V2_KEY = "copy_shareable_findings_v2"
 
 ROAD_SLUG = (
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits"
@@ -115,10 +116,11 @@ ROAD_NEW_EXISTING = (
 ROAD_OLD_TITLE = (
     "Cutting road traffic deaths in low- and middle-income countries with AI road-safety audits"
 )
-ROAD_NEW_TITLE = (
+ROAD_V2_TITLE = (
     "Cutting road traffic deaths in low- and middle-income countries with artificial "
     "intelligence (AI) road-safety audits"
 )
+ROAD_NEW_TITLE = ROAD_OLD_TITLE
 ROAD_OLD_CAPTION = (
     "Illustration of a city street accompanying iRAP's coverage of the WHO "
     "Global Status Report on Road Safety."
@@ -253,10 +255,18 @@ CERVICAL_V2_OPENING = (
     "cancer. There were around 604,000 new cases of cervical cancer and around "
     "280,000 deaths from the disease in 2024."
 )
-CERVICAL_NEW_OPENING = (
+CERVICAL_PREV_OPENING = (
     "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
     "to 2024, against 23.1 deaths expected from historical rates, the number "
     "expected without vaccination (The Lancet, 2026). The World Health Organization "
+    "(WHO) reported in November 2026 that three in five women aged 30–49 have never "
+    "been screened for cervical cancer. There were around 604,000 new cases of "
+    "cervical cancer and around 280,000 deaths from the disease in 2024."
+)
+CERVICAL_NEW_OPENING = (
+    "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
+    "to 2024, compared with 23.1 deaths expected if the 2000–2014 death rate had "
+    "continued (The Lancet, 2026). The World Health Organization "
     "(WHO) reported in November 2026 that three in five women aged 30–49 have never "
     "been screened for cervical cancer. There were around 604,000 new cases of "
     "cervical cancer and around 280,000 deaths from the disease in 2024."
@@ -265,17 +275,25 @@ CERVICAL_OLD_TITLE = (
     "Eliminating cervical cancer through HPV vaccination, screening, and "
     "treatment of precancer"
 )
-CERVICAL_NEW_TITLE = (
+CERVICAL_V2_TITLE = (
     "Eliminating cervical cancer through human papillomavirus (HPV) vaccination, "
     "screening, and treatment of early cell changes that can become cancer"
+)
+CERVICAL_NEW_TITLE = (
+    "Eliminating cervical cancer with HPV vaccination, screening, and early treatment"
 )
 CERVICAL_OLD_BURDEN = (
     "The disease is largely preventable, but the highest incidence and mortality "
     "are in low- and middle-income countries, where access to vaccination, "
     "screening, and treatment is limited."
 )
-CERVICAL_NEW_BURDEN = (
+CERVICAL_V2_BURDEN = (
     "The disease is largely preventable, but the highest numbers of new cases and "
+    "deaths are in low- and middle-income countries, where access to vaccination, "
+    "screening, and treatment is limited."
+)
+CERVICAL_NEW_BURDEN = (
+    "The disease is largely preventable, but the highest rates of new cases and "
     "deaths are in low- and middle-income countries, where access to vaccination, "
     "screening, and treatment is limited."
 )
@@ -285,12 +303,19 @@ CERVICAL_OLD_EXISTING = (
     "invasive cancer. Countries including Brazil, El Salvador, and Sierra Leone "
     "are expanding HPV-based screening."
 )
-CERVICAL_NEW_EXISTING = (
+CERVICAL_V2_EXISTING = (
     "The World Health Organization (WHO) global strategy targets vaccinating 90% "
     "of girls by age 15, screening 70% of women by ages 35 and 45, and treating "
     "90% of women with early cell changes that can become cancer, or with invasive "
     "cancer. Countries including Brazil, El Salvador, and Sierra Leone are expanding "
     "screening based on human papillomavirus (HPV) tests."
+)
+CERVICAL_NEW_EXISTING = (
+    "The World Health Organization (WHO) global strategy targets vaccinating 90% "
+    "of girls by age 15, screening 70% of women by ages 35 and 45, and treating "
+    "90% of women with early cell changes that can become cancer, or with cancer "
+    "that has spread into nearby tissue. Countries including Brazil, El Salvador, "
+    "and Sierra Leone are expanding screening based on human papillomavirus (HPV) tests."
 )
 CERVICAL_NOTE_TITLE = (
     "HPV vaccination in England was followed by a sharp fall in cervical cancer "
@@ -310,10 +335,17 @@ CERVICAL_V2_NOTE_CONTENT = (
     "been vaccinated at ages 12–13. The authors describe this as an observational "
     "study, so it shows a link, not proof of cause."
 )
-CERVICAL_NEW_NOTE_CONTENT = (
+CERVICAL_V2_NOTE_PLAIN = (
     "A 2026 Lancet analysis of population data from England found no cervical cancer "
     "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
     "deaths expected from historical rates, the number expected without vaccination. "
+    "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
+    "describe this as an observational study, so it shows a link, not proof of cause."
+)
+CERVICAL_NEW_NOTE_CONTENT = (
+    "A 2026 Lancet analysis of population data from England found no cervical cancer "
+    "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
+    "deaths expected if the 2000–2014 death rate had continued. "
     "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
     "describe this as an observational study, so it shows a link, not proof of cause."
 )
@@ -339,12 +371,26 @@ CERVICAL_NOTE_REWRITES = (
             "The World Health Organization (WHO) defines elimination of cervical cancer "
             "as a public health problem as reducing new cases to 4 or fewer per 100,000 "
             "women per year. Its 2030 targets are 90% of girls vaccinated against human "
+            "papillomavirus (HPV) by age 15, 70% of women screened with a test that "
+            "reliably finds the virus that can cause cervical cancer, and 90% of women "
+            "with early cell changes that can become cancer, or with cancer that has "
+            "spread into nearby tissue, treated. Self-collected samples for HPV testing "
+            "are as reliable as samples collected by health-care providers."
+        ),
+        "new_author": "World Health Organization",
+        "also_titles": (
+            "The World Health Organization (WHO) sets 90–70–90 targets for eliminating "
+            "cervical cancer",
+        ),
+        "also_contents": (
+            "The World Health Organization (WHO) defines elimination of cervical cancer "
+            "as a public health problem as reducing new cases to 4 or fewer per 100,000 "
+            "women per year. Its 2030 targets are 90% of girls vaccinated against human "
             "papillomavirus (HPV) by age 15, 70% of women screened with a high-performance "
             "test, and 90% of women with early cell changes that can become cancer, or "
             "with invasive cancer, treated. Self-collected samples for HPV testing are "
-            "as reliable as samples collected by health-care providers."
+            "as reliable as samples collected by health-care providers.",
         ),
-        "new_author": "World Health Organization",
     },
     {
         "title": (
@@ -374,6 +420,164 @@ CERVICAL_NOTE_REWRITES = (
             "reach unscreened women and ensure timely treatment after a positive result."
         ),
         "new_author": "World Health Organization",
+        "also_titles": (
+            "The World Health Organization (WHO) reports expanding cervical cancer "
+            "screening while three in five women aged 30–49 remain unscreened",
+        ),
+        "also_contents": (
+            "In November 2026, the World Health Organization (WHO) reported that three "
+            "in five women aged 30–49 have never been screened for cervical cancer. "
+            "Only 2% of women in low- and middle-income countries had been screened "
+            "with an HPV test in the preceding five years, compared with 32% in "
+            "high-income countries. The World Health Organization urged countries to "
+            "reach unscreened women and ensure timely treatment after a positive result.",
+        ),
+    },
+)
+
+CERVICAL_BOTTLENECK_REWRITE = {
+    "title": (
+        "Too few trained staff, few screening services, and "
+        "long travel distances limit cervical screening in "
+        "sub-Saharan Africa"
+    ),
+    "content": (
+        "A January 2026 systematic review of seven "
+        "qualitative studies in sub-Saharan Africa found that "
+        "the most frequent health-system barriers to cervical "
+        "cancer screening were a lack of appropriately "
+        "trained personnel, a lack of screening services in "
+        "health facilities, and long distances to screening "
+        "centres. High consultation costs were also reported."
+    ),
+    "source_url": "https://europepmc.org/article/PMC/PMC12911285",
+    "author": "Human Progress Lab",
+    "note_type": "Bottleneck",
+    "new_title": (
+        "Too few trained staff, few screening services, and "
+        "long travel distances limit cervical screening in "
+        "sub-Saharan Africa"
+    ),
+    "new_content": (
+        "A January 2026 review of seven studies of women's experiences "
+        "in sub-Saharan Africa found that the most frequent "
+        "health-system barriers to cervical cancer screening were a "
+        "lack of appropriately trained personnel, a lack of screening "
+        "services in health facilities, and long distances to screening "
+        "centres. High consultation costs were also reported."
+    ),
+    "new_author": "Human Progress Lab",
+}
+
+ROAD_PIARC_REWRITE = {
+    "title": (
+        "In low- and middle-income countries, road safety audit "
+        "recommendations are not always implemented, and audits rarely "
+        "cover domestically funded roads."
+    ),
+    "content": (
+        "The 2018 Practical Guide for Road Safety Auditors and "
+        "Inspectors, prepared with PIARC support, says there is little "
+        "systematic application or acceptance of road safety audits in "
+        "low- and middle-income countries. Audits that are done are "
+        "mostly required by international financial institutions and "
+        "cover only about 5% of the road network. Even when those audits "
+        "happen, road authorities do not always implement the "
+        "recommendations, and audits are usually not done at all on the "
+        "roughly 95% of the network funded domestically."
+    ),
+    "source_url": "https://sarsa.net/wp-content/uploads/2020/03/Practical-Guide-for-Road-Safety-Auditors-and-Inspectors-EN.pdf",
+    "author": "Human Progress Lab",
+    "note_type": "Bottleneck",
+    "new_title": (
+        "In low- and middle-income countries, road safety audit "
+        "recommendations are not always implemented, and audits rarely "
+        "cover domestically funded roads."
+    ),
+    "new_content": (
+        "The 2018 Practical Guide for Road Safety Auditors and "
+        "Inspectors, prepared with support from the World Road "
+        "Association, says there is little systematic application or "
+        "acceptance of road safety audits in low- and middle-income "
+        "countries. Audits that are done are mostly required by "
+        "international financial institutions and cover only about 5% "
+        "of the road network. Even when those audits happen, road "
+        "authorities do not always implement the recommendations, and "
+        "audits are usually not done at all on the roughly 95% of the "
+        "network funded domestically."
+    ),
+    "new_author": "Human Progress Lab",
+}
+
+ELECTRICITY_NOTE_REWRITES = (
+    {
+        "title": "Tracking SDG7 2026: 655 million people lacked electricity in 2024",
+        "content": (
+            "The Tracking SDG7 Energy Progress Report 2026 states "
+            "that 655 million people lacked electricity in 2024. "
+            "Nigeria, the Democratic Republic of Congo, and "
+            "Ethiopia account for about one-third of the global "
+            "deficit. The report says investment in electricity "
+            "access remains far below what is needed for "
+            "universal access by 2030."
+        ),
+        "source_url": "https://www.iea.org/files/5e20ffbb-fdb0-4bc4-98ea-41add3575f2f/TrackingSDG7TheEnergyProgressReport,2026.pdf",
+        "author": (
+            "International Energy Agency, International Renewable "
+            "Energy Agency, United Nations Statistics Division, "
+            "World Bank, and World Health Organization"
+        ),
+        "note_type": "Research Note",
+        "new_title": (
+            "2026 report on progress toward electricity for all: "
+            "655 million people lacked electricity in 2024"
+        ),
+        "new_content": (
+            "The 2026 report on progress toward electricity for all "
+            "states that 655 million people lacked electricity in 2024. "
+            "Nigeria, the Democratic Republic of Congo, and Ethiopia "
+            "account for about one-third of the global deficit. The "
+            "report says investment in electricity access remains far "
+            "below what is needed for universal access by 2030."
+        ),
+        "new_author": (
+            "International Energy Agency, International Renewable "
+            "Energy Agency, United Nations Statistics Division, "
+            "World Bank, and World Health Organization"
+        ),
+    },
+    {
+        "title": (
+            "Globally, only 22% of households without electricity "
+            "earn enough to pay for basic service"
+        ),
+        "content": (
+            "The Tracking SDG7 Energy Progress Report 2026 "
+            "identifies affordability as the primary barrier to "
+            "electricity access: globally, only 22% of households "
+            "without access earn enough to meet the monthly "
+            "payment required for basic services. It calls for "
+            "measures such as lifeline tariffs, cross-subsidies, "
+            "and targeted social protection."
+        ),
+        "source_url": "https://www.iea.org/files/5e20ffbb-fdb0-4bc4-98ea-41add3575f2f/TrackingSDG7TheEnergyProgressReport,2026.pdf",
+        "author": "Human Progress Lab",
+        "note_type": "Bottleneck",
+        "new_title": (
+            "Globally, only 22% of households without electricity "
+            "earn enough to pay for basic service"
+        ),
+        "new_content": (
+            "The 2026 report on progress toward electricity for all "
+            "identifies affordability as the primary barrier to "
+            "electricity access: globally, only 22% of households "
+            "without access earn enough to meet the monthly payment "
+            "required for basic services. It calls for lower prices "
+            "on a basic amount of electricity, help from other "
+            "customers' bills, and support aimed at households that "
+            "cannot afford service."
+        ),
+        "new_author": "Human Progress Lab",
     },
 )
 
@@ -411,9 +615,15 @@ CORAL_OLD_EXISTING = (
     "Restoration and Adaptation Program (RRAP) & Pilot Deployments Program; Coral "
     "Vita land-based microfragmentation farms"
 )
-CORAL_NEW_EXISTING = (
+CORAL_V2_EXISTING = (
     "US National Oceanic and Atmospheric Administration (NOAA) Coral Reef Watch; "
     "Australian Institute of Marine Science (AIMS) Reef Restoration and Adaptation "
+    "Program and its pilot deployments; Coral Vita land-based farms that grow "
+    "small pieces of coral"
+)
+CORAL_NEW_EXISTING = (
+    "US National Oceanic and Atmospheric Administration (NOAA) Coral Reef Watch; "
+    "Australian Institute of Marine Science Reef Restoration and Adaptation "
     "Program and its pilot deployments; Coral Vita land-based farms that grow "
     "small pieces of coral"
 )
@@ -483,14 +693,25 @@ CORAL_NOTE_REWRITES = (
             "research into pilot deployments in 2026"
         ),
         "new_content": (
+            "Australia's Reef Restoration and Adaptation Program, led with the "
+            "Australian Institute of Marine Science, finished its first research "
+            "phase in 2026. That work included breeding coral, and the algae that "
+            "live inside coral, so they can better handle heat. The program then "
+            "moved into early field projects paid for by the Reef Trust."
+        ),
+        "new_author": "Australian Institute of Marine Science",
+        "also_titles": (
+            "Australia's Reef Restoration and Adaptation Program moves from "
+            "research into pilot deployments in 2026",
+        ),
+        "also_contents": (
             "The Reef Restoration and Adaptation Program (RRAP), led with the "
             "Australian Institute of Marine Science (AIMS), concluded its "
             "foundational R&D phase in 2026—including assisted evolution work "
             "on selectively bred coral hosts and heat-tolerant algal "
             "symbionts—and moved into the Reef Trust-funded Pilot Deployments "
-            "Program."
+            "Program.",
         ),
-        "new_author": "Australian Institute of Marine Science (AIMS)",
     },
     {
         "title": "Coral Vita raises $8M+ Series A to scale land-based resilient coral farming",
@@ -504,20 +725,27 @@ CORAL_NOTE_REWRITES = (
         "source_url": CORAL_VITA_URL,
         "author": "Coral Vita / GlobeNewswire",
         "note_type": "Existing Work",
-        "new_title": "Coral Vita raises $8M+ Series A to scale land-based resilient coral farming",
+        "new_title": "Coral Vita raises more than $8 million to grow coral on land",
         "new_content": (
             "In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 "
-            "million in Series A funding led by Builders Vision to expand "
-            "commercial land-based coral farms that grow small pieces of "
+            "million in a funding round led by Builders Vision to expand "
+            "commercial coral farms on land that grow small pieces of "
             "coral and breed coral that can better handle heat."
         ),
         "new_author": "Coral Vita / GlobeNewswire",
-        "also_content": (
+        "also_titles": (
+            "Coral Vita raises $8M+ Series A to scale land-based resilient coral farming",
+        ),
+        "also_contents": (
+            "In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 "
+            "million in Series A funding led by Builders Vision to expand "
+            "commercial land-based coral farms that grow small pieces of "
+            "coral and breed coral that can better handle heat.",
             "In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 "
             "million in Series A funding led by Builders Vision to expand "
             "commercial land-based coral farms using microfragmentation and "
             "assisted evolution techniques that accelerate coral growth and "
-            "heat resilience."
+            "heat resilience.",
         ),
     },
     {
@@ -701,14 +929,18 @@ def _note_fingerprint_matches(note, expected, *, allow_empty_content=False) -> b
 
 def _rewrite_matching_note(conn, problem_id, expected, now: str) -> int:
     updated = 0
-    allowed_bodies = {expected["content"]}
+    allowed_titles = {expected["title"], *expected.get("also_titles", ())}
+    allowed_bodies = {expected["content"], *expected.get("also_contents", ())}
     if expected.get("also_content"):
         allowed_bodies.add(expected["also_content"])
     for note in _notes_for_problem(conn, problem_id):
-        candidate = dict(expected)
+        title = note["title"] or ""
         body = note["content"] or ""
-        if body in allowed_bodies:
-            candidate["content"] = body
+        if title not in allowed_titles or body not in allowed_bodies:
+            continue
+        candidate = dict(expected)
+        candidate["title"] = title
+        candidate["content"] = body
         if not _note_fingerprint_matches(note, candidate):
             continue
         conn.execute(
@@ -795,7 +1027,7 @@ def _care_old_notes(conn, problem_id):
 
 def _fix_road(conn, now: str) -> int:
     updated = 0
-    updated += _replace_title(conn, ROAD_SLUG, ROAD_OLD_TITLE, ROAD_NEW_TITLE, now)
+    updated += _replace_title(conn, ROAD_SLUG, ROAD_V2_TITLE, ROAD_OLD_TITLE, now)
     updated += _replace_any_in_description(
         conn, ROAD_SLUG, (ROAD_V1_OPENING, ROAD_OLD_OPENING), ROAD_NEW_OPENING, now
     )
@@ -810,7 +1042,7 @@ def _fix_road(conn, now: str) -> int:
     row = _problem_row(conn, ROAD_SLUG)
     if row is None:
         return updated
-    for expected in ROAD_NOTE_REWRITES:
+    for expected in (*ROAD_NOTE_REWRITES, ROAD_PIARC_REWRITE):
         changed = _rewrite_matching_note(conn, row["id"], expected, now)
         if changed:
             _touch_problem(conn, row["id"], now)
@@ -911,10 +1143,16 @@ def _fix_care(conn, now: str) -> int:
 def _fix_cervical(conn, now: str) -> int:
     updated = 0
     updated += _replace_title(conn, CERVICAL_SLUG, CERVICAL_OLD_TITLE, CERVICAL_NEW_TITLE, now)
+    updated += _replace_title(conn, CERVICAL_SLUG, CERVICAL_V2_TITLE, CERVICAL_NEW_TITLE, now)
     updated += _replace_any_in_description(
         conn,
         CERVICAL_SLUG,
-        (CERVICAL_V2_OPENING, CERVICAL_V1_OPENING, CERVICAL_OLD_OPENING),
+        (
+            CERVICAL_PREV_OPENING,
+            CERVICAL_V2_OPENING,
+            CERVICAL_V1_OPENING,
+            CERVICAL_OLD_OPENING,
+        ),
         CERVICAL_NEW_OPENING,
         now,
     )
@@ -922,12 +1160,18 @@ def _fix_cervical(conn, now: str) -> int:
         conn, CERVICAL_SLUG, CERVICAL_OLD_BURDEN, CERVICAL_NEW_BURDEN, now
     )
     updated += _replace_in_description(
+        conn, CERVICAL_SLUG, CERVICAL_V2_BURDEN, CERVICAL_NEW_BURDEN, now
+    )
+    updated += _replace_in_description(
         conn, CERVICAL_SLUG, CERVICAL_OLD_EXISTING, CERVICAL_NEW_EXISTING, now
+    )
+    updated += _replace_in_description(
+        conn, CERVICAL_SLUG, CERVICAL_V2_EXISTING, CERVICAL_NEW_EXISTING, now
     )
     row = _problem_row(conn, CERVICAL_SLUG)
     if row is None:
         return updated
-    for expected in CERVICAL_NOTE_REWRITES:
+    for expected in (*CERVICAL_NOTE_REWRITES, CERVICAL_BOTTLENECK_REWRITE):
         changed = _rewrite_matching_note(conn, row["id"], expected, now)
         if changed:
             _touch_problem(conn, row["id"], now)
@@ -941,7 +1185,11 @@ def _fix_cervical(conn, now: str) -> int:
     note_type = note["note_type"] or ""
     if author != "Sasieni P, Falcaro M (The Lancet)" or note_type != "Paper":
         return updated
-    if content not in (CERVICAL_OLD_NOTE_CONTENT, CERVICAL_V2_NOTE_CONTENT):
+    if content not in (
+        CERVICAL_OLD_NOTE_CONTENT,
+        CERVICAL_V2_NOTE_CONTENT,
+        CERVICAL_V2_NOTE_PLAIN,
+    ):
         return updated
     if source not in (LANCET_CERVICAL_DOI_URL, LANCET_CERVICAL_EUROPEPMC_URL):
         return updated
@@ -969,6 +1217,9 @@ def _fix_coral(conn, now: str) -> int:
     )
     updated += _replace_in_description(
         conn, CORAL_SLUG, CORAL_OLD_EXISTING, CORAL_NEW_EXISTING, now
+    )
+    updated += _replace_in_description(
+        conn, CORAL_SLUG, CORAL_V2_EXISTING, CORAL_NEW_EXISTING, now
     )
     row = _problem_row(conn, CORAL_SLUG)
     if row is None:
@@ -1028,6 +1279,11 @@ def _fix_electricity(conn, now: str) -> int:
     row = _problem_row(conn, ELECTRICITY_SLUG)
     if row is None:
         return updated
+    for expected in ELECTRICITY_NOTE_REWRITES:
+        changed = _rewrite_matching_note(conn, row["id"], expected, now)
+        if changed:
+            _touch_problem(conn, row["id"], now)
+            updated += changed
     note = _note_by_title(conn, row["id"], ELECTRICITY_NOTE_TITLE)
     if note is None:
         return updated
@@ -1092,7 +1348,7 @@ def _fix_open_call_jargon(conn) -> int:
 def apply_copy_findings(conn) -> list[str]:
     """Rewrite five problem pages in place, once.
 
-    Returns immediately when ``copy_shareable_findings_v2`` is already set.
+    Returns immediately when ``copy_shareable_findings_v3`` is already set.
     A missing target problem is skipped; the others still update. The marker
     is written after that pass so later startups do not re-run the migration.
     """

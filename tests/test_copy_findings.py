@@ -20,6 +20,7 @@ from app.copy_findings import (
     CERVICAL_NEW_EXISTING,
     CERVICAL_NEW_OPENING,
     CERVICAL_NEW_TITLE,
+    CERVICAL_BOTTLENECK_REWRITE,
     CERVICAL_NOTE_REWRITES,
     CERVICAL_NOTE_TITLE,
     CERVICAL_OLD_BURDEN,
@@ -47,6 +48,7 @@ from app.copy_findings import (
     CORAL_SLUG,
     ELECTRICITY_NEW_EXISTING,
     ELECTRICITY_NEW_NOTE_CONTENT,
+    ELECTRICITY_NOTE_REWRITES,
     ELECTRICITY_NOTE_TITLE,
     ELECTRICITY_OLD_EXISTING,
     ELECTRICITY_OLD_NOTE_CONTENT,
@@ -74,6 +76,7 @@ from app.copy_findings import (
     ROAD_OLD_NOTE_CONTENT,
     ROAD_OLD_NOTE_TITLE,
     ROAD_OLD_OPENING,
+    ROAD_PIARC_REWRITE,
     ROAD_SLUG,
     STANFORD_CARE_URL,
     WHO_ROAD_2026_URL,
@@ -137,7 +140,7 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
             "https://www.who.int/publications/i/item/9789240086517",
         ),
     )
-    for rewrite in ROAD_NOTE_REWRITES:
+    for rewrite in (*ROAD_NOTE_REWRITES, ROAD_PIARC_REWRITE):
         conn.execute(
             "UPDATE research_notes SET title = ?, content = ?, author = ? "
             "WHERE problem_id = ? AND title = ?",
@@ -186,7 +189,7 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
         "UPDATE research_notes SET source_url = ?, content = ? WHERE problem_id = ? AND title = ?",
         (LANCET_CERVICAL_EUROPEPMC_URL, CERVICAL_OLD_NOTE_CONTENT, cervical["id"], CERVICAL_NOTE_TITLE),
     )
-    for rewrite in CERVICAL_NOTE_REWRITES:
+    for rewrite in (*CERVICAL_NOTE_REWRITES, CERVICAL_BOTTLENECK_REWRITE):
         conn.execute(
             "UPDATE research_notes SET title = ?, content = ?, author = ? "
             "WHERE problem_id = ? AND title = ?",
@@ -263,6 +266,18 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
         "UPDATE research_notes SET content = ? WHERE problem_id = ? AND title = ?",
         (ELECTRICITY_OLD_NOTE_CONTENT, electricity["id"], ELECTRICITY_NOTE_TITLE),
     )
+    for rewrite in ELECTRICITY_NOTE_REWRITES:
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ?, author = ? "
+            "WHERE problem_id = ? AND title = ?",
+            (
+                rewrite["title"],
+                rewrite["content"],
+                rewrite["author"],
+                electricity["id"],
+                rewrite["new_title"],
+            ),
+        )
 
     if clear_marker:
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))
@@ -308,11 +323,20 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
 
     cervical = _page(client, CERVICAL_SLUG)
     assert "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 to 2024" in cervical
-    assert "23.1 deaths expected from historical rates, the number expected without vaccination" in cervical
+    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
+    assert "expected without vaccination" not in cervical
+    assert "highest rates of new cases and deaths" in cervical
+    assert "highest numbers of new cases and deaths" not in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "observational study, so it shows a link, not proof of cause" in cervical
     assert "three in five women aged 30–49 have never been screened" in cervical
     assert CERVICAL_NEW_TITLE in cervical
+    assert len(CERVICAL_NEW_TITLE) <= 80
+    assert ROAD_OLD_TITLE in road
+    cervical_lead = cervical.split('class="overview description"', 1)[1].split("</p>", 1)[0]
+    assert "human papillomavirus (HPV)" in cervical_lead
+    road_lead = road.split('class="overview description"', 1)[1].split("</p>", 1)[0]
+    assert "artificial intelligence" in road_lead
     assert LANCET_CERVICAL_DOI_URL in cervical
     overview = cervical.split('class="overview description"', 1)[1].split("</p>", 1)[0]
     assert overview.find("England recorded zero cervical cancer deaths") < overview.find("three in five women")
@@ -405,8 +429,13 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert CARE_NEW_NOTE["title"] in care
     for title in CARE_OLD_TITLES:
         assert title not in care
-    assert "England recorded zero cervical cancer deaths" in _page(client, CERVICAL_SLUG)
-    assert "The World Health Organization (WHO) reported in November 2026" in _page(client, CERVICAL_SLUG)
+    cervical = _page(client, CERVICAL_SLUG)
+    assert "England recorded zero cervical cancer deaths" in cervical
+    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
+    assert "expected without vaccination" not in cervical
+    assert "highest rates of new cases and deaths" in cervical
+    assert CERVICAL_NEW_TITLE in cervical
+    assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "exposure to heat stress, not coral death" in _page(client, CORAL_SLUG)
     assert "US National Oceanic and Atmospheric Administration (NOAA)" in _page(client, CORAL_SLUG)
     assert "not a measure of global electricity access" in _page(client, ELECTRICITY_SLUG)
@@ -415,6 +444,12 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert "precancer" not in upgraded.lower()
     assert "NESDIS" not in upgraded
     assert "outplant" not in upgraded.lower()
+    upgraded_visible = URL_RE.sub(" ", upgraded)
+    for term in JARGON_BANS_EXACT:
+        assert term not in upgraded_visible
+    assert "expected without vaccination" not in upgraded
+    assert ROAD_OLD_TITLE in upgraded
+    assert CERVICAL_NEW_TITLE in upgraded
 
     assert _description(db_path, CONTROL_SLUG) == control_before
     other_after = [
@@ -724,7 +759,26 @@ JARGON_BANS = (
     "incidence and mortality",
     "non-regular",
 )
-JARGON_BANS_EXACT = ("AiRAP", "LIDAR", "NESDIS")
+JARGON_BANS_EXACT = (
+    "AiRAP",
+    "LIDAR",
+    "NESDIS",
+    "RRAP",
+    "AIMS",
+    "foundational R&D phase",
+    "assisted evolution",
+    "selectively bred coral hosts and heat-tolerant algal symbionts",
+    "Reef Trust-funded Pilot Deployments Program",
+    "$8M+ Series A",
+    "land-based resilient coral farming",
+    "prepared with PIARC support",
+    "Tracking SDG7",
+    "lifeline tariffs, cross-subsidies, and targeted social protection",
+    "high-performance test",
+    "invasive cancer",
+    "systematic review of seven qualitative studies",
+)
+URL_RE = re.compile(r"https?://[^\s\"'<>]+")
 ACRONYM_EXPANSIONS = {
     "WHO": "World Health Organization (WHO)",
     "NOAA": "National Oceanic and Atmospheric Administration (NOAA)",
@@ -736,11 +790,12 @@ def test_five_pages_spell_out_acronyms_and_avoid_unexplained_jargon(db_path):
     client = _seeded(db_path).test_client()
     for slug in TARGET_SLUGS:
         page = _page(client, slug)
+        visible = URL_RE.sub(" ", page)
         lowered = page.lower()
         for term in JARGON_BANS:
             assert term not in lowered, f"{slug} still contains {term!r}"
         for term in JARGON_BANS_EXACT:
-            assert term not in page, f"{slug} still contains {term!r}"
+            assert term not in visible, f"{slug} still contains {term!r}"
         if "concessional" in lowered:
             assert "better-than-market" in lowered, f"{slug} uses concessional without explanation"
         if re.search(r"\biRAP\b", page):
