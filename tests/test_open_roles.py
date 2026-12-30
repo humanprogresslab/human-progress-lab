@@ -534,27 +534,49 @@ def test_cpo_corporate_titles_are_excluded():
         "Senior Manager, Facilities Operations",
         "Director, Global Supply Chain",
         "Director, Global Supply Chain & Strategic Sourcing",
-        "Senior IT Support Specialist",
-        "Staff Recruiter",
-        "Recruiting Coordinator",
-        "Human Resources Manager",
-        "Director, Financial Planning & Analysis",
-        "Labor & Employment Attorney",
+        "Chief of Staff, Operations",
+        "VP, People",
+        "Head of People",
+        "People Operations & Mobility Specialist",
+        "Principal People Business Partner",
     ]
     for title in titles:
         assert not role_matches_filters({"title": title, "department": ""}, focused), title
-    for title in (
+
+
+def test_mission_engineering_and_operator_titles_stay_listed():
+    focused = {"include_keywords": [], "exclude_keywords": list(DEFAULT_EXCLUDE_KEYWORDS)}
+    titles = (
+        "Supply Chain Engineer",
+        "Supply Chain Data Scientist",
+        "Procurement Engineer",
+        "Support Engineer",
+        "Engineering Support Manager",
+        "Business Systems Analyst",
+        "Facilities Engineer",
+        "Facilities Mechanical Engineer",
+        "Field Support Technician",
+        "Sourcing Engineer",
         "Contract Manufacturing Engineer",
         "Manufacturing Engineer - Contract",
         "Machinist - Contract",
         "Senior Quality Engineer - Purchased Hardware",
         "Sorter Operator",
         "Production Operator",
+        "Maintenance Mechanic Technician",
         "Machinist",
         "Controls Engineer",
-        "Facilities Mechanical Engineer",
-    ):
+        "Plant Operations Manager (Jet Fuel Plant)",
+        "Field Mechanical Engineer - Assembly",
+    )
+    for title in titles:
         assert role_matches_filters({"title": title, "department": ""}, focused), title
+    assert "procurement" not in DEFAULT_EXCLUDE_KEYWORDS
+    assert "supply chain" not in DEFAULT_EXCLUDE_KEYWORDS
+    assert "support" not in DEFAULT_EXCLUDE_KEYWORDS
+    assert "business systems" not in DEFAULT_EXCLUDE_KEYWORDS
+    assert "technical support" not in DEFAULT_EXCLUDE_KEYWORDS
+    assert "support manager" not in DEFAULT_EXCLUDE_KEYWORDS
 
 
 def test_cold_page_view_fills_cache(db_path, monkeypatch):
@@ -808,6 +830,9 @@ def test_8449a07_defaults_upgrade_preserves_curator_edit(db_path):
     assert "talent acquisition" in planet["filters_json"]
     assert "contract administrator" in planet["filters_json"]
     assert "customer success" in planet["filters_json"]
+    assert "director, global supply chain" in planet["filters_json"]
+    assert '"supply chain"' not in planet["filters_json"]
+    assert '"procurement"' not in planet["filters_json"]
     assert '"contract"' not in planet["filters_json"]
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'")[0][0] == "done"
@@ -862,7 +887,10 @@ def test_defaults_v2_filters_upgrade_preserves_curator_edit(db_path):
     assert "customer success" not in grail["filters_json"]
     assert "customer success" in afresh["filters_json"]
     assert "enterprise applications" in afresh["filters_json"]
-    assert "supply chain" in planet["filters_json"]
+    assert "director, global supply chain" in planet["filters_json"]
+    assert "strategic sourcing" in planet["filters_json"]
+    assert '"supply chain"' not in planet["filters_json"]
+    assert '"procurement"' not in planet["filters_json"]
     assert "methane" in planet["filters_json"]
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_filters_v3'")[0][0] == "done"
     with app.app_context():
