@@ -991,11 +991,13 @@ terms:
   why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
     use as RMI, a nonprofit energy research group.
 - term: geriatric-care
-  kind: banned
-  why: Clinical label for care of older people; rewrite as what the care is.
+  kind: needs-explanation
+  explanation: care for older people
+  why: Clinical label; keep it and explain it on first use.
 - term: geriatric
-  kind: banned
-  why: Unexplained clinical adjective; say older people or care for older people.
+  kind: needs-explanation
+  explanation: older people
+  why: Clinical adjective; keep it and explain it on first use.
 - term: ultra-low-GWP
   kind: banned
   why: Acronym-heavy refrigerant jargon from the related HFC title.
@@ -1218,12 +1220,30 @@ terms:
   why: Defined microbiology term; keep it and explain it on first use.
 - term: electrochemical
   kind: needs-explanation
-  explanation: electricity to drive a chemical change
-  why: Defined storage term; keep it and explain it on first use.
+  explanation: chemical reaction to store and release electricity
+  alt_explanation: electricity to drive a chemical change
+  why: Defined storage term; keep it and explain it on first use. Storage uses a chemical reaction. Other processes use electricity to drive a chemical change.
 - term: first-of-a-kind
   kind: needs-explanation
   explanation: first plants of a new design
   why: Defined project term; keep it and explain it on first use.
+- term: pre-concentration
+  kind: needs-explanation
+  explanation: concentrating the chemicals first
+  why: PFAS treatment term; keep it and explain it on first use.
+- term: dilute water
+  kind: needs-explanation
+  explanation: water with only a small amount
+  why: PFAS treatment phrase; keep it and explain it on first use.
+- term: throughput limits
+  kind: needs-explanation
+  explanation: how much can be processed in a given time
+  why: Laser-weeding capacity term; keep it and explain it on first use.
+- term: attrition
+  kind: needs-explanation
+  explanation: teachers leaving
+  alt_explanation: drugs failing in human trials
+  why: Keep the term and explain it on first use. On the teacher page it means teachers leaving. On the drug-design page it means drugs failing in human trials.
 - term: safely managed
   kind: needs-explanation
   explanation: available when needed

@@ -7,7 +7,9 @@ is skipped. A database from main, or one that only has
 ``copy_plain_language_b1`` or ``copy_plain_language_b1v2``, still receives
 batch 1. Batch 1 covers problem ids 1–24. Batch 2 uses the marker
 ``copy_plain_language_b2`` and covers problem ids 25–48. Batch 2 still runs
-when batch 1 is already marked done.
+when batch 1 is already marked done. Later markers ``copy_plain_language_b2v2``
+and ``copy_plain_language_b2v3`` apply review wording on databases that already
+stored an earlier batch 2 rewrite.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
@@ -30,6 +32,7 @@ COPY_PLAIN_LANGUAGE_B1_KEY = "copy_plain_language_b1"
 COPY_PLAIN_LANGUAGE_B1V2_KEY = "copy_plain_language_b1v2"
 COPY_PLAIN_LANGUAGE_B2_KEY = "copy_plain_language_b2"
 COPY_PLAIN_LANGUAGE_B2V2_KEY = "copy_plain_language_b2v2"
+COPY_PLAIN_LANGUAGE_B2V3_KEY = "copy_plain_language_b2v3"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 _REWRITES_B2_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b2.json")
 _B1_ELECTROCHEMICAL_OLD = (
@@ -311,11 +314,11 @@ def _apply_payload(conn, payload) -> int:
     return updated
 
 
-def _refresh_electrochemical_gloss(conn) -> int:
-    """Keep the batch-1 storage gloss aligned with the shared glossary phrase."""
+def _restore_batch1_electrochemical_gloss(conn) -> int:
+    """Undo the batch-2 edit that changed the batch-1 storage note."""
     cur = conn.execute(
         "UPDATE research_notes SET content = ? WHERE content = ?",
-        (_B1_ELECTROCHEMICAL_NEW, _B1_ELECTROCHEMICAL_OLD),
+        (_B1_ELECTROCHEMICAL_OLD, _B1_ELECTROCHEMICAL_NEW),
     )
     return cur.rowcount or 0
 
@@ -339,7 +342,6 @@ def apply_copy_plain_language(conn) -> list[str]:
             actions.append(f"rewrote plain-language catalog copy on {updated} rows")
     if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2_KEY) is None:
         updated = _apply_payload(conn, _load_rewrites_b2())
-        updated += _refresh_electrochemical_gloss(conn)
         if "schema_meta" in tables:
             _set_meta(conn, COPY_PLAIN_LANGUAGE_B2_KEY, "done")
         if updated:
@@ -350,4 +352,13 @@ def apply_copy_plain_language(conn) -> list[str]:
             _set_meta(conn, COPY_PLAIN_LANGUAGE_B2V2_KEY, "done")
         if updated:
             actions.append(f"revised batch 2 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2V3_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b2())
+        restored = _restore_batch1_electrochemical_gloss(conn)
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B2V3_KEY, "done")
+        if updated:
+            actions.append(f"revised batch 2 plain-language catalog copy on {updated} rows")
+        if restored:
+            actions.append("restored the batch 1 long-duration storage note")
     return actions

@@ -50,12 +50,15 @@
           "source_url": "https://documents1.worldbank.org/curated/en/539681593009432732/pdf/Guidance-Note.pdf",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction (cutting the share of supplied water that is never billed, including losses from leaks, theft, and metering errors); U.S. utilities lose about 17% to leaks.",
+          "new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction (cutting the share of supplied water that is never billed, including losses from leaks, theft, and metering errors, and water supplied free of charge); U.S. utilities lose about 17% to leaks.",
           "new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water (supplied water that is never billed, including water lost to leaks, theft, and metering errors, and water supplied free of charge) in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
           "new_author": "Human Progress Lab",
-          "prev_new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction, meaning cutting treated water lost before it is billed; U.S. utilities lose about 17% to leaks.",
-          "prev_new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water, meaning treated water lost before it is billed, in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
-          "prev_new_author": "Human Progress Lab"
+          "prev_new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction (cutting the share of supplied water that is never billed, including losses from leaks, theft, and metering errors); U.S. utilities lose about 17% to leaks.",
+          "prev_new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water (supplied water that is never billed, including water lost to leaks, theft, and metering errors, and water supplied free of charge) in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
+          "prev_new_author": "Human Progress Lab",
+          "prior_v2_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction, meaning cutting treated water lost before it is billed; U.S. utilities lose about 17% to leaks.",
+          "prior_v2_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water, meaning treated water lost before it is billed, in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -120,12 +123,15 @@
           "source_url": "https://www.epa.gov/system/files/documents/2026-04/2026-interim-guidance-on-pfas-destruction-and-disposal.pdf/",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Supercritical water oxidation, meaning oxidation with hot high-pressure water, faces high energy, pressure, and corrosion costs and requires pre-concentration for dilute water.",
+          "new_title": "Destruction technologies like supercritical water oxidation, meaning breaking chemicals down with extremely hot, high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration, meaning concentrating the chemicals first, for dilute water, meaning water with only a small amount of the chemicals.",
           "new_content": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges.",
           "new_author": "Human Progress Lab",
-          "prev_new_title": "Destruction technologies like supercritical water oxidation, meaning hot high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration for dilute water.",
+          "prev_new_title": "Supercritical water oxidation, meaning oxidation with hot high-pressure water, faces high energy, pressure, and corrosion costs and requires pre-concentration for dilute water.",
           "prev_new_content": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges.",
-          "prev_new_author": "Human Progress Lab"
+          "prev_new_author": "Human Progress Lab",
+          "prior_v2_title": "Destruction technologies like supercritical water oxidation, meaning hot high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration for dilute water.",
+          "prior_v2_content": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -308,9 +314,12 @@
           "source_url": "https://doi.org/10.1016/j.esr.2024.101294",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Upfront pump financing gaps and unregulated groundwater depletion constrain sustainable small-scale farmer solar irrigation.",
+          "new_title": "Upfront pump financing gaps and unregulated groundwater depletion constrain sustainable solar irrigation for small-scale farmers.",
           "new_content": "A 2024 Energy Strategy Reviews synthesis and a Science policy analysis warn that high upfront credit costs lock out poorer farmers in sub-Saharan Africa, while zero-marginal-cost solar pumping, meaning each extra hour of pumping costs almost nothing, risks over-extracting aquifers, underground water stores, without groundwater governance.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Upfront pump financing gaps and unregulated groundwater depletion constrain sustainable small-scale farmer solar irrigation.",
+          "prev_new_content": "A 2024 Energy Strategy Reviews synthesis and a Science policy analysis warn that high upfront credit costs lock out poorer farmers in sub-Saharan Africa, while zero-marginal-cost solar pumping, meaning each extra hour of pumping costs almost nothing, risks over-extracting aquifers, underground water stores, without groundwater governance.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -516,11 +525,14 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
-          "new_content": "A 2025 review of wildfire detection technologies by the American Society of Mechanical Engineers (ASME) in the ASME Open Journal of Engineering notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+          "new_content": "A 2025 review of wildfire detection technologies in the ASME Open Journal of Engineering, published by the American Society of Mechanical Engineers (ASME), notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
           "new_author": "Human Progress Lab",
-          "prev_new_content": "A 2025 American Society of Mechanical Engineers (ASME) Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+          "prev_new_content": "A 2025 review of wildfire detection technologies by the American Society of Mechanical Engineers (ASME) in the ASME Open Journal of Engineering notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
           "prev_new_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
-          "prev_new_author": "Human Progress Lab"
+          "prev_new_author": "Human Progress Lab",
+          "prior_v2_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
+          "prior_v2_content": "A 2025 American Society of Mechanical Engineers (ASME) Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -585,11 +597,14 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds.",
-          "new_content": "A July 2024 analysis by the Public Library of Science (PLOS) in PLOS Climate identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
+          "new_content": "A July 2024 analysis in PLOS Climate, published by the Public Library of Science (PLOS), identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
           "new_author": "Human Progress Lab",
-          "prev_new_content": "A July 2024 Public Library of Science (PLOS) Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
+          "prev_new_content": "A July 2024 analysis by the Public Library of Science (PLOS) in PLOS Climate identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
           "prev_new_title": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds.",
-          "prev_new_author": "Human Progress Lab"
+          "prev_new_author": "Human Progress Lab",
+          "prior_v2_title": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds.",
+          "prior_v2_content": "A July 2024 Public Library of Science (PLOS) Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -796,8 +811,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Pretreatment energy, enzyme, and caustic, meaning harsh alkaline chemical, costs, and cheap virgin, meaning newly made, PET make commercial enzymatic recycling hard to finance.",
-          "new_content": "A May 2025 Nature Chemical Engineering paper on enzymatic polyethylene terephthalate (PET) recycling highlights that feedstock, meaning raw material, sorting, thermal/mechanical pretreatment, pH neutralization, meaning bringing acidity back to neutral, and competition with low-cost fossil virgin resin remain major barriers to plant economics.",
-          "new_author": "Human Progress Lab"
+          "new_content": "A May 2025 Nature Chemical Engineering paper on enzymatic polyethylene terephthalate (PET) recycling highlights that feedstock, meaning raw material, sorting, thermal/mechanical pretreatment, pH neutralization, meaning adjusting acidity or alkalinity to neutral, and competition with low-cost fossil virgin resin remain major barriers to plant economics.",
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Pretreatment energy, enzyme, and caustic, meaning harsh alkaline chemical, costs, and cheap virgin, meaning newly made, PET make commercial enzymatic recycling hard to finance.",
+          "prev_new_content": "A May 2025 Nature Chemical Engineering paper on enzymatic polyethylene terephthalate (PET) recycling highlights that feedstock, meaning raw material, sorting, thermal/mechanical pretreatment, pH neutralization, meaning bringing acidity back to neutral, and competition with low-cost fossil virgin resin remain major barriers to plant economics.",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "Carbios advances Longlaville plant financing while ending Wankai partnership (Nov 2026)",
@@ -1010,12 +1028,15 @@
           "source_url": "https://www.iea.org/reports/breakthrough-agenda-report-2025/steel",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "High costs for green hydrogen and clean electricity create a steep green premium, meaning extra cost, without durable offtake, meaning a buyer's commitment to purchase future output, or carbon pricing.",
+          "new_title": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning long-term commitments by buyers to purchase future output, or carbon pricing.",
           "new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles.",
           "new_author": "Human Progress Lab",
-          "prev_new_title": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning advance purchases, or carbon pricing.",
+          "prev_new_title": "High costs for green hydrogen and clean electricity create a steep green premium, meaning extra cost, without durable offtake, meaning a buyer's commitment to purchase future output, or carbon pricing.",
           "prev_new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles.",
-          "prev_new_author": "Human Progress Lab"
+          "prev_new_author": "Human Progress Lab",
+          "prior_v2_title": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning advance purchases, or carbon pricing.",
+          "prior_v2_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles.",
+          "prior_v2_author": "Human Progress Lab"
         },
         {
           "old_title": "Stegra closes €1.4 billion financing round led by Wallenberg Investments consortium for Boden green steel plant (June 2026)",
@@ -1150,8 +1171,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Upfront machine prices ($500,000+ per unit) and slow field coverage restrict laser weeders to high-value specialty farms.",
-          "new_content": "A June 2025 Pest Management Science field comparison of deep-learning, meaning artificial intelligence that learns from large data sets, laser weeding against herbicides notes that unit capital costs starting around $500,000, alongside power demands and throughput limits across dense weed canopies, meaning leaf cover, prevent adoption on smaller or lower-margin row-crop farms.",
-          "new_author": "Human Progress Lab"
+          "new_content": "A June 2025 Pest Management Science field comparison of deep-learning, meaning artificial intelligence that learns from large data sets, laser weeding against herbicides notes that unit capital costs starting around $500,000, alongside power demands and throughput limits, meaning limits on how much can be processed in a given time, across dense weed canopies, meaning leaf cover, prevent adoption on smaller or lower-margin row-crop farms.",
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Upfront machine prices ($500,000+ per unit) and slow field coverage restrict laser weeders to high-value specialty farms.",
+          "prev_new_content": "A June 2025 Pest Management Science field comparison of deep-learning, meaning artificial intelligence that learns from large data sets, laser weeding against herbicides notes that unit capital costs starting around $500,000, alongside power demands and throughput limits across dense weed canopies, meaning leaf cover, prevent adoption on smaller or lower-margin row-crop farms.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -1384,8 +1408,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Setup and charging burden, rigid nursing-home workflows, high purchase costs, and safety rules slow elder-care robot adoption.",
-          "new_content": "A March 2025 International Journal of Social Robotics study and a 2024 peer-reviewed review of care for older people found that care robots often add setup, charging, and supervision tasks to already stretched staff unless facilities redesign workflows and fund dedicated support.",
-          "new_author": "Human Progress Lab"
+          "new_content": "A March 2025 International Journal of Social Robotics study and a 2024 peer-reviewed geriatric-care review, meaning a review of care for older people, found that care robots often add setup, charging, and supervision tasks to already stretched staff unless facilities redesign workflows and fund dedicated support.",
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Setup and charging burden, rigid nursing-home workflows, high purchase costs, and safety rules slow elder-care robot adoption.",
+          "prev_new_content": "A March 2025 International Journal of Social Robotics study and a 2024 peer-reviewed review of care for older people found that care robots often add setup, charging, and supervision tasks to already stretched staff unless facilities redesign workflows and fund dedicated support.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -1424,9 +1451,12 @@
           "source_url": "https://www.nber.org/papers/w35620",
           "old_author": "Human Progress Lab",
           "note_type": "Existing Work",
-          "new_title": "Khan Academy Khanmigo: two-year randomized trial, meaning a trial that randomly assigns people, in 18 Tennessee middle schools (National Bureau of Economic Research (NBER), Aug 2026) found gains of about 0.06-0.08 standard deviations (SD) per school year, similar to practice without artificial intelligence (AI)",
+          "new_title": "Khan Academy Khanmigo: two-year cluster randomized trial, meaning a trial that randomly assigns groups rather than individual people, in 18 Tennessee middle schools (National Bureau of Economic Research (NBER), Aug 2026) found gains of about 0.06-0.08 standard deviations (SD) per school year, similar to practice without artificial intelligence (AI)",
           "new_content": "",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Khan Academy Khanmigo: two-year randomized trial, meaning a trial that randomly assigns people, in 18 Tennessee middle schools (National Bureau of Economic Research (NBER), Aug 2026) found gains of about 0.06-0.08 standard deviations (SD) per school year, similar to practice without artificial intelligence (AI)",
+          "prev_new_content": "",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "School trials show modest math gains resembling Khan Academy practice without AI, because most students rarely engage the AI tutor in dialogue.",
@@ -1526,7 +1556,7 @@
       "old_title": "Reducing teacher workload with AI lesson-planning assistants",
       "new_title": "Reducing teacher workload with artificial intelligence (AI) lesson-planning assistants",
       "old_description": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition; teachers and their students would benefit from less time lost to preparation. AI assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved.",
-      "new_description": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition; teachers and their students would benefit from less time lost to preparation. Artificial intelligence (AI) assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial, meaning a trial that randomly assigns people, found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved.",
+      "new_description": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition, meaning teachers leaving; teachers and their students would benefit from less time lost to preparation. Artificial intelligence (AI) assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial, meaning a trial that randomly assigns people, found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved.",
       "notes": [
         {
           "old_title": "Oak National Academy Aila: NFER randomized trial with 464 teachers found lesson preparation time fell to 76% of the comparison group, saving about 49 minutes per week",
@@ -1575,7 +1605,8 @@
           "new_hint": "Summarize teacher surveys or pilots on curriculum alignment, local context, and trust."
         }
       ],
-      "threads": []
+      "threads": [],
+      "prev_new_description": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition; teachers and their students would benefit from less time lost to preparation. Artificial intelligence (AI) assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial, meaning a trial that randomly assigns people, found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved."
     }
   ],
   "comments": []

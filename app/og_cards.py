@@ -580,6 +580,19 @@ def problem_card_layout(problem) -> dict:
             max_lines = 2
             layout = layout_title(2)
 
+    placed = _place_problem_detail(
+        data, layout, detail, detail_font, stage_font, stage_line, max_lines
+    )
+    shown = " ".join(item["text"] for item in placed["detail_lines"])
+    full = " ".join(detail.split()) if detail else ""
+    if detail and shown != full:
+        fitted = _fit_full_detail(data, detail, stage_font, stage_line, has_stage, title_top)
+        if fitted is not None:
+            return fitted
+    return placed
+
+
+def _place_problem_detail(data, layout, detail, detail_font, stage_font, stage_line, max_lines):
     detail_lines = wrap_detail(detail, detail_font, CONTENT_WIDTH, max_lines) if detail else []
     title_bottom = max(box[3] for box in layout["boxes"])
     detail_boxes = []
@@ -620,6 +633,36 @@ def problem_card_layout(problem) -> dict:
             detail_boxes[0]["box"][1] - title_bottom if detail_boxes else None
         ),
     }
+
+
+def _fit_full_detail(data, detail, stage_font, stage_line, has_stage, title_top):
+    """Show a long bottleneck in full when the default card would truncate it."""
+    full = " ".join(detail.split())
+    for size in (22, 20, 18):
+        detail_font = _font(size, 400, "sans")
+        for line_count in (3, 4):
+            try:
+                bottom = FOOTER_Y - _reserved_below_title(line_count, has_stage)
+                layout = title_layout(data["title"], top=title_top, bottom=bottom)
+            except ValueError:
+                continue
+            placed = _place_problem_detail(
+                data, layout, detail, detail_font, stage_font, stage_line, line_count
+            )
+            shown = " ".join(item["text"] for item in placed["detail_lines"])
+            if shown != full or not placed["detail_lines"]:
+                continue
+            title_bottom = max(box[3] for box in layout["boxes"])
+            if placed["detail_lines"][0]["box"][1] - title_bottom < 22:
+                continue
+            last = placed["detail_lines"][-1]["box"][3]
+            if placed["stage"]:
+                if placed["stage"]["box"][1] < last or placed["stage"]["box"][3] >= FOOTER_Y:
+                    continue
+            elif last >= FOOTER_Y - 10:
+                continue
+            return placed
+    return None
 
 
 def render_card(problem) -> bytes:
