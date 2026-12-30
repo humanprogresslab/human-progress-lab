@@ -23,8 +23,7 @@
   </ul>
   {% endif %}
   <div class="opportunity-signup">
-    <h3>Get occasional updates</h3>
-    <p class="muted small">Get occasional updates from Human Progress Lab, including new roles at organizations working on this problem. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <p class="muted small">Sign up for occasional updates from Human Progress Lab, including new roles. You'll finish subscribing on Substack.</p>
     <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="suggest-honeypot" aria-hidden="true">

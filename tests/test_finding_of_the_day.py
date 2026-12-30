@@ -28,7 +28,7 @@ BASELINE_CSP = (
 )
 TODAY_HEADLINE = "Heat pumps cut home heating fuel use in a large field trial"
 EARLIER_HEADLINE = "A cheaper test found more hidden tuberculosis cases in clinics"
-SIGNUP_COPY = "Human Progress Lab will send you new findings like this one from time to time."
+SIGNUP_COPY = "Get new findings like this one from time to time. You'll finish subscribing on Substack."
 
 
 def _app(db_path, findings_dir=None, **overrides):

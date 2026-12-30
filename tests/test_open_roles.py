@@ -232,7 +232,8 @@ def test_pilot_page_shows_top_five_and_see_all(db_path):
     assert "See all jobs at Form Energy" in html
     assert "See all 6 roles" not in html
     assert "https://formenergy.com/careers/open-jobs/" in html
-    assert "Get occasional updates from Human Progress Lab, including new roles at organizations working on this problem." in html
+    assert "Sign up for occasional updates from Human Progress Lab, including new roles. You'll finish subscribing on Substack." in html
+    assert "Get occasional updates" not in html
     assert "Sign up" in html
     assert "We'll email you" not in html
     assert "we'll email you" not in html
@@ -270,7 +271,7 @@ def test_box_hidden_when_no_relevant_roles(db_path):
     )
     html = client.get(f"/problems/{RECYCLE_SLUG}").get_data(as_text=True)
     assert 'id="open-roles"' not in html
-    assert "Get occasional updates from Human Progress Lab" not in html
+    assert "Sign up for occasional updates from Human Progress Lab" not in html
 
 
 def test_stale_cache_older_than_48_hours_is_hidden(db_path):
@@ -345,7 +346,7 @@ def test_non_pilot_pages_are_unchanged(db_path):
     client = app.test_client()
     html = client.get(f"/problems/{NON_PILOT_SLUG}").get_data(as_text=True)
     assert 'id="open-roles"' not in html
-    assert "Get occasional updates from Human Progress Lab" not in html
+    assert "Sign up for occasional updates from Human Progress Lab" not in html
     assert "Existing work" in html
 
 
