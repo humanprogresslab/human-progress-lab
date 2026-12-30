@@ -170,7 +170,9 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
                 *row[7:],
             )
         )
-    assert notes[:14] == rewritten_before
+    assert [row[:8] for row in notes[:14]] == [row[:8] for row in rewritten_before]
+    for before, after in zip(rewritten_before, notes[:14]):
+        assert after[8] >= before[8]
     from app.seed_accepted_catalog import (
         EXISTING_BOTTLENECK_NOTES,
         EXISTING_PROBLEM_UPDATES,

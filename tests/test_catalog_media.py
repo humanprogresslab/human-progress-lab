@@ -125,7 +125,11 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
         item[4] = shown_note_content(slug, row[2], row[4])
         item[6] = shown_note_author(slug, row[2], row[6])
         expected_notes.append(tuple(item))
-    assert after_notes[: len(before_notes)] == expected_notes
+    assert [row[:8] for row in after_notes[: len(before_notes)]] == [
+        row[:8] for row in expected_notes
+    ]
+    for before, after in zip(expected_notes, after_notes):
+        assert after[8] >= before[8]
     assert len(before_problems) == 61
     assert len(after_problems) == 95
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "11"

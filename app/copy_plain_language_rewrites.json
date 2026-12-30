@@ -3987,7 +3987,7 @@
           "old_author": "Antimicrobial Stewardship & Healthcare Epidemiology (2026)",
           "note_type": "Paper",
           "new_title": "Early care-home trial is encouraging but not randomized",
-          "new_content": "A six-month, nonrandomized, controlled phase II trial in 12 Danish long-term care facilities (635 residents, November 2024 to April 2025) compared usual care with far-ultraviolet C (UVC). Facilities with far-UVC in common rooms had an adjusted rate of new cases rate ratio of 0.12 (95% CI 0.04-0.34) for hospital-treated infections, while facilities with lamps in both common and residents' rooms had 0.69 (95% CI 0.23-2.07), a result that was not statistically significant. The authors call the findings preliminary until confirmed by a randomized controlled trial. The inconsistent results between the two intervention arms are a reason for caution.",
+          "new_content": "A six-month, nonrandomized, controlled phase II trial in 12 Danish long-term care facilities (635 residents, November 2024 to April 2025) compared usual care with far-ultraviolet C (UVC). Facilities with far-UVC in common rooms had an adjusted ratio of new-case rates of 0.12 (95% CI 0.04-0.34) for hospital-treated infections, while facilities with lamps in both common and residents' rooms had 0.69 (95% CI 0.23-2.07), a result that was not statistically significant. The authors call the findings preliminary until confirmed by a randomized controlled trial. The inconsistent results between the two intervention arms are a reason for caution.",
           "new_author": "Careful antibiotic use & Healthcare Epidemiology (2026)"
         },
         {
@@ -5668,7 +5668,7 @@
       "old_title": "Controlling toxic freshwater harmful algal blooms and nutrient runoff to protect drinking water",
       "new_title": "Controlling toxic freshwater algae outbreaks and fertilizer runoff to protect drinking water",
       "old_description": "Toxic freshwater cyanobacterial harmful algal blooms (CyanoHABs) are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted in situ treatments with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026).",
-      "new_description": "Toxic freshwater blue-green algae outbreaks of toxic algae (CyanoHABs) are rising in rate of new cases and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted treatments applied in the lake itself with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026).",
+      "new_description": "Toxic freshwater outbreaks of toxic blue-green algae are happening more often and growing more severe worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted treatments applied in the lake itself with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting methods that control toxic blue-green algae in the water itself (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026).",
       "notes": [
         {
           "old_title": "Practitioner-informed decision tree maps trade-offs across in situ cyanobacterial bloom controls (WIREs Water, 2025)",
@@ -5676,7 +5676,7 @@
           "source_url": "https://europepmc.org/article/PMC/PMC11887456",
           "old_author": "Tullos et al. (WIREs Water)",
           "note_type": "Paper",
-          "new_title": "Practitioner-informed decision tree maps trade-offs across in situ blue-green algae bloom controls (WIREs Water, 2025)",
+          "new_title": "Practitioner-informed decision tree maps trade-offs across controls for blue-green algae blooms in the water itself (WIREs Water, 2025)",
           "new_content": "Tullos et al. (WIREs Water, 2025) synthesize peer-reviewed literature and a national practitioner survey into a decision tree for selecting harmful blue-green algae bloom control and mitigation methods, highlighting external vs. internal nutrient sources, treatment-area scale, and water-body regulations as key feasibility drivers.",
           "new_author": "Tullos et al. (WIREs Water)"
         },
@@ -5687,7 +5687,7 @@
           "old_author": "Moon et al. (Water)",
           "note_type": "Paper",
           "new_title": "2026 intervention audit contrasts reactive bloom suppression with durable recurrence-oriented control",
-          "new_content": "Moon et al. (Water, Oct 2026) audit recurrent freshwater CyanoHAB interventions, showing how monitoring serves as a cross-cutting safeguard while reactive bloom suppression provides only bounded rapid relief unless paired with recurrence-oriented interventions addressing internal nutrient loading and ecosystem resilience.",
+          "new_content": "Moon et al. (Water, Oct 2026) audit recurrent freshwater toxic blue-green algae outbreak interventions, showing how monitoring serves as a cross-cutting safeguard while reactive bloom suppression provides only bounded rapid relief unless paired with recurrence-oriented interventions addressing internal nutrient loading and ecosystem resilience.",
           "new_author": "Moon et al. (Water)"
         },
         {
@@ -5696,8 +5696,8 @@
           "source_url": "https://europepmc.org/article/PMC/PMC11887456",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "In situ blue-green algae bloom controls have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads.",
-          "new_content": "The WIREs Water (2025) practitioner synthesis finds that while in situ CyanoHAB control techniques range from experimental to established, managers lack clear selection guidance because the effectiveness of these methods is poorly documented across different water-body types, they can have unintended ecological consequences, and their success depends strongly on whether nutrient loads are external or internal.",
+          "new_title": "Controls for blue-green algae blooms in the water itself have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads.",
+          "new_content": "The WIREs Water (2025) practitioner synthesis finds that while methods for controlling toxic blue-green algae in the water itself range from experimental to established, managers lack clear selection guidance because the effectiveness of these methods is poorly documented across different water-body types, they can have unintended ecological consequences, and their success depends strongly on whether nutrient loads are external or internal.",
           "new_author": "Human Progress Lab"
         }
       ],
@@ -5922,7 +5922,7 @@
       "old_title": "Getting eyeglasses to schoolchildren by connecting school vision screening to follow-up care",
       "new_title": "Getting eyeglasses to schoolchildren by connecting school vision screening to follow-up care",
       "old_description": "Uncorrected refractive error is a leading cause of vision impairment among both children and adults. WHO estimates that 2 out of 3 people in low-income countries who need eyeglasses do not have access to them. School-age children with vision impairment can experience lower levels of educational achievement.\n\nExisting work: Schools run vision screening programmes, including programmes led by teachers where eye care professionals are scarce. Some programmes provide eyeglass prescriptions at school to improve follow-up.",
-      "new_description": "Uncorrected focusing problems such as nearsightedness is a leading cause of vision impairment among both children and adults. World Health Organization (WHO) estimates that 2 out of 3 people in low-income countries who need eyeglasses do not have access to them. School-age children with vision impairment can experience lower levels of educational achievement.\n\nExisting work: Schools run vision screening programmes, including programmes led by teachers where eye care professionals are scarce. Some programmes provide eyeglass prescriptions at school to improve follow-up.",
+      "new_description": "Uncorrected focusing problems such as nearsightedness are a leading cause of vision impairment among both children and adults. World Health Organization (WHO) estimates that 2 out of 3 people in low-income countries who need eyeglasses do not have access to them. School-age children with vision impairment can experience lower levels of educational achievement.\n\nExisting work: Schools run vision screening programmes, including programmes led by teachers where eye care professionals are scarce. Some programmes provide eyeglass prescriptions at school to improve follow-up.",
       "notes": [
         {
           "old_title": "WHO: two out of three people in low-income countries who need eyeglasses lack access",
@@ -6418,7 +6418,7 @@
           "old_author": "Vearing R, Scarr J, Queiroga AC, Jagnoor J (Injury Prevention)",
           "note_type": "Paper",
           "new_title": "Drowning intervention research gaps persist, especially for low- and middle-income countries",
-          "new_content": "A 2026 evidence gap map identified 49 studies of drowning prevention interventions. Of these, 25 were conducted in high-income countries and 19 in low- and middle-income countries, with the remainder covering both or no specific country. Most interventions focused on process outcomes. The map counted 42 interventions (39%) focused on knowledge acquisition and 21 (19%) that measured drowning deaths rate of new cases. No studies reported on interventions that manage flood risks.",
+          "new_content": "A 2026 evidence gap map identified 49 studies of drowning prevention interventions. Of these, 25 were conducted in high-income countries and 19 in low- and middle-income countries, with the remainder covering both or no specific country. Most interventions focused on process outcomes. The map counted 42 interventions (39%) focused on knowledge acquisition and 21 (19%) that measured drowning death rate. No studies reported on interventions that manage flood risks.",
           "new_author": "Vearing R, Scarr J, Queiroga AC, Jagnoor J (Injury Prevention)"
         },
         {

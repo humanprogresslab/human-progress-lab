@@ -396,7 +396,14 @@ PHRASE_REPLACEMENTS: tuple[tuple[str, str], ...] = (
     ("tariffs", "prices"),
     ("tariff", "price"),
     ("mortality", "deaths"),
+    ("incidence rate ratio", "ratio of new-case rates"),
+    ("mortality incidence", "death rate"),
+    ("rising in incidence and magnitude", "happening more often and growing more severe"),
     ("incidence", "rate of new cases"),
+    ("CyanoHABs", "outbreaks of toxic blue-green algae"),
+    ("CyanoHAB", "toxic blue-green algae outbreak"),
+    ("in situ treatments", "treatments applied in the lake itself"),
+    ("in situ", "in the water itself"),
     (
         "observational study, so it shows a link, not proof of cause",
         "study of what happened in the real world, so it shows a link, not proof of cause",
@@ -1169,6 +1176,43 @@ def tidy_plain_text(text: str) -> str:
         ),
         ("an human papillomavirus", "a human papillomavirus"),
         ("an Department of Health", "a Department of Health"),
+        (
+            "blue-green algae outbreaks of toxic algae (CyanoHABs)",
+            "outbreaks of toxic blue-green algae",
+        ),
+        (
+            "Uncorrected focusing problems such as nearsightedness is",
+            "Uncorrected focusing problems such as nearsightedness are",
+        ),
+        ("in situ CyanoHAB control methods", "methods for controlling toxic algae in the lake itself"),
+        ("while in the water itself toxic blue-green algae outbreak control", "while methods for controlling toxic blue-green algae in the water itself"),
+        (
+            "across in the water itself blue-green algae bloom controls",
+            "across controls for blue-green algae blooms in the water itself",
+        ),
+        (
+            "across in the lake itself blue-green algae bloom controls",
+            "across controls for blue-green algae blooms in the lake itself",
+        ),
+        ("rising in rate of new cases and magnitude", "happening more often and growing more severe"),
+        ("adjusted rate of new cases rate ratio", "adjusted ratio of new-case rates"),
+        ("drowning deaths rate of new cases", "how often drowning deaths occurred"),
+        (
+            "Toxic freshwater blue-green algae outbreaks of toxic algae (outbreaks of toxic blue-green algae)",
+            "Toxic freshwater outbreaks of toxic blue-green algae",
+        ),
+        (
+            "selecting in the water itself toxic blue-green algae outbreak control methods",
+            "selecting methods that control toxic blue-green algae in the water itself",
+        ),
+        (
+            "In situ blue-green algae bloom controls",
+            "Controls for blue-green algae blooms in the water itself",
+        ),
+        (
+            "while methods for controlling toxic blue-green algae in the water itself techniques",
+            "while methods for controlling toxic blue-green algae in the water itself",
+        ),
     )
     for old, new in replacements:
         if old in text:
