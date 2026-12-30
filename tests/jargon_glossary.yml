@@ -1175,10 +1175,10 @@ terms:
   kind: needs-explanation
   explanation: drilling that can turn and run sideways underground
   why: Geothermal drilling term; keep it and explain it on first use.
-- term: plasma net energy
+- term: plasma
   kind: needs-explanation
-  explanation: net energy from plasma
-  why: Fusion term on the bottleneck and preview card; keep it and explain it.
+  explanation: superheated gas
+  why: Fusion term; define plasma as superheated gas on first use, including the bottleneck and preview card.
 - term: neutron-resistant first-wall materials
   kind: needs-explanation
   explanation: inner-wall materials that withstand neutrons

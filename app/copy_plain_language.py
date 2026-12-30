@@ -2,10 +2,10 @@
 
 Fresh databases seed the updated catalog text. Existing databases still hold
 the previous wording, so this module rewrites matching rows once.
-``copy_plain_language_b1v2`` is checked first: if the marker exists, the
-migration returns immediately. A database that only has the earlier
-``copy_plain_language_b1`` marker still receives this batch. Batch 1 covers
-problem ids 1–24.
+``copy_plain_language_b1v3`` is checked first: if the marker exists, the
+migration returns immediately. A database from main, or one that only has
+``copy_plain_language_b1`` or ``copy_plain_language_b1v2``, still receives
+this batch. Batch 1 covers problem ids 1–24.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
@@ -23,8 +23,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1v2"
+COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1v3"
 COPY_PLAIN_LANGUAGE_B1_KEY = "copy_plain_language_b1"
+COPY_PLAIN_LANGUAGE_B1V2_KEY = "copy_plain_language_b1v2"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 
 
@@ -108,7 +109,15 @@ def _rewrite_notes(conn, problem_id, notes) -> int:
             matched_prior_v2 = "prior_v2_title" in expected and _note_fingerprint_matches(
                 note, expected, "prior_v2_title", "prior_v2_content", "prior_v2_author"
             )
-            if not matched_original and not matched_previous and not matched_prior_v2:
+            matched_prior_b1v2 = "prior_b1v2_title" in expected and _note_fingerprint_matches(
+                note, expected, "prior_b1v2_title", "prior_b1v2_content", "prior_b1v2_author"
+            )
+            if (
+                not matched_original
+                and not matched_previous
+                and not matched_prior_v2
+                and not matched_prior_b1v2
+            ):
                 continue
             if (
                 (note["title"] or "") == (expected["new_title"] or "")
@@ -224,7 +233,7 @@ def _rewrite_comments(conn, comments) -> int:
 def apply_copy_plain_language(conn) -> list[str]:
     """Rewrite catalog copy in place, once.
 
-    Returns immediately when ``copy_plain_language_b1v2`` is already set.
+    Returns immediately when ``copy_plain_language_b1v3`` is already set.
     """
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:

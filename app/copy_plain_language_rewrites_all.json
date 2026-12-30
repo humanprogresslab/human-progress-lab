@@ -1346,7 +1346,7 @@
           "source_url": "https://www.energy.gov/articles/energy-department-announces-fusion-science-and-technology-roadmap-accelerate-commercial",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Beyond plasma net energy, meaning net energy from plasma, fusion power plants still lack qualified neutron-resistant first-wall materials, meaning inner-wall materials that withstand neutrons, and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel.",
+          "new_title": "Beyond net energy from plasma (superheated gas), fusion power plants still lack qualified neutron-resistant first-wall materials, meaning inner-wall materials that withstand neutrons, and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel.",
           "new_content": "The U.S. Department of Energy (DOE) Fusion Science and Technology Roadmap highlights structural materials capable of surviving intense neutron bombardment and self-sustaining tritium breeding blankets, which make tritium fuel inside the plant, as core engineering gaps for commercial plants.",
           "new_author": "Human Progress Lab"
         },

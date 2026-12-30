@@ -10,15 +10,18 @@ Candidate terms are collected from each rewritten string in the pairs fixture:
 
 A rewrite fails when it introduces a candidate that is absent from the
 original string and is not explained in the same string or earlier on the
-same problem page. A candidate counts as explained when the glossary
+same problem page. Earlier page text follows the rendered problem page:
+title, overview, captions, bottleneck titles, open-question hints, then
+research-note bodies. A candidate counts as explained when the glossary
 expansion or explanation is present, a parenthetical gloss follows within
 eight words, or a ``meaning`` clause follows the term.
 
 Glossary terms marked ``needs-explanation`` must also carry their glossary
 explanation in the same string or earlier on the page, even if the original
-string already used them. A later ``meaning`` clause about a different term
-does not count. That rule is what catches jargon this batch kept without a
-plain gloss.
+string already used them. A generic nearby ``meaning`` clause does not count.
+The explanation must contain the glossary's required definition words, or
+match the glossary explanation. That rule is what catches jargon this batch
+kept without a plain gloss.
 """
 from __future__ import annotations
 
@@ -43,7 +46,7 @@ ROUND_TERMS = (
     "bankable utility-scale adoption",
     "gigafactories",
     "directional drilling",
-    "plasma net energy",
+    "plasma",
     "neutron-resistant first-wall materials",
 )
 
@@ -77,16 +80,19 @@ def _common_token(token: str, words: set[str]) -> bool:
 
 
 def _page_fields(item: dict) -> list[tuple[str, str]]:
+    # Match the problem page: title, overview, captions, bottleneck titles,
+    # open-question hints, then research-note bodies.
     rows = [("title", item["new_title"]), ("description", item["new_description"])]
-    for index, note in enumerate(item["notes"]):
-        rows.append((f"note_title:{index}", note["new_title"]))
-        rows.append((f"note_content:{index}", note["new_content"]))
-        rows.append((f"note_author:{index}", note["new_author"]))
     for index, media in enumerate(item["media"]):
         rows.append((f"caption:{index}", media["new_caption"]))
+    for index, note in enumerate(item["notes"]):
+        rows.append((f"note_title:{index}", note["new_title"]))
     for index, call in enumerate(item["calls"]):
         rows.append((f"call_title:{index}", call["new_title"]))
         rows.append((f"call_hint:{index}", call["new_hint"]))
+    for index, note in enumerate(item["notes"]):
+        rows.append((f"note_content:{index}", note["new_content"]))
+        rows.append((f"note_author:{index}", note["new_author"]))
     for index, thread in enumerate(item.get("threads") or []):
         rows.append((f"thread_title:{index}", thread["new_title"]))
         rows.append((f"thread_body:{index}", thread["new_body"]))
@@ -169,10 +175,6 @@ def new_term_failures(pairs: list[dict], rewrites: dict, glossary: list[dict], w
                 explanation = (item.get("explanation") or "").lower()
                 if explanation and explanation in context.lower():
                     continue
-                # A same-string "meaning" clause also explains the term, even when
-                # the glossary's usual gloss belongs to a different first use.
-                if _explained(term, rewritten, None, None):
-                    continue
             elif _explained(term, rewritten, item, glossary) or _explained(term, context, item, glossary):
                 continue
             reason = "introduced" if introduced else "unexplained"
@@ -188,6 +190,51 @@ def test_rewrites_explain_introduced_and_glossary_terms():
     assert words, "common-English wordlist is empty"
     failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
     assert failures == []
+
+
+def test_circular_plasma_gloss_is_not_an_explanation():
+    glossary = load_glossary()["terms"]
+    words = _words()
+    original = (
+        "Beyond plasma net energy, fusion power plants still lack qualified "
+        "neutron-resistant first-wall materials and a closed tritium breeding fuel cycle."
+    )
+    circular = (
+        "plasma net energy, meaning net energy from plasma"
+    )
+    new_line = (
+        "Beyond net energy from plasma (superheated gas), fusion power plants still lack "
+        "qualified neutron-resistant first-wall materials, meaning inner-wall materials "
+        "that withstand neutrons, and a closed tritium breeding fuel cycle, meaning the "
+        "plant must make its own tritium fuel."
+    )
+    rewrites = {
+        "problems": [
+            {
+                "slug": "fusion",
+                "new_title": "",
+                "new_description": "",
+                "notes": [],
+                "media": [],
+                "calls": [],
+                "threads": [],
+            }
+        ]
+    }
+    circular_failures = new_term_failures(
+        [{"id": "fusion:circular", "slug": "fusion", "field": "title", "original": original, "rewritten": circular}],
+        rewrites,
+        glossary,
+        words,
+    )
+    new_failures = new_term_failures(
+        [{"id": "fusion:new", "slug": "fusion", "field": "title", "original": original, "rewritten": new_line}],
+        rewrites,
+        glossary,
+        words,
+    )
+    assert any("plasma" in item for item in circular_failures)
+    assert new_failures == []
 
 
 def test_round_jargon_terms_are_glossary_needs_explanation():

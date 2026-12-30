@@ -432,6 +432,7 @@ def test_fusion_preview_card_keeps_first_wall_explanation(db_path):
         ).fetchone()
         placed = og_cards.problem_card_layout(problem)
     shown = " ".join(item["text"] for item in placed["detail_lines"])
+    assert "plasma (superheated gas)" in shown
     assert "neutron-resistant first-wall materials" in shown
     assert "inner-wall materials that withstand neutrons" in shown
     assert "meaning…" not in shown

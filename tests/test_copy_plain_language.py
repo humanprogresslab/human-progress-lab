@@ -9,6 +9,7 @@ from app import create_app
 from app.config import TestConfig
 from app.copy_plain_language import (
     COPY_PLAIN_LANGUAGE_B1_KEY,
+    COPY_PLAIN_LANGUAGE_B1V2_KEY,
     COPY_PLAIN_LANGUAGE_KEY,
     apply_copy_plain_language,
 )
@@ -372,6 +373,57 @@ def test_batch1_marker_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_pa
         "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
         "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
         (COPY_PLAIN_LANGUAGE_B1_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, author, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == previous["new_title"]
+    assert row["content"] == previous["new_content"]
+    assert row["author"] == previous["new_author"]
+    assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_b1v2_marker_upgrade_rewrites_fusion_title_and_keeps_timestamps(db_path):
+    _seeded(db_path)
+    previous = next(
+        note
+        for item in REWRITES["problems"]
+        for note in item["notes"]
+        if note.get("prior_b1v2_title")
+    )
+    slug = next(item["slug"] for item in REWRITES["problems"] if previous in item["notes"])
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ? AND n.content = ?",
+        (slug, previous["new_title"], previous["new_content"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            previous["prior_b1v2_title"],
+            previous["prior_b1v2_content"],
+            previous["prior_b1v2_author"],
+            before["id"],
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (COPY_PLAIN_LANGUAGE_B1V2_KEY, "done"),
     )
     conn.commit()
     conn.close()
