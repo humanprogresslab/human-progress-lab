@@ -115,7 +115,7 @@
       "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
       "field": "note_title:3",
       "original": "Confident hallucinations, camera-aiming friction, and latency make blind users unable to trust AI for safety-critical tasks.",
-      "rewritten": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks."
+      "rewritten": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, meaning the difficulty users have pointing the phone camera at the right thing, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks."
     },
     {
       "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:note_content:3",
@@ -346,7 +346,7 @@
       "slug": "building-affordable-housing-faster-and-at-lower-cost",
       "field": "note_content:2",
       "original": "Modular and panelized construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals wipe out theoretical manufacturing savings.",
-      "rewritten": "Modular and panelized construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings."
+      "rewritten": "Modular and panelized (built as wall panels in a factory) construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings."
     },
     {
       "id": "building-affordable-housing-faster-and-at-lower-cost:note_content:3",
@@ -955,7 +955,7 @@
       "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
       "field": "note_title:3",
       "original": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment and weak flag-state rules to launder catches.",
-      "rewritten": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules to launder catches."
+      "rewritten": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules, meaning the rules of the country where a ship is registered, to launder catches."
     },
     {
       "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_content:3",
@@ -1144,7 +1144,7 @@
       "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
       "field": "note_title:3",
       "original": "Zero-liquid-discharge brine treatment sharply raises energy demand and water cost, while ocean outfall harms marine ecosystems.",
-      "rewritten": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall harms marine ecosystems."
+      "rewritten": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall, meaning a pipe that releases desalination brine into the sea, harms marine ecosystems."
     },
     {
       "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_content:3",
@@ -1152,6 +1152,13 @@
       "field": "note_content:3",
       "original": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water unless paired with cheap renewable power.",
       "rewritten": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water, meaning the average cost of each unit of water, unless paired with cheap renewable power."
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:call_hint:0",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "call_hint:0",
+      "original": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants.",
+      "rewritten": "Compare zero-liquid-discharge costs with ocean outfall, meaning a pipe that releases desalination brine into the sea, impacts and renewable-powered plants."
     },
     {
       "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:description",
@@ -1277,7 +1284,7 @@
       "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
       "field": "note_content:cement",
       "original": "December 2026 findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
-      "rewritten": "RMI, a nonprofit energy research group. RMI's December 2026 concrete accelerator findings highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement."
+      "rewritten": "December 2026 concrete accelerator findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement."
     }
   ]
 }

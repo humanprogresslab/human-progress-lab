@@ -699,6 +699,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
         COPY_PLAIN_LANGUAGE_B2V3_KEY,
         COPY_PLAIN_LANGUAGE_B3_KEY,
         COPY_PLAIN_LANGUAGE_B3V2_KEY,
+        COPY_PLAIN_LANGUAGE_B3V3_KEY,
     )
 
     rewrites_b2 = json.loads(
@@ -712,6 +713,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     _rewind_rewrites(conn, rewrites_b3["problems"], improved=True)
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
     _rewind_rewrites(conn, rewrites_b2["problems"])
     for key in (
         COPY_PLAIN_LANGUAGE_B2_KEY,
@@ -720,7 +722,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     ):
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (key,))
     # Hold batch 3 so this check measures batch 2 alone.
-    for key in (COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY):
+    for key in (COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY, COPY_PLAIN_LANGUAGE_B3V3_KEY):
         conn.execute(
             "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
             (key, "done"),
@@ -860,7 +862,11 @@ def _catalog_copy_outside_batch3(db_path):
 
 
 def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY
+    from app.copy_plain_language import (
+        COPY_PLAIN_LANGUAGE_B3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V2_KEY,
+        COPY_PLAIN_LANGUAGE_B3V3_KEY,
+    )
     from app.page_improvements import ITEM2_TEXT, ITEM6_GLOSS, ITEM6_TEXT
 
     rewrites_b3 = json.loads(
@@ -871,6 +877,7 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
     _rewind_rewrites(conn, rewrites_b3["problems"], improved=True)
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
     conn.commit()
     conn.close()
 
@@ -895,8 +902,9 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
         ("producing-low-carbon-cement-and-concrete-at-commercial-scale", "%concrete accelerator%"),
     )
     assert cement
-    assert "RMI's December 2026 concrete accelerator findings" in cement[0]["content"]
-    assert cement[0]["content"].startswith("RMI, a nonprofit energy research group.")
+    assert cement[0]["content"].startswith(
+        "December 2026 concrete accelerator findings from RMI, a nonprofit energy research group, highlight"
+    )
 
     grid = query(
         db_path,
@@ -918,7 +926,11 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
 
 
 def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY
+    from app.copy_plain_language import (
+        COPY_PLAIN_LANGUAGE_B3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V2_KEY,
+        COPY_PLAIN_LANGUAGE_B3V3_KEY,
+    )
 
     rewrites_b3 = json.loads(
         (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
@@ -945,6 +957,7 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
     conn.commit()
     conn.close()
 
@@ -966,7 +979,7 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
 
 
 def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamps(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V2_KEY
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V2_KEY, COPY_PLAIN_LANGUAGE_B3V3_KEY
 
     rewrites_b3 = json.loads(
         (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
@@ -992,6 +1005,7 @@ def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamp
         ("Curator kept this shipping overview.", "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj"),
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
     conn.commit()
     conn.close()
 
@@ -1012,6 +1026,89 @@ def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamp
     assert curator["description"] == "Curator kept this shipping overview."
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_batch3_qa_upgrade_explains_remaining_jargon_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V3_KEY
+
+    rewrites_b3 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
+    )
+    sample = next(
+        item
+        for item in rewrites_b3["problems"]
+        if item["slug"] == "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai"
+    )
+    note = sample["notes"][3]
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT n.updated_at FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ?",
+        (sample["slug"], note["new_title"]),
+    )[0]
+    cement_note = next(
+        item["notes"][0]
+        for item in rewrites_b3["problems"]
+        if item["slug"] == "producing-low-carbon-cement-and-concrete-at-commercial-scale"
+    )
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ? WHERE title = ?",
+        (note["prior_v2_title"], note["new_title"]),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE content = ?",
+        (cement_note["prior_v2_content"], cement_note["new_content"]),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ? WHERE title = ?",
+        (
+            "Curator kept this bottleneck.",
+            next(
+                item["notes"][3]["new_title"]
+                for item in rewrites_b3["problems"]
+                if item["slug"] == "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai"
+            ),
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT n.title, n.updated_at FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.source_url = ?",
+        (sample["slug"], note["source_url"]),
+    )[0]
+    assert row["title"] == note["new_title"]
+    assert "camera-aiming friction, meaning the difficulty users have pointing the phone camera at the right thing" in row["title"]
+    assert row["updated_at"] == before["updated_at"]
+    curator = query(
+        db_path,
+        "SELECT n.title FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ?",
+        (
+            "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+            "Curator kept this bottleneck.",
+        ),
+    )
+    assert curator
+    cement = query(
+        db_path,
+        "SELECT n.content FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.content LIKE ?",
+        ("producing-low-carbon-cement-and-concrete-at-commercial-scale", "%concrete accelerator%"),
+    )[0]
+    assert cement["content"].startswith(
+        "December 2026 concrete accelerator findings from RMI, a nonprofit energy research group, highlight"
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))[0][0]
         == "done"
     )
 

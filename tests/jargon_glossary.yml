@@ -1272,6 +1272,23 @@ terms:
   kind: needs-explanation
   explanation: nonprofit
   why: Keep NGO and explain it on first use.
+- term: camera-aiming friction
+  kind: needs-explanation
+  explanation: the difficulty users have pointing the phone camera at the right thing
+  why: Assistive-camera jargon; keep it and explain it on first use.
+- term: panelized
+  kind: needs-explanation
+  explanation: built as wall panels in a factory
+  why: Housing construction term; keep it and explain it on first use.
+- term: flag-state rules
+  kind: needs-explanation
+  explanation: the rules of the country where a ship is registered
+  why: Maritime enforcement term; keep it and explain it on first use.
+- term: ocean outfall
+  kind: needs-explanation
+  explanation: a pipe that releases desalination brine into the sea
+  alt_explanation: a pipe that releases wastewater into the sea
+  why: Keep the term and explain it on first use. On the desalination page the pipe releases brine.
 skipped:
 - term: AC
   why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier

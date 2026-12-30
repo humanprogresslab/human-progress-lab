@@ -112,9 +112,12 @@
           "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12338113/",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks.",
+          "new_title": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, meaning the difficulty users have pointing the phone camera at the right thing, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks.",
           "new_content": "A 2025 CHI study of visually impaired smartphone users interacting with multimodal large language models (LLMs), meaning AI systems that take in images and text, found that models frequently misread user intent or hallucinate visual details, meaning state wrong visual details, with high confidence, limiting safe reliance for medication labels, navigation, or hazards.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prior_v2_title": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks.",
+          "prior_v2_content": "A 2025 CHI study of visually impaired smartphone users interacting with multimodal large language models (LLMs), meaning AI systems that take in images and text, found that models frequently misread user intent or hallucinate visual details, meaning state wrong visual details, with high confidence, limiting safe reliance for medication labels, navigation, or hazards.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -430,8 +433,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Fragmented local zoning, permitting delays, and inconsistent municipal building codes prevent factory-built modular housing, meaning homes built in sections in a factory, from reaching scale.",
-          "new_content": "Modular and panelized construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings.",
-          "new_author": "Human Progress Lab"
+          "new_content": "Modular and panelized (built as wall panels in a factory) construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings.",
+          "new_author": "Human Progress Lab",
+          "prior_v2_content": "Modular and panelized construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings.",
+          "prior_v2_title": "Fragmented local zoning, permitting delays, and inconsistent municipal building codes prevent factory-built modular housing, meaning homes built in sections in a factory, from reaching scale.",
+          "prior_v2_author": "Human Progress Lab"
         },
         {
           "old_title": "Affordable and Scalable Modular Multifamily Housing: A Case Study on Cost, Construction Time Savings, and Waste Reduction in California",
@@ -1379,9 +1385,12 @@
           "source_url": "https://www.frontiersin.org/journals/ocean-sustainability/articles/10.3389/focsu.2026.1804530/full",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules to launder catches.",
+          "new_title": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules, meaning the rules of the country where a ship is registered, to launder catches.",
           "new_content": "A May 2026 systematic review in Frontiers in Ocean Sustainability highlights that at-sea transshipment beyond national jurisdictions lets fishing vessels remain at sea up to 13.3 months (versus ~3 months otherwise), serving as the primary channel for illegal, unreported, and unregulated (IUU) catch laundering ($10B–$23.5B/year in estimated losses) even when satellite monitoring flags suspicious behavior.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prior_v2_title": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules to launder catches.",
+          "prior_v2_content": "A May 2026 systematic review in Frontiers in Ocean Sustainability highlights that at-sea transshipment beyond national jurisdictions lets fishing vessels remain at sea up to 13.3 months (versus ~3 months otherwise), serving as the primary channel for illegal, unreported, and unregulated (IUU) catch laundering ($10B–$23.5B/year in estimated losses) even when satellite monitoring flags suspicious behavior.",
+          "prior_v2_author": "Human Progress Lab"
         },
         {
           "old_title": "Satellite intelligence helped Gabonese authorities seize three unlicensed trawlers in July 2026",
@@ -1634,9 +1643,12 @@
           "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11375782/",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall harms marine ecosystems.",
+          "new_title": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall, meaning a pipe that releases desalination brine into the sea, harms marine ecosystems.",
           "new_content": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water, meaning the average cost of each unit of water, unless paired with cheap renewable power.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prior_v2_title": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall harms marine ecosystems.",
+          "prior_v2_content": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water, meaning the average cost of each unit of water, unless paired with cheap renewable power.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -1651,7 +1663,9 @@
           "old_title": "Which brine and energy options actually cut desalination's footprint?",
           "new_title": "Which brine and energy options actually cut desalination's footprint?",
           "old_hint": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants.",
-          "new_hint": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants."
+          "new_hint": "Compare zero-liquid-discharge costs with ocean outfall, meaning a pipe that releases desalination brine into the sea, impacts and renewable-powered plants.",
+          "prev_new_title": "Which brine and energy options actually cut desalination's footprint?",
+          "prev_new_hint": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants."
         },
         {
           "old_title": "Which desalination projects or brine-treatment efforts are missing from our map?",
@@ -1855,8 +1869,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Prescriptive building codes (rules that specify exact materials, designs, or methods), liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
-          "new_content": "RMI, a nonprofit energy research group. RMI's December 2026 concrete accelerator findings highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
-          "new_author": "Human Progress Lab"
+          "new_content": "December 2026 concrete accelerator findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
+          "new_author": "Human Progress Lab",
+          "prior_v2_content": "RMI, a nonprofit energy research group. RMI's December 2026 concrete accelerator findings highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
+          "prior_v2_title": "Prescriptive building codes (rules that specify exact materials, designs, or methods), liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
+          "prior_v2_author": "Human Progress Lab"
         }
       ],
       "media": [],

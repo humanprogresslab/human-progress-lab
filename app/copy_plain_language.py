@@ -14,7 +14,8 @@ stored an earlier batch 2 rewrite. Batch 3 uses the marker
 follow-ups on the PET title and the cement note. Batch 3 still runs when
 batch 2 is already marked done. A later marker ``copy_plain_language_b3v2``
 applies the domain-review wording on databases that already stored the first
-batch 3 rewrite. On the grid and malaria pages, batch 3
+batch 3 rewrite. ``copy_plain_language_b3v3`` then explains the remaining
+jargon flagged in QA. On the grid and malaria pages, batch 3
 rewrites the older overview and leaves the later research sentences unchanged.
 
 A problem title or description is rewritten only when the stored text still
@@ -41,6 +42,7 @@ COPY_PLAIN_LANGUAGE_B2V2_KEY = "copy_plain_language_b2v2"
 COPY_PLAIN_LANGUAGE_B2V3_KEY = "copy_plain_language_b2v3"
 COPY_PLAIN_LANGUAGE_B3_KEY = "copy_plain_language_b3"
 COPY_PLAIN_LANGUAGE_B3V2_KEY = "copy_plain_language_b3v2"
+COPY_PLAIN_LANGUAGE_B3V3_KEY = "copy_plain_language_b3v3"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 _REWRITES_B2_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b2.json")
 _REWRITES_B3_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b3.json")
@@ -391,6 +393,12 @@ def apply_copy_plain_language(conn) -> list[str]:
         updated = _apply_payload(conn, _load_rewrites_b3())
         if "schema_meta" in tables:
             _set_meta(conn, COPY_PLAIN_LANGUAGE_B3V2_KEY, "done")
+        if updated:
+            actions.append(f"revised batch 3 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B3V3_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b3())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B3V3_KEY, "done")
         if updated:
             actions.append(f"revised batch 3 plain-language catalog copy on {updated} rows")
     return actions
