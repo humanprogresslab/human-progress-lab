@@ -170,6 +170,7 @@ def collect_metrics(db) -> dict:
         "total_problems": _count(db, "SELECT COUNT(*) FROM problems"),
         "matters_to_me": _count(db, "SELECT COUNT(*) FROM problem_endorsements"),
         "open_roles_pilot": _open_roles_pilot_metrics(db),
+        "finding_of_the_day": _finding_of_the_day_metrics(db),
         "generated_at": utcnow(),
     }
 
@@ -186,6 +187,20 @@ def _open_roles_pilot_metrics(db) -> dict:
             "signups": 0,
             "substack_clicks": 0,
             "pages": [],
+        }
+
+
+def _finding_of_the_day_metrics(db) -> dict:
+    try:
+        from .findings import collect_finding_metrics
+        return collect_finding_metrics(db)
+    except Exception:
+        return {
+            "homepage_views": 0,
+            "source_clicks": 0,
+            "problem_clicks": 0,
+            "signups": 0,
+            "substack_clicks": 0,
         }
 
 

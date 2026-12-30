@@ -138,9 +138,10 @@ def create_app(config_object=Config, **overrides):
     from .inquiries import bp as inquiries_bp
     from .corrections import bp as corrections_bp
     from .open_roles import bp as open_roles_bp
+    from .findings import bp as findings_bp
     from . import metrics
     from . import open_roles
-    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp, corrections_bp, open_roles_bp):
+    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp, corrections_bp, open_roles_bp, findings_bp):
         app.register_blueprint(blueprint)
     metrics.init_app(app)
     open_roles.init_app(app)

@@ -23,6 +23,7 @@ LIMITS = {
     "inquiry": (5, 60 * 60),
     "matters": (20, 10 * 60),
     "open_roles": (5, 60 * 60),
+    "finding_signup": (5, 60 * 60),
 }
 
 # Keep rows a bit longer than the longest window (signup/subscribe: 1 hour).

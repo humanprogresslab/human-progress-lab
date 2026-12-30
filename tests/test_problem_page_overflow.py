@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import threading
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -104,6 +105,56 @@ def _engines(playwright):
             continue
     assert launched, "Playwright Chromium is required for the overflow check"
     return launched
+
+
+def test_homepage_finding_has_no_horizontal_overflow(live_app):
+    base, db_path = live_app
+    import json
+    import sqlite3
+
+    fixture = Path(__file__).with_name("fixtures") / "findings" / "2026-12-29.json"
+    payload = json.loads(fixture.read_text())
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "INSERT INTO findings (date, headline, context, caveat, source_name, source_url, problem_slug, loaded_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            "2020-01-01", payload["headline"], payload["context"], payload["caveat"],
+            payload["source_name"], payload["source_url"], payload["problem_slug"],
+            "2020-01-01T12:00:00Z",
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    with playwright_sync.sync_playwright() as p:
+        failures = []
+        for engine, browser in _engines(p):
+            page = browser.new_page()
+            page.route("**/*", _handle_route)
+            try:
+                for width in WIDTHS:
+                    page.set_viewport_size({"width": width, "height": 844})
+                    page.goto(f"{base}/", wait_until="domcontentloaded")
+                    page.wait_for_selector("#finding-of-the-day")
+                    page.evaluate("() => document.fonts.ready")
+                    result = page.evaluate(OVERFLOW_JS)
+                    problems = []
+                    if result["docOverflow"] > 0:
+                        problems.append(
+                            f"document overflow {result['docOverflow']}px "
+                            f"(scroll {result['scrollWidth']} > client {result['clientWidth']})"
+                        )
+                    if result["mainOverflow"] > 1:
+                        problems.append(f"main overflow {result['mainOverflow']}px")
+                    if result["overflowing"]:
+                        problems.append(f"elements past viewport: {result['overflowing']}")
+                    if problems:
+                        failures.append((engine, width, problems, result))
+            finally:
+                browser.close()
+
+    assert failures == []
 
 
 def test_problem_pages_have_no_horizontal_overflow(live_app):

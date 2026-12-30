@@ -1,0 +1,31 @@
+{% if finding %}
+<section class="finding" id="finding-of-the-day" aria-labelledby="finding-heading">
+  <div class="kicker" id="finding-heading">Finding of the day</div>
+  <p class="finding-date">{{ finding.date|date }}</p>
+  <h2 class="finding-headline">{{ finding.headline }}</h2>
+  <p class="finding-context">{{ finding.context }}</p>
+  {% if finding.caveat %}
+  <p class="finding-caveat">{{ finding.caveat }}</p>
+  {% endif %}
+  <p class="finding-links">
+    <a href="{{ finding.source_track_url }}" rel="noopener noreferrer" target="_blank">Source: {{ finding.source_name }}</a>
+    {% if finding.problem_title and finding.problem_track_url %}
+    <a href="{{ finding.problem_track_url }}">Read more on {{ finding.problem_title }}</a>
+    {% endif %}
+  </p>
+  <div class="opportunity-signup finding-signup">
+    <h3>Get occasional updates</h3>
+    <p class="muted small">Get occasional updates from Human Progress Lab, including new findings like this one. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <form method="post" action="{{ finding.signup_action }}" class="opportunity-signup-form finding-signup-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="suggest-honeypot" aria-hidden="true">
+        <label for="finding-contact-website">Leave this field empty</label>
+        <input id="finding-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="sr-only" for="finding-subscribe-email">Email</label>
+      <input id="finding-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
+      <button class="btn btn-primary btn-small" type="submit">Sign up</button>
+    </form>
+  </div>
+</section>
+{% endif %}
