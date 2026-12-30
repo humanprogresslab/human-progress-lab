@@ -53,7 +53,26 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     assert row["title"] == SAMPLE["new_title"]
     assert row["description"] == SAMPLE["new_description"]
     later = query(db_path, "SELECT title FROM problems WHERE id = 26")[0]
-    assert later["title"] == "Destroying PFAS 'forever chemicals' in water and waste"
+    assert later["title"] == "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
+    untouched = query(db_path, "SELECT title FROM problems WHERE id = 49")[0]
+    assert untouched["title"] == "Making speech technology work for low-resource languages"
+    from app.copy_plain_language import (
+        COPY_PLAIN_LANGUAGE_B2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V3_KEY,
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))[0][0]
+        == "done"
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))[0][0]
+        == "done"
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V3_KEY,))[0][0]
+        == "done"
+    )
 
 
 def test_plain_language_upgrade_rewrites_exact_originals_only(db_path):
@@ -440,5 +459,333 @@ def test_b1v2_marker_upgrade_rewrites_fusion_title_and_keeps_timestamps(db_path)
     assert row["updated_at"] == before["updated_at"]
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_batch2_marker_upgrade_rewrites_later_pages_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2_KEY
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    sample = next(item for item in rewrites_b2["problems"] if item["old_title"] != item["new_title"])
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT title, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    untouched_before = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 49")[0]
+    batch1_before = query(
+        db_path,
+        "SELECT title FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]["title"]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (sample["old_title"], sample["old_description"], sample["slug"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, description, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert row["description"] == sample["new_description"]
+    assert row["updated_at"] == before["updated_at"]
+    untouched = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 49")[0]
+    assert untouched["title"] == "Making speech technology work for low-resource languages"
+    assert untouched["updated_at"] == untouched_before["updated_at"]
+    assert (
+        query(db_path, "SELECT title FROM problems WHERE slug = ?", (SAMPLE["slug"],))[0]["title"]
+        == batch1_before
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))[0][0]
+        == "done"
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_batch2_domain_review_keeps_names_and_quotes_verbatim(db_path):
+    _seeded(db_path)
+    wildfire = query(
+        db_path,
+        "SELECT n.title, n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("detecting-wildfires-early-enough-to-stop-them-from-spreading",),
+    )
+    wildfire_text = " ".join(f"{row['title']} {row['content']}" for row in wildfire)
+    assert "Pano AI camera systems" in wildfire_text
+    assert "Pano artificial intelligence" not in wildfire_text
+    assert "ASME Open Journal of Engineering" in wildfire_text
+    arsenic = query(
+        db_path,
+        "SELECT n.title FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",),
+    )
+    assert any("RSC Sustainability" in row["title"] for row in arsenic)
+    assert not any("Royal Society of Chemistry (RSC) Sustainability" in row["title"] for row in arsenic)
+    heat = query(
+        db_path,
+        "SELECT n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("warning-vulnerable-people-about-dangerous-heat-before-it-strikes",),
+    )
+    assert any("PLOS Climate" in (row["content"] or "") for row in heat)
+    assert not any("Public Library of Science (PLOS) Climate" in (row["content"] or "") for row in heat)
+    tutor = query(
+        db_path,
+        "SELECT n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("giving-every-student-an-effective-personal-ai-tutor",),
+    )
+    quote = "resemble those from Khan Academy practice without AI assistance."
+    assert any(quote in (row["content"] or "") for row in tutor)
+    assert not any(
+        "without artificial intelligence (AI) assistance" in (row["content"] or "")
+        for row in tutor
+    )
+
+
+def test_batch2_review_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2V2_KEY
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    sample = next(
+        note
+        for item in rewrites_b2["problems"]
+        for note in item["notes"]
+        if note.get("prev_new_title") and note["prev_new_title"] != note["new_title"]
+    )
+    slug = next(item["slug"] for item in rewrites_b2["problems"] if sample in item["notes"])
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ? AND n.content = ?",
+        (slug, sample["new_title"], sample["new_content"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            sample["prev_new_title"],
+            sample["prev_new_content"],
+            sample["prev_new_author"],
+            before["id"],
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, author, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert row["content"] == sample["new_content"]
+    assert row["author"] == sample["new_author"]
+    assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))[0][0]
+        == "done"
+    )
+
+
+def _catalog_copy_outside_batch2(db_path):
+    problems = query(
+        db_path,
+        "SELECT id, slug, title, description, updated_at FROM problems "
+        "WHERE id < 25 OR id > 48 ORDER BY id",
+    )
+    notes = query(
+        db_path,
+        "SELECT n.id, n.problem_id, n.title, n.content, n.author, n.updated_at "
+        "FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.id < 25 OR p.id > 48 ORDER BY n.id",
+    )
+    media = query(
+        db_path,
+        "SELECT m.id, m.problem_id, m.caption FROM problem_media m "
+        "JOIN problems p ON p.id = m.problem_id "
+        "WHERE p.id < 25 OR p.id > 48 ORDER BY m.id",
+    )
+    calls = query(
+        db_path,
+        "SELECT c.id, c.problem_id, c.title, c.brief_hint FROM open_calls c "
+        "JOIN problems p ON p.id = c.problem_id "
+        "WHERE p.id < 25 OR p.id > 48 ORDER BY c.id",
+    )
+    return {
+        "problems": [dict(row) for row in problems],
+        "notes": [dict(row) for row in notes],
+        "media": [dict(row) for row in media],
+        "calls": [dict(row) for row in calls],
+    }
+
+
+def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
+    from app.copy_plain_language import (
+        COPY_PLAIN_LANGUAGE_B2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V3_KEY,
+    )
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    _seeded(db_path)
+    before = _catalog_copy_outside_batch2(db_path)
+    storage = query(
+        db_path,
+        "SELECT n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.content LIKE ?",
+        ("long-duration-energy-storage", "%electrochemical%"),
+    )
+    assert storage
+    assert "chemical reaction to store and release electricity" in storage[0]["content"]
+    assert "electricity to drive a chemical change to store and release electricity" not in storage[0]["content"]
+
+    conn = sqlite3.connect(db_path)
+    for item in rewrites_b2["problems"]:
+        conn.execute(
+            "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+            (item["old_title"], item["old_description"], item["slug"]),
+        )
+        problem_id = conn.execute(
+            "SELECT id FROM problems WHERE slug = ?", (item["slug"],)
+        ).fetchone()[0]
+        for note in item["notes"]:
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ?, author = ? "
+                "WHERE problem_id = ? AND source_url = ? AND note_type = ? AND title = ?",
+                (
+                    note["old_title"],
+                    note["old_content"],
+                    note["old_author"],
+                    problem_id,
+                    note["source_url"],
+                    note["note_type"],
+                    note["new_title"],
+                ),
+            )
+        for media in item["media"]:
+            conn.execute(
+                "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ?",
+                (media["old_caption"], problem_id, media["url"]),
+            )
+        for call in item["calls"]:
+            conn.execute(
+                "UPDATE open_calls SET title = ?, brief_hint = ? "
+                "WHERE problem_id = ? AND title = ?",
+                (call["old_title"], call["old_hint"], problem_id, call["new_title"]),
+            )
+    for key in (
+        COPY_PLAIN_LANGUAGE_B2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V2_KEY,
+        COPY_PLAIN_LANGUAGE_B2V3_KEY,
+    ):
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (key,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    after = _catalog_copy_outside_batch2(db_path)
+    assert after == before
+    page26 = query(db_path, "SELECT title FROM problems WHERE id = 26")[0]
+    assert page26["title"].startswith("Destroying per- and polyfluoroalkyl substances (PFAS)")
+    page49 = query(db_path, "SELECT title FROM problems WHERE id = 49")[0]
+    assert page49["title"] == "Making speech technology work for low-resource languages"
+
+
+def test_batch2_qa_upgrade_rewrites_review_copy_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2V3_KEY
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    sample = next(
+        note
+        for item in rewrites_b2["problems"]
+        if item["slug"] == "destroying-pfas-forever-chemicals-in-water-and-waste"
+        for note in item["notes"]
+        if note.get("prev_new_title") and note["prev_new_title"] != note["new_title"]
+    )
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ?",
+        ("destroying-pfas-forever-chemicals-in-water-and-waste", sample["new_title"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            sample["prev_new_title"],
+            sample["prev_new_content"],
+            sample["prev_new_author"],
+            before["id"],
+        ),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE content = ?",
+        (
+            "Industry council tracking long-duration energy storage technologies "
+            "(thermal, mechanical, electrochemical, meaning batteries and other storage "
+            "that use electricity to drive a chemical change to store and release electricity, "
+            "and chemical) and deployment pathways.",
+            "Industry council tracking long-duration energy storage technologies "
+            "(thermal, mechanical, electrochemical, meaning batteries and other storage "
+            "that use a chemical reaction to store and release electricity, "
+            "and chemical) and deployment pathways.",
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V3_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert "Destruction technologies like" in row["title"]
+    assert "breaking chemicals down with extremely hot, high-pressure water" in row["title"]
+    assert row["updated_at"] == before["updated_at"]
+    storage = query(
+        db_path,
+        "SELECT content FROM research_notes WHERE content LIKE ?",
+        ("%electrochemical, meaning batteries%",),
+    )[0]
+    assert "chemical reaction to store and release electricity" in storage["content"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V3_KEY,))[0][0]
         == "done"
     )

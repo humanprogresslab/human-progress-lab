@@ -7,11 +7,14 @@ from pathlib import Path
 
 from app.copy_plain_language import COPY_PLAIN_LANGUAGE_KEY
 
-REWRITES = json.loads(
-    (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites.json").read_text()
-)
-_BY_SLUG = {item["slug"]: item for item in REWRITES["problems"]}
-_TITLE_BY_OLD = {item["old_title"]: item["new_title"] for item in REWRITES["problems"]}
+_ROOT = Path(__file__).resolve().parent.parent / "app"
+REWRITES = json.loads((_ROOT / "copy_plain_language_rewrites.json").read_text())
+REWRITES_B2 = json.loads((_ROOT / "copy_plain_language_rewrites_b2.json").read_text())
+_BY_SLUG = {item["slug"]: item for item in REWRITES["problems"] + REWRITES_B2["problems"]}
+_TITLE_BY_OLD = {
+    item["old_title"]: item["new_title"]
+    for item in REWRITES["problems"] + REWRITES_B2["problems"]
+}
 
 
 def shown_problem_title(title: str) -> str:
@@ -59,7 +62,7 @@ def rewind_plain_language(db_path) -> None:
     """Restore exact plain-language rows to the pre-rewrite catalog wording."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    for item in REWRITES["problems"]:
+    for item in REWRITES["problems"] + REWRITES_B2["problems"]:
         row = conn.execute(
             "SELECT id, title, description FROM problems WHERE slug = ?",
             (item["slug"],),
@@ -157,6 +160,18 @@ def rewind_plain_language(db_path) -> None:
             ),
         )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b2",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b2v2",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b2v3",),
+    )
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",
         ("copy_plain_language_b1v2",),

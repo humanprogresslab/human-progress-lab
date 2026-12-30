@@ -2,10 +2,14 @@
 
 Fresh databases seed the updated catalog text. Existing databases still hold
 the previous wording, so this module rewrites matching rows once.
-``copy_plain_language_b1v3`` is checked first: if the marker exists, the
-migration returns immediately. A database from main, or one that only has
+``copy_plain_language_b1v3`` is checked first: if the marker exists, batch 1
+is skipped. A database from main, or one that only has
 ``copy_plain_language_b1`` or ``copy_plain_language_b1v2``, still receives
-this batch. Batch 1 covers problem ids 1–24.
+batch 1. Batch 1 covers problem ids 1–24. Batch 2 uses the marker
+``copy_plain_language_b2`` and covers problem ids 25–48. Batch 2 still runs
+when batch 1 is already marked done. Later markers ``copy_plain_language_b2v2``
+and ``copy_plain_language_b2v3`` apply review wording on databases that already
+stored an earlier batch 2 rewrite.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
@@ -26,11 +30,31 @@ from pathlib import Path
 COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1v3"
 COPY_PLAIN_LANGUAGE_B1_KEY = "copy_plain_language_b1"
 COPY_PLAIN_LANGUAGE_B1V2_KEY = "copy_plain_language_b1v2"
+COPY_PLAIN_LANGUAGE_B2_KEY = "copy_plain_language_b2"
+COPY_PLAIN_LANGUAGE_B2V2_KEY = "copy_plain_language_b2v2"
+COPY_PLAIN_LANGUAGE_B2V3_KEY = "copy_plain_language_b2v3"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
+_REWRITES_B2_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b2.json")
+_B1_ELECTROCHEMICAL_OLD = (
+    "Industry council tracking long-duration energy storage technologies "
+    "(thermal, mechanical, electrochemical, meaning batteries and other storage "
+    "that use a chemical reaction to store and release electricity, and chemical) "
+    "and deployment pathways."
+)
+_B1_ELECTROCHEMICAL_NEW = (
+    "Industry council tracking long-duration energy storage technologies "
+    "(thermal, mechanical, electrochemical, meaning batteries and other storage "
+    "that use electricity to drive a chemical change to store and release electricity, "
+    "and chemical) and deployment pathways."
+)
 
 
 def _load_rewrites() -> dict:
     return json.loads(_REWRITES_PATH.read_text())
+
+
+def _load_rewrites_b2() -> dict:
+    return json.loads(_REWRITES_B2_PATH.read_text())
 
 
 def _tables(conn) -> set[str]:
@@ -65,9 +89,21 @@ def _rewrite_problem(conn, item) -> int:
     new_description = description
     if title == item["old_title"] and item["new_title"] != item["old_title"]:
         new_title = item["new_title"]
+    elif (
+        item.get("prev_new_title")
+        and title == item["prev_new_title"]
+        and item["new_title"] != item["prev_new_title"]
+    ):
+        new_title = item["new_title"]
     if (
         description == item["old_description"]
         and item["new_description"] != item["old_description"]
+    ):
+        new_description = item["new_description"]
+    elif (
+        item.get("prev_new_description")
+        and description == item["prev_new_description"]
+        and item["new_description"] != item["prev_new_description"]
     ):
         new_description = item["new_description"]
     if new_title != title or new_description != description:
@@ -154,13 +190,19 @@ def _rewrite_media(conn, problem_id, media) -> int:
         return 0
     updated = 0
     for item in media:
-        if item["old_caption"] == item["new_caption"]:
+        if item["old_caption"] == item["new_caption"] and item.get("prev_new_caption") in (None, item["new_caption"]):
             continue
         cur = conn.execute(
             "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
             (item["new_caption"], problem_id, item["url"], item["old_caption"]),
         )
         updated += cur.rowcount or 0
+        if item.get("prev_new_caption") and item["prev_new_caption"] != item["new_caption"]:
+            cur = conn.execute(
+                "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
+                (item["new_caption"], problem_id, item["url"], item["prev_new_caption"]),
+            )
+            updated += cur.rowcount or 0
     return updated
 
 
@@ -169,7 +211,12 @@ def _rewrite_calls(conn, problem_id, calls) -> int:
         return 0
     updated = 0
     for item in calls:
-        if item["old_title"] == item["new_title"] and item["old_hint"] == item["new_hint"]:
+        if (
+            item["old_title"] == item["new_title"]
+            and item["old_hint"] == item["new_hint"]
+            and item.get("prev_new_hint") in (None, item["new_hint"])
+            and item.get("prev_new_title") in (None, item["new_title"])
+        ):
             continue
         cur = conn.execute(
             "UPDATE open_calls SET title = ?, brief_hint = ? "
@@ -183,6 +230,21 @@ def _rewrite_calls(conn, problem_id, calls) -> int:
             ),
         )
         updated += cur.rowcount or 0
+        prev_title = item.get("prev_new_title") or item["new_title"]
+        prev_hint = item.get("prev_new_hint") or item["new_hint"]
+        if prev_title != item["new_title"] or prev_hint != item["new_hint"]:
+            cur = conn.execute(
+                "UPDATE open_calls SET title = ?, brief_hint = ? "
+                "WHERE problem_id = ? AND title = ? AND brief_hint = ?",
+                (
+                    item["new_title"],
+                    item["new_hint"],
+                    problem_id,
+                    prev_title,
+                    prev_hint,
+                ),
+            )
+            updated += cur.rowcount or 0
     return updated
 
 
@@ -230,18 +292,7 @@ def _rewrite_comments(conn, comments) -> int:
     return updated
 
 
-def apply_copy_plain_language(conn) -> list[str]:
-    """Rewrite catalog copy in place, once.
-
-    Returns immediately when ``copy_plain_language_b1v3`` is already set.
-    """
-    tables = _tables(conn)
-    if "problems" not in tables or "research_notes" not in tables:
-        return []
-    if "schema_meta" in tables and _meta(conn, COPY_PLAIN_LANGUAGE_KEY) is not None:
-        return []
-
-    payload = _load_rewrites()
+def _apply_payload(conn, payload) -> int:
     updated = 0
     for item in payload["problems"]:
         updated += _rewrite_problem(conn, item)
@@ -260,8 +311,54 @@ def apply_copy_plain_language(conn) -> list[str]:
         if changed:
             updated += changed
     updated += _rewrite_comments(conn, payload.get("comments") or [])
-    if "schema_meta" in tables:
-        _set_meta(conn, COPY_PLAIN_LANGUAGE_KEY, "done")
-    if not updated:
+    return updated
+
+
+def _restore_batch1_electrochemical_gloss(conn) -> int:
+    """Undo the batch-2 edit that changed the batch-1 storage note."""
+    cur = conn.execute(
+        "UPDATE research_notes SET content = ? WHERE content = ?",
+        (_B1_ELECTROCHEMICAL_OLD, _B1_ELECTROCHEMICAL_NEW),
+    )
+    return cur.rowcount or 0
+
+
+def apply_copy_plain_language(conn) -> list[str]:
+    """Rewrite catalog copy in place, once per batch marker.
+
+    Batch 1 returns immediately when ``copy_plain_language_b1v3`` is already set.
+    Batch 2 still runs when ``copy_plain_language_b2`` is absent, including on
+    databases that already applied batch 1.
+    """
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
         return []
-    return [f"rewrote plain-language catalog copy on {updated} rows"]
+    actions = []
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_KEY, "done")
+        if updated:
+            actions.append(f"rewrote plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b2())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B2_KEY, "done")
+        if updated:
+            actions.append(f"rewrote batch 2 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2V2_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b2())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B2V2_KEY, "done")
+        if updated:
+            actions.append(f"revised batch 2 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2V3_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b2())
+        restored = _restore_batch1_electrochemical_gloss(conn)
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B2V3_KEY, "done")
+        if updated:
+            actions.append(f"revised batch 2 plain-language catalog copy on {updated} rows")
+        if restored:
+            actions.append("restored the batch 1 long-duration storage note")
+    return actions

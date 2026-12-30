@@ -96,13 +96,17 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
     # Plain-language rewrite may also change title and description on exact originals.
     from plain_copy import (
         REWRITES,
+        REWRITES_B2,
         shown_note_author,
         shown_note_content,
         shown_note_title,
         shown_problem_title,
     )
 
-    rewrites = {item["slug"]: item for item in REWRITES["problems"]}
+    rewrites = {
+        item["slug"]: item
+        for item in REWRITES["problems"] + REWRITES_B2["problems"]
+    }
     slug_by_id = {row[0]: row[1] for row in before_problems}
     expected_problems = []
     for row in before_problems:

@@ -421,6 +421,35 @@ def _assert_word_boundary(original, lines):
         assert shown == original
 
 
+def test_batch2_preview_cards_keep_required_bottleneck_wording(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import get_db
+
+        rows = {
+            row["slug"]: row
+            for row in get_db().execute(
+                "SELECT * FROM problems WHERE slug IN (?, ?)",
+                (
+                    "destroying-pfas-forever-chemicals-in-water-and-waste",
+                    "making-steel-without-coal-using-green-hydrogen",
+                ),
+            ).fetchall()
+        }
+        pfas = og_cards.problem_card_layout(rows["destroying-pfas-forever-chemicals-in-water-and-waste"])
+        steel = og_cards.problem_card_layout(rows["making-steel-without-coal-using-green-hydrogen"])
+    pfas_shown = " ".join(item["text"] for item in pfas["detail_lines"])
+    assert pfas_shown == " ".join(pfas["data"]["bottleneck"].split())
+    assert "Destruction technologies like" in pfas_shown
+    assert "breaking chemicals down with extremely hot, high-pressure water" in pfas_shown
+    assert "pre-concentration, meaning concentrating the chemicals first" in pfas_shown
+    assert "dilute water, meaning water with only a small amount" in pfas_shown
+    steel_shown = " ".join(item["text"] for item in steel["detail_lines"])
+    assert steel_shown == " ".join(steel["data"]["bottleneck"].split())
+    assert "over coal blast furnaces" in steel_shown
+    assert "meaning long-term commitments by buyers to purchase future output" in steel_shown
+
+
 def test_fusion_preview_card_keeps_first_wall_explanation(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():

@@ -172,8 +172,11 @@ def new_term_failures(pairs: list[dict], rewrites: dict, glossary: list[dict], w
             if not introduced and not needs_explanation:
                 continue
             if needs_explanation:
-                explanation = (item.get("explanation") or "").lower()
-                if explanation and explanation in context.lower():
+                accepted = [
+                    (item.get("explanation") or "").lower(),
+                    (item.get("alt_explanation") or "").lower(),
+                ]
+                if any(explanation and explanation in context.lower() for explanation in accepted):
                     continue
             elif _explained(term, rewritten, item, glossary) or _explained(term, context, item, glossary):
                 continue
@@ -188,6 +191,17 @@ def test_rewrites_explain_introduced_and_glossary_terms():
     glossary = load_glossary()["terms"]
     words = _words()
     assert words, "common-English wordlist is empty"
+    failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
+    assert failures == []
+
+
+def test_batch2_rewrites_explain_introduced_and_glossary_terms():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b2_pairs.json"
+    rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json"
+    payload = json.loads(fixture.read_text())
+    rewrites = json.loads(rewrites_path.read_text())
+    glossary = load_glossary()["terms"]
+    words = _words()
     failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
     assert failures == []
 

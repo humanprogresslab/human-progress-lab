@@ -5,9 +5,9 @@ import json
 import re
 from pathlib import Path
 
-REWRITES = json.loads(
-    (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites.json").read_text()
-)
+_APP = Path(__file__).resolve().parent.parent / "app"
+REWRITES = json.loads((_APP / "copy_plain_language_rewrites.json").read_text())
+REWRITES_B2 = json.loads((_APP / "copy_plain_language_rewrites_b2.json").read_text())
 
 DOUBLED_WORD_RE = re.compile(r"\b([A-Za-z][A-Za-z'-]*)\s+\1\b", re.I)
 DOUBLED_ACRONYM_RE = re.compile(
@@ -26,9 +26,10 @@ STRAY_TRAILING_RE = re.compile(
 )
 
 
-def _rewritten_strings():
+def _rewritten_strings(payload=None):
+    payload = REWRITES if payload is None else payload
     rows = []
-    for item in REWRITES["problems"]:
+    for item in payload["problems"]:
         slug = item["slug"]
         rows.append((f"{slug}:title", item["new_title"]))
         rows.append((f"{slug}:description", item["new_description"]))
@@ -44,14 +45,14 @@ def _rewritten_strings():
         for index, thread in enumerate(item.get("threads") or []):
             rows.append((f"{slug}:thread_title:{index}", thread["new_title"]))
             rows.append((f"{slug}:thread_body:{index}", thread["new_body"]))
-    for index, comment in enumerate(REWRITES.get("comments") or []):
+    for index, comment in enumerate(payload.get("comments") or []):
         rows.append((f"comment:{index}", comment["new_body"]))
     return rows
 
 
-def test_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
+def _grammar_failures(payload):
     failures = []
-    for pair_id, text in _rewritten_strings():
+    for pair_id, text in _rewritten_strings(payload):
         value = text or ""
         doubled = DOUBLED_WORD_RE.search(value)
         if doubled:
@@ -62,4 +63,12 @@ def test_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
         stray = STRAY_TRAILING_RE.search(value)
         if stray:
             failures.append(f"{pair_id}: stray trailing words {stray.group(0)!r}")
-    assert failures == []
+    return failures
+
+
+def test_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
+    assert _grammar_failures(REWRITES) == []
+
+
+def test_batch2_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
+    assert _grammar_failures(REWRITES_B2) == []
