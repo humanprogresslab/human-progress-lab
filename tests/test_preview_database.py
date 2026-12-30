@@ -166,6 +166,13 @@ def test_preview_sqlite_seeds_and_migrates_open_roles(monkeypatch, tmp_path):
         defaults_marker = conn.execute(
             "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'"
         ).fetchone()
+        filters_marker = conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'open_roles_filters_v3'"
+        ).fetchone()
+        afresh_filters = conn.execute(
+            "SELECT filters_json FROM problem_opportunity_sources "
+            "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'afresh')"
+        ).fetchone()[0]
         form_url = conn.execute(
             "SELECT board_url FROM opportunity_sources WHERE token = 'formenergy'"
         ).fetchone()[0]
@@ -181,6 +188,8 @@ def test_preview_sqlite_seeds_and_migrates_open_roles(monkeypatch, tmp_path):
     assert maps == 15
     assert seed_marker is not None and seed_marker[0] == "done"
     assert defaults_marker is not None and defaults_marker[0] == "done"
+    assert filters_marker is not None and filters_marker[0] == "done"
+    assert "customer success" in afresh_filters
     assert form_url == "https://formenergy.com/careers/open-jobs/"
 
     with app.app_context():

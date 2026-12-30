@@ -6,10 +6,9 @@ lists: exclusions always win.
 """
 from __future__ import annotations
 
-# Default exclusions for every mapping: general applications and typical
-# corporate support titles named in the pilot scope. Matching uses whole
-# words or full phrases, not raw substrings.
-DEFAULT_EXCLUDE_KEYWORDS = (
+# defaults_v2 exclusion list. The v3 migration upgrades only rows that still
+# match this exact list, so later curator edits stay in place.
+LEGACY_EXCLUDE_KEYWORDS_V2 = (
     "general application",
     "talent pool",
     "talent community",
@@ -40,6 +39,56 @@ DEFAULT_EXCLUDE_KEYWORDS = (
     "procurement",
     "payroll",
     "business development",
+)
+
+# Default exclusions for every mapping. Matching uses whole words or full
+# phrases, not raw substrings. Bare "procurement" from defaults_v2 is omitted
+# so Procurement Engineer stays listed. Supply chain, support, and business
+# systems are excluded only in leadership or corporate phrases.
+DEFAULT_EXCLUDE_KEYWORDS = tuple(
+    keyword for keyword in LEGACY_EXCLUDE_KEYWORDS_V2 if keyword != "procurement"
+) + (
+    "customer success",
+    "customer support",
+    "technical support manager",
+    "manager, technical support",
+    "it support specialist",
+    "facilities operations",
+    "facilities manager",
+    "director of supply chain",
+    "director, supply chain",
+    "director, global supply chain",
+    "vp of supply chain",
+    "vp, supply chain",
+    "head of supply chain",
+    "chief of supply chain",
+    "supply chain director",
+    "strategic sourcing",
+    "procurement manager",
+    "procurement director",
+    "procurement lead",
+    "director of procurement",
+    "director, procurement",
+    "vp of procurement",
+    "head of procurement",
+    "origination",
+    "enterprise applications",
+    "business systems manager",
+    "business systems director",
+    "director of business systems",
+    "director, business systems",
+    "recruiting",
+    "human resources",
+    "people partner",
+    "people business partner",
+    "vp, people",
+    "vp of people",
+    "head of people",
+    "chief of staff",
+    "financial",
+    "fp&a",
+    "attorney",
+    "paralegal",
 )
 
 # Exact exclusion lists shipped at 8449a07 and 0ceacfc. Used only to upgrade
