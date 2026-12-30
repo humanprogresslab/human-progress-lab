@@ -38,7 +38,7 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body{% block body_attrs %}{% endblock %}>
   {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -110,6 +110,7 @@
     'inquiries.inquire',
     'auth.signup',
     'auth.login',
+    'corrections.suggest_correction',
   ] %}
   {% if request.endpoint in inner_intro_endpoints %}
   <div class="intro-banner">

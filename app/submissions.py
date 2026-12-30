@@ -53,7 +53,9 @@ def reviewer_required(view):
 
 @bp.after_request
 def private_review_response(response):
-    if request.endpoint in ("submissions.review_queue", "submissions.review"):
+    if request.endpoint in (
+        "submissions.review_queue", "submissions.review", "corrections.review_correction",
+    ):
         response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
     return response
@@ -270,10 +272,21 @@ def review_queue():
         item["sources"] = json.loads(item["source_links"] or "[]")
         item["similar"] = _similar(item["title"], problems) if status == "pending" else []
         submissions.append(item)
+    from .corrections import REVIEW_STATUSES as CORRECTION_STATUSES, load_corrections
+    correction_status = request.args.get("correction_status", "pending")
+    if correction_status not in CORRECTION_STATUSES:
+        correction_status = "pending"
+    correction_page = request.args.get("correction_page", default=1, type=int) or 1
+    corrections, correction_counts, correction_page, correction_pages, correction_status = load_corrections(
+        db, correction_status, correction_page
+    )
     return render_template(
         "admin_submissions.html", submissions=submissions, status=status, counts=counts,
         page=page, pages=pages, problems=problems, domains=DOMAINS,
         statuses=STATUSES, priorities=PRIORITIES,
+        corrections=corrections, correction_status=correction_status,
+        correction_counts=correction_counts, correction_page=correction_page,
+        correction_pages=correction_pages, correction_statuses=CORRECTION_STATUSES,
     )
 
 
