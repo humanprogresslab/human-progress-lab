@@ -1,0 +1,9 @@
+{
+  "headline": "Researchers published a very long plain-language finding headline that still stays within one hundred and twenty chars!!",
+  "context": "This one-sentence context is intentionally long so the homepage finding block can wrap cleanly on a narrow phone without forcing the page wider than the viewport.",
+  "caveat": "This caveat is also long enough to wrap: the trial covered a limited set of sites, used a short follow-up window, and should not be read as a result for every country or every building type.",
+  "source_name": "A Very Long Source Organization Name For Overflow Checking On Narrow Screens",
+  "source_url": "https://example.org/reports/finding-of-the-day/very-long-path-segment-for-overflow-checks",
+  "date": "2026-12-29",
+  "problem_slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating"
+}

@@ -410,6 +410,8 @@ class Config:
     OPEN_ROLES_CRON_TIMEOUT = float(os.environ.get("OPEN_ROLES_CRON_TIMEOUT") or 10)
     # Vercel Cron sends Authorization: Bearer $CRON_SECRET. Empty disables the endpoint.
     CRON_SECRET = (os.environ.get("CRON_SECRET") or "").strip()
+    # Dated finding JSON files. Tests may point this at a fixture directory.
+    FINDINGS_DIR = (os.environ.get("FINDINGS_DIR") or str(BASE_DIR / "data" / "findings")).strip()
     # Plain-language homepage shortlist. Weekly rotation stays inside this list
     # so jargon-heavy catalog titles never lead the homepage. Missing slugs are
     # skipped at request time. FEATURED_PROBLEM_SLUG still overrides.

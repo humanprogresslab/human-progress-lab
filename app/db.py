@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -369,6 +369,33 @@ CREATE TABLE IF NOT EXISTS opportunity_metrics (
     PRIMARY KEY (day, problem_id, opportunity_type, event)
 );
 
+CREATE TABLE IF NOT EXISTS findings (
+    date         TEXT PRIMARY KEY,
+    headline     TEXT NOT NULL,
+    context      TEXT NOT NULL,
+    caveat       TEXT NOT NULL DEFAULT '',
+    source_name  TEXT NOT NULL,
+    source_url   TEXT NOT NULL,
+    problem_slug TEXT NOT NULL,
+    loaded_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS finding_subscriptions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    email            TEXT NOT NULL,
+    source           TEXT NOT NULL DEFAULT 'finding_of_the_day',
+    consent_version  TEXT NOT NULL DEFAULT 'finding-of-the-day-v1',
+    created_at       TEXT NOT NULL,
+    UNIQUE (email, source)
+);
+
+CREATE TABLE IF NOT EXISTS finding_metrics (
+    day    TEXT NOT NULL,
+    event  TEXT NOT NULL,
+    count  INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, event)
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -403,6 +430,8 @@ CREATE INDEX IF NOT EXISTS idx_problem_opportunity_sources_problem ON problem_op
 CREATE INDEX IF NOT EXISTS idx_opportunities_source_status ON opportunities(source_id, status);
 CREATE INDEX IF NOT EXISTS idx_opportunity_subscriptions_problem ON opportunity_subscriptions(problem_id);
 CREATE INDEX IF NOT EXISTS idx_opportunity_metrics_day ON opportunity_metrics(day, event);
+CREATE INDEX IF NOT EXISTS idx_findings_date ON findings(date);
+CREATE INDEX IF NOT EXISTS idx_finding_metrics_day ON finding_metrics(day, event);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -696,6 +725,36 @@ PG_SCHEMA_STATEMENTS = [
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS findings (
+        date         TEXT PRIMARY KEY,
+        headline     TEXT NOT NULL,
+        context      TEXT NOT NULL,
+        caveat       TEXT NOT NULL DEFAULT '',
+        source_name  TEXT NOT NULL,
+        source_url   TEXT NOT NULL,
+        problem_slug TEXT NOT NULL,
+        loaded_at    TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS finding_subscriptions (
+        id               SERIAL PRIMARY KEY,
+        email            TEXT NOT NULL,
+        source           TEXT NOT NULL DEFAULT 'finding_of_the_day',
+        consent_version  TEXT NOT NULL DEFAULT 'finding-of-the-day-v1',
+        created_at       TEXT NOT NULL,
+        UNIQUE (email, source)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS finding_metrics (
+        day    TEXT NOT NULL,
+        event  TEXT NOT NULL,
+        count  INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, event)
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
         value TEXT NOT NULL
@@ -736,13 +795,16 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_opportunity_subscriptions_problem ON opportunity_subscriptions(problem_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunity_subscriptions_email_problem ON opportunity_subscriptions (LOWER(email), problem_id, opportunity_type)",
     "CREATE INDEX IF NOT EXISTS idx_opportunity_metrics_day ON opportunity_metrics(day, event)",
+    "CREATE INDEX IF NOT EXISTS idx_findings_date ON findings(date)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_finding_subscriptions_email_source ON finding_subscriptions (LOWER(email), source)",
+    "CREATE INDEX IF NOT EXISTS idx_finding_metrics_day ON finding_metrics(day, event)",
 ]
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
     "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements", "grants",
     "note_correction_submissions", "opportunity_sources", "problem_opportunity_sources",
-    "opportunities", "opportunity_subscriptions",
+    "opportunities", "opportunity_subscriptions", "finding_subscriptions",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -2206,6 +2268,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_page_improvements(conn)
         from .open_roles import seed_open_roles_pilot
         actions += seed_open_roles_pilot(conn)
+        from .findings import load_findings
+        actions += load_findings(conn)
         conn.commit()
     finally:
         conn.close()
@@ -2245,6 +2309,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_page_improvements(conn)
         from .open_roles import seed_open_roles_pilot
         actions += seed_open_roles_pilot(conn)
+        from .findings import load_findings
+        actions += load_findings(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

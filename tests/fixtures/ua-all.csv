@@ -1,0 +1,80 @@
+name,group,expected,user_agent,main_dau,main_open_roles,new_helper,new_findings,new_open_roles,new_dau,main_dau_e2e,new_dau_e2e
+Chrome desktop,original,real,"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",count,count,count,count,count,count,count,count
+Safari desktop,original,real,"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",count,count,count,count,count,count,count,count
+Firefox desktop,original,real,Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0,count,count,count,count,count,count,count,count
+Edge desktop,original,real,"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0",count,count,count,count,count,count,count,count
+iOS Safari,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1",count,count,count,count,count,count,count,count
+iOS Chrome,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/142.0.7444.77 Mobile/15E148 Safari/604.1",count,count,count,count,count,count,count,count
+Firefox iOS,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/145.0 Mobile/15E148 Safari/605.1.15",count,count,count,count,count,count,count,count
+Android Chrome,original,real,"Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",count,count,count,count,count,count,count,count
+Samsung Internet,original,real,"Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36",count,count,count,count,count,count,count,count
+CUBOT KINGKONG,original,real,"Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",bot,bot,count,count,count,count,bot,count
+Robot Android RobotPad-A1,original,real,"Mozilla/5.0 (Linux; Android 12; RobotPad-A1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",bot,bot,count,count,count,count,bot,count
+Opera,original,real,"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 OPR/124.0.0.0",count,count,count,count,count,count,count,count
+Brave,original,real,"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",count,count,count,count,count,count,count,count
+Instagram iOS,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22F76 Instagram 390.0.0.28.85 (iPhone15,3; iOS 18_5; en_US; en; scale=3.00; 1290x2796; 760000000)",count,count,count,count,count,count,count,count
+Instagram Android,original,real,"Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 Instagram 350.0.0.45.95 Android (34/14; 420dpi; 1080x2400; Google/google; Pixel 8; shiba; shiba; en_US; 649000000)",count,count,count,count,count,count,count,count
+Facebook iOS,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22F76 [FBAN/FBIOS;FBAV/530.0.0.40.88;FBBV/760000000;FBDV/iPhone15,3;FBMD/iPhone;FBSN/iOS;FBSV/18.5;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5]",count,count,count,count,count,count,count,count
+Facebook Android,original,real,"Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/485.0.0.51.111;]",count,count,count,count,count,count,count,count
+X iOS,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 26_5_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/150.0.7871.113 Mobile/15E148 Safari/604.1 Twitter for iPhone",count,count,count,count,count,count,count,count
+X Android,original,real,"Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 TwitterAndroid",count,count,count,count,count,count,count,count
+LinkedIn iOS,original,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.1234",count,count,count,count,count,count,count,count
+LinkedIn Android,original,real,"Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/AP2A.240805.005; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0.6723.102 Mobile Safari/537.36 [LinkedInApp]/com.linkedin.android",count,count,count,count,count,count,count,count
+CUBOT underscore,original,real,"Mozilla/5.0 (Linux; Android 12; CUBOT_NOVA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,count,count,count,count,bot,count
+Googlebot desktop,original,bot,"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/142.0.0.0 Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+Googlebot smartphone,original,bot,"Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",bot,bot,bot,bot,bot,bot,bot,bot
+bingbot,original,bot,"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+AhrefsBot,original,bot,Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/),bot,bot,bot,bot,bot,bot,bot,bot
+SemrushBot,original,bot,Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html),bot,bot,bot,bot,bot,bot,bot,bot
+YandexBot,original,bot,Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots),bot,bot,bot,bot,bot,bot,bot,bot
+Applebot,original,bot,"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",bot,bot,bot,bot,bot,bot,bot,bot
+DuckDuckBot,original,bot,DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html),bot,bot,bot,bot,bot,bot,bot,bot
+GPTBot,original,bot,"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",bot,bot,bot,bot,bot,bot,bot,bot
+ClaudeBot,original,bot,"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",bot,bot,bot,bot,bot,bot,bot,bot
+PerplexityBot,original,bot,"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",bot,bot,bot,bot,bot,bot,bot,bot
+facebookexternalhit,original,bot,facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php),count,count,bot,bot,bot,bot,count,bot
+Twitterbot,original,bot,Twitterbot/1.0,bot,bot,bot,bot,bot,bot,bot,bot
+Slackbot-LinkExpanding,original,bot,Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots),bot,bot,bot,bot,bot,bot,bot,bot
+Discordbot,original,bot,Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com),bot,bot,bot,bot,bot,bot,bot,bot
+WhatsApp,original,bot,WhatsApp/2.23.20.0,count,count,count,count,count,count,count,count
+TelegramBot,original,bot,TelegramBot (like TwitterBot),bot,bot,bot,bot,bot,bot,bot,bot
+LinkedInBot,original,bot,LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com),bot,bot,bot,bot,bot,bot,bot,bot
+HeadlessChrome,original,bot,"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/142.0.0.0 Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+curl,original,bot,curl/8.5.0,bot,bot,bot,bot,bot,bot,bot,bot
+wget,original,bot,Wget/1.21.4,count,count,bot,bot,bot,bot,count,bot
+python-requests,original,bot,python-requests/2.32.3,bot,bot,bot,bot,bot,bot,bot,bot
+Go-http-client,original,bot,Go-http-client/1.1,count,count,count,count,count,count,count,count
+axios,original,bot,axios/1.7.9,count,count,count,count,count,count,count,count
+missing UA,original,bot,,bot,bot,bot,bot,bot,bot,bot,bot
+empty UA,original,bot,,bot,bot,bot,bot,bot,bot,bot,bot
+Bytespider,original,bot,"Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; https://zhanzhang.toutiao.com/)",bot,bot,bot,bot,bot,bot,bot,bot
+CCBot,original,bot,CCBot/2.0 (https://commoncrawl.org/faq/),bot,bot,bot,bot,bot,bot,bot,bot
+UptimeRobot,original,bot,Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/),bot,bot,bot,bot,bot,bot,bot,bot
+Yahoo Slurp,original,bot,Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp),count,count,bot,bot,bot,bot,count,bot
+Baiduspider,original,bot,Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html),bot,bot,bot,bot,bot,bot,bot,bot
+YandexImages,original,bot,Mozilla/5.0 (compatible; YandexImages/3.0; +http://yandex.com/bots),bot,bot,bot,bot,bot,bot,bot,bot
+Logicom ID bot 53,added devices,real,"Mozilla/5.0 (Linux; Android 13; ID bot 53) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+OSCAL Spider 8,added devices,real,"Mozilla/5.0 (Linux; Android 13; Spider 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+OSCAL SPIDER 10,added devices,real,"Mozilla/5.0 (Linux; Android 13; SPIDER 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+Spider_A10,added devices,real,"Mozilla/5.0 (Linux; Android 13; Spider_A10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+xTouch XBot Junior,added devices,real,"Mozilla/5.0 (Linux; Android 13; XBot Junior) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+KGMotors mibot,added devices,real,"Mozilla/5.0 (Linux; Android 13; mibot) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",bot,bot,bot,bot,bot,bot,bot,bot
+Amazonbot,added crawlers,bot,"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_10_1) AppleWebKit/600.2.5 (KHTML, like Gecko) Version/8.0.2 Safari/600.2.5 (Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot)",bot,bot,bot,bot,bot,bot,bot,bot
+PetalBot,added crawlers,bot,"Mozilla/5.0 (Linux; Android 7.0;) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; PetalBot;+https://webmaster.petalsearch.com/site/petalbot)",bot,bot,bot,bot,bot,bot,bot,bot
+MJ12bot,added crawlers,bot,Mozilla/5.0 (compatible; MJ12bot/v1.4.8; http://mj12bot.com/),bot,bot,bot,bot,bot,bot,bot,bot
+DotBot,added crawlers,bot,Mozilla/5.0 (compatible; DotBot/1.2; +https://opensiteexplorer.org/dotbot; help@moz.com),bot,bot,bot,bot,bot,bot,bot,bot
+SeznamBot,added crawlers,bot,Mozilla/5.0 (compatible; SeznamBot/4.0; +http://napoveda.seznam.cz/en/seznambot-intro/),bot,bot,bot,bot,bot,bot,bot,bot
+meta-externalagent,added crawlers,bot,meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler),bot,bot,bot,bot,bot,bot,bot,bot
+Google-Extended,added crawlers,bot,Google-Extended,count,count,count,count,count,count,count,count
+OAI-SearchBot,added crawlers,bot,"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot",bot,bot,bot,bot,bot,bot,bot,bot
+Sogou,added crawlers,bot,Sogou web spider/4.0(+http://www.sogou.com/docs/help/webmasters.htm#07),bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT Googlebot,exemption checks,bot,CUBOT Googlebot,bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT_NOVA Googlebot,exemption checks,bot,Mozilla/5.0 (Linux; Android 12; CUBOT_NOVA) Googlebot/2.1,bot,bot,bot,bot,bot,bot,bot,bot
+RobotPad Bingbot,exemption checks,bot,Mozilla/5.0 (Linux; Android 12; RobotPad-A1) bingbot/2.0,bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT Bytespider,exemption checks,bot,CUBOT KINGKONG 5 Bytespider,bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT YandexImages,exemption checks,bot,CUBOT KINGKONG 5 YandexImages/3.0,bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT Yahoo Slurp,exemption checks,bot,CUBOT KINGKONG 5 Yahoo! Slurp,bot,bot,bot,bot,bot,bot,bot,bot
+CUBOT Spider,exemption checks,bot,CUBOT Spider,bot,bot,bot,bot,bot,bot,bot,bot
+RobotPad facebookexternalhit,exemption checks,bot,RobotPad facebookexternalhit/1.1,bot,bot,bot,bot,bot,bot,bot,bot
+TikTok Android,added browsers,real,"Mozilla/5.0 (Linux; Android 15; SM-S911U Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/137.0.7151.115 Mobile Safari/537.36 musical_ly_2024005030 AppName/musical_ly ByteLocale/en BytedanceWebview/d8a21c6",count,count,count,count,count,count,count,count
+TikTok iOS,added browsers,real,"Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_35.1.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US ByteFullLocale/en isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6",count,count,count,count,count,count,count,count

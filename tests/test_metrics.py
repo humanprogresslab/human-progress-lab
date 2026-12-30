@@ -1,16 +1,18 @@
 """Schema v5 DAU table, privacy-preserving visitor recording, and /api/metrics."""
 from __future__ import annotations
 
+import csv
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
 from app import create_app
 from app.config import TestConfig, normalize_database_url
 from app.db import ROLE_TYPES, SCHEMA_VERSION, init_db
-from app.metrics import visitor_hash
+from app.metrics import is_bot_user_agent, visitor_hash
 from conftest import query
 
 BROWSER_UA = (
@@ -50,8 +52,8 @@ def _insert_dau(db_path, day, visitor_hash_value, user_id=None):
 
 # ---------------------------------------------------------------- schema v5
 
-def test_schema_version_is_13():
-    assert SCHEMA_VERSION == 13
+def test_schema_version_is_14():
+    assert SCHEMA_VERSION == 14
 
 
 def test_fresh_db_creates_daily_active_visitors(app, db_path):
@@ -61,7 +63,7 @@ def test_fresh_db_creates_daily_active_visitors(app, db_path):
     assert cols == {"day", "visitor_hash", "user_id", "created_at"}
     indexes = {row[1] for row in query(db_path, "PRAGMA index_list(daily_active_visitors)")}
     assert "idx_daily_active_visitors_day" in indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "13"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
     assert _count(db_path, "daily_active_visitors") == 0
 
 
@@ -85,14 +87,14 @@ def test_v4_to_v5_upgrade_is_additive_and_idempotent(db_path):
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problem_media ORDER BY id")] == before_media
     assert [tuple(r) for r in query(db_path, "SELECT id, email, handle FROM users ORDER BY id")] == before_users
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "13"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "daily_active_visitors" in tables
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "13"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
 
 
@@ -133,6 +135,97 @@ def test_non_200_html_is_not_recorded(client, db_path):
     missing = _get(client, "/problems/does-not-exist-xyz")
     assert missing.status_code == 404
     assert _count(db_path, "daily_active_visitors") == 0
+
+
+REAL_BROWSER_UAS = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 10; CUBOT_NOVA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 12; RobotPad-A1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 15; SM-S911U Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/137.0.7151.115 Mobile Safari/537.36 musical_ly_2024005030 AppName/musical_ly ByteLocale/en BytedanceWebview/d8a21c6",
+    "Mozilla/5.0 (Linux; Android 13; ID bot 53) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; Spider 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; SPIDER 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; Spider_A10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; XBot Junior) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; mibot) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+)
+BOT_UAS = (
+    "Mozilla/5.0 (compatible; Googlebot/2.1)",
+    "Googlebot/2.1",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "bingbot/2.0",
+    "AhrefsBot/7.0",
+    "facebookexternalhit/1.1",
+    "Twitterbot/1.0",
+    "Slackbot-LinkExpanding",
+    "curl/8.0",
+    "python-requests/2.32.0",
+    "wget/1.21",
+    "Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; https://zhanzhang.toutiao.com/)",
+    "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
+    "Mozilla/5.0 (compatible; YandexImages/3.0; +http://yandex.com/bots)",
+    "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
+)
+UA_ALL = Path(__file__).with_name("fixtures") / "ua-all.csv"
+INTENDED_COUNTED = {
+    "CUBOT KINGKONG",
+    "CUBOT underscore",
+    "Robot Android RobotPad-A1",
+    "Logicom ID bot 53",
+    "OSCAL Spider 8",
+    "OSCAL SPIDER 10",
+    "Spider_A10",
+    "xTouch XBot Junior",
+    "KGMotors mibot",
+    "TikTok Android",
+    "TikTok iOS",
+}
+INTENDED_BOTS = {"facebookexternalhit", "wget", "Yahoo Slurp"}
+
+
+def test_ua_all_corpus_matches_main_except_intended_diffs():
+    with UA_ALL.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) >= 77
+    names = {row["name"] for row in rows}
+    assert INTENDED_COUNTED <= names
+    assert INTENDED_BOTS <= names
+    for row in rows:
+        bot = is_bot_user_agent(row["user_agent"])
+        if row["name"] in INTENDED_COUNTED:
+            assert bot is False, row["name"]
+        elif row["name"] in INTENDED_BOTS:
+            assert bot is True, row["name"]
+        else:
+            assert bot is (row["main_dau"] == "bot"), row["name"]
+
+
+def test_bot_user_agent_tokens_do_not_match_cubot():
+    for ua in REAL_BROWSER_UAS:
+        assert is_bot_user_agent(ua) is False
+    for ua in BOT_UAS:
+        assert is_bot_user_agent(ua) is True
+    assert is_bot_user_agent("") is True
+    assert is_bot_user_agent("   ") is True
+
+
+def test_cubot_user_agent_is_recorded_as_a_visitor(client, db_path):
+    cubot = next(ua for ua in REAL_BROWSER_UAS if "CUBOT KINGKONG 5" in ua)
+    response = _get(client, "/", ua=cubot)
+    assert response.status_code == 200
+    assert _count(db_path, "daily_active_visitors") == 1
+    nova = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "CUBOT_NOVA" in ua), ip="203.0.113.11")
+    assert nova.status_code == 200
+    robotpad = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "RobotPad-A1" in ua), ip="203.0.113.12")
+    assert robotpad.status_code == 200
+    tiktok = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "BytedanceWebview" in ua), ip="203.0.113.13")
+    assert tiktok.status_code == 200
+    assert _count(db_path, "daily_active_visitors") == 4
 
 
 def test_bot_user_agents_are_not_recorded(client, db_path):
@@ -243,14 +336,14 @@ def test_api_metrics_returns_exact_aggregate_counts(db_path):
     assert set(payload) == {
         "dau_today", "dau_yesterday", "dau_7d_avg", "registered_users",
         "signup_roles", "total_threads", "total_comments", "total_upvotes",
-        "total_problems", "matters_to_me", "open_roles_pilot", "generated_at",
+        "total_problems", "matters_to_me", "open_roles_pilot", "finding_of_the_day", "generated_at",
     }
     for key, value in payload.items():
         if key == "generated_at":
             continue
         if key == "dau_7d_avg":
             assert isinstance(value, float)
-        elif key in ("signup_roles", "open_roles_pilot"):
+        elif key in ("signup_roles", "open_roles_pilot", "finding_of_the_day"):
             assert isinstance(value, dict)
             if key == "signup_roles":
                 for role, count in value.items():
@@ -424,7 +517,7 @@ def test_postgres_schema_v5_dau_and_metrics():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "13"
+        assert version == "14"
         rows = conn.execute(
             "SELECT day, visitor_hash, user_id FROM daily_active_visitors"
         ).fetchall()
@@ -487,7 +580,7 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
         version = conn.execute(
             "SELECT value FROM schema_meta WHERE key = ?", ("schema_version",)
         ).fetchone()[0]
-        assert version == "13"
+        assert version == "14"
         tables = {
             r[0] for r in conn.execute(
                 "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"

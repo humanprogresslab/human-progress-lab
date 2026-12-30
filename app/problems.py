@@ -389,7 +389,14 @@ def index():
         domain_index=domain_index(db),
         recent_problems=recently_updated(db),
         homepage_calls=homepage_open_calls(db),
+        **_homepage_finding(),
     )
+
+
+def _homepage_finding():
+    from .findings import homepage_finding_context
+
+    return homepage_finding_context()
 
 
 def insert_problem(db, data) -> int:

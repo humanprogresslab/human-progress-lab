@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, current_app, g, jsonify, request
@@ -18,6 +19,7 @@ bp = Blueprint("metrics", __name__)
 
 EXCLUDED_PATHS = {"/health", "/favicon.ico"}
 EXCLUDED_PREFIXES = ("/api/", "/static/")
+# Main's DAU markers, kept as substrings so crawlers such as Bytespider stay excluded.
 BOT_UA_MARKERS = (
     "bot",
     "crawler",
@@ -29,6 +31,35 @@ BOT_UA_MARKERS = (
     "vercel-screenshot",
     "uptime",
     "monitoring",
+)
+# Extra crawlers and clients that main counted, plus names QA asked to keep out.
+EXTRA_BOT_UA_MARKERS = (
+    "slurp",
+    "facebookexternalhit",
+    "wget",
+    "yandex",
+    "petalbot",
+    "semrush",
+    "mj12bot",
+    "dotbot",
+    "applebot",
+    "duckduckbot",
+    "ia_archiver",
+    "crawl",
+)
+# Real device names that contain main's "bot" or "spider" substring.
+DEVICE_NAME_RE = re.compile(
+    r"(?:"
+    r"\bcubot[\s_]"
+    r"|\brobotpad"
+    r"|\bid bot 53\b"
+    r"|\bspider 8\b"
+    r"|\bspider 10\b"
+    r"|\bspider_a10\b"
+    r"|\bxbot junior\b"
+    r"|\bmibot\b"
+    r")",
+    re.IGNORECASE,
 )
 
 INSERT_SQL = (
@@ -52,12 +83,38 @@ def visitor_hash(secret_key, day: str, client_ip: str, user_agent: str) -> str:
     return hmac.new(key, message, hashlib.sha256).hexdigest()[:32]
 
 
-def _is_bot_user_agent(user_agent: str) -> bool:
+def is_bot_user_agent(user_agent: str) -> bool:
     value = (user_agent or "").strip()
     if not value:
         return True
     lowered = value.lower()
-    return any(marker in lowered for marker in BOT_UA_MARKERS)
+    if any(marker in lowered for marker in EXTRA_BOT_UA_MARKERS):
+        return True
+    # Ignore known device names, then apply main's substring check to the rest.
+    scrubbed = DEVICE_NAME_RE.sub(" ", value).lower()
+    return any(marker in scrubbed for marker in BOT_UA_MARKERS)
+
+
+def is_bot_or_prefetch(req=None) -> bool:
+    """True for missing/bot user agents and prefetch/preview requests."""
+    current = req if req is not None else request
+    if is_bot_user_agent(current.headers.get("User-Agent") or ""):
+        return True
+    purpose = " ".join(
+        filter(
+            None,
+            [
+                current.headers.get("Purpose"),
+                current.headers.get("Sec-Purpose"),
+                current.headers.get("X-Moz"),
+            ],
+        )
+    ).lower()
+    return "prefetch" in purpose or "preview" in purpose
+
+
+def _is_bot_user_agent(user_agent: str) -> bool:
+    return is_bot_user_agent(user_agent)
 
 
 def should_record_dau(response) -> bool:
@@ -170,6 +227,7 @@ def collect_metrics(db) -> dict:
         "total_problems": _count(db, "SELECT COUNT(*) FROM problems"),
         "matters_to_me": _count(db, "SELECT COUNT(*) FROM problem_endorsements"),
         "open_roles_pilot": _open_roles_pilot_metrics(db),
+        "finding_of_the_day": _finding_of_the_day_metrics(db),
         "generated_at": utcnow(),
     }
 
@@ -186,6 +244,20 @@ def _open_roles_pilot_metrics(db) -> dict:
             "signups": 0,
             "substack_clicks": 0,
             "pages": [],
+        }
+
+
+def _finding_of_the_day_metrics(db) -> dict:
+    try:
+        from .findings import collect_finding_metrics
+        return collect_finding_metrics(db)
+    except Exception:
+        return {
+            "homepage_views": 0,
+            "source_clicks": 0,
+            "problem_clicks": 0,
+            "signups": 0,
+            "substack_clicks": 0,
         }
 
 
