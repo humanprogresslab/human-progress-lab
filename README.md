@@ -25,6 +25,7 @@ community discussion about progress.
 - **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet. The footer can switch to a Substack link or embed via `SUBSTACK_URL` / `SUBSTACK_MODE`.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
 - **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only, including `signup_roles` (registered users by the role chosen at signup).
+- **Privacy page** at `/privacy`: describes optional PostHog analytics, what it counts, and how to contact the lab.
 - **DB-backed rate limiting** on login, signup, subscribe, and community writes.
 
 ### Who can change the catalog
@@ -152,6 +153,8 @@ flask --app wsgi init-db
 | `FLASK_DEBUG` | `0` | Dev server debugger. |
 | `SUBSTACK_URL` | `https://humanprogresslab.substack.com` | Substack publication URL (https only). Used by the footer when `SUBSTACK_MODE` is `link` or `embed`. |
 | `SUBSTACK_MODE` | `embed` | Footer newsletter mode: `embed` (Substack iframe, default), `link` (Substack button) or `local` (email + role form). See [Newsletter: switching to Substack](#newsletter-switching-to-substack). |
+| `POSTHOG_KEY` | unset | PostHog project token. When unset or empty, analytics stays off: no script tags, no PostHog network calls, and the Content-Security-Policy is unchanged. |
+| `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingest origin. Used only when `POSTHOG_KEY` is set. EU cloud is `https://eu.i.posthog.com`. |
 
 ## Deploy on Vercel
 
@@ -165,6 +168,8 @@ Vercel runs the Flask app as a Python serverless function. The project filesyste
    - `HPL_ADMIN_HANDLES` — curator handles
    - `HPL_SEED_DEMO_USERS=0`
    - `METRICS_TOKEN` — optional, gates `/api/metrics`
+   - `POSTHOG_KEY` — optional; leave unset until the PostHog project exists
+   - `POSTHOG_HOST` — optional, defaults to `https://us.i.posthog.com`
 4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`.
 
 `postgres://` URLs from hosted providers are accepted. Schema creation and sample seeding take a Postgres advisory lock so concurrent cold starts stay safe.
@@ -191,10 +196,26 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | GET/POST | `/signup`, `/login` | accounts |
 | POST | `/logout` | log out |
 | POST | `/subscribe` | newsletter capture |
+| GET | `/about` | about page |
+| GET | `/privacy` | privacy page |
 | GET | `/health` | health check |
 | GET/POST | `/partner` | public partner / funder inquiry form |
 | GET | `/admin/inquiries` | curator review of partner inquiries |
 | GET | `/api/metrics` | aggregate DAU, catalog counts, and signup role counts (no PII) |
+
+## Product analytics (PostHog)
+
+PostHog is optional and off by default. Leave `POSTHOG_KEY` unset to keep the current Content-Security-Policy and to load no analytics scripts.
+
+When `POSTHOG_KEY` is set:
+
+- The app serves a pinned `posthog-js` build from `app/static/vendor/` and initializes it from `app/static/analytics.js`. The init file reads the token and host from `data-` attributes.
+- Pageviews and pageleave are captured. Autocapture is off. Session recording is off; if it is turned on later, `maskAllInputs` stays true.
+- Person profiles are `identified_only`. After login the browser identifies a hashed internal user id, never an email or display name.
+- Do Not Track is respected.
+- Custom events use template data attributes. A `data-event` on `<body>`, or `data-event-load` on any element, fires once on page load. A `data-event` on a link or button fires on click. The correction confirmation page uses a body-level `data-event="suggest_correction_submitted"` hook.
+
+The CSP adds `connect-src` for `'self'`, `POSTHOG_HOST`, and the matching PostHog assets host. `script-src` stays `'self'` because the SDK is self-hosted. `unsafe-inline` and `unsafe-eval` are not added.
 
 ## Newsletter: switching to Substack
 

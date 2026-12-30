@@ -72,7 +72,7 @@ def test_p0_1_homepage_and_index_open_questions_land_on_problem_anchor(db_path):
         assert "/signup" not in href
         assert "call_id=" not in href
     title_links = re.findall(
-        r'<h3 class="open-call-title"><a href="([^"]+)">', questions
+        r'<h3 class="open-call-title"><a href="([^"]+)"[^>]*>', questions
     )
     assert title_links
     for href in title_links:

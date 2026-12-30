@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block meta_description %}How Human Progress Lab uses optional product analytics, what is counted, and how to contact the lab.{% endblock %}
+{% block og_title %}Privacy · Human Progress Lab{% endblock %}
+{% block canonical %}{{ seo.base }}/privacy{% endblock %}
+{% block content %}
+<div class="about-page privacy-page">
+  <section class="intro page-intro">
+    <p class="kicker eyebrow">Privacy</p>
+    <h1>Privacy</h1>
+    <p>This page describes the product analytics on Human Progress Lab. It is a plain account of what the site does today.</p>
+  </section>
+
+  <div class="chapters">
+    <section class="ch about-card" aria-labelledby="privacy-analytics-heading">
+      <h2 id="privacy-analytics-heading">Product analytics</h2>
+      <div>
+        <p>The site uses PostHog product analytics only when that service is enabled. When it is on, PostHog counts page views and key actions such as “This matters to me”, sharing, signup, and correction suggestions.</p>
+        <p>When analytics is enabled, the browser stores a first-party identifier in a cookie and in localStorage so repeat visits from the same browser can be counted together.</p>
+      </div>
+    </section>
+
+    <section class="ch about-card" aria-labelledby="privacy-not-collected-heading">
+      <h2 id="privacy-not-collected-heading">What analytics does not collect</h2>
+      <div>
+        <p>Session recording is off. Analytics does not record page sessions or the contents of forms.</p>
+        <p>Account email addresses are never sent to analytics. After login, a signed-in visit is identified only by a hashed internal account id.</p>
+        <p>If the browser sends a Do Not Track signal, analytics does not start.</p>
+      </div>
+    </section>
+
+    <section class="ch about-card" aria-labelledby="privacy-contact-heading">
+      <h2 id="privacy-contact-heading">Contact</h2>
+      <div>
+        <p>Questions about the catalog or this site can go through the <a href="{{ url_for('inquiries.inquire') }}">partner inquiry form</a>.</p>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

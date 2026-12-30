@@ -63,7 +63,7 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     assert total_open > 20
     assert f"{total_open} open question" in html
     assert "Page 1 of" in html
-    title_re = r'<h3 class="open-call-title">(?:<a href="[^"]+">)?([^<]+)'
+    title_re = r'<h3 class="open-call-title">(?:<a href="[^"]+"[^>]*>)?([^<]+)'
     starter_titles = set(re.findall(title_re, starter_block))
     listed_titles = set(re.findall(title_re, page_cards))
     assert starter_titles.isdisjoint(listed_titles)

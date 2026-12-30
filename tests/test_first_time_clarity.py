@@ -141,7 +141,7 @@ def test_p0_stage_only_and_stage_filter(db_path):
     assert bogus.status_code == 200
 
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
-    header = detail.split('<article class="detail-header">', 1)[1].split("</article>", 1)[0]
+    header = detail.split('<article class="detail-header"', 1)[1].split("</article>", 1)[0]
     assert "status-text" not in header
     stand = detail.split("Where things stand", 1)[1].split("Share or cite this problem", 1)[0]
     assert "<dt>Status</dt>" not in stand

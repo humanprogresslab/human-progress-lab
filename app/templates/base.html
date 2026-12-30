@@ -181,6 +181,7 @@
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="{{ url_for('main.about') }}">About</a>
+        <a href="{{ url_for('main.privacy') }}">Privacy</a>
         <a href="{{ url_for('main.index') }}#catalog">Problem catalog</a>
         <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
         <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
@@ -192,5 +193,16 @@
     </div>
   </footer>
   {% block scripts %}{% endblock %}
+  {% if analytics_signup_completed %}
+  <span hidden data-event-load="signup_completed"></span>
+  {% endif %}
+  {% if posthog.enabled %}
+  <script src="{{ url_for('static', filename=posthog.sdk_static) }}" integrity="{{ posthog.sdk_integrity }}" defer></script>
+  <script src="{{ url_for('static', filename='analytics.js') }}" defer
+          data-posthog-init
+          data-key="{{ posthog.key }}"
+          data-host="{{ posthog.host }}"
+          {% if posthog.distinct_id %}data-distinct-id="{{ posthog.distinct_id }}"{% endif %}></script>
+  {% endif %}
 </body>
 </html>

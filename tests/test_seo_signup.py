@@ -215,6 +215,7 @@ def test_sitemap_lists_home_and_problem_slugs(db_path):
     assert f"{BASE}/open-questions" in locs
     assert f"{BASE}/open-calls" not in locs
     assert f"{BASE}/about" in locs
+    assert f"{BASE}/privacy" in locs
     assert f"{BASE}/suggest" in locs
     assert f"{BASE}/partner" in locs
     assert f"{BASE}/problems/alpha-problem" in locs

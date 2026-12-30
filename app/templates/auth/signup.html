@@ -21,7 +21,7 @@
       </ol>
     </div>
   </aside>
-  <form method="post" action="{{ url_for('auth.signup') }}" class="stack">
+  <form method="post" action="{{ url_for('auth.signup') }}" class="stack" data-signup-form>
     <h2>Create an account</h2>
     <p class="sub muted">{% if open_call %}Join to answer this question. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Create an account to write a credited, sourced note, share work already underway, or flag a blocker.{% endif %}</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

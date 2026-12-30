@@ -120,6 +120,9 @@ def create_app(config_object=Config, **overrides):
     from . import share
     share.init_app(app)
 
+    from . import analytics
+    analytics.init_app(app)
+
     configure_newsletter(app)
 
     register_share_metadata(app)
@@ -174,11 +177,19 @@ def content_security_policy(app) -> str:
     host = origin[len("https://"):].split(":")[0] if origin else ""
     if origin and host != "substack.com" and not host.endswith(".substack.com") and origin not in frame_sources:
         frame_sources.append(origin)
-    return (
+    csp = (
         "default-src 'self'; img-src 'self' data: https:; frame-src " + " ".join(frame_sources) + "; "
         "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; "
         "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
     )
+    from .analytics import posthog_connect_sources, posthog_settings
+
+    settings = posthog_settings(app.config)
+    if settings["enabled"]:
+        # Self-hosted SDK: script-src stays 'self'. connect-src must list 'self'
+        # plus ingest and assets hosts so same-origin fetch (e.g. matters toggle) still works.
+        csp += "; connect-src " + " ".join(posthog_connect_sources(settings))
+    return csp
 
 
 def register_request_logging(app):
