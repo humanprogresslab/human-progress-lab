@@ -1158,7 +1158,7 @@
       "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
       "field": "call_hint:0",
       "original": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants.",
-      "rewritten": "Compare zero-liquid-discharge costs with ocean outfall, meaning a pipe that releases desalination brine into the sea, impacts and renewable-powered plants."
+      "rewritten": "Compare zero-liquid-discharge costs with the impacts of an ocean outfall (a pipe that releases desalination brine into the sea) and with renewable-powered plants."
     },
     {
       "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:description",

@@ -700,6 +700,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
         COPY_PLAIN_LANGUAGE_B3_KEY,
         COPY_PLAIN_LANGUAGE_B3V2_KEY,
         COPY_PLAIN_LANGUAGE_B3V3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V4_KEY,
     )
 
     rewrites_b2 = json.loads(
@@ -714,6 +715,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V4_KEY,))
     _rewind_rewrites(conn, rewrites_b2["problems"])
     for key in (
         COPY_PLAIN_LANGUAGE_B2_KEY,
@@ -722,7 +724,12 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     ):
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (key,))
     # Hold batch 3 so this check measures batch 2 alone.
-    for key in (COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY, COPY_PLAIN_LANGUAGE_B3V3_KEY):
+    for key in (
+        COPY_PLAIN_LANGUAGE_B3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V2_KEY,
+        COPY_PLAIN_LANGUAGE_B3V3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V4_KEY,
+    ):
         conn.execute(
             "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
             (key, "done"),
@@ -866,6 +873,7 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
         COPY_PLAIN_LANGUAGE_B3_KEY,
         COPY_PLAIN_LANGUAGE_B3V2_KEY,
         COPY_PLAIN_LANGUAGE_B3V3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V4_KEY,
     )
     from app.page_improvements import ITEM2_TEXT, ITEM6_GLOSS, ITEM6_TEXT
 
@@ -878,6 +886,7 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V4_KEY,))
     conn.commit()
     conn.close()
 
@@ -930,6 +939,7 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
         COPY_PLAIN_LANGUAGE_B3_KEY,
         COPY_PLAIN_LANGUAGE_B3V2_KEY,
         COPY_PLAIN_LANGUAGE_B3V3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V4_KEY,
     )
 
     rewrites_b3 = json.loads(
@@ -958,6 +968,7 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V4_KEY,))
     conn.commit()
     conn.close()
 
@@ -979,7 +990,11 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
 
 
 def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamps(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V2_KEY, COPY_PLAIN_LANGUAGE_B3V3_KEY
+    from app.copy_plain_language import (
+        COPY_PLAIN_LANGUAGE_B3V2_KEY,
+        COPY_PLAIN_LANGUAGE_B3V3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V4_KEY,
+    )
 
     rewrites_b3 = json.loads(
         (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
@@ -1006,6 +1021,7 @@ def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamp
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V4_KEY,))
     conn.commit()
     conn.close()
 
@@ -1031,7 +1047,7 @@ def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamp
 
 
 def test_batch3_qa_upgrade_explains_remaining_jargon_and_keeps_timestamps(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V3_KEY
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V3_KEY, COPY_PLAIN_LANGUAGE_B3V4_KEY
 
     rewrites_b3 = json.loads(
         (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
@@ -1075,6 +1091,7 @@ def test_batch3_qa_upgrade_explains_remaining_jargon_and_keeps_timestamps(db_pat
         ),
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V4_KEY,))
     conn.commit()
     conn.close()
 
