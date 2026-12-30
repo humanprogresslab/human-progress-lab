@@ -56,9 +56,7 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     assert later["title"] == "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
     rewritten = query(db_path, "SELECT title FROM problems WHERE id = 73")[0]
     assert rewritten["title"] == (
-        "Preventing deaths and disability from snakebite envenoming, meaning venom "
-        "entering the body from a bite, with recombinant, meaning lab-made, and "
-        "artificial intelligence (AI)-designed antivenoms"
+        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
     )
     from app.copy_plain_language import (
         COPY_PLAIN_LANGUAGE_B2_KEY,
@@ -506,9 +504,7 @@ def test_batch2_marker_upgrade_rewrites_later_pages_and_keeps_timestamps(db_path
     assert row["updated_at"] == before["updated_at"]
     untouched = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 73")[0]
     assert untouched["title"] == (
-        "Preventing deaths and disability from snakebite envenoming, meaning venom "
-        "entering the body from a bite, with recombinant, meaning lab-made, and "
-        "artificial intelligence (AI)-designed antivenoms"
+        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
     )
     assert untouched["updated_at"] == untouched_before["updated_at"]
     assert (
@@ -764,9 +760,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     assert page26["title"].startswith("Destroying per- and polyfluoroalkyl substances (PFAS)")
     page73 = query(db_path, "SELECT title FROM problems WHERE id = 73")[0]
     assert page73["title"] == (
-        "Preventing deaths and disability from snakebite envenoming, meaning venom "
-        "entering the body from a bite, with recombinant, meaning lab-made, and "
-        "artificial intelligence (AI)-designed antivenoms"
+        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
     )
 
 
@@ -1208,7 +1202,7 @@ def test_batch4_migration_leaves_pages_outside_the_batch_unchanged(db_path):
         ("halting-deforestation-by-protecting-standing-forests",),
     )[0]["description"]
     assert ITEM3_TEXT in textile
-    assert "downcycled, meaning turned into a lower-value product" in textile
+    assert "turned into a lower-value product" in textile
     assert ITEM1_TEXT in forest
     assert ITEM1_PRELIMINARY in forest
     assert "Food and Agriculture Organization (FAO) reported" in forest

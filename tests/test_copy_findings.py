@@ -392,7 +392,7 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "50 million people" in electricity
     assert "June 2026" in electricity
     assert "300 million" in electricity
-    assert "through both on-grid, meaning connected to the main power grid, and off-grid, meaning stand-alone, connections" in electricity
+    assert "through both connections to the main power grid and stand-alone systems" in electricity
     assert "progress for this initiative" in electricity
     assert "not a measure of global electricity access" in electricity
     assert "better-than-market terms" in electricity
@@ -629,7 +629,7 @@ def test_copy_findings_skips_a_missing_problem_and_updates_the_others(db_path):
     assert "Road crashes killed 1.16 million people in 2025" in _description(db_path, ROAD_SLUG)
     assert CARE_NEW_NOTE["title"] in {n["title"] for n in _notes(db_path, CARE_SLUG)}
     assert "England recorded zero cervical cancer deaths" in _description(db_path, CERVICAL_SLUG)
-    assert "on-grid, meaning connected to the main power grid, and off-grid, meaning stand-alone, connections" in _description(db_path, ELECTRICITY_SLUG)
+    assert "through both connections to the main power grid and stand-alone systems" in _description(db_path, ELECTRICITY_SLUG)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"
 
 

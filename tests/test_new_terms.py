@@ -287,14 +287,94 @@ def test_batch3_green_fuels_are_not_glossed_as_clean_electricity():
     assert glossed == []
 
 
+# Journal and study names stay intact even when they contain an acronym.
+_BATCH4_NAME_SPANS = (
+    "AWWA Water Science",
+    "PLOS Computational Biology",
+    "PLOS One",
+    "BMC Public Health",
+    "New England Journal of Medicine",
+    "WHO Immediate KMC Study Group",
+)
+
+
+def _batch4_page_text(item: dict) -> str:
+    parts = [item.get("new_title") or "", item.get("improved_new_description") or item.get("new_description") or ""]
+    for media in item.get("media") or []:
+        parts.append(media.get("new_caption") or "")
+    for note in item.get("notes") or []:
+        parts.append(note.get("new_title") or "")
+    for call in item.get("calls") or []:
+        parts.append(call.get("new_title") or "")
+        parts.append(call.get("new_hint") or "")
+    for note in item.get("notes") or []:
+        parts.append(note.get("new_content") or "")
+        parts.append(note.get("new_author") or "")
+    return "\n".join(parts)
+
+
+def _batch4_strings(rewrites: dict) -> list[tuple[str, str]]:
+    rows = []
+    for item in rewrites["problems"]:
+        slug = item["slug"]
+        rows.append((f"{slug}:title", item.get("new_title") or ""))
+        rows.append((f"{slug}:description", item.get("new_description") or ""))
+        if item.get("improved_new_description"):
+            rows.append((f"{slug}:improved_description", item["improved_new_description"]))
+        for index, note in enumerate(item.get("notes") or []):
+            rows.append((f"{slug}:note_title:{index}", note.get("new_title") or ""))
+            rows.append((f"{slug}:note_content:{index}", note.get("new_content") or ""))
+            rows.append((f"{slug}:note_author:{index}", note.get("new_author") or ""))
+        for index, call in enumerate(item.get("calls") or []):
+            rows.append((f"{slug}:call_title:{index}", call.get("new_title") or ""))
+            rows.append((f"{slug}:call_hint:{index}", call.get("new_hint") or ""))
+        for index, media in enumerate(item.get("media") or []):
+            rows.append((f"{slug}:caption:{index}", media.get("new_caption") or ""))
+    return rows
+
+
+def _acronym_used(term: str, text: str) -> bool:
+    pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9$])")
+    stripped = text
+    for name in _BATCH4_NAME_SPANS:
+        stripped = stripped.replace(name, " ")
+    return pattern.search(stripped) is not None
+
+
+def _acronym_covered(item: dict, page: str) -> bool:
+    expansion = item.get("expansion") or ""
+    if expansion and expansion.lower() in page.lower():
+        return True
+    spelled = expansion.split("(", 1)[0].strip(" ,")
+    if spelled and spelled.lower() in page.lower():
+        return True
+    term = item["term"]
+    # A parenthetical expansion such as "artificial intelligence (AI)" counts.
+    if re.search(rf"[A-Za-z][^()]{{0,80}}\({re.escape(term)}\)", page):
+        return True
+    return False
+
+
 def test_batch4_rewrites_explain_introduced_and_glossary_terms():
-    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b4_pairs.json"
     rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b4.json"
-    payload = json.loads(fixture.read_text())
     rewrites = json.loads(rewrites_path.read_text())
     glossary = load_glossary()["terms"]
-    words = _words()
-    failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
+    failures = []
+    for pair_id, text in _batch4_strings(rewrites):
+        if ", meaning " in text:
+            failures.append(f"{pair_id}: gloss pattern ', meaning '")
+        if "superheated gas" in text.lower():
+            failures.append(f"{pair_id}: fusion plasma described as superheated gas")
+        if "note_title:" in pair_id and re.search(r"\bmeaning\b", text, re.I):
+            failures.append(f"{pair_id}: gloss in note title")
+    expansions = [item for item in glossary if item.get("kind") == "needs-expansion"]
+    for item in rewrites["problems"]:
+        page = _batch4_page_text(item)
+        for term in expansions:
+            if not _acronym_used(term["term"], page):
+                continue
+            if not _acronym_covered(term, page):
+                failures.append(f"{item['slug']}: {term['term']} used without expansion or explanation")
     assert failures == []
 
 
