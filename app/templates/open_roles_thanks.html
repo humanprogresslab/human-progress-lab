@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}New roles by email{% endblock %}
+{% block content %}
+<div class="suggest-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Open roles</p>
+    <h1>Thanks — we'll email you about new roles</h1>
+  </section>
+  <section class="card form-card">
+    <p>We'll email you when new roles appear at organizations working on this problem.</p>
+    <p>This signup is saved. To receive the emails, subscribe on Substack. The subscription is not complete until you subscribe there.</p>
+    <div class="suggest-actions">
+      <a class="btn btn-primary" href="{{ substack_url }}" rel="noopener noreferrer">Subscribe on Substack</a>
+      <a class="btn btn-secondary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id) }}">Back to {{ problem.title }}</a>
+    </div>
+    <p class="muted small">You can also open <a href="{{ substack_home }}" rel="noopener noreferrer">{{ substack_home }}</a>. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+  </section>
+</div>
+{% endblock %}

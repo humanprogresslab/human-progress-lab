@@ -1,0 +1,205 @@
+"""Curated Open roles pilot mapping.
+
+Twelve problem pages, fifteen organization boards. Tokens were identity-checked
+against public Greenhouse, Lever, and Ashby boards. Filters are plain keyword
+lists: exclusions always win.
+"""
+from __future__ import annotations
+
+# Default exclusions for every mapping: general applications and typical
+# corporate support titles named in the pilot scope.
+DEFAULT_EXCLUDE_KEYWORDS = (
+    "general application",
+    "talent pool",
+    "talent community",
+    "don't see the job",
+    "future opportunities",
+    "sales",
+    "marketing",
+    "recruit",
+    "finance",
+    "legal",
+    "counsel",
+    "account executive",
+    "accounting",
+    "accountant",
+    "business development",
+)
+
+PILOT_PAGES = (
+    {
+        "slug": "long-duration-energy-storage",
+        "orgs": (
+            {
+                "organization": "Form Energy",
+                "adapter": "ashby",
+                "token": "formenergy",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "finding-many-cancers-early-with-a-single-blood-test",
+        "orgs": (
+            {
+                "organization": "GRAIL",
+                "adapter": "lever",
+                "token": "grailbio",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
+        "orgs": (
+            {
+                "organization": "Afresh",
+                "adapter": "greenhouse",
+                "token": "afresh",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
+        "orgs": (
+            {
+                "organization": "Commonwealth Fusion Systems",
+                "adapter": "lever",
+                "token": "cfsenergy",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+            {
+                "organization": "Helion",
+                "adapter": "ashby",
+                "token": "helion",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems",
+        "orgs": (
+            {
+                "organization": "Fervo Energy",
+                "adapter": "greenhouse",
+                "token": "fervoenergy",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
+        "orgs": (
+            {
+                "organization": "Kairos Power",
+                "adapter": "greenhouse",
+                "token": "kairospower",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+            {
+                "organization": "TerraPower",
+                "adapter": "greenhouse",
+                "token": "terrapowerllc",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+        "orgs": (
+            {
+                "organization": "Planet",
+                "adapter": "greenhouse",
+                "token": "planetlabs",
+                "include_keywords": (
+                    "methane",
+                    "geospatial",
+                    "spacecraft",
+                    "remote sensing",
+                    "satellite",
+                ),
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+        "orgs": (
+            {
+                "organization": "Redwood Materials",
+                "adapter": "greenhouse",
+                "token": "redwoodmaterials",
+                "include_keywords": ("recycl",),
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+        "orgs": (
+            {
+                "organization": "Carbon Robotics",
+                "adapter": "ashby",
+                "token": "carbon-robotics",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+        "orgs": (
+            {
+                "organization": "AMP Robotics",
+                "adapter": "greenhouse",
+                "token": "ampsortation",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+            {
+                "organization": "Glacier",
+                "adapter": "ashby",
+                "token": "glacier",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+        "orgs": (
+            {
+                "organization": "Twelve",
+                "adapter": "ashby",
+                "token": "twelve",
+                "evidence_note": "Named in the Existing work description on this problem.",
+            },
+        ),
+    },
+    {
+        "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+        "orgs": (
+            {
+                "organization": "Rondo Energy",
+                "adapter": "greenhouse",
+                "token": "rondoenergy",
+                "evidence_note": "Named in Existing work on this problem.",
+            },
+        ),
+    },
+)
+
+PILOT_SLUGS = tuple(page["slug"] for page in PILOT_PAGES)
+
+BOARD_URLS = {
+    "greenhouse": "https://job-boards.greenhouse.io/{token}",
+    "lever": "https://jobs.lever.co/{token}",
+    "ashby": "https://jobs.ashbyhq.com/{token}",
+}
+
+
+def mapping_filters(org: dict) -> dict:
+    return {
+        "include_keywords": list(org.get("include_keywords") or ()),
+        "exclude_keywords": list(org.get("exclude_keywords") or DEFAULT_EXCLUDE_KEYWORDS),
+        "include_departments": list(org.get("include_departments") or ()),
+        "exclude_departments": list(org.get("exclude_departments") or ()),
+    }

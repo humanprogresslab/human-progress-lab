@@ -1,0 +1,40 @@
+{% if opportunities and opportunities.visible %}
+<section class="opportunities-box detail-section" id="open-roles" aria-labelledby="open-roles-heading">
+  <div class="section-head">
+    <h2 id="open-roles-heading">Open roles</h2>
+    {% if opportunities.last_checked %}
+    <span class="muted small section-count">Last checked {{ opportunities.last_checked|date }}</span>
+    {% endif %}
+  </div>
+  <p class="muted small section-intro">Jobs at organizations working on this problem. Applications go to the organization's own site.</p>
+  <ol class="opportunity-list">
+    {% for role in opportunities.roles %}
+    <li class="opportunity-row">
+      <a class="opportunity-title" href="{{ url_for('open_roles.go_role', opportunity_id=role.id, problem=problem.slug or problem.id) }}" rel="nofollow noopener">{{ role.title }}</a>
+      <span class="opportunity-meta muted small">{{ role.organization }}{% if role.location %} · {{ role.location }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if opportunities.see_all %}
+  <ul class="opportunity-see-all">
+    {% for org in opportunities.see_all %}
+    <li><a href="{{ org.board_url }}" target="_blank" rel="noopener noreferrer">See all {{ org.count }} roles at {{ org.organization }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <div class="opportunity-signup">
+    <h3>Get new roles on this problem by email</h3>
+    <p class="muted small">We'll email you when new roles appear at organizations working on this problem. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="suggest-honeypot" aria-hidden="true">
+        <label for="roles-contact-website">Leave this field empty</label>
+        <input id="roles-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="sr-only" for="roles-subscribe-email">Email</label>
+      <input id="roles-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
+      <button class="btn btn-primary btn-small" type="submit">Get new roles by email</button>
+    </form>
+  </div>
+</section>
+{% endif %}

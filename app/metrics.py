@@ -168,8 +168,24 @@ def collect_metrics(db) -> dict:
         ),
         "total_problems": _count(db, "SELECT COUNT(*) FROM problems"),
         "matters_to_me": _count(db, "SELECT COUNT(*) FROM problem_endorsements"),
+        "open_roles_pilot": _open_roles_pilot_metrics(db),
         "generated_at": utcnow(),
     }
+
+
+def _open_roles_pilot_metrics(db) -> dict:
+    try:
+        from .open_roles import collect_open_roles_metrics
+        return collect_open_roles_metrics(db)
+    except Exception:
+        return {
+            "page_views": 0,
+            "role_clicks": 0,
+            "click_rate": 0,
+            "signups": 0,
+            "substack_clicks": 0,
+            "pages": [],
+        }
 
 
 def _configured_metrics_token() -> str:

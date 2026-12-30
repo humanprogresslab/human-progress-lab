@@ -17,6 +17,8 @@ def test_privacy_page_returns_200(client):
     assert "Account email addresses are never sent to analytics" in html
     assert 'href="/partner"' in html
     assert "partner inquiry form" in html
+    assert "get new roles by email" in html
+    assert "daily counts of visits to those pages" in html
 
 
 def test_footer_links_to_privacy(client):

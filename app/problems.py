@@ -482,9 +482,15 @@ def problem_detail(problem_ref):
     overview, why_raw = split_overview(problem["description"] if problem else "")
     why_heading, why_it_matters = framing_section(why_raw)
 
+    from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
+
+    opportunities_ctx = problem_opportunities_context(problem)
+    maybe_record_pilot_page_view(problem)
+
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
+        **opportunities_ctx,
         overview=overview, why_it_matters=why_it_matters, why_heading=why_heading,
         active_type=note_type if note_type in NOTE_TYPES else "",
         media=media,

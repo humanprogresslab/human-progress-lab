@@ -1,0 +1,36 @@
+{
+  "jobs": [
+    {
+      "id": "ashby-1",
+      "title": "Senior Manufacturing Engineer",
+      "jobUrl": "https://jobs.ashbyhq.com/formenergy/ashby-1",
+      "location": "Weirton, WV",
+      "department": "Manufacturing",
+      "publishedAt": "2026-12-19T00:00:00Z",
+      "isListed": true
+    },
+    {
+      "id": "ashby-2",
+      "title": "Don't see the job you're looking for?",
+      "jobUrl": "https://jobs.ashbyhq.com/formenergy/ashby-2",
+      "location": "Remote",
+      "isListed": true
+    },
+    {
+      "id": "ashby-3",
+      "title": "Hidden Role",
+      "jobUrl": "https://jobs.ashbyhq.com/formenergy/ashby-3",
+      "location": "Remote",
+      "isListed": false
+    },
+    {
+      "id": "ashby-4",
+      "title": "Senior Electrochemical Test Engineer",
+      "jobUrl": "https://jobs.ashbyhq.com/formenergy/ashby-4",
+      "location": "Berkeley, CA",
+      "department": "Testing",
+      "publishedAt": "2026-12-21T00:00:00Z",
+      "isListed": true
+    }
+  ]
+}

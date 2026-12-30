@@ -1,0 +1,16 @@
+[
+  {
+    "id": "lever-1",
+    "text": "Automation Engineer 2",
+    "hostedUrl": "https://jobs.lever.co/grailbio/lever-1",
+    "createdAt": 1767225600000,
+    "categories": {"location": "Durham, NC", "department": "Engineering"}
+  },
+  {
+    "id": "lever-2",
+    "text": "Associate Director, Cost Accounting",
+    "hostedUrl": "https://jobs.lever.co/grailbio/lever-2",
+    "createdAt": 1767139200000,
+    "categories": {"location": "Menlo Park, CA", "department": "Finance"}
+  }
+]

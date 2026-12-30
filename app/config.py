@@ -402,6 +402,10 @@ class Config:
     # Optional homepage pin. When set to a catalog slug, that problem is the
     # featured dossier instead of the weekly ISO-week rotation.
     FEATURED_PROBLEM_SLUG = (os.environ.get("FEATURED_PROBLEM_SLUG") or "").strip()
+    # Open roles pilot. Fetch is server-side only. Tests turn fetching off.
+    OPEN_ROLES_ENABLED = env_flag("OPEN_ROLES_ENABLED", True)
+    OPEN_ROLES_FETCH = env_flag("OPEN_ROLES_FETCH", True)
+    OPEN_ROLES_TIMEOUT = float(os.environ.get("OPEN_ROLES_TIMEOUT") or 3)
     # Plain-language homepage shortlist. Weekly rotation stays inside this list
     # so jargon-heavy catalog titles never lead the homepage. Missing slugs are
     # skipped at request time. FEATURED_PROBLEM_SLUG still overrides.
@@ -429,6 +433,9 @@ class TestConfig(Config):
     # Tests stay isolated from any POSTHOG_* values in the developer's shell.
     POSTHOG_KEY = ""
     POSTHOG_HOST = "https://us.i.posthog.com"
+    OPEN_ROLES_ENABLED = True
+    OPEN_ROLES_FETCH = False
+    OPEN_ROLES_TIMEOUT = 3
 
 
 # ---------------------------------------------------------------------------
