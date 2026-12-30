@@ -19,6 +19,16 @@ BROWSER_UA = (
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 
+# Login uses a 15-minute fixed window (`now - now % 900`). CI run 52676617654
+# started this test at 04:14:59 UTC; scrypt-backed attempts crossed 04:15:00,
+# so later requests counted in a new window and the 11th login returned 401
+# instead of 429. Freeze the limiter clock mid-window so the loop is stable.
+_RATE_LIMIT_NOW = 1_700_000_400  # 300s into a 900s login window
+
+
+def _freeze_rate_limit_clock(monkeypatch, now=_RATE_LIMIT_NOW):
+    monkeypatch.setattr("app.rate_limit.time.time", lambda: float(now))
+
 
 def _limited_app(db_path, **overrides):
     return create_app(
@@ -174,7 +184,8 @@ def test_blank_user_agent_is_not_counted_as_dau(client, db_path):
 
 # ---------------------------------------------------------------- rate limits (SQLite)
 
-def test_login_rate_limit_returns_429(db_path):
+def test_login_rate_limit_returns_429(db_path, monkeypatch):
+    _freeze_rate_limit_clock(monkeypatch)
     app = _limited_app(db_path)
     client = app.test_client()
     _signup(client, "loginlimit")
@@ -189,7 +200,8 @@ def test_login_rate_limit_returns_429(db_path):
     assert b"Too many requests" in blocked.data
 
 
-def test_signup_rate_limit_returns_429(db_path):
+def test_signup_rate_limit_returns_429(db_path, monkeypatch):
+    _freeze_rate_limit_clock(monkeypatch)
     app = _limited_app(db_path)
     client = app.test_client()
     for i in range(5):
@@ -201,7 +213,8 @@ def test_signup_rate_limit_returns_429(db_path):
     assert "Retry-After" in blocked.headers
 
 
-def test_subscribe_rate_limit_returns_429(db_path):
+def test_subscribe_rate_limit_returns_429(db_path, monkeypatch):
+    _freeze_rate_limit_clock(monkeypatch)
     app = _limited_app(db_path)
     client = app.test_client()
     for i in range(5):
@@ -212,7 +225,8 @@ def test_subscribe_rate_limit_returns_429(db_path):
     assert "Retry-After" in blocked.headers
 
 
-def test_write_rate_limit_returns_429(db_path):
+def test_write_rate_limit_returns_429(db_path, monkeypatch):
+    _freeze_rate_limit_clock(monkeypatch)
     app = _limited_app(db_path)
     client = app.test_client()
     _signup(client, "ratelimitwriter")
@@ -301,7 +315,8 @@ def _reset_postgres(url: str) -> None:
 
 
 @pytest.mark.skipif(not POSTGRES_AVAILABLE, reason="PostgreSQL is not available")
-def test_postgres_schema_v6_rate_limits_and_429():
+def test_postgres_schema_v6_rate_limits_and_429(monkeypatch):
+    _freeze_rate_limit_clock(monkeypatch)
     from app.db import connect
 
     url = normalize_database_url(POSTGRES_URL)
