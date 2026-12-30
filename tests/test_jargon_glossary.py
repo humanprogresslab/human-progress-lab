@@ -6,8 +6,6 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 
-import yaml
-
 from app import create_app
 from app.config import TestConfig
 from conftest import query
@@ -43,8 +41,68 @@ class _VisibleText(HTMLParser):
             self.parts.append(data)
 
 
+def _parse_glossary_yaml(text: str) -> dict:
+    """Load the glossary subset of YAML without adding a PyYAML dependency."""
+    data: dict = {"terms": [], "skipped": []}
+    section = None
+    current = None
+    current_key = None
+    scan_parts: list[str] = []
+
+    def finish_scan():
+        if scan_parts:
+            data["scan"] = " ".join(scan_parts)
+
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        if raw.startswith("scan:"):
+            section = "scan"
+            rest = raw[5:].strip()
+            if rest:
+                scan_parts.append(rest)
+            current = None
+            current_key = None
+            continue
+        if raw == "terms:":
+            finish_scan()
+            section = "terms"
+            current = None
+            current_key = None
+            continue
+        if raw == "skipped:":
+            section = "skipped"
+            current = None
+            current_key = None
+            continue
+        if raw.startswith("- term:"):
+            if section not in {"terms", "skipped"}:
+                raise ValueError(f"glossary term outside a list: {raw}")
+            current = {"term": raw.split(":", 1)[1].strip()}
+            data[section].append(current)
+            current_key = "term"
+            continue
+        if current is not None and raw.startswith("  ") and not raw.startswith("    "):
+            key, value = raw.strip().split(":", 1)
+            current[key] = value.strip()
+            current_key = key
+            continue
+        if raw.startswith("    ") or (section == "scan" and raw.startswith("  ")):
+            piece = raw.strip()
+            if section == "scan":
+                scan_parts.append(piece)
+            elif current is not None and current_key:
+                current[current_key] = f"{current.get(current_key, '')} {piece}".strip()
+            else:
+                raise ValueError(f"glossary continuation without a field: {raw}")
+            continue
+        raise ValueError(f"unrecognized glossary line: {raw}")
+    finish_scan()
+    return data
+
+
 def load_glossary():
-    data = yaml.safe_load(GLOSSARY_PATH.read_text())
+    data = _parse_glossary_yaml(GLOSSARY_PATH.read_text())
     assert data and data.get("terms"), "jargon glossary is empty"
     return data
 
