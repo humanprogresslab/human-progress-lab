@@ -23,6 +23,7 @@ def load_short_answer_rows(path: Path | None = None) -> list[dict]:
                 "slug": (row.get("slug") or "").strip(),
                 "short_answer": (row.get("short_answer") or "").strip(),
                 "source_fields_used": (row.get("source_fields_used") or "").strip(),
+                "changed_vs_previous": (row.get("changed_vs_previous") or "").strip(),
             }
             for row in csv.DictReader(handle)
             if (row.get("slug") or "").strip()

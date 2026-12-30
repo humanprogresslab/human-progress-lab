@@ -72,11 +72,17 @@ def test_short_answer_csv_has_95_sourced_rows():
     assert len(slugs) == len(set(slugs))
     with CSV_PATH.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
-        assert reader.fieldnames == ["slug", "short_answer", "source_fields_used"]
+        assert reader.fieldnames == [
+            "slug",
+            "short_answer",
+            "source_fields_used",
+            "changed_vs_previous",
+        ]
     for row in rows:
         assert row["short_answer"]
         assert row["source_fields_used"].startswith("description")
         assert "Bottleneck" in row["source_fields_used"]
+        assert row["changed_vs_previous"] in {"yes", "no"}
 
 
 def test_seed_fills_short_answers_and_does_not_overwrite(db_path):
@@ -112,6 +118,61 @@ def test_seed_fills_short_answers_and_does_not_overwrite(db_path):
         "SELECT short_answer FROM problems WHERE slug = 'antimicrobial-resistance'",
     )[0][0]
     assert kept == "Curator edited short answer."
+
+
+def test_short_answer_seed_runs_after_copy_markers(db_path):
+    source = (ROOT / "app" / "db.py").read_text(encoding="utf-8")
+    for fn in ("_init_sqlite", "_init_postgres"):
+        start = source.index(f"def {fn}")
+        end = source.index("\ndef ", start + 1)
+        body = source[start:end]
+        copy_at = body.index("apply_copy_plain_language")
+        seed_at = body.index("seed_short_answers")
+        assert copy_at < seed_at, fn
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    markers = {
+        row[0]
+        for row in query(
+            db_path,
+            "SELECT key FROM schema_meta WHERE key LIKE 'copy_plain_language%' "
+            "OR key = ?",
+            (SHORT_ANSWER_SEED_KEY,),
+        )
+    }
+    assert "copy_plain_language_b3v4" in markers
+    assert SHORT_ANSWER_SEED_KEY in markers
+
+
+def test_short_answers_match_live_catalog_text(db_path):
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    rows = load_short_answer_rows()
+    assert len(rows) == 95
+    problems = {
+        row["slug"]: row
+        for row in query(db_path, "SELECT id, slug, description, short_answer FROM problems")
+    }
+    for row in rows:
+        problem = problems[row["slug"]]
+        assert problem["short_answer"] == row["short_answer"]
+        notes = query(
+            db_path,
+            "SELECT title, content FROM research_notes WHERE problem_id = ?",
+            (problem["id"],),
+        )
+        blob = (problem["description"] or "") + "\n" + "\n".join(
+            f"{note['title'] or ''}\n{note['content'] or ''}" for note in notes
+        )
+        protected = row["short_answer"]
+        for abbr in (
+            "U.S.", "U.K.", "St.", "Dr.", "vs.", "al.", "Sep.", "Oct.", "Dec.",
+            "Jan.", "Feb.", "Mar.", "Apr.", "Jun.", "Jul.", "Aug.", "Nov.",
+        ):
+            protected = protected.replace(abbr, abbr.replace(".", "\0"))
+        for sent in re.split(r"(?<=[.!?])\s+", protected):
+            piece = sent.replace("\0", ".")
+            core = piece.rstrip(".")
+            assert core in blob or piece in blob, (row["slug"], core)
 
 
 def test_empty_short_answer_hides_block(db_path):
