@@ -1,6 +1,7 @@
 """Problem tracker routes: list, detail (by id or slug), create/update, research notes."""
 from __future__ import annotations
 
+import re
 from urllib.parse import urlparse
 
 from flask import (
@@ -24,6 +25,8 @@ from .atlas import (
     domain_index, featured_payload, framing_section, homepage_open_calls,
     recently_updated, select_featured_problem, split_overview,
 )
+from markupsafe import Markup, escape
+
 from .rate_limit import enforce_rate_limit
 from .share import (
     current_visitor_hash, endorsement_count, matters_label, problem_growth_context,
@@ -90,6 +93,40 @@ def safe_external_url(value):
 @bp.app_template_filter("safe_url")
 def _safe_url_filter(value):
     return safe_external_url(value)
+
+
+_CAPTION_URL_RE = re.compile(r"https://[^\s<]+")
+
+
+@bp.app_template_filter("caption_html")
+def _caption_html_filter(value):
+    """Escape a media caption and turn https URLs into links.
+
+    Existing captions have no URLs, so they render as the same plain text.
+    License and source links in a caption become clickable without allowing
+    raw HTML from the stored caption.
+    """
+    text = value or ""
+    parts = []
+    last = 0
+    for match in _CAPTION_URL_RE.finditer(text):
+        parts.append(escape(text[last:match.start()]))
+        raw = match.group(0)
+        url = raw.rstrip(".,);")
+        trailing = raw[len(url):]
+        safe = safe_external_url(url)
+        if safe:
+            parts.append(
+                Markup(
+                    '<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
+                ).format(safe, safe)
+            )
+        else:
+            parts.append(escape(url))
+        parts.append(escape(trailing))
+        last = match.end()
+    parts.append(escape(text[last:]))
+    return Markup("").join(parts)
 
 
 def get_problem_or_404(problem_id: int):

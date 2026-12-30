@@ -94,7 +94,7 @@
           {% set caption_redundant = (not caption) or caption|lower == (problem.title or '')|trim|lower %}
           {% if not caption_redundant or can_curate() %}
           <figcaption class="media-caption">
-            {% if not caption_redundant %}<span>{{ caption }}</span>{% else %}<span class="muted">{{ 'Image' if item.media_type == 'image' else 'Video' }}</span>{% endif %}
+            {% if not caption_redundant %}<span>{{ caption|caption_html }}</span>{% else %}<span class="muted">{{ 'Image' if item.media_type == 'image' else 'Video' }}</span>{% endif %}
             {% if can_curate() %}
             <form method="post" action="{{ url_for('main.delete_problem_media', problem_id=problem.id, media_id=item.id) }}" class="media-remove">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

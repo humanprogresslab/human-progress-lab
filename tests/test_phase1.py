@@ -375,6 +375,10 @@ def test_phase1_migration_preserves_existing_db(db_path):
         allowed = {before[3], expected_description}
         if rewritten and rewritten["old_description"] in allowed:
             allowed.add(rewritten["new_description"])
+        from plain_copy import shown_problem_description
+
+        allowed.add(shown_problem_description(after[1], before[3]))
+        allowed.add(shown_problem_description(after[1], expected_description))
         assert after[3] in allowed
     before_note_ids = {r[0] for r in before_notes}
     preserved_notes = [r for r in after_notes if r[0] in before_note_ids]

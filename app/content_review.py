@@ -515,10 +515,19 @@ def _restore_urls(text: str, urls: list[str]) -> str:
     return text
 
 
+# Research's accepted textile bottleneck keeps "tonnes", the unit in the source.
+_KEEP_EXACT = frozenset({
+    "Old textiles supplied less than 1% of the global fiber market in 2025, "
+    "while total fiber production hit a record 139 million tonnes.",
+})
+
+
 def polish_text(text: str | None) -> str:
     """Apply mechanical copy fixes without rewriting URLs."""
     if not text:
         return text or ""
+    if text in _KEEP_EXACT:
+        return text
     # Apply URL-bearing replacements before protecting links, then polish the rest.
     for old, new in TEXT_REPLACEMENTS:
         if "http://" in old or "https://" in old:

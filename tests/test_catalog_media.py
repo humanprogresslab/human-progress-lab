@@ -115,6 +115,9 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
         rewrite = rewrites.get(row[1])
         if rewrite and row[3] == rewrite["old_description"]:
             item[3] = rewrite["new_description"]
+        from plain_copy import shown_problem_description
+
+        item[3] = shown_problem_description(row[1], item[3])
         expected_problems.append(tuple(item))
     assert [row[:8] + row[9:] for row in after_problems[: len(before_problems)]] == [
         row[:8] + row[9:] for row in expected_problems

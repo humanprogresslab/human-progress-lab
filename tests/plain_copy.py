@@ -21,6 +21,14 @@ def shown_problem_title(title: str) -> str:
     return _TITLE_BY_OLD.get(title, title)
 
 
+def shown_problem_description(slug: str, description: str) -> str:
+    from app.page_improvements import OLD_DESCRIPTIONS, new_description
+
+    if OLD_DESCRIPTIONS.get(slug) == description:
+        return new_description(slug)
+    return description
+
+
 def shown_problem_title_for_slug(slug: str, fallback: str = "") -> str:
     item = _BY_SLUG.get(slug)
     if item is None:
@@ -28,7 +36,27 @@ def shown_problem_title_for_slug(slug: str, fallback: str = "") -> str:
     return item["new_title"]
 
 
+_PAGE_IMPROVEMENT_NOTE_TITLES = {
+    (
+        "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
+        "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, blended cotton-polyester waste, and immature sorting.",
+    ): (
+        "Old textiles supplied less than 1% of the global fiber market in 2025, "
+        "while total fiber production hit a record 139 million tonnes."
+    ),
+    (
+        "connecting-new-clean-power-and-storage-to-the-grid-faster",
+        "Over 2,060 GW of generation and storage sit backlogged in U.S. interconnection queues due to slow transmission studies, upgrade costs, and speculative filings.",
+    ): (
+        "IEA (2026): building new power grids can take 5–15 years; over 2,500 GW of projects worldwide are waiting to connect."
+    ),
+}
+
+
 def shown_note_title(slug: str, title: str) -> str:
+    improved = _PAGE_IMPROVEMENT_NOTE_TITLES.get((slug, title))
+    if improved:
+        return improved
     item = _BY_SLUG.get(slug)
     if item is None:
         return title
