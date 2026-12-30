@@ -1,0 +1,138 @@
+{
+  "charts": [
+    {
+      "id": "cervical",
+      "slug": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
+      "source_url": "https://doi.org/10.1016/S0140-6736(26)00918-9",
+      "kind": "paired_bars",
+      "note_hash": "cb595dbe5b351e9fb6f453295b6f8dad9b751bdc157f65c18772c2e9422b0494",
+      "required_phrases": [
+        "no cervical cancer deaths",
+        "23.1 deaths expected if the 2000–2014 death rate had continued"
+      ],
+      "scale_max": 30,
+      "rows": [
+        {
+          "value": 0,
+          "value_label": "0",
+          "name": "Actual deaths",
+          "tone": "olive",
+          "note_needles": ["no cervical cancer deaths"]
+        },
+        {
+          "value": 23.1,
+          "value_label": "23.1",
+          "name": "Expected deaths",
+          "tone": "terra",
+          "note_needles": ["23.1"]
+        }
+      ],
+      "caption": "As of 2024: cumulative cervical cancer deaths in England among women aged 20–24 from 2020 to 2024. Expected deaths assume the 2000–2014 death rate continued. Observational study; it shows a link, not proof of cause.",
+      "source_line": "Source: The Lancet, Jun 2026",
+      "alt": "In England, between 2020 and 2024, there were 0 cervical cancer deaths among women aged 20 to 24, compared with 23.1 deaths expected if the 2000 to 2014 death rate had continued."
+    },
+    {
+      "id": "road",
+      "slug": "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
+      "source_url": "https://www.who.int/news/item/20-07-2026-road-deaths-fall-by-21--globally-but-stronger-action-is-needed-to-save-lives",
+      "kind": "diverging_bars",
+      "note_hash": "e2b068c8a50c1e14dec6c17965f2b55a2c3f7597befdc4aa7285278036d27b1f",
+      "required_phrases": [
+        "deaths fell 36% in the WHO European Region",
+        "rose 17% in the WHO African Region"
+      ],
+      "scale_max": 40,
+      "rows": [
+        {
+          "value": -36,
+          "value_label": "−36%",
+          "name": "WHO European Region (decrease)",
+          "tone": "olive",
+          "note_needles": ["36%"]
+        },
+        {
+          "value": 17,
+          "value_label": "+17%",
+          "name": "WHO African Region (increase)",
+          "tone": "terra",
+          "note_needles": ["17%"]
+        }
+      ],
+      "caption": "As of 2021: change in road traffic deaths by WHO region over the decade to 2021. These are regional counts of deaths, not the global death rate.",
+      "source_line": "Source: WHO, Jul 2026",
+      "alt": "In the decade to 2021, road traffic deaths decreased by 36% in the WHO European Region and increased by 17% in the WHO African Region."
+    },
+    {
+      "id": "care",
+      "slug": "supporting-overstretched-elder-care-workers-with-care-robots",
+      "source_url": "https://doi.org/10.3934/har.2026001",
+      "kind": "paired_bars",
+      "note_hash": "1c6eb81634b6d626ba959bc61ac0a1df0532bf3896ed84bf2df33e4d219faac7",
+      "required_phrases": [
+        "28% more care workers",
+        "39% more nurses"
+      ],
+      "scale_max": 50,
+      "rows": [
+        {
+          "value": 28,
+          "value_label": "+28%",
+          "name": "Care workers",
+          "tone": "olive",
+          "note_needles": ["28%"]
+        },
+        {
+          "value": 39,
+          "value_label": "+39%",
+          "name": "Nurses",
+          "tone": "olive",
+          "note_needles": ["39%"]
+        }
+      ],
+      "caption": "As of 2017: staffing differences associated with robot adoption in Japanese nursing homes, from one study. The increases were entirely among part-time or temporary staff; the study does not prove cause.",
+      "source_line": "Source: Eggleston et al., 2026",
+      "alt": "In a study of Japanese nursing homes using 2017 data, robot adoption was associated with 28% more care workers and 39% more nurses."
+    },
+    {
+      "id": "coral",
+      "slug": "restoring-heat-resilient-coral-reefs-at-scale-to-protect-coastal-communities",
+      "source_url": "https://www.nesdis.noaa.gov/news/worlds-fourth-mass-coral-bleaching-event-likely-ended-2025",
+      "kind": "dot_grid",
+      "note_hash": "f58670aa1ec19af68333e857015784308efad381821aae08daf861c56b295667",
+      "required_phrases": [
+        "84% of global coral reef area",
+        "exposure to heat stress, not coral death"
+      ],
+      "filled": 84,
+      "total": 100,
+      "big_number": "84%",
+      "big_label": "of global reef area exposed to bleaching-level heat stress",
+      "footer_left": "84% exposed",
+      "footer_right": "16% remaining reef area",
+      "caption": "As of 2025: fourth global coral bleaching event, early 2023 to mid-2025. Each dot represents 1% of global coral reef area. This measures exposure to heat stress, not coral death.",
+      "source_line": "Source: NOAA, Jun 2026",
+      "alt": "84 of 100 dots are filled: 84% of global coral reef area was exposed to bleaching-level heat stress between early 2023 and mid-2025. The other 16 dots represent the remaining 16%. This measures heat-stress exposure, not coral death."
+    },
+    {
+      "id": "electricity",
+      "slug": "bringing-affordable-electricity-to-people-without-power",
+      "source_url": "https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa",
+      "kind": "progress_strip",
+      "note_hash": "d3d0a98a8d1e020e9f1f8417836e5e42446e3868d172f6aa14b06b26fc33ae7f",
+      "required_phrases": [
+        "over 50 million people",
+        "300 million people by 2030"
+      ],
+      "scale_max": 300,
+      "value": 50,
+      "big_number": "Over 50 million",
+      "row_left": "Connected",
+      "row_right": "2030 target: 300 million",
+      "footer_left": "Connected",
+      "footer_right": "2030 target: 300 million",
+      "caption": "As of 2026: Mission 300 connections across 40 countries in Africa, reported in June 2026, against its 2030 target. The bar shows the reported minimum. This is not a measure of global electricity access.",
+      "source_line": "Source: World Bank Group, Jun 2026",
+      "alt": "As of June 2026, Mission 300 had connected over 50 million people in Africa to electricity, toward a target of 300 million people by 2030. Fewer than 250 million remained to reach that target."
+    }
+  ]
+}

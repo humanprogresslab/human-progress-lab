@@ -27,6 +27,7 @@ from .atlas import (
 )
 from markupsafe import Markup, escape
 
+from .finding_charts import charts_for_notes
 from .rate_limit import enforce_rate_limit
 from .share import (
     current_visitor_hash, endorsement_count, matters_label, problem_growth_context,
@@ -507,6 +508,7 @@ def problem_detail(problem_ref):
         active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
         **problem_growth_context(problem, bottleneck),
+        finding_charts=charts_for_notes(problem["slug"], notes),
     )
 
 

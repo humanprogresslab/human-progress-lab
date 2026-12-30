@@ -216,6 +216,8 @@
           {% set note_body = (n.content or '')|trim %}
           {% set note_title = (n.title or '')|trim %}
           {% if note_body and note_body.rstrip('.')|lower != note_title.rstrip('.')|lower %}<p class="note-content">{{ n.content }}</p>{% endif %}
+          {% set chart = finding_charts.get(n.id) %}
+          {% include "_finding_chart.html" %}
           {% set link = n.source_url|safe_url %}
           {% if link %}
             <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
