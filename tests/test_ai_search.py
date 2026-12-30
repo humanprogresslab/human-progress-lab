@@ -27,6 +27,7 @@ from app.short_answers import (
     SHORT_ANSWER_SEED_KEY,
     SHORT_ANSWER_SEED_V1_KEY,
     SHORT_ANSWER_SEED_V2_KEY,
+    SHORT_ANSWER_SEED_V3_KEY,
     load_short_answer_rows,
 )
 from conftest import query
@@ -542,6 +543,42 @@ def test_seed_upgrades_c42fc96_fill(db_path):
 
 def test_seed_upgrades_0b47214_fill(db_path):
     _upgrade_from_prior_csv(db_path, PREVIOUS_CSV_PATH)
+
+
+def test_seed_upgrades_9961bbc_fill(db_path):
+    _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[-1])
+
+
+ROUND3_PATH = ROOT / "tests" / "fixtures" / "pr45-round3-sme.md"
+
+
+def parse_round3_sme(path=ROUND3_PATH):
+    text = path.read_text(encoding="utf-8")
+    fusion = text.split("## demonstrating-net-energy-fusion-power-for-clean-firm-electricity (full replacement)\n", 1)[1]
+    fusion = fusion.split("\n## ", 1)[0].strip()
+    bio = text.split("## securing-biological-ai-design-tools-against-pathogen-misuse (full replacement)\n", 1)[1]
+    bio = bio.split("\n## ", 1)[0].strip()
+    forest = text.split("## halting-deforestation-by-protecting-standing-forests (replace the THIRD sentence only)\n", 1)[1]
+    forest = forest.strip()
+    return fusion, bio, forest
+
+
+def test_csv_matches_round3_sme_tweaks():
+    fusion, bio, forest_third = parse_round3_sme()
+    csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    assert csv_by_slug["demonstrating-net-energy-fusion-power-for-clean-firm-electricity"] == fusion
+    assert csv_by_slug["securing-biological-ai-design-tools-against-pathogen-misuse"] == bio
+    forest = csv_by_slug["halting-deforestation-by-protecting-standing-forests"]
+    sentences = forest.split(". ")
+    assert len(sentences) == 3
+    assert sentences[2] == forest_third
+    prior = {
+        row["slug"]: row["short_answer"]
+        for row in load_short_answer_rows(PRIOR_CSV_PATHS[-1])
+    }
+    prior_sentences = prior["halting-deforestation-by-protecting-standing-forests"].split(". ")
+    assert sentences[0] == prior_sentences[0]
+    assert sentences[1] == prior_sentences[1]
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):

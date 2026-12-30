@@ -3,15 +3,16 @@
 The reviewable source of truth is ``data/short-answers.csv``. The seed fills
 only empty ``problems.short_answer`` values. Later markers also replace rows
 that still hold any earlier generated CSV text from this branch, so a
-database seeded at c42fc96, 0b47214, or 409ee53 can pick up the current
-answers without overwriting curator edits.
+database seeded at c42fc96, 0b47214, 409ee53, or 9961bbc can pick up the
+current answers without overwriting curator edits.
 """
 from __future__ import annotations
 
 import csv
 from pathlib import Path
 
-SHORT_ANSWER_SEED_KEY = "seed_short_answers_v3"
+SHORT_ANSWER_SEED_KEY = "seed_short_answers_v4"
+SHORT_ANSWER_SEED_V3_KEY = "seed_short_answers_v3"
 SHORT_ANSWER_SEED_V2_KEY = "seed_short_answers_v2"
 SHORT_ANSWER_SEED_V1_KEY = "seed_short_answers_v1"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -21,6 +22,7 @@ PRIOR_CSV_PATHS = (
     DATA_DIR / "short-answers-c42fc96.csv",
     DATA_DIR / "short-answers-v1.csv",
     DATA_DIR / "short-answers-409ee53.csv",
+    DATA_DIR / "short-answers-9961bbc.csv",
 )
 
 
@@ -88,6 +90,8 @@ def seed_short_answers(conn) -> list[str]:
             )
         filled += cur.rowcount or 0
     _set_meta(conn, SHORT_ANSWER_SEED_KEY, "done")
+    if _meta(conn, SHORT_ANSWER_SEED_V3_KEY) is None:
+        _set_meta(conn, SHORT_ANSWER_SEED_V3_KEY, "done")
     if _meta(conn, SHORT_ANSWER_SEED_V2_KEY) is None:
         _set_meta(conn, SHORT_ANSWER_SEED_V2_KEY, "done")
     if _meta(conn, SHORT_ANSWER_SEED_V1_KEY) is None:
