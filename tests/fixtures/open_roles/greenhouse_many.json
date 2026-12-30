@@ -1,0 +1,11 @@
+{
+  "jobs": [
+    {"id": 1, "title": "Engineer One", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/1", "updated_at": "2026-12-10T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 2, "title": "Engineer Two", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/2", "updated_at": "2026-12-11T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 3, "title": "Engineer Three", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/3", "updated_at": "2026-12-12T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 4, "title": "Engineer Four", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/4", "updated_at": "2026-12-13T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 5, "title": "Engineer Five", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/5", "updated_at": "2026-12-14T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 6, "title": "Engineer Six", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/6", "updated_at": "2026-12-15T00:00:00Z", "location": {"name": "San Francisco"}},
+    {"id": 7, "title": "Sales Director", "absolute_url": "https://job-boards.greenhouse.io/afresh/jobs/7", "updated_at": "2026-12-16T00:00:00Z", "location": {"name": "San Francisco"}}
+  ]
+}

@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 13
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -300,6 +300,75 @@ CREATE TABLE IF NOT EXISTS note_correction_submissions (
     created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
 
+CREATE TABLE IF NOT EXISTS opportunity_sources (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    organization        TEXT NOT NULL,
+    adapter             TEXT NOT NULL CHECK (adapter IN ('greenhouse', 'lever', 'ashby', 'manual')),
+    token               TEXT NOT NULL,
+    board_url           TEXT NOT NULL,
+    opportunity_type    TEXT NOT NULL DEFAULT 'role'
+                        CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+    enabled             INTEGER NOT NULL DEFAULT 1,
+    last_success_at     TEXT,
+    last_attempt_at     TEXT,
+    last_error          TEXT,
+    refresh_lease_until TEXT,
+    links_ok            INTEGER NOT NULL DEFAULT 1,
+    UNIQUE (adapter, token)
+);
+
+CREATE TABLE IF NOT EXISTS problem_opportunity_sources (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id       INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    source_id        INTEGER NOT NULL REFERENCES opportunity_sources(id) ON DELETE CASCADE,
+    opportunity_type TEXT NOT NULL DEFAULT 'role'
+                     CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+    filters_json     TEXT NOT NULL DEFAULT '{}',
+    evidence_note    TEXT NOT NULL DEFAULT '',
+    enabled          INTEGER NOT NULL DEFAULT 1,
+    UNIQUE (problem_id, source_id, opportunity_type)
+);
+
+CREATE TABLE IF NOT EXISTS opportunities (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    source_id        INTEGER NOT NULL REFERENCES opportunity_sources(id) ON DELETE CASCADE,
+    external_id      TEXT NOT NULL,
+    opportunity_type TEXT NOT NULL DEFAULT 'role'
+                     CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+    title            TEXT NOT NULL,
+    organization     TEXT NOT NULL,
+    location         TEXT NOT NULL DEFAULT '',
+    url              TEXT NOT NULL,
+    department       TEXT NOT NULL DEFAULT '',
+    published_at     TEXT,
+    deadline         TEXT,
+    first_seen_at    TEXT NOT NULL,
+    last_seen_at     TEXT NOT NULL,
+    status           TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+    extra_json       TEXT NOT NULL DEFAULT '{}',
+    UNIQUE (source_id, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS opportunity_subscriptions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    email            TEXT NOT NULL,
+    problem_id       INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+    opportunity_type TEXT NOT NULL DEFAULT 'role'
+                     CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+    consent_version  TEXT NOT NULL DEFAULT 'open-roles-v1',
+    created_at       TEXT NOT NULL,
+    UNIQUE (email, problem_id, opportunity_type)
+);
+
+CREATE TABLE IF NOT EXISTS opportunity_metrics (
+    day              TEXT NOT NULL,
+    problem_id       INTEGER NOT NULL,
+    opportunity_type TEXT NOT NULL DEFAULT 'role',
+    event            TEXT NOT NULL,
+    count            INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, problem_id, opportunity_type, event)
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -329,6 +398,11 @@ CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(cr
 CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id);
 CREATE INDEX IF NOT EXISTS idx_grants_problem_slug ON grants(problem_slug);
 CREATE INDEX IF NOT EXISTS idx_note_corrections_status_created ON note_correction_submissions(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_opportunity_sources_enabled ON opportunity_sources(enabled, adapter);
+CREATE INDEX IF NOT EXISTS idx_problem_opportunity_sources_problem ON problem_opportunity_sources(problem_id, enabled);
+CREATE INDEX IF NOT EXISTS idx_opportunities_source_status ON opportunities(source_id, status);
+CREATE INDEX IF NOT EXISTS idx_opportunity_subscriptions_problem ON opportunity_subscriptions(problem_id);
+CREATE INDEX IF NOT EXISTS idx_opportunity_metrics_day ON opportunity_metrics(day, event);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -548,6 +622,79 @@ PG_SCHEMA_STATEMENTS = [
         created_at          TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS opportunity_sources (
+        id                  SERIAL PRIMARY KEY,
+        organization        TEXT NOT NULL,
+        adapter             TEXT NOT NULL CHECK (adapter IN ('greenhouse', 'lever', 'ashby', 'manual')),
+        token               TEXT NOT NULL,
+        board_url           TEXT NOT NULL,
+        opportunity_type    TEXT NOT NULL DEFAULT 'role'
+                            CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+        enabled             INTEGER NOT NULL DEFAULT 1,
+        last_success_at     TEXT,
+        last_attempt_at     TEXT,
+        last_error          TEXT,
+        refresh_lease_until TEXT,
+        links_ok            INTEGER NOT NULL DEFAULT 1,
+        UNIQUE (adapter, token)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS problem_opportunity_sources (
+        id               SERIAL PRIMARY KEY,
+        problem_id       INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        source_id        INTEGER NOT NULL REFERENCES opportunity_sources(id) ON DELETE CASCADE,
+        opportunity_type TEXT NOT NULL DEFAULT 'role'
+                         CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+        filters_json     TEXT NOT NULL DEFAULT '{}',
+        evidence_note    TEXT NOT NULL DEFAULT '',
+        enabled          INTEGER NOT NULL DEFAULT 1,
+        UNIQUE (problem_id, source_id, opportunity_type)
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS opportunities (
+        id               SERIAL PRIMARY KEY,
+        source_id        INTEGER NOT NULL REFERENCES opportunity_sources(id) ON DELETE CASCADE,
+        external_id      TEXT NOT NULL,
+        opportunity_type TEXT NOT NULL DEFAULT 'role'
+                         CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+        title            TEXT NOT NULL,
+        organization     TEXT NOT NULL,
+        location         TEXT NOT NULL DEFAULT '',
+        url              TEXT NOT NULL,
+        department       TEXT NOT NULL DEFAULT '',
+        published_at     TEXT,
+        deadline         TEXT,
+        first_seen_at    TEXT NOT NULL,
+        last_seen_at     TEXT NOT NULL,
+        status           TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')),
+        extra_json       TEXT NOT NULL DEFAULT '{{}}'
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS opportunity_subscriptions (
+        id               SERIAL PRIMARY KEY,
+        email            TEXT NOT NULL,
+        problem_id       INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+        opportunity_type TEXT NOT NULL DEFAULT 'role'
+                         CHECK (opportunity_type IN ('role', 'funding', 'dataset', 'event')),
+        consent_version  TEXT NOT NULL DEFAULT 'open-roles-v1',
+        created_at       TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        UNIQUE (email, problem_id, opportunity_type)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS opportunity_metrics (
+        day              TEXT NOT NULL,
+        problem_id       INTEGER NOT NULL,
+        opportunity_type TEXT NOT NULL DEFAULT 'role',
+        event            TEXT NOT NULL,
+        count            INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, problem_id, opportunity_type, event)
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -582,12 +729,20 @@ PG_INDEX_STATEMENTS = [
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
+    "CREATE INDEX IF NOT EXISTS idx_opportunity_sources_enabled ON opportunity_sources(enabled, adapter)",
+    "CREATE INDEX IF NOT EXISTS idx_problem_opportunity_sources_problem ON problem_opportunity_sources(problem_id, enabled)",
+    "CREATE INDEX IF NOT EXISTS idx_opportunities_source_status ON opportunities(source_id, status)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunities_source_external ON opportunities(source_id, external_id)",
+    "CREATE INDEX IF NOT EXISTS idx_opportunity_subscriptions_problem ON opportunity_subscriptions(problem_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_opportunity_subscriptions_email_problem ON opportunity_subscriptions (LOWER(email), problem_id, opportunity_type)",
+    "CREATE INDEX IF NOT EXISTS idx_opportunity_metrics_day ON opportunity_metrics(day, event)",
 ]
 
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
     "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements", "grants",
-    "note_correction_submissions",
+    "note_correction_submissions", "opportunity_sources", "problem_opportunity_sources",
+    "opportunities", "opportunity_subscriptions",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -945,6 +1100,23 @@ def _ensure_problem_columns(conn, legacy_cols: set[str]) -> list[str]:
     return actions
 
 
+def _ensure_opportunity_source_columns(conn) -> list[str]:
+    if "opportunity_sources" not in _tables(conn):
+        return []
+    current_cols = _columns(conn, "opportunity_sources")
+    if "links_ok" in current_cols:
+        return []
+    if _is_postgres(conn):
+        conn.execute(
+            "ALTER TABLE opportunity_sources ADD COLUMN IF NOT EXISTS links_ok INTEGER NOT NULL DEFAULT 1"
+        )
+    else:
+        conn.execute(
+            "ALTER TABLE opportunity_sources ADD COLUMN links_ok INTEGER NOT NULL DEFAULT 1"
+        )
+    return ["added opportunity_sources.links_ok"]
+
+
 def _backfill_problems(conn) -> list[str]:
     actions: list[str] = []
     now = utcnow()
@@ -1014,6 +1186,7 @@ def migrate_sqlite(conn: sqlite3.Connection) -> list[str]:
 
     conn.executescript(SCHEMA_SQL)
     actions += _ensure_problem_columns(conn, legacy_cols)
+    actions += _ensure_opportunity_source_columns(conn)
 
     legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
     if legacy_domain and "domain" not in legacy_cols:
@@ -1049,6 +1222,7 @@ def migrate_postgres(conn: PgConnection) -> list[str]:
     for statement in PG_SCHEMA_STATEMENTS:
         conn.execute(statement)
     actions += _ensure_problem_columns(conn, legacy_cols)
+    actions += _ensure_opportunity_source_columns(conn)
     actions += _backfill_problems(conn)
     for statement in PG_INDEX_STATEMENTS:
         conn.execute(statement)
@@ -2014,6 +2188,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_copy_plain_language(conn)
         from .page_improvements import apply_page_improvements
         actions += apply_page_improvements(conn)
+        from .open_roles import seed_open_roles_pilot
+        actions += seed_open_roles_pilot(conn)
         conn.commit()
     finally:
         conn.close()
@@ -2051,6 +2227,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_copy_plain_language(conn)
         from .page_improvements import apply_page_improvements
         actions += apply_page_improvements(conn)
+        from .open_roles import seed_open_roles_pilot
+        actions += seed_open_roles_pilot(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:
