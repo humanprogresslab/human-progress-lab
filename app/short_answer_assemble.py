@@ -153,6 +153,8 @@ def is_label_join(sentence: str) -> bool:
     if not is_name_fragment(text):
         return False
     left = text.split(":", 1)[0]
+    if "," in left or "(" in left or ")" in left:
+        return True
     return not FINITE_VERB_RE.search(left)
 
 

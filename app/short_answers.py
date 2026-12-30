@@ -1,19 +1,27 @@
 """One-time seed of curator-editable problem short answers.
 
 The reviewable source of truth is ``data/short-answers.csv``. The seed fills
-only empty ``problems.short_answer`` values. A later marker also replaces
-rows that still hold the previous PR seed, so an earlier fill from this
-branch can pick up the reviewed CSV without overwriting curator edits.
+only empty ``problems.short_answer`` values. Later markers also replace rows
+that still hold any earlier generated CSV text from this branch, so a
+database seeded at c42fc96, 0b47214, or 409ee53 can pick up the current
+answers without overwriting curator edits.
 """
 from __future__ import annotations
 
 import csv
 from pathlib import Path
 
-SHORT_ANSWER_SEED_KEY = "seed_short_answers_v2"
+SHORT_ANSWER_SEED_KEY = "seed_short_answers_v3"
+SHORT_ANSWER_SEED_V2_KEY = "seed_short_answers_v2"
 SHORT_ANSWER_SEED_V1_KEY = "seed_short_answers_v1"
-CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "short-answers.csv"
-PREVIOUS_CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "short-answers-v1.csv"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+CSV_PATH = DATA_DIR / "short-answers.csv"
+PREVIOUS_CSV_PATH = DATA_DIR / "short-answers-v1.csv"
+PRIOR_CSV_PATHS = (
+    DATA_DIR / "short-answers-c42fc96.csv",
+    DATA_DIR / "short-answers-v1.csv",
+    DATA_DIR / "short-answers-409ee53.csv",
+)
 
 
 def load_short_answer_rows(path: Path | None = None) -> list[dict]:
@@ -33,15 +41,15 @@ def load_short_answer_rows(path: Path | None = None) -> list[dict]:
         ]
 
 
-def _previous_answers() -> dict[str, str]:
-    if not PREVIOUS_CSV_PATH.is_file():
-        return {}
-    with PREVIOUS_CSV_PATH.open(newline="", encoding="utf-8") as handle:
-        return {
-            (row.get("slug") or "").strip(): (row.get("short_answer") or "").strip()
-            for row in csv.DictReader(handle)
-            if (row.get("slug") or "").strip()
-        }
+def _prior_answers() -> dict[str, set[str]]:
+    priors: dict[str, set[str]] = {}
+    for path in PRIOR_CSV_PATHS:
+        if not path.is_file():
+            continue
+        for row in load_short_answer_rows(path):
+            if row["short_answer"]:
+                priors.setdefault(row["slug"], set()).add(row["short_answer"])
+    return priors
 
 
 def seed_short_answers(conn) -> list[str]:
@@ -56,19 +64,21 @@ def seed_short_answers(conn) -> list[str]:
     if "short_answer" not in _columns(conn, "problems"):
         return []
 
-    previous = _previous_answers()
+    priors = _prior_answers()
     filled = 0
     for row in load_short_answer_rows():
         if not row["short_answer"]:
             continue
-        prior = previous.get(row["slug"], "")
-        if prior:
+        known = sorted(priors.get(row["slug"], set()) - {row["short_answer"]})
+        if known:
+            placeholders = ", ".join("?" for _ in known)
             cur = conn.execute(
                 "UPDATE problems SET short_answer = ? "
                 "WHERE slug = ? AND ("
-                "short_answer IS NULL OR trim(short_answer) = '' OR short_answer = ?"
+                "short_answer IS NULL OR trim(short_answer) = '' "
+                f"OR short_answer IN ({placeholders})"
                 ")",
-                (row["short_answer"], row["slug"], prior),
+                (row["short_answer"], row["slug"], *known),
             )
         else:
             cur = conn.execute(
@@ -78,6 +88,8 @@ def seed_short_answers(conn) -> list[str]:
             )
         filled += cur.rowcount or 0
     _set_meta(conn, SHORT_ANSWER_SEED_KEY, "done")
+    if _meta(conn, SHORT_ANSWER_SEED_V2_KEY) is None:
+        _set_meta(conn, SHORT_ANSWER_SEED_V2_KEY, "done")
     if _meta(conn, SHORT_ANSWER_SEED_V1_KEY) is None:
         _set_meta(conn, SHORT_ANSWER_SEED_V1_KEY, "done")
     if filled:

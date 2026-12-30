@@ -23,8 +23,10 @@ from app.short_answer_assemble import (
 from app.short_answers import (
     CSV_PATH,
     PREVIOUS_CSV_PATH,
+    PRIOR_CSV_PATHS,
     SHORT_ANSWER_SEED_KEY,
     SHORT_ANSWER_SEED_V1_KEY,
+    SHORT_ANSWER_SEED_V2_KEY,
     load_short_answer_rows,
 )
 from conftest import query
@@ -94,7 +96,10 @@ def test_short_answer_csv_has_95_sourced_rows():
         ]
     for row in rows:
         assert row["short_answer"]
-        if row["source_fields_used"] != "SME domain review replacement":
+        if row["source_fields_used"] not in {
+            "SME domain review replacement",
+            "QA round 2 rewrite",
+        }:
             assert row["source_fields_used"].startswith("description")
             assert "Bottleneck" in row["source_fields_used"]
         assert row["changed_vs_previous"] in {"yes", "no"}
@@ -170,7 +175,10 @@ def test_short_answers_match_live_catalog_text(db_path):
     for row in rows:
         problem = problems[row["slug"]]
         assert problem["short_answer"] == row["short_answer"]
-        if row["source_fields_used"] == "SME domain review replacement":
+        if row["source_fields_used"] in {
+            "SME domain review replacement",
+            "QA round 2 rewrite",
+        }:
             continue
         notes = query(
             db_path,
@@ -401,8 +409,24 @@ def test_csv_matches_domain_review_replacements():
     csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
     missing = [slug for slug in replacements if slug not in csv_by_slug]
     assert missing == []
+    round2_sme_edits = {
+        "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
+        "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
+        "destroying-pfas-forever-chemicals-in-water-and-waste",
+        "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
+        "securing-biological-ai-design-tools-against-pathogen-misuse",
+        "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
+    }
     for slug, text in replacements.items():
+        if slug in round2_sme_edits:
+            continue
         assert csv_by_slug[slug] == text, slug
+    cervical = csv_by_slug["eliminating-cervical-cancer-through-hpv-vaccination-and-screening"]
+    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
+    assert (
+        "the authors describe this as an observational study, so it shows a link, not proof of cause."
+        in cervical
+    )
 
 
 def test_short_answers_avoid_verbless_label_fragments_and_abbreviation_cuts():
@@ -410,6 +434,9 @@ def test_short_answers_avoid_verbless_label_fragments_and_abbreviation_cuts():
         for sentence in split_sentences(row["short_answer"]):
             assert not ends_mid_entity(sentence), (row["slug"], sentence)
             if is_name_fragment(sentence) and not has_verb_like_token(sentence):
+                raise AssertionError((row["slug"], sentence))
+            left = sentence.split(":", 1)[0] if ":" in sentence else ""
+            if is_name_fragment(sentence) and ("," in left or "(" in left or ")" in left):
                 raise AssertionError((row["slug"], sentence))
 
 
@@ -448,6 +475,73 @@ def test_generator_skips_verbless_progress_fragments():
         "funding round (Aug 2026), to scale 100-hour iron-air battery manufacturing."
     )
     assert usable_progress_sentence(raised)
+    assert not usable_progress_sentence(
+        "Singapore PUB, the national water agency: NEWater, its highly purified "
+        "recycled water, supplies about 40% of Singapore's water demand."
+    )
+    assert not usable_progress_sentence(
+        "dsm-firmenich Bovaer (3-NOP): reported over 1 million metric tons of "
+        "carbon dioxide equivalent (CO₂e) avoided since 2022."
+    )
+
+
+def _upgrade_from_prior_csv(db_path, prior_path):
+    import sqlite3
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    prior = {
+        row["slug"]: row["short_answer"]
+        for row in load_short_answer_rows(prior_path)
+    }
+    current = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    conn = sqlite3.connect(db_path)
+    for slug, text in prior.items():
+        conn.execute(
+            "UPDATE problems SET short_answer = ? WHERE slug = ?",
+            (text, slug),
+        )
+    conn.execute(
+        "UPDATE problems SET short_answer = ? WHERE slug = 'carbon-dioxide-removal-at-scale'",
+        ("Curator kept this carbon removal answer.",),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (SHORT_ANSWER_SEED_KEY,))
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, 'done')",
+        (SHORT_ANSWER_SEED_V1_KEY,),
+    )
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import init_db
+
+        init_db()
+    rows = {
+        row["slug"]: row["short_answer"]
+        for row in query(db_path, "SELECT slug, short_answer FROM problems")
+    }
+    stale = [
+        slug
+        for slug, text in prior.items()
+        if slug != "carbon-dioxide-removal-at-scale"
+        and text != current[slug]
+        and rows[slug] != current[slug]
+    ]
+    assert stale == []
+    assert rows["carbon-dioxide-removal-at-scale"] == "Curator kept this carbon removal answer."
+    for slug, text in current.items():
+        if slug == "carbon-dioxide-removal-at-scale":
+            continue
+        assert rows[slug] == text, slug
+
+
+def test_seed_upgrades_c42fc96_fill(db_path):
+    _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[0])
+
+
+def test_seed_upgrades_0b47214_fill(db_path):
+    _upgrade_from_prior_csv(db_path, PREVIOUS_CSV_PATH)
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
