@@ -8,8 +8,10 @@ migration returns immediately. Batch 1 covers problem ids 1–24.
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
 URL, author, and type all match the seeded original. Captions, open questions,
-and demo posts follow the same exact-match rule. Curator-edited or
-curator-added content stays untouched.
+and demo posts follow the same exact-match rule. Demo comments are rewritten
+only when author, problem, and body all match the seeded comment. Copy-only
+rewrites leave ``updated_at`` unchanged. Curator-edited or curator-added
+content stays untouched.
 
 Compatible with SQLite and PostgreSQL.
 """
@@ -44,13 +46,7 @@ def _set_meta(conn, key, value):
     db_set_meta(conn, key, value)
 
 
-def _utcnow() -> str:
-    from .db import utcnow
-
-    return utcnow()
-
-
-def _rewrite_problem(conn, item, now: str) -> int:
+def _rewrite_problem(conn, item) -> int:
     row = conn.execute(
         "SELECT id, title, description FROM problems WHERE slug = ?",
         (item["slug"],),
@@ -70,15 +66,17 @@ def _rewrite_problem(conn, item, now: str) -> int:
     ):
         new_description = item["new_description"]
     if new_title != title or new_description != description:
+        # Keep updated_at unchanged so related-problem order and homepage
+        # featured order stay the same after a copy-only rewrite.
         conn.execute(
-            "UPDATE problems SET title = ?, description = ?, updated_at = ? WHERE id = ?",
-            (new_title, new_description, now, row["id"]),
+            "UPDATE problems SET title = ?, description = ? WHERE id = ?",
+            (new_title, new_description, row["id"]),
         )
         updated += 1
     return updated
 
 
-def _rewrite_notes(conn, problem_id, notes, now: str) -> int:
+def _rewrite_notes(conn, problem_id, notes) -> int:
     updated = 0
     rows = conn.execute(
         "SELECT id, title, content, source_url, author, note_type FROM research_notes "
@@ -104,13 +102,12 @@ def _rewrite_notes(conn, problem_id, notes, now: str) -> int:
             ):
                 break
             conn.execute(
-                "UPDATE research_notes SET title = ?, content = ?, author = ?, updated_at = ? "
+                "UPDATE research_notes SET title = ?, content = ?, author = ? "
                 "WHERE id = ?",
                 (
                     expected["new_title"],
                     expected["new_content"],
                     expected["new_author"],
-                    now,
                     note["id"],
                 ),
             )
@@ -179,15 +176,22 @@ def _rewrite_threads(conn, problem_id, threads) -> int:
 
 
 def _rewrite_comments(conn, comments) -> int:
-    if "comments" not in _tables(conn):
+    if "comments" not in _tables(conn) or "users" not in _tables(conn):
         return 0
     updated = 0
     for item in comments:
         if item["old_body"] == item["new_body"]:
             continue
+        # Match the seeded demo comment by author, problem, and body.
+        # An identical sentence from another user stays untouched.
         cur = conn.execute(
-            "UPDATE comments SET body = ? WHERE body = ?",
-            (item["new_body"], item["old_body"]),
+            "UPDATE comments SET body = ? WHERE body = ? AND user_id = ("
+            "SELECT id FROM users WHERE handle = ?"
+            ") AND thread_id IN ("
+            "SELECT t.id FROM threads t JOIN problems p ON p.id = t.problem_id "
+            "WHERE p.slug = ?"
+            ")",
+            (item["new_body"], item["old_body"], item["author"], item["slug"]),
         )
         updated += cur.rowcount or 0
     return updated
@@ -204,11 +208,10 @@ def apply_copy_plain_language(conn) -> list[str]:
     if "schema_meta" in tables and _meta(conn, COPY_PLAIN_LANGUAGE_KEY) is not None:
         return []
 
-    now = _utcnow()
     payload = _load_rewrites()
     updated = 0
     for item in payload["problems"]:
-        updated += _rewrite_problem(conn, item, now)
+        updated += _rewrite_problem(conn, item)
         row = conn.execute(
             "SELECT id FROM problems WHERE slug = ?",
             (item["slug"],),
@@ -217,15 +220,11 @@ def apply_copy_plain_language(conn) -> list[str]:
             continue
         problem_id = row["id"]
         changed = 0
-        changed += _rewrite_notes(conn, problem_id, item["notes"], now)
+        changed += _rewrite_notes(conn, problem_id, item["notes"])
         changed += _rewrite_media(conn, problem_id, item["media"])
         changed += _rewrite_calls(conn, problem_id, item["calls"])
         changed += _rewrite_threads(conn, problem_id, item.get("threads") or [])
         if changed:
-            conn.execute(
-                "UPDATE problems SET updated_at = ? WHERE id = ?",
-                (now, problem_id),
-            )
             updated += changed
     updated += _rewrite_comments(conn, payload.get("comments") or [])
     if "schema_meta" in tables:

@@ -74,6 +74,12 @@ ALLOWLIST = {
     "pandemic-early-detection-and-rapid-response:note_content:2": (
         "Spelling out COVID-19 states 2019, the year already encoded in COVID-19."
     ),
+    "foundational-learning-in-low-income-countries:call_title:2": (
+        "Restoring the learning-poverty definition adds the age-10 scope that the original question left implicit."
+    ),
+    "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:note_title:0": (
+        "Expanding Mt adds the spelled-out unit tons while the original Mt token stays."
+    ),
 }
 
 

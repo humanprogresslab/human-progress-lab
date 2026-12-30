@@ -143,8 +143,18 @@ def rewind_plain_language(db_path) -> None:
         if comment["old_body"] == comment["new_body"]:
             continue
         conn.execute(
-            "UPDATE comments SET body = ? WHERE body = ?",
-            (comment["old_body"], comment["new_body"]),
+            "UPDATE comments SET body = ? WHERE body = ? AND user_id = ("
+            "SELECT id FROM users WHERE handle = ?"
+            ") AND thread_id IN ("
+            "SELECT t.id FROM threads t JOIN problems p ON p.id = t.problem_id "
+            "WHERE p.slug = ?"
+            ")",
+            (
+                comment["old_body"],
+                comment["new_body"],
+                comment["author"],
+                comment["slug"],
+            ),
         )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
     conn.execute(

@@ -1048,11 +1048,162 @@ terms:
   kind: banned
   why: Education jargon; say preschool.
 - term: pathogen-agnostic
-  kind: banned
-  why: Lab jargon; say tests that look for any infection.
-skipped:
+  kind: needs-explanation
+  explanation: able to detect unknown infections
+  why: Defined surveillance term; keep it and explain it on first use.
+- term: procalcitonin
+  kind: needs-explanation
+  explanation: blood marker
+  why: Lab biomarker left unexplained on the antimicrobial-resistance page.
+- term: Pull Incentives
+  kind: needs-explanation
+  explanation: rewards paid when a useful antibiotic reaches patients
+  why: Policy term in an official paper title; keep the title and explain the term.
 - term: pull incentives
-  why: Official paper title "Estimating The Appropriate Size Of Global Pull Incentives For Antibacterial Medicines"; the note explains the term as rewards paid when a useful antibiotic reaches patients.
+  kind: needs-explanation
+  explanation: rewards paid when a useful antibiotic reaches patients
+  why: Policy term; keep it and explain it on first use.
+- term: merchant power markets
+  kind: needs-explanation
+  explanation: changing market prices
+  why: Electricity-market term; keep it and explain it on first use.
+- term: Series G
+  kind: needs-explanation
+  explanation: late private funding round
+  why: Startup-finance term; keep it and explain it on first use.
+- term: biochar
+  kind: needs-explanation
+  explanation: charcoal made so carbon stays locked in soil
+  why: Carbon-removal term; keep it and explain it on first use.
+- term: genomic
+  kind: needs-explanation
+  explanation: reading their genetic material
+  why: Outbreak-surveillance term; keep it and explain it on first use.
+- term: obstetric
+  kind: needs-explanation
+  explanation: ultrasound in pregnancy
+  why: Clinical term; keep it and explain it on first use.
+- term: GMOs
+  kind: needs-explanation
+  explanation: genetically modified organisms
+  why: Crop-regulation acronym; expand it on first use.
+- term: transgene-free
+  kind: needs-explanation
+  explanation: no added genes from another species
+  why: Crop-breeding term; keep it and explain it on first use.
+- term: foliar symptom expression
+  kind: needs-explanation
+  explanation: how disease signs show on the leaves
+  why: Plant-pathology phrase; keep it and explain it on first use.
+- term: shrink
+  kind: needs-explanation
+  explanation: grocery losses from spoilage, damage, or theft
+  why: Grocery term for lost or unsellable stock; keep it and explain it on first use.
+- term: soil spectroscopy
+  kind: needs-explanation
+  explanation: reading soil from the light it reflects
+  why: Soil-testing term; keep it and explain it on first use.
+- term: spectral calibration libraries
+  kind: needs-explanation
+  explanation: reference sets that match those light readings to lab soil tests
+  why: Soil-testing term; keep it and explain it on first use.
+- term: wet-chemistry
+  kind: needs-explanation
+  explanation: dissolve soil and measure nutrients directly
+  why: Lab soil-testing term; keep it and explain it on first use.
+- term: tritium breeding
+  kind: needs-explanation
+  explanation: make its own tritium fuel
+  why: Fusion-fuel term; keep it and explain it on first use.
+- term: Q>1
+  kind: needs-explanation
+  explanation: more fusion energy out than energy put in
+  why: Fusion performance term; keep it and explain it on first use.
+- term: perovskite
+  kind: needs-explanation
+  explanation: crystal layer on silicon
+  why: Solar-cell material; keep the term in the title and explain it.
+- term: volumetric energy density
+  kind: needs-explanation
+  explanation: how much energy fits in a given volume
+  why: Battery term; keep it and explain it on first use.
+- term: GWh
+  kind: needs-expansion
+  expansion: gigawatt-hour (GWh)
+  why: Energy unit; spell out on first use as gigawatt-hour (GWh).
+- term: non-light-water
+  kind: needs-explanation
+  explanation: do not use ordinary water as the coolant
+  why: Reactor-design term; keep it and explain it on first use.
+- term: fuel-cycle
+  kind: needs-explanation
+  explanation: making, using, and handling reactor fuel
+  why: Nuclear-fuel term; keep it and explain it on first use.
+- term: microreactor
+  kind: needs-explanation
+  explanation: very small reactor
+  why: Reactor-size term; keep it and explain it on first use.
+- term: Mt
+  kind: needs-explanation
+  explanation: million metric tons
+  why: Mass unit; keep Mt and expand it on first use.
+- term: kt
+  kind: needs-explanation
+  explanation: kilotonnes
+  why: Mass unit; keep kt and expand it on first use.
+- term: MWe
+  kind: needs-explanation
+  explanation: megawatts electric
+  why: Power unit; keep MWe and expand it on first use.
+- term: electrolyzer
+  kind: needs-explanation
+  explanation: machines that split water with electricity
+  why: Hydrogen equipment term; keep it and explain it on first use.
+- term: HTS
+  kind: needs-expansion
+  expansion: high-temperature superconducting (HTS)
+  why: Fusion-magnet acronym; spell out on first use, including in the Demo4 title.
+- term: Gram-negative
+  kind: needs-explanation
+  explanation: extra outer shield that makes them harder to treat
+  why: Defined microbiology term; keep it and explain it on first use.
+- term: electrochemical
+  kind: needs-explanation
+  explanation: chemical reaction to store and release electricity
+  why: Defined storage term; keep it and explain it on first use.
+- term: first-of-a-kind
+  kind: needs-explanation
+  explanation: first plants of a new design
+  why: Defined project term; keep it and explain it on first use.
+- term: safely managed
+  kind: needs-explanation
+  explanation: available when needed
+  why: Defined water and sanitation term; keep it and explain it on first use.
+- term: precision fermentation
+  kind: needs-explanation
+  explanation: using microbes to make specific proteins
+  why: Defined production term; keep it, including in the title, and explain it once.
+- term: alert fatigue
+  kind: needs-explanation
+  explanation: frequent alarms make staff less responsive
+  why: Defined clinical term; keep it and explain it on first use.
+- term: cluster randomized trial
+  kind: needs-explanation
+  explanation: randomly assigns groups rather than individual people
+  why: Defined study design; keep it and explain it on first use.
+- term: stage shift
+  kind: needs-explanation
+  explanation: finding cancer at an earlier stage
+  why: Defined screening term; keep it and explain it on first use.
+- term: clinical mortality benefit
+  kind: needs-explanation
+  explanation: fewer deaths
+  why: Defined trial outcome; keep it and explain it on first use.
+- term: NGO
+  kind: needs-explanation
+  explanation: nonprofit
+  why: Keep NGO and explain it on first use.
+skipped:
 - term: AC
   why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
     rather than an unexplained catalog acronym.
@@ -1144,9 +1295,6 @@ skipped:
   why: Ship name BRANDS HATCH.
 - term: HOPE
   why: Organization name Project HOPE.
-- term: HTS
-  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
-    rather than an unexplained catalog acronym.
 - term: IA
   why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
     rather than an unexplained catalog acronym.

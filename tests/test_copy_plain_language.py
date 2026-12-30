@@ -190,6 +190,127 @@ def test_plain_language_marker_short_circuits_startup(db_path):
         conn.close()
 
 
+def test_plain_language_leaves_identical_comment_from_another_user(db_path):
+    _seeded(db_path)
+    comment = REWRITES["comments"][0]
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    thread = conn.execute(
+        "SELECT t.id FROM threads t JOIN problems p ON p.id = t.problem_id "
+        "WHERE p.slug = ? AND t.title = ?",
+        (comment["slug"], "More systems adopting teaching at the right level"),
+    ).fetchone()
+    other = conn.execute(
+        "SELECT id FROM users WHERE handle = ?", ("sam_curious",)
+    ).fetchone()
+    conn.execute(
+        "UPDATE comments SET body = ? WHERE body = ? AND user_id = ("
+        "SELECT id FROM users WHERE handle = ?"
+        ")",
+        (comment["old_body"], comment["new_body"], comment["author"]),
+    )
+    conn.execute(
+        "INSERT INTO comments (thread_id, user_id, body, created_at, updated_at) "
+        "VALUES (?, ?, ?, '2026-12-30T00:00:00Z', '2026-12-30T00:00:00Z')",
+        (thread["id"], other["id"], comment["old_body"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    rows = query(
+        db_path,
+        "SELECT u.handle, c.body FROM comments c JOIN users u ON u.id = c.user_id "
+        "WHERE c.body IN (?, ?)",
+        (comment["old_body"], comment["new_body"]),
+    )
+    bodies = {(row["handle"], row["body"]) for row in rows}
+    assert (comment["author"], comment["new_body"]) in bodies
+    assert ("sam_curious", comment["old_body"]) in bodies
+    assert ("sam_curious", comment["new_body"]) not in bodies
+
+
+def _catalog_order_snapshot(app, db_path):
+    from datetime import date
+
+    from app.atlas import featured_shortlist, recently_updated, select_featured_problem
+    from app.db import get_db
+    from app.problems import fetch_related_problems
+
+    problems = query(
+        db_path,
+        "SELECT id, slug, updated_at FROM problems ORDER BY id",
+    )
+    notes = query(
+        db_path,
+        "SELECT id, updated_at FROM research_notes ORDER BY id",
+    )
+    related = {}
+    with app.app_context():
+        db = get_db()
+        for problem in problems:
+            row = db.execute(
+                "SELECT * FROM problems WHERE id = ?", (problem["id"],)
+            ).fetchone()
+            related[problem["slug"]] = [
+                item["slug"] for item in fetch_related_problems(db, row)
+            ]
+        featured = select_featured_problem(db, today=date(2026, 12, 30))
+        recent = [item["slug"] for item in recently_updated(db)]
+        shortlist = list(featured_shortlist())
+    return {
+        "problem_updated_at": [(row["slug"], row["updated_at"]) for row in problems],
+        "note_updated_at": [(row["id"], row["updated_at"]) for row in notes],
+        "related": related,
+        "featured": None if featured is None else featured["slug"],
+        "recent": recent,
+        "shortlist": shortlist,
+    }
+
+
+def _rewind_copy_keep_timestamps(db_path):
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
+
+
+def test_plain_language_migration_preserves_related_and_featured_order(db_path, tmp_path):
+    fresh_path = tmp_path / "fresh.db"
+    fresh_app = _seeded(fresh_path)
+    fresh_after_seed = _catalog_order_snapshot(fresh_app, fresh_path)
+    _rewind_copy_keep_timestamps(fresh_path)
+    fresh_before = _catalog_order_snapshot(fresh_app, fresh_path)
+    fresh_app = _seeded(fresh_path)
+    fresh_after = _catalog_order_snapshot(fresh_app, fresh_path)
+    assert fresh_before["related"] == fresh_after["related"]
+    assert fresh_before["featured"] == fresh_after["featured"]
+    assert fresh_before["shortlist"] == fresh_after["shortlist"]
+    assert fresh_before["recent"] == fresh_after["recent"]
+    assert fresh_before["problem_updated_at"] == fresh_after["problem_updated_at"]
+    assert fresh_before["note_updated_at"] == fresh_after["note_updated_at"]
+    assert fresh_after_seed["related"] == fresh_after["related"]
+    assert fresh_after_seed["featured"] == fresh_after["featured"]
+
+    existing_app = _seeded(db_path)
+    _rewind_copy_keep_timestamps(db_path)
+    existing_before = _catalog_order_snapshot(existing_app, db_path)
+    existing_app = _seeded(db_path)
+    existing_after = _catalog_order_snapshot(existing_app, db_path)
+    assert existing_before["related"] == existing_after["related"]
+    assert existing_before["featured"] == existing_after["featured"]
+    assert existing_before["shortlist"] == existing_after["shortlist"]
+    assert existing_before["recent"] == existing_after["recent"]
+    assert existing_before["problem_updated_at"] == existing_after["problem_updated_at"]
+    assert existing_before["note_updated_at"] == existing_after["note_updated_at"]
+    rewritten = query(
+        db_path,
+        "SELECT title FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]["title"]
+    assert rewritten == SAMPLE["new_title"]
+
+
 def test_plain_language_upgrade_is_idempotent(db_path):
     _seeded(db_path)
     conn = sqlite3.connect(db_path)

@@ -9,6 +9,14 @@
     {
       "id": "pandemic-early-detection-and-rapid-response:note_content:2",
       "reason": "Spelling out COVID-19 states 2019, the year already encoded in COVID-19."
+    },
+    {
+      "id": "foundational-learning-in-low-income-countries:call_title:2",
+      "reason": "Restoring the learning-poverty definition adds the age-10 scope that the original question left implicit."
+    },
+    {
+      "id": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:note_title:0",
+      "reason": "Expanding Mt adds the spelled-out unit tons while the original Mt token stays."
     }
   ],
   "pairs": [
@@ -73,7 +81,7 @@
       "slug": "antimicrobial-resistance",
       "field": "note_content:3",
       "original": "WHO's October 2, 2025 landscape analysis of in vitro diagnostics for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no multiplex platforms for intermediate (level II) labs to identify bloodstream infections directly from whole blood without culture, insufficient access to bacterial-vs-viral biomarker tests (such as CRP and procalcitonin), and limited simple point-of-care tools for primary and secondary care.",
-      "rewritten": "World Health Organization (WHO)'s October 2, 2025 landscape analysis of lab tests for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no tests that look for many infections at once for mid-level hospital labs to identify bloodstream infections directly from whole blood without culture, insufficient access to tests that tell bacterial infections from viral ones (such as C-reactive protein (CRP) and procalcitonin), and limited simple at the clinic tools for primary and secondary care."
+      "rewritten": "World Health Organization (WHO)'s October 2, 2025 landscape analysis of lab tests for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no tests that look for many infections at once for mid-level hospital labs to identify bloodstream infections directly from whole blood without culture, insufficient access to tests that tell bacterial infections from viral ones (such as C-reactive protein (CRP) and procalcitonin, a blood marker that can help tell bacterial infection from other illness), and limited simple at the clinic tools for primary and secondary care."
     },
     {
       "id": "antimicrobial-resistance:note_title:4",
@@ -87,21 +95,21 @@
       "slug": "antimicrobial-resistance",
       "field": "note_content:4",
       "original": "On December 11–12, 2025, the U.S. FDA approved two new oral therapies for uncomplicated urogenital gonorrhea—Blujepa (gepotidacin) and Nuzolvence (zoliflodacin)—providing the first new oral antibiotic options in decades against a high-priority drug-resistant pathogen.",
-      "rewritten": "On December 11–12, 2025, the U.S. U.S. Food and Drug Administration (FDA) approved two new oral therapies for uncomplicated urogenital gonorrhea—Blujepa (gepotidacin) and Nuzolvence (zoliflodacin)—providing the first new oral antibiotic options in decades against a high-priority drug-resistant pathogen."
+      "rewritten": "On December 11–12, 2025, the U.S. Food and Drug Administration (FDA) approved two new oral therapies for uncomplicated urogenital gonorrhea—Blujepa (gepotidacin) and Nuzolvence (zoliflodacin)—providing the first new oral antibiotic options in decades against a high-priority drug-resistant pathogen."
     },
     {
       "id": "antimicrobial-resistance:note_author:4",
       "slug": "antimicrobial-resistance",
       "field": "note_author:4",
       "original": "U.S. FDA",
-      "rewritten": "U.S. U.S. Food and Drug Administration (FDA)"
+      "rewritten": "U.S. Food and Drug Administration (FDA)"
     },
     {
       "id": "antimicrobial-resistance:note_content:5",
       "slug": "antimicrobial-resistance",
       "field": "note_content:5",
       "original": "Outterson, in Health Affairs (2021), models the global pull incentives needed for a functional antibacterial market, including subscriptions and market-entry rewards. The paper finds that push funding should continue and that governments also need pull incentives worth several billion dollars for a highly innovative antibacterial.",
-      "rewritten": "Outterson, in Health Affairs (2021), models the global rewards paid when a useful antibiotic reaches patients, which are needed for a functional antibacterial market, including subscriptions and market-entry rewards. The paper finds that up-front research funding should continue and that governments also need rewards paid when a useful antibiotic reaches patients, worth several billion dollars for a highly innovative antibacterial."
+      "rewritten": "Pull incentives are rewards paid when a useful antibiotic reaches patients. Outterson, in Health Affairs (2021), models the global pull incentives needed for a functional antibacterial market, including subscriptions and market-entry rewards. The paper finds that push funding should continue and that governments also need pull incentives worth several billion dollars for a highly innovative antibacterial."
     },
     {
       "id": "antimicrobial-resistance:caption:1",
@@ -143,7 +151,7 @@
       "slug": "antimicrobial-resistance",
       "field": "thread_body:0",
       "original": "Most candidates in clinical development are modifications of existing classes. The gap is genuinely new mechanisms, especially against Gram-negative bacteria. CARB-X and GARDP are the main early-stage funders to watch.",
-      "rewritten": "Most candidates in clinical development are modifications of existing classes. The gap is genuinely new mechanisms, especially against a hard-to-treat group of bacteria. Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X) and Global Antibiotic Research and Development Partnership (GARDP) are the main early-stage funders to watch."
+      "rewritten": "Most candidates in clinical development are modifications of existing classes. The gap is genuinely new mechanisms, especially against Gram-negative bacteria, a group with an extra outer shield that makes them harder to treat. Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X) and Global Antibiotic Research and Development Partnership (GARDP) are the main early-stage funders to watch."
     },
     {
       "id": "antimicrobial-resistance:thread_title:1",
@@ -164,7 +172,7 @@
       "slug": "long-duration-energy-storage",
       "field": "note_content:0",
       "original": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electrochemical, chemical) and deployment pathways.",
-      "rewritten": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electricity-driven chemical, chemical) and deployment pathways."
+      "rewritten": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electrochemical, meaning batteries and other storage that use a chemical reaction to store and release electricity, and chemical) and deployment pathways."
     },
     {
       "id": "long-duration-energy-storage:note_author:0",
@@ -185,7 +193,7 @@
       "slug": "long-duration-energy-storage",
       "field": "note_content:1",
       "original": "Because multi-day storage cycles infrequently, the capital cost of the energy reservoir dominates. Technologies with cheap storage media (heat, compressed gas, hydrogen) may win even at lower round-trip efficiency.",
-      "rewritten": "Because multi-day storage cycles infrequently, the capital cost of the energy reservoir dominates. Technologies with cheap storage media (heat, compressed gas, hydrogen) may win even at lower how much stored energy comes back out."
+      "rewritten": "Because multi-day storage cycles infrequently, the capital cost of the energy reservoir dominates. Technologies with cheap storage media (heat, compressed gas, hydrogen) may win even at lower round-trip efficiency, meaning less of the stored energy comes back out."
     },
     {
       "id": "long-duration-energy-storage:note_title:2",
@@ -199,14 +207,21 @@
       "slug": "long-duration-energy-storage",
       "field": "note_content:2",
       "original": "Merchant power markets reward short-duration arbitrage rather than infrequent multi-day backup, leaving first-of-a-kind LDES projects unbankable without long-term procurement or cap-and-floor revenue mechanisms.",
-      "rewritten": "Merchant power markets reward buying cheap power and selling it a few hours later rather than infrequent multi-day backup, leaving first commercial long-duration energy storage (LDES) projects too risky for lenders without long-term procurement or price floor and ceiling revenue mechanisms."
+      "rewritten": "Merchant power markets, where plants sell electricity at changing market prices, reward short-duration arbitrage, buying power when it is cheap and selling it a few hours later, rather than infrequent multi-day backup, leaving first-of-a-kind long-duration energy storage (LDES) projects, the first plants of a new design, unbankable without long-term procurement or cap-and-floor revenue mechanisms, which set a price floor and ceiling."
     },
     {
       "id": "long-duration-energy-storage:note_title:3",
       "slug": "long-duration-energy-storage",
       "field": "note_title:3",
       "original": "Form Energy raises $750M Series G (Aug 2026) to scale 100-hour iron-air battery manufacturing",
-      "rewritten": "Form Energy raises $750M Series G funding round (Aug 2026) to scale 100-hour iron-air battery manufacturing"
+      "rewritten": "Form Energy raises $750M in a Series G funding round, a late private funding round (Aug 2026), to scale 100-hour iron-air battery manufacturing"
+    },
+    {
+      "id": "long-duration-energy-storage:note_content:3",
+      "slug": "long-duration-energy-storage",
+      "field": "note_content:3",
+      "original": "On August 12, 2026, Form Energy announced $750 million in Series G financing to expand iron-air battery manufacturing at Form Factory 1 in Weirton, West Virginia and accelerate commercial deployments of its 100-hour multi-day storage systems.",
+      "rewritten": "On August 12, 2026, Form Energy announced $750 million in Series G financing, a late private funding round, to expand iron-air battery manufacturing at Form Factory 1 in Weirton, West Virginia and accelerate commercial deployments of its 100-hour multi-day storage systems."
     },
     {
       "id": "long-duration-energy-storage:call_hint:0",
@@ -234,7 +249,7 @@
       "slug": "long-duration-energy-storage",
       "field": "thread_body:1",
       "original": "Storage that discharges a few times a year struggles to earn enough in today's electricity markets. Without market reforms or contracts, financing first-of-a-kind projects is hard.",
-      "rewritten": "Storage that discharges a few times a year struggles to earn enough in today's electricity markets. Without market reforms or contracts, financing first commercial projects is hard."
+      "rewritten": "Storage that discharges a few times a year struggles to earn enough in today's electricity markets. Without market reforms or contracts, financing first-of-a-kind projects, the first plants of a new design, is hard."
     },
     {
       "id": "foundational-learning-in-low-income-countries:description",
@@ -318,14 +333,14 @@
       "slug": "foundational-learning-in-low-income-countries",
       "field": "call_title:2",
       "original": "How is learning poverty measured consistently across low-income countries?",
-      "rewritten": "How is learning poverty, meaning the share of children who cannot read a simple text measured consistently across low-income countries?"
+      "rewritten": "How is learning poverty, meaning the share of children who cannot read and understand a simple text by age 10, measured consistently across low-income countries?"
     },
     {
       "id": "safe-drinking-water-and-sanitation-access:description",
       "slug": "safe-drinking-water-and-sanitation-access",
       "field": "description",
       "original": "Billions of people still lack safely managed drinking water or sanitation. The challenge is not only building infrastructure but keeping it working: maintenance, financing, water quality monitoring, and safe treatment of fecal waste.",
-      "rewritten": "Billions of people still lack drinking water that is on the premises, available when needed, and free from contamination or sanitation. The challenge is not only building infrastructure but keeping it working: maintenance, financing, water quality monitoring, and safe treatment of human waste."
+      "rewritten": "Billions of people still lack safely managed drinking water or sanitation. Safely managed drinking water is on the premises, available when needed, and free from contamination. Safely managed sanitation means a toilet that is not shared and from which waste is safely treated or disposed of. The challenge is not only building infrastructure but keeping it working: maintenance, financing, water quality monitoring, and safe treatment of fecal waste."
     },
     {
       "id": "safe-drinking-water-and-sanitation-access:note_title:0",
@@ -367,7 +382,7 @@
       "slug": "safe-drinking-water-and-sanitation-access",
       "field": "note_content:2",
       "original": "WHO's sanitation fact sheet, updated November 5, 2026, describes growing challenges in dense, low-income, and informal urban areas: sewers are precarious or nonexistent, poorly designed and managed pits and septic tanks contaminate open drains and groundwater, and services for faecal sludge removal are unavailable or unaffordable. WHO estimated that 3.4 billion people lacked safely managed sanitation in 2024.",
-      "rewritten": "World Health Organization (WHO)'s sanitation fact sheet, updated November 5, 2026, describes growing challenges in dense, low-income, and informal urban areas: sewers are precarious or nonexistent, poorly designed and managed pits and septic tanks contaminate open drains and groundwater, and services for toilet waste removal are unavailable or unaffordable. WHO estimated that 3.4 billion people lacked toilets that safely contain and treat waste in 2024."
+      "rewritten": "World Health Organization (WHO)'s sanitation fact sheet, updated November 5, 2026, describes growing challenges in dense, low-income, and informal urban areas: sewers are precarious or nonexistent, poorly designed and managed pits and septic tanks contaminate open drains and groundwater, and services for faecal sludge removal are unavailable or unaffordable. WHO estimated that 3.4 billion people lacked safely managed sanitation, meaning a toilet that is not shared and from which waste is safely treated or disposed of, in 2024."
     },
     {
       "id": "safe-drinking-water-and-sanitation-access:note_title:3",
@@ -402,7 +417,7 @@
       "slug": "safe-drinking-water-and-sanitation-access",
       "field": "call_hint:2",
       "original": "Name utilities, NGOs, or service providers with strong uptime records that our notes do not yet cover.",
-      "rewritten": "Name utilities, nonprofit groups, or service providers with strong uptime records that our notes do not yet cover."
+      "rewritten": "Name utilities, NGOs, meaning nonprofit groups, or service providers with strong uptime records that our notes do not yet cover."
     },
     {
       "id": "carbon-dioxide-removal-at-scale:description",
@@ -430,7 +445,7 @@
       "slug": "carbon-dioxide-removal-at-scale",
       "field": "note_content:1",
       "original": "Buyers and regulators need confidence that removed carbon is additional and stays stored. MRV methods differ widely across pathways (forests, biochar, direct air capture, enhanced weathering).",
-      "rewritten": "Buyers and regulators need confidence that removed carbon is additional and stays stored. Measurement, reporting, and verification (MRV) methods differ widely across pathways (forests, biochar, machines that pull carbon dioxide out of outdoor air, spreading crushed rock that locks carbon dioxide into minerals)."
+      "rewritten": "Buyers and regulators need confidence that removed carbon is additional and stays stored. Measurement, reporting, and verification (MRV) methods differ widely across pathways (forests, biochar, charcoal made so carbon stays locked in soil, machines that pull carbon dioxide out of outdoor air, spreading crushed rock that locks carbon dioxide into minerals)."
     },
     {
       "id": "carbon-dioxide-removal-at-scale:note_title:2",
@@ -465,21 +480,21 @@
       "slug": "carbon-dioxide-removal-at-scale",
       "field": "caption:0",
       "original": "Diagram of how direct air capture draws in air, captures CO₂ on filters, and stores it or turns it into other products (Wikimedia Commons, CC BY 4.0).",
-      "rewritten": "Diagram of how machines that pull carbon dioxide out of outdoor air draws in air, captures CO₂ on filters, and stores it or turns it into other products (Wikimedia Commons, CC BY 4.0)."
+      "rewritten": "Diagram of how direct air capture, machines that pull carbon dioxide out of outdoor air, draws in air, captures CO₂ on filters, and stores it or turns it into other products (Wikimedia Commons, CC BY 4.0)."
     },
     {
       "id": "carbon-dioxide-removal-at-scale:caption:1",
       "slug": "carbon-dioxide-removal-at-scale",
       "field": "caption:1",
       "original": "Climeworks: How does direct air capture remove CO₂?",
-      "rewritten": "Climeworks: How does machines that pull carbon dioxide out of outdoor air remove CO₂?"
+      "rewritten": "Climeworks: How does direct air capture, machines that pull carbon dioxide out of outdoor air, remove CO₂?"
     },
     {
       "id": "carbon-dioxide-removal-at-scale:call_hint:0",
       "slug": "carbon-dioxide-removal-at-scale",
       "field": "call_hint:0",
       "original": "Compare direct air capture, enhanced weathering, biochar, and biomass storage on measurement and permanence.",
-      "rewritten": "Compare machines that pull carbon dioxide out of outdoor air, spreading crushed rock that locks carbon dioxide into minerals, biochar, and biomass storage on measurement and permanence."
+      "rewritten": "Compare machines that pull carbon dioxide out of outdoor air, spreading crushed rock that locks carbon dioxide into minerals, biochar, charcoal made so carbon stays locked in soil, and biomass storage on measurement and permanence."
     },
     {
       "id": "carbon-dioxide-removal-at-scale:call_hint:1",
@@ -487,13 +502,6 @@
       "field": "call_hint:1",
       "original": "Gather current price data from offtake deals and the cost curves companies project.",
       "rewritten": "Gather current price data from advance purchase deals and the cost curves companies project."
-    },
-    {
-      "id": "carbon-dioxide-removal-at-scale:thread_title:0",
-      "slug": "carbon-dioxide-removal-at-scale",
-      "field": "thread_title:0",
-      "original": "Direct air capture costs are falling, slowly",
-      "rewritten": "Machines that pull carbon dioxide out of outdoor air costs are falling, slowly"
     },
     {
       "id": "carbon-dioxide-removal-at-scale:thread_body:0",
@@ -507,7 +515,7 @@
       "slug": "pandemic-early-detection-and-rapid-response",
       "field": "description",
       "original": "Detecting a novel outbreak within days, and responding with tests, vaccines, and protective equipment within weeks, would sharply reduce the human and economic cost of pandemics. Gaps include global wastewater and genomic surveillance coverage, data sharing, and surge manufacturing capacity.",
-      "rewritten": "Detecting a novel outbreak within days, and responding with tests, vaccines, and protective equipment within weeks, would sharply reduce the human and economic cost of pandemics. Gaps include global wastewater and tracking outbreak germs by reading their genetic material coverage, data sharing, and rapidly scaled-up production capacity."
+      "rewritten": "Detecting a novel outbreak within days, and responding with tests, vaccines, and protective equipment within weeks, would sharply reduce the human and economic cost of pandemics. Gaps include global wastewater and genomic surveillance coverage, meaning tracking outbreak germs by reading their genetic material, data sharing, and surge manufacturing capacity."
     },
     {
       "id": "pandemic-early-detection-and-rapid-response:note_title:0",
@@ -542,7 +550,7 @@
       "slug": "pandemic-early-detection-and-rapid-response",
       "field": "note_content:2",
       "original": "High-income countries built dense wastewater and genomic networks during COVID-19, but coverage, bioinformatics capacity, and sustained funding remain thin in many low- and middle-income regions where spillover risk is high.",
-      "rewritten": "High-income countries built dense wastewater and genomic networks during coronavirus disease 2019 (COVID-19), but coverage, computer analysis of genetic data capacity, and sustained funding remain thin in many low- and middle-income regions where spillover risk is high."
+      "rewritten": "High-income countries built dense wastewater and genomic networks during coronavirus disease 2019 (COVID-19), but coverage, bioinformatics capacity, meaning computer analysis of genetic data, and sustained funding remain thin in many low- and middle-income regions where spillover risk is high."
     },
     {
       "id": "pandemic-early-detection-and-rapid-response:caption:0",
@@ -570,35 +578,21 @@
       "slug": "pandemic-early-detection-and-rapid-response",
       "field": "call_title:2",
       "original": "Which labs, networks, or startups building pathogen-agnostic surveillance are missing from our map?",
-      "rewritten": "Which labs, networks, or startups building able to detect unknown infections, not only suspected ones surveillance are missing from our map?"
-    },
-    {
-      "id": "pandemic-early-detection-and-rapid-response:call_hint:2",
-      "slug": "pandemic-early-detection-and-rapid-response",
-      "field": "call_hint:2",
-      "original": "Name groups doing open genomic surveillance or early-warning analytics that are not yet in our research notes, with a source.",
-      "rewritten": "Name groups doing open tracking outbreak germs by reading their genetic material or early-warning analytics that are not yet in our research notes, with a source."
-    },
-    {
-      "id": "pandemic-early-detection-and-rapid-response:thread_body:0",
-      "slug": "pandemic-early-detection-and-rapid-response",
-      "field": "thread_body:0",
-      "original": "Genomic and wastewater surveillance capacity is concentrated in high-income countries. Expanding coverage elsewhere is mostly a funding and training problem, not a technical one.",
-      "rewritten": "Genomic and testing sewage for signs of infection in a community capacity is concentrated in high-income countries. Expanding coverage elsewhere is mostly a funding and training problem, not a technical one."
+      "rewritten": "Which labs, networks, or startups building pathogen-agnostic surveillance, meaning surveillance able to detect unknown infections and not only suspected ones, are missing from our map?"
     },
     {
       "id": "finding-many-cancers-early-with-a-single-blood-test:description",
       "slug": "finding-many-cancers-early-with-a-single-blood-test",
       "field": "description",
       "original": "Many deadly cancers are found only after symptoms appear, when treatment is harder; a blood test that detects many cancer types early could benefit patients and health systems through earlier, more treatable diagnoses. Multi-cancer early detection tests exist, but the first large randomized trial (NHS-Galleri, 2026) did not reduce late-stage diagnoses overall. Progress means trials showing fewer late-stage cancers and deaths, followed by affordable screening that reaches people who need it.",
-      "rewritten": "Many deadly cancers are found only after symptoms appear, when treatment is harder; a blood test that detects many cancer types early could benefit patients and health systems through earlier, more treatable diagnoses. Multi-cancer early detection tests exist, but the first large trial that randomly assigns people to groups (National Health Service (NHS)-Galleri, 2026) did not reduce cancers found at a late stage overall. Progress means trials showing fewer late-stage cancers and deaths, followed by affordable screening that reaches people who need it."
+      "rewritten": "Many deadly cancers are found only after symptoms appear, when treatment is harder; a blood test that detects many cancer types early could benefit patients and health systems through earlier, more treatable diagnoses. Multi-cancer early detection tests exist, but the first large randomized trial, which randomly assigns people to groups (National Health Service (NHS)-Galleri, 2026), did not reduce late-stage diagnoses overall. Progress means trials showing fewer late-stage cancers and deaths, followed by affordable screening that reaches people who need it."
     },
     {
       "id": "finding-many-cancers-early-with-a-single-blood-test:note_title:1",
       "slug": "finding-many-cancers-early-with-a-single-blood-test",
       "field": "note_title:1",
       "original": "NHS-Galleri trial (first RCT of an MCED test), whose Sep 2026 results missed the primary endpoint of fewer stage 3–4 diagnoses, though stage 4 diagnoses alone were lower in the tested group",
-      "rewritten": "National Health Service (NHS)-Galleri trial (first randomized controlled trial (RCT) of a multi-cancer early detection (MCED) test), whose Sep 2026 results missed its main goal of fewer stage 3–4 diagnoses, though stage 4 diagnoses alone were lower in the tested group"
+      "rewritten": "National Health Service (NHS)-Galleri trial (first randomized controlled trial (RCT) of a multi-cancer early detection (MCED) test), whose Sep 2026 results missed the primary endpoint, the main result the trial was designed to measure, of fewer stage 3–4 diagnoses, though stage 4 diagnoses alone were lower in the tested group"
     },
     {
       "id": "finding-many-cancers-early-with-a-single-blood-test:note_title:2",
@@ -612,7 +606,7 @@
       "slug": "finding-many-cancers-early-with-a-single-blood-test",
       "field": "note_content:2",
       "original": "In September 2026, the landmark NHS-Galleri randomized trial missed its primary endpoint of reducing combined stage 3–4 cancer diagnoses, underscoring the need to prove clinical mortality benefit and manage false positives before mass screening.",
-      "rewritten": "In September 2026, the landmark National Health Service (NHS)-Galleri trial that randomly assigns people to groups missed its main result the trial was designed to measure of reducing combined stage 3–4 cancer diagnoses, underscoring the need to prove clinical deaths benefit and manage false alarms before mass screening."
+      "rewritten": "In September 2026, the landmark National Health Service (NHS)-Galleri randomized trial missed its primary endpoint of reducing combined stage 3–4 cancer diagnoses, underscoring the need to prove clinical mortality benefit, meaning fewer deaths, and manage false positives before mass screening."
     },
     {
       "id": "finding-many-cancers-early-with-a-single-blood-test:call_hint:0",
@@ -626,7 +620,7 @@
       "slug": "finding-many-cancers-early-with-a-single-blood-test",
       "field": "call_hint:1",
       "original": "Explain what outcome trials are underway and why stage shift alone is not proof of benefit.",
-      "rewritten": "Explain what outcome trials are underway and why finding cancer earlier alone is not proof of benefit."
+      "rewritten": "Explain what outcome trials are underway and why stage shift alone, meaning finding cancer at an earlier stage, is not proof of benefit."
     },
     {
       "id": "discovering-new-medicines-faster-with-ai-driven-drug-design:title",
@@ -661,7 +655,7 @@
       "slug": "discovering-new-medicines-faster-with-ai-driven-drug-design",
       "field": "note_content:2",
       "original": "While generative models compress preclinical molecule design, biological complexity in human patients still dominates clinical attrition, and almost no AI-designed drugs have yet completed Phase III trials and received approval.",
-      "rewritten": "While generative models compress before human trials molecule design, biological complexity in human patients still dominates drugs failing in human trials, and almost no artificial intelligence (AI)-designed drugs have yet completed Phase III, the large final stage of human trialss and received approval."
+      "rewritten": "While generative models compress preclinical molecule design, meaning design done before human trials, biological complexity in human patients still dominates clinical attrition, meaning drugs failing in human trials, and almost no artificial intelligence (AI)-designed drugs have yet completed Phase III trials, the large final stage of human trials, and received approval."
     },
     {
       "id": "discovering-new-medicines-faster-with-ai-driven-drug-design:caption:0",
@@ -710,7 +704,7 @@
       "slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a",
       "field": "description",
       "original": "Diabetic retinopathy is a leading cause of preventable blindness, yet only about 50–70% of people with diabetes get recommended annual eye exams, and rates are lower in underserved communities. FDA-authorized autonomous AI cameras can screen in primary care without an eye specialist, but adoption is still uneven. Progress means most people with diabetes getting timely screening and fewer people losing vision.",
-      "rewritten": "Damage to the eye from diabetes is a leading cause of preventable blindness, yet only about 50–70% of people with diabetes get recommended annual eye exams, and rates are lower in underserved communities. U.S. Food and Drug Administration (FDA)-authorized cameras that use artificial intelligence to grade eye photos without a specialist can screen in primary care without an eye specialist, but adoption is still uneven. Progress means most people with diabetes getting timely screening and fewer people losing vision."
+      "rewritten": "Damage to the eye from diabetes is a leading cause of preventable blindness, yet only about 50–70% of people with diabetes get recommended annual eye exams, and rates are lower in underserved communities. U.S. Food and Drug Administration (FDA)-authorized cameras that use artificial intelligence to grade eye photos can screen in primary care without an eye specialist, but adoption is still uneven. Progress means most people with diabetes getting timely screening and fewer people losing vision."
     },
     {
       "id": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a:note_title:2",
@@ -724,7 +718,7 @@
       "slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a",
       "field": "note_content:2",
       "original": "Real-world evaluations of autonomous diabetic retinopathy screening (PARJ, Aug 2025; Ophthalmology Science, Sep 2025) show ungradable fundus image rates jumping from 3.9% in pivotal trials to 14.1%–16.7% in federally qualified health centers (FQHCs) and rural clinics, compounding EHR integration and reimbursement hurdles.",
-      "rewritten": "Real-world evaluations of autonomous eye damage from diabetes screening (PARJ, Aug 2025; Ophthalmology Science, Sep 2025) show eye photo too unclear to grade rates jumping from 3.9% in pivotal trials to 14.1%–16.7% in federally qualified health centers (FQHCs) and rural clinics, compounding electronic health record (EHR) integration and reimbursement hurdles."
+      "rewritten": "Real-world evaluations of autonomous diabetic retinopathy screening, meaning screening for eye damage from diabetes without a specialist (PARJ, Aug 2025; Ophthalmology Science, Sep 2025), show ungradable fundus image rates, meaning eye photos too unclear to grade, jumping from 3.9% in pivotal trials to 14.1%–16.7% in federally qualified health centers (FQHCs) and rural clinics, compounding electronic health record (EHR) integration and reimbursement hurdles."
     },
     {
       "id": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a:caption:0",
@@ -752,7 +746,7 @@
       "slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays",
       "field": "description",
       "original": "Tuberculosis remains one of the deadliest infectious diseases, and many cases go undiagnosed because trained radiologists are scarce where the burden is highest; people in high-burden, low-resource regions would benefit most. Computer-aided detection software reads digital chest X-rays automatically, and WHO has recommended it for TB screening since 2021. Progress means more people with TB found and treated early, closing the gap of undiagnosed cases.",
-      "rewritten": "Tuberculosis remains one of the deadliest infectious diseases, and many cases go undiagnosed because trained radiologists are scarce where the burden is highest; people in high-burden, low-resource regions would benefit most. Software that reads medical images software reads digital chest X-rays automatically, and World Health Organization (WHO) has recommended it for tuberculosis (TB) screening since 2021. Progress means more people with TB found and treated early, closing the gap of undiagnosed cases."
+      "rewritten": "Tuberculosis remains one of the deadliest infectious diseases, and many cases go undiagnosed because trained radiologists are scarce where the burden is highest; people in high-burden, low-resource regions would benefit most. Computer-aided detection software, which reads medical images, reads digital chest X-rays automatically, and World Health Organization (WHO) has recommended it for tuberculosis (TB) screening since 2021. Progress means more people with TB found and treated early, closing the gap of undiagnosed cases."
     },
     {
       "id": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays:note_title:0",
@@ -780,7 +774,7 @@
       "slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays",
       "field": "note_content:2",
       "original": "Computer-aided detection software performs variably across populations and HIV/TB prevalence levels, so programs need site-specific calibration and reliable downstream sputum confirmation to avoid over- or under-treatment.",
-      "rewritten": "Software that reads medical images software performs variably across populations and human immunodeficiency virus (HIV)/tuberculosis (TB) prevalence levels, so programs need site-specific calibration and reliable downstream mucus coughed up from the lungs confirmation to avoid over- or under-treatment."
+      "rewritten": "Computer-aided detection software, which reads medical images, performs variably across populations and human immunodeficiency virus (HIV)/tuberculosis (TB) prevalence levels, so programs need site-specific calibration and reliable downstream sputum confirmation, using mucus coughed up from the lungs, to avoid over- or under-treatment."
     },
     {
       "id": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays:note_title:3",
@@ -794,7 +788,7 @@
       "slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays",
       "field": "note_content:3",
       "original": "On March 9, 2026, WHO issued its first recommendations on near-point-of-care molecular tests for TB, which can be used at peripheral laboratories, primary healthcare centres, and in communities at lower unit costs than other molecular tests. WHO also recommended tongue swabs for adults and adolescents who cannot produce sputum, and sputum pooling to improve efficiency when resources are constrained. These tests are relevant to confirming TB after screening.",
-      "rewritten": "On March 9, 2026, World Health Organization (WHO) issued its first recommendations on usable close to the patient lab tests that detect a germ's genetic material for tuberculosis (TB), which can be used at peripheral laboratories, primary healthcare centres, and in communities at lower unit costs than other lab tests that detect a germ's genetic material. WHO also recommended tongue swabs for adults and adolescents who cannot produce mucus coughed up from the lungs, and mucus coughed up from the lungs pooling to improve efficiency when resources are constrained. These tests are relevant to confirming TB after screening."
+      "rewritten": "On March 9, 2026, World Health Organization (WHO) issued its first recommendations on usable close to the patient lab tests that detect a germ's genetic material for tuberculosis (TB), which can be used at peripheral laboratories, primary healthcare centres, and in communities at lower unit costs than other lab tests that detect a germ's genetic material. WHO also recommended tongue swabs for adults and adolescents who cannot produce sputum, mucus coughed up from the lungs, and sputum pooling to improve efficiency when resources are constrained. These tests are relevant to confirming TB after screening."
     },
     {
       "id": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays:caption:0",
@@ -843,7 +837,7 @@
       "slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic",
       "field": "note_title:1",
       "original": "AIM-ETH three-arm cluster randomized trial of AI point-of-care ultrasound in rural Ethiopia (NCT07171086)",
-      "rewritten": "AIM-ETH three-arm cluster trial that randomly assigns people to groups of artificial intelligence (AI) at the clinic ultrasound in rural Ethiopia (NCT07171086)"
+      "rewritten": "AIM-ETH three-arm cluster randomized trial, which randomly assigns groups rather than individual people, of artificial intelligence (AI) point-of-care ultrasound in rural Ethiopia (NCT07171086)"
     },
     {
       "id": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic:note_title:2",
@@ -885,7 +879,7 @@
       "slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic",
       "field": "call_hint:1",
       "original": "Name device makers, NGOs, and health ministries running AI-assisted obstetric ultrasound not yet in our notes.",
-      "rewritten": "Name device makers, nonprofit groups, and health ministries running artificial intelligence (AI)-assisted obstetric ultrasound not yet in our notes."
+      "rewritten": "Name device makers, NGOs, meaning nonprofit groups, and health ministries running artificial intelligence (AI)-assisted obstetric ultrasound, meaning ultrasound in pregnancy, not yet in our notes."
     },
     {
       "id": "detecting-sepsis-early-enough-to-treat-it-in-hospitals:description",
@@ -906,7 +900,7 @@
       "slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals",
       "field": "note_title:2",
       "original": "Hospital sepsis alert algorithms suffer from high false-alarm rates and poor external generalization, causing clinician alert fatigue.",
-      "rewritten": "Hospital sepsis alert algorithms suffer from high false-alarm rates and poor working as well in other hospitals, causing clinician staff ignoring alarms because there are too many."
+      "rewritten": "Hospital sepsis alert algorithms suffer from high false-alarm rates and poor external generalization, meaning the alerts work less well in other hospitals, causing clinician alert fatigue, when frequent alarms make staff less responsive to them."
     },
     {
       "id": "detecting-sepsis-early-enough-to-treat-it-in-hospitals:note_content:2",
@@ -920,28 +914,21 @@
       "slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals",
       "field": "call_hint:0",
       "original": "Compare studies of predictive alerts on mortality and treatment timing, including alert fatigue.",
-      "rewritten": "Compare studies of predictive alerts on deaths and treatment timing, including staff ignoring alarms because there are too many."
+      "rewritten": "Compare studies of predictive alerts on mortality and treatment timing, including alert fatigue, when frequent alarms make staff less responsive to them."
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:title",
       "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
       "field": "title",
       "original": "Making animal-free dairy proteins at scale through precision fermentation",
-      "rewritten": "Making animal-free dairy proteins at scale through microbe-based fermentation"
-    },
-    {
-      "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:description",
-      "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
-      "field": "description",
-      "original": "Animal farming uses large amounts of land and water and produces significant emissions, while demand for protein keeps rising; consumers, food producers, and the climate would benefit from lower-impact protein. Precision fermentation uses microbes to make identical dairy proteins such as whey without cows, but cost and manufacturing scale are still the main barriers. Progress means animal-free proteins produced at scale at prices competitive with conventional dairy.",
-      "rewritten": "Animal farming uses large amounts of land and water and produces significant emissions, while demand for protein keeps rising; consumers, food producers, and the climate would benefit from lower-impact protein. Using microbes in tanks to make specific proteins uses microbes to make identical dairy proteins such as whey without cows, but cost and manufacturing scale are still the main barriers. Progress means animal-free proteins produced at scale at prices competitive with conventional dairy."
+      "rewritten": "Making animal-free dairy proteins at scale through precision fermentation, using microbes to make specific proteins"
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:note_title:0",
       "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
       "field": "note_title:0",
       "original": "Perfect Day (precision-fermented beta-lactoglobulin, ProFerm) expects commercial deliveries in Q1 2027 from its joint plant with Zydus Lifesciences in Gujarat, India",
-      "rewritten": "Perfect Day (precision-fermented a main whey protein, ProFerm) expects commercial deliveries in Q1 2027 from its joint plant with Zydus Lifesciences in Gujarat, India"
+      "rewritten": "Perfect Day (precision-fermented beta-lactoglobulin, a main whey protein, ProFerm) expects commercial deliveries in Q1 2027 from its joint plant with Zydus Lifesciences in Gujarat, India"
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:note_title:1",
@@ -969,21 +956,14 @@
       "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
       "field": "note_content:2",
       "original": "In September–October 2025, French startup Verley received an FDA 'no questions' GRAS letter (GRN 1241) for its precision-fermented dairy whey proteins FermWhey Native and FermWhey MicroStab, expanding U.S. regulatory clearance beyond first-mover Perfect Day.",
-      "rewritten": "In September–October 2025, French startup Verley received an U.S. Food and Drug Administration (FDA) 'no questions' generally recognized as safe (GRAS) letter (GRN 1241) for its precision-fermented dairy whey proteins FermWhey Native and FermWhey MicroStab, expanding U.S. regulatory clearance beyond first-mover Perfect Day."
+      "rewritten": "In September–October 2025, French startup Verley received a U.S. Food and Drug Administration (FDA) 'no questions' generally recognized as safe (GRAS) letter (GRN 1241) for its precision-fermented dairy whey proteins FermWhey Native and FermWhey MicroStab, expanding U.S. regulatory clearance beyond first-mover Perfect Day."
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:note_author:2",
       "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
       "field": "note_author:2",
       "original": "FoodNavigator / U.S. FDA",
-      "rewritten": "FoodNavigator / U.S. U.S. Food and Drug Administration (FDA)"
-    },
-    {
-      "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:caption:0",
-      "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
-      "field": "caption:0",
-      "original": "Making animal-free dairy proteins at scale through precision fermentation",
-      "rewritten": "Making animal-free dairy proteins at scale through microbe-based fermentation"
+      "rewritten": "FoodNavigator / U.S. Food and Drug Administration (FDA)"
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:call_hint:0",
@@ -1004,7 +984,7 @@
       "slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing",
       "field": "description",
       "original": "Heat, drought, salinity, and water scarcity threaten yields of staple crops such as rice; smallholder farmers and food-insecure populations would benefit from more resilient harvests. Genome editing makes targeted changes to existing varieties faster than conventional breeding, and the first edited rice varieties are only now moving toward farmers' fields. Progress means edited varieties widely grown by farmers with measurably higher or more stable yields and lower water use.",
-      "rewritten": "Heat, drought, salinity, and water scarcity threaten yields of staple crops such as rice; small-scale farmers and food-insecure populations would benefit from more resilient harvests. Making targeted changes to deoxyribonucleic acid (DNA) makes targeted changes to existing varieties faster than conventional breeding, and the first edited rice varieties are only now moving toward farmers' fields. Progress means edited varieties widely grown by farmers with measurably higher or more stable yields and lower water use."
+      "rewritten": "Heat, drought, salinity, and water scarcity threaten yields of staple crops such as rice; small-scale farmers and food-insecure populations would benefit from more resilient harvests. Genome editing makes targeted changes to the deoxyribonucleic acid (DNA) of existing varieties faster than conventional breeding, and the first edited rice varieties are only now moving toward farmers' fields. Progress means edited varieties widely grown by farmers with measurably higher or more stable yields and lower water use."
     },
     {
       "id": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing:note_title:0",
@@ -1032,7 +1012,7 @@
       "slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing",
       "field": "note_content:2",
       "original": "Countries diverge sharply on whether transgene-free genome-edited crops are regulated like conventional varieties or GMOs, creating trade friction and compliance uncertainty for seed developers.",
-      "rewritten": "Countries diverge sharply on whether transgene-free deoxyribonucleic acid (DNA)-edited crops are regulated like conventional varieties or GMOs, creating trade friction and compliance uncertainty for seed developers."
+      "rewritten": "Countries diverge sharply on whether transgene-free genome-edited crops, meaning edited crops with no added genes from another species, are regulated like conventional varieties or GMOs (genetically modified organisms), creating trade friction and compliance uncertainty for seed developers."
     },
     {
       "id": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing:caption:0",
@@ -1047,6 +1027,13 @@
       "field": "call_title:0",
       "original": "Which genome-edited crops have reached farmers, and with what results?",
       "rewritten": "Which deoxyribonucleic acid (DNA)-edited crops have reached farmers, and with what results?"
+    },
+    {
+      "id": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing:call_title:1",
+      "slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing",
+      "field": "call_title:1",
+      "original": "How do regulations treat gene-edited crops differently from GMOs?",
+      "rewritten": "How do regulations treat gene-edited crops differently from GMOs (genetically modified organisms)?"
     },
     {
       "id": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing:call_hint:1",
@@ -1081,7 +1068,7 @@
       "slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai",
       "field": "note_content:2",
       "original": "A Tanzania field evaluation of the PlantVillage Nuru smartphone AI model on cassava (Mrisho et al., Frontiers in Plant Science, 2020) found that foliar symptom expression—and congruence between visual diagnosis and molecular testing—varies with cassava variety, plant age, virus isolate, and local growing conditions (temperature, rainfall, and altitude).",
-      "rewritten": "A Tanzania field evaluation of the PlantVillage Nuru smartphone artificial intelligence (AI) model on cassava (Mrisho et al., Frontiers in Plant Science, 2020) found that foliar symptom expression—and congruence between visual diagnosis and lab tests that detect a germ's genetic material—varies with cassava variety, plant age, virus isolate, and local growing conditions (temperature, rainfall, and altitude)."
+      "rewritten": "A Tanzania field evaluation of the PlantVillage Nuru smartphone artificial intelligence (AI) model on cassava (Mrisho et al., Frontiers in Plant Science, 2020) found that foliar symptom expression, meaning how disease signs show on the leaves—and congruence between visual diagnosis and lab tests that detect a germ's genetic material—varies with cassava variety, plant age, virus isolate, and local growing conditions (temperature, rainfall, and altitude)."
     },
     {
       "id": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai:caption:0",
@@ -1137,7 +1124,7 @@
       "slug": "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
       "field": "note_content:2",
       "original": "ReFED's 2026 AI Food System report notes that store managers are evaluated primarily on avoiding stockouts rather than cutting shrink, while legacy ERP platforms built for shelf-stable goods lack accurate real-time freshness and sell-through data.",
-      "rewritten": "ReFED's 2026 artificial intelligence (AI) Food System report notes that store managers are evaluated primarily on avoiding stockouts rather than cutting shrink, while legacy enterprise resource planning (ERP) platforms built for shelf-stable goods lack accurate real-time freshness and sell-through data."
+      "rewritten": "ReFED's 2026 artificial intelligence (AI) Food System report notes that store managers are evaluated primarily on avoiding stockouts rather than cutting shrink, meaning grocery losses from spoilage, damage, or theft, while legacy enterprise resource planning (ERP) platforms built for shelf-stable goods lack accurate real-time freshness and sell-through data."
     },
     {
       "id": "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting:caption:1",
@@ -1217,6 +1204,13 @@
       "rewritten": "Many small-scale farmers apply fertilizer without knowing what their soil lacks, wasting money and lowering yields; farmers and local food supplies would benefit from better-targeted inputs. Portable scanners and prediction models can analyze soil nutrients within minutes in the field and generate fertilizer recommendations. Progress means soil testing that is cheap and accessible enough for small-scale farmers to use routinely, with better yields and less wasted fertilizer."
     },
     {
+      "id": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes:note_title:1",
+      "slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes",
+      "field": "note_title:1",
+      "original": "Rapid soil spectroscopy depends on costly, large-scale regional spectral calibration libraries and wet-chemistry reference labs.",
+      "rewritten": "Rapid soil spectroscopy, reading soil from the light it reflects, depends on costly, large-scale regional spectral calibration libraries, reference sets that match those light readings to lab soil tests, and wet-chemistry reference labs, which dissolve soil and measure nutrients directly."
+    },
+    {
       "id": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes:caption:0",
       "slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes",
       "field": "caption:0",
@@ -1242,14 +1236,14 @@
       "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
       "field": "description",
       "original": "Fusion could provide abundant, firm, low-carbon electricity, but no fusion machine has yet produced more energy than it consumes in a power-plant-relevant way; everyone who relies on electricity would benefit from a new clean, firm power source. Compact tokamaks using high-temperature superconducting magnets are being built to demonstrate net fusion energy. Progress means a clear demonstration of net energy gain, followed by pilot power plants that deliver electricity to the grid.",
-      "rewritten": "Fusion could provide abundant, low-carbon electricity available whenever it is needed, but no fusion machine has yet produced more energy than it consumes in a power-plant-relevant way; everyone who relies on electricity would benefit from a new clean power available whenever it is needed source. Compact doughnut-shaped fusion machines using very strong magnets cooled to extreme cold are being built to demonstrate more fusion energy out than energy put in. Progress means a clear demonstration of net energy gain, followed by pilot power plants that deliver electricity to the grid."
+      "rewritten": "Fusion could provide abundant, low-carbon electricity available whenever it is needed, but no fusion machine has yet produced more energy than it consumes in a power-plant-relevant way; everyone who relies on electricity would benefit from a new clean, firm power source, meaning power available whenever it is needed. Compact doughnut-shaped fusion machines using very strong magnets cooled to extreme cold are being built to demonstrate more fusion energy out than energy put in. Progress means a clear demonstration of net energy gain, followed by pilot power plants that deliver electricity to the grid."
     },
     {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_title:0",
       "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
       "field": "note_title:0",
       "original": "Commonwealth Fusion Systems: assembling its SPARC tokamak as of Nov 2026, aiming for Q>1, with the ARC power plant planned after",
-      "rewritten": "Commonwealth Fusion Systems: assembling its Soonest/Smallest Possible Affordable Robust Compact fusion experiment (SPARC), a doughnut-shaped fusion machine, as of Nov 2026, aiming for Q>1, with the ARC power plant planned after"
+      "rewritten": "Commonwealth Fusion Systems: assembling its Soonest/Smallest Possible Affordable Robust Compact fusion experiment (SPARC), a doughnut-shaped fusion machine, as of Nov 2026, aiming for Q>1, meaning more fusion energy out than energy put in, with the ARC power plant planned after"
     },
     {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_title:1",
@@ -1259,11 +1253,25 @@
       "rewritten": "International Thermonuclear Experimental Reactor (ITER) and national fusion programs"
     },
     {
+      "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_title:2",
+      "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
+      "field": "note_title:2",
+      "original": "Beyond plasma net energy, fusion power plants still lack qualified neutron-resistant first-wall materials and a closed tritium breeding fuel cycle.",
+      "rewritten": "Beyond plasma net energy, fusion power plants still lack qualified neutron-resistant first-wall materials and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel."
+    },
+    {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_content:2",
       "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
       "field": "note_content:2",
       "original": "The U.S. DOE Fusion Science and Technology Roadmap highlights structural materials capable of surviving intense neutron bombardment and self-sustaining tritium breeding blankets as core engineering gaps for commercial plants.",
-      "rewritten": "The U.S. Department of Energy (DOE) Fusion Science and Technology Roadmap highlights structural materials capable of surviving intense neutron bombardment and self-sustaining tritium breeding blankets as core engineering gaps for commercial plants."
+      "rewritten": "The U.S. Department of Energy (DOE) Fusion Science and Technology Roadmap highlights structural materials capable of surviving intense neutron bombardment and self-sustaining tritium breeding blankets, which make tritium fuel inside the plant, as core engineering gaps for commercial plants."
+    },
+    {
+      "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_title:4",
+      "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
+      "field": "note_title:4",
+      "original": "Tokamak Energy completes 14-month Demo4 HTS fusion magnet campaign at 13.7 Tesla (Sep 2026)",
+      "rewritten": "Tokamak Energy completes 14-month Demo4 high-temperature superconducting (HTS) fusion magnet campaign at 13.7 Tesla (Sep 2026)"
     },
     {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_content:4",
@@ -1291,28 +1299,7 @@
       "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
       "field": "title",
       "original": "Raising solar panel efficiency with perovskite-silicon tandem cells",
-      "rewritten": "Raising solar panel efficiency with stacked perovskite-silicon solar cells"
-    },
-    {
-      "id": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells:description",
-      "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
-      "field": "description",
-      "original": "Conventional silicon solar cells are approaching practical efficiency limits, so getting more power from the same area and cost matters for the energy transition; electricity users and project developers would benefit from cheaper clean power per square meter. Perovskite-on-silicon tandem cells add a perovskite layer to capture more sunlight and are now being shipped commercially, but in small volumes. Progress means tandem modules that are durable, affordable, and produced at mass-market scale.",
-      "rewritten": "Conventional silicon solar cells are approaching practical efficiency limits, so getting more power from the same area and cost matters for the energy transition; electricity users and project developers would benefit from cheaper clean power per square meter. Solar cells that stack a thin crystal layer called perovskite on silicon to catch more sunlight add a thin crystal layer called perovskite to capture more sunlight and are now being shipped commercially, but in small volumes. Progress means tandem modules that are durable, affordable, and produced at mass-market scale."
-    },
-    {
-      "id": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells:caption:0",
-      "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
-      "field": "caption:0",
-      "original": "Raising solar panel efficiency with perovskite-silicon tandem cells",
-      "rewritten": "Raising solar panel efficiency with stacked perovskite-silicon solar cells"
-    },
-    {
-      "id": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells:caption:1",
-      "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
-      "field": "caption:1",
-      "original": "Raising solar panel efficiency with perovskite-silicon tandem cells",
-      "rewritten": "Raising solar panel efficiency with stacked perovskite-silicon solar cells"
+      "rewritten": "Raising solar panel efficiency with perovskite-silicon tandem cells, which stack a crystal layer on silicon"
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:title",
@@ -1320,13 +1307,6 @@
       "field": "title",
       "original": "Reducing dependence on lithium with sodium-ion batteries",
       "rewritten": "Reducing dependence on lithium with batteries that use sodium instead of lithium"
-    },
-    {
-      "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:description",
-      "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
-      "field": "description",
-      "original": "Lithium supply is concentrated and price-volatile, which affects the cost of batteries for grids and electric vehicles; consumers, utilities, and manufacturers would benefit from a cheaper, more abundant alternative. Sodium-ion batteries use abundant sodium and work across wide temperature ranges, but are only beginning commercial delivery in pilot projects. Progress means sodium-ion batteries deployed at scale with costs and performance competitive with lithium-ion.",
-      "rewritten": "Lithium supply is concentrated and price-volatile, which affects the cost of batteries for grids and electric vehicles; consumers, utilities, and manufacturers would benefit from a cheaper, more abundant alternative. Batteries that use sodium instead of lithium use abundant sodium and work across wide temperature ranges, but are only beginning commercial delivery in pilot projects. Progress means batteries that use sodium instead of lithium deployed at scale with costs and performance competitive with lithium-ion."
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:note_title:0",
@@ -1340,7 +1320,7 @@
       "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
       "field": "note_title:1",
       "original": "Low lithium carbonate prices and lower volumetric energy density narrow sodium-ion's cost advantage against incumbent LFP.",
-      "rewritten": "Low lithium carbonate prices and lower volumetric energy density narrow sodium-ion's cost advantage against incumbent lithium iron phosphate (LFP)."
+      "rewritten": "Low lithium carbonate prices and lower volumetric energy density, meaning how much energy fits in a given volume, narrow sodium-ion's cost advantage against incumbent lithium iron phosphate (LFP)."
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:note_content:1",
@@ -1354,7 +1334,7 @@
       "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
       "field": "note_title:2",
       "original": "CATL Naxtra sodium-ion battery reaches GWh-scale mass production with 60 GWh deal",
-      "rewritten": "Contemporary Amperex Technology Co. Limited (CATL) Naxtra sodium-ion battery reaches GWh-scale mass production with 60 GWh deal"
+      "rewritten": "Contemporary Amperex Technology Co. Limited (CATL) Naxtra sodium-ion battery reaches gigawatt-hour (GWh)-scale mass production with 60 GWh deal"
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:note_content:2",
@@ -1445,14 +1425,14 @@
       "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
       "field": "note_title:2",
       "original": "First-of-a-kind capital costs, multi-year licensing timelines, and domestic HALEU fuel supply gaps delay commercial SMRs.",
-      "rewritten": "First-of-a-kind capital costs, multi-year licensing timelines, and domestic high-assay low-enriched uranium (HALEU) fuel supply gaps delay commercial small modular reactors (SMRs)."
+      "rewritten": "First-of-a-kind capital costs, the extra cost of the first plants of a new design, multi-year licensing timelines, and domestic high-assay low-enriched uranium (HALEU) fuel supply gaps delay commercial small modular reactors (SMRs)."
     },
     {
       "id": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy:note_content:2",
       "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
       "field": "note_content:2",
       "original": "An October 2026 Carnegie Endowment analysis finds that advanced non-light-water reactors face severe fuel-cycle bottlenecks—especially commercial HALEU enrichment capacity—alongside high first-of-a-kind engineering and regulatory costs.",
-      "rewritten": "An October 2026 Carnegie Endowment analysis finds that advanced non-light-water reactors face severe fuel-cycle bottlenecks—especially commercial high-assay low-enriched uranium (HALEU) enrichment capacity—alongside high first commercial engineering and regulatory costs."
+      "rewritten": "An October 2026 Carnegie Endowment analysis finds that advanced non-light-water reactors, which do not use ordinary water as the coolant, face severe fuel-cycle bottlenecks, meaning gaps in making, using, and handling reactor fuel—especially commercial high-assay low-enriched uranium (HALEU) enrichment capacity—alongside high first-of-a-kind engineering and regulatory costs, the extra cost of the first plants of a new design."
     },
     {
       "id": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy:note_title:3",
@@ -1466,14 +1446,14 @@
       "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
       "field": "note_content:3",
       "original": "On March 9, 2026, the U.S. Nuclear Regulatory Commission issued construction permit CPAR-1 to TerraPower's subsidiary (US SFR Owner, LLC) authorizing nuclear construction of Kemmerer Power Station Unit 1 in Wyoming, followed on March 31, 2026 by the University of Illinois's microreactor construction permit application.",
-      "rewritten": "On March 9, 2026, the U.S. Nuclear Regulatory Commission issued construction permit CPAR-1 to TerraPower's subsidiary (United States (US) SFR Owner, LLC) authorizing nuclear construction of Kemmerer Power Station Unit 1 in Wyoming, followed on March 31, 2026 by the University of Illinois's microreactor construction permit application."
+      "rewritten": "On March 9, 2026, the U.S. Nuclear Regulatory Commission issued construction permit CPAR-1 to TerraPower's subsidiary (US SFR Owner, LLC) authorizing nuclear construction of Kemmerer Power Station Unit 1 in Wyoming, followed on March 31, 2026 by the University of Illinois's microreactor construction permit application. A microreactor is a very small reactor."
     },
     {
       "id": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy:call_hint:1",
       "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
       "field": "call_hint:1",
       "original": "Summarize regulatory approvals, first-of-a-kind projects, and fuel supply constraints such as HALEU.",
-      "rewritten": "Summarize regulatory approvals, first commercial projects, and fuel supply constraints such as high-assay low-enriched uranium (HALEU)."
+      "rewritten": "Summarize regulatory approvals, first-of-a-kind projects, and fuel supply constraints such as high-assay low-enriched uranium (HALEU)."
     },
     {
       "id": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:title",
@@ -1494,7 +1474,14 @@
       "slug": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry",
       "field": "note_title:0",
       "original": "IEA Global Hydrogen Review 2026: low-emissions hydrogen reached almost 1 Mt in 2025, and installed electrolysis capacity doubled to over 4 GW",
-      "rewritten": "International Energy Agency (IEA) Global Hydrogen Review 2026: low-emissions hydrogen reached almost 1 Mt in 2025, and installed capacity for splitting water with electricity doubled to over 4 gigawatts (GW)"
+      "rewritten": "International Energy Agency (IEA) Global Hydrogen Review 2026: low-emissions hydrogen reached almost 1 Mt (million metric tons) in 2025, and installed capacity for splitting water with electricity doubled to over 4 gigawatts (GW)"
+    },
+    {
+      "id": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:note_title:1",
+      "slug": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry",
+      "field": "note_title:1",
+      "original": "Large electrolyzer projects in China and Europe",
+      "rewritten": "Large electrolyzer projects, machines that split water with electricity, in China and Europe"
     },
     {
       "id": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:note_title:2",
@@ -1522,7 +1509,7 @@
       "slug": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry",
       "field": "note_content:3",
       "original": "On December 2, 2026, CINEA reported that five renewable/low-carbon hydrogen projects across four EEA countries signed €271 million in grant agreements under the IF25 Hydrogen Auction—representing over 138 MWe of electrolyzer capacity and more than 189 kt of renewable fuels of non-biological origin (RFNBO) hydrogen over 10 years, including two projects supplying maritime or aviation—while seven additional hydrogen projects will receive over €1.7 billion via national 'Auctions-as-a-Service' funding.",
-      "rewritten": "On December 2, 2026, European Climate, Infrastructure and Environment Executive Agency (CINEA) reported that five renewable/low-carbon hydrogen projects across four European Economic Area (EEA) countries signed €271 million in grant agreements under the IF25 Hydrogen Auction—representing over 138 MWe of electrolyzer capacity and more than 189 kt of renewable fuels of non-biological origin (RFNBO) hydrogen over 10 years, including two projects supplying maritime or aviation—while seven additional hydrogen projects will receive over €1.7 billion via national 'Auctions-as-a-Service' funding."
+      "rewritten": "On December 2, 2026, European Climate, Infrastructure and Environment Executive Agency (CINEA) reported that five renewable/low-carbon hydrogen projects across four European Economic Area (EEA) countries signed €271 million in grant agreements under the IF25 Hydrogen Auction—representing over 138 MWe (megawatts electric) of electrolyzer capacity, machines that split water with electricity, and more than 189 kt (kilotonnes) of renewable fuels of non-biological origin (RFNBO) hydrogen over 10 years, including two projects supplying maritime or aviation—while seven additional hydrogen projects will receive over €1.7 billion via national 'Auctions-as-a-Service' funding."
     },
     {
       "id": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry:caption:0",
@@ -1550,7 +1537,7 @@
       "slug": "foundational-learning-in-low-income-countries",
       "field": "comment:0",
       "original": "Are there independent evaluations of the government-led versions, not just NGO pilots?",
-      "rewritten": "Are there independent evaluations of the government-led versions, not just charity-run pilots?"
+      "rewritten": "Are there independent evaluations of the government-led versions, not just NGO pilots, meaning projects run by nonprofit groups?"
     }
   ]
 }

@@ -141,6 +141,9 @@ def _first_use_spelled_out(text: str, acronym: str, expansion: str) -> bool:
         before = text[max(0, candidate.start() - 7) : candidate.start()]
         if acronym == "US" and text[candidate.end() : candidate.end() + 1] == "$":
             continue
+        # Legal entity name; do not treat the US in "US SFR Owner, LLC" as an acronym.
+        if acronym == "US" and text[candidate.start() : candidate.start() + len("US SFR Owner, LLC")] == "US SFR Owner, LLC":
+            continue
         if acronym == "SARS" and after.startswith("-CoV"):
             continue
         if acronym == "PV" and before.endswith("Oxford "):
@@ -175,12 +178,15 @@ def test_glossary_lists_banned_and_needs_expansion_terms():
     kinds = {item["kind"] for item in glossary["terms"]}
     assert "banned" in kinds
     assert "needs-expansion" in kinds
+    assert "needs-explanation" in kinds
     for item in glossary["terms"]:
-        assert item["kind"] in {"banned", "needs-expansion"}
+        assert item["kind"] in {"banned", "needs-expansion", "needs-explanation"}
         assert item["term"]
         assert item.get("why")
         if item["kind"] == "needs-expansion":
             assert item.get("expansion")
+        if item["kind"] == "needs-explanation":
+            assert item.get("explanation")
 
 
 def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_path):
@@ -202,6 +208,9 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
         item for item in glossary["terms"] if item["kind"] == "needs-expansion"
     ]
     expansions.sort(key=lambda item: len(item["term"]), reverse=True)
+    explanations = [
+        item for item in glossary["terms"] if item["kind"] == "needs-explanation"
+    ]
 
     failures = []
     for slug in cleaned:
@@ -217,4 +226,23 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
                 failures.append(
                     f"{slug}: {item['term']} appears before {item['expansion']!r}"
                 )
+        for item in explanations:
+            if not _first_use_explained(text, item["term"], item["explanation"]):
+                failures.append(
+                    f"{slug}: {item['term']} appears before explanation {item['explanation']!r}"
+                )
     assert failures == []
+
+
+def _first_use_explained(text: str, term: str, explanation: str) -> bool:
+    if term == "shrink":
+        pattern = re.compile(r"\bshrink\b", re.I)
+    elif term in {"Mt", "kt", "MWe", "NGO", "GMOs", "GWh", "HTS"}:
+        pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])")
+    else:
+        pattern = re.compile(re.escape(term), re.I)
+    match = pattern.search(text)
+    if match is None:
+        return True
+    window = text[match.start() : match.end() + max(len(explanation), 8) + 160]
+    return explanation.lower() in window.lower()
