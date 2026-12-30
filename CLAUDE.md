@@ -4,6 +4,8 @@ Flask app with SQLite by default. Keep it simple and portable: no new frameworks
 
 PostgreSQL is used when `DATABASE_URL` or `POSTGRES_URL` is set. `postgres://` is normalized to `postgresql://`. Local `python run.py` and `pytest` stay on SQLite unless a Postgres URL is provided.
 
+Vercel preview (`VERCEL_ENV=preview`) never uses `DATABASE_URL` or `POSTGRES_URL`. `resolve_database_target()` sends preview to ephemeral SQLite at `/tmp/hpl-preview.db`, or to `PREVIEW_DATABASE_URL` when that dedicated URL is set.
+
 ## Commands
 
 ```bash

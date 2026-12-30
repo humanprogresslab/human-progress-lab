@@ -9,6 +9,10 @@ refuses to start without ``SECRET_KEY`` and marks session cookies ``Secure``.
 
 PostgreSQL is used when ``DATABASE_URL`` or ``POSTGRES_URL`` is set. Otherwise
 the app stores data in a local SQLite file (``DATABASE_PATH``).
+
+Vercel preview deployments (``VERCEL_ENV=preview``) never use those production
+URLs. They open ephemeral SQLite at ``/tmp/hpl-preview.db``, or
+``PREVIEW_DATABASE_URL`` when that dedicated preview URL is set.
 """
 from __future__ import annotations
 
@@ -24,6 +28,8 @@ INSTANCE_DIR = BASE_DIR / "instance"
 DEFAULT_DB_PATH = INSTANCE_DIR / "hpl.db"
 TMP_SECRET_KEY_PATH = Path("/tmp/.hpl_secret_key")
 TMP_DB_PATH = Path("/tmp/hpl.db")
+PREVIEW_SQLITE_PATH = "/tmp/hpl-preview.db"
+PREVIEW_SQLITE_LOG = "preview: using ephemeral SQLite, production database not used"
 
 log = logging.getLogger("hpl.config")
 
@@ -93,9 +99,25 @@ FEATURED_PROBLEM_SHORTLIST = (
 )
 
 
+def is_vercel_preview() -> bool:
+    """True only for Vercel preview deployments."""
+    return os.environ.get("VERCEL_ENV") == "preview"
+
+
 def database_url_from_env() -> str | None:
-    """Prefer ``DATABASE_URL``, then fall back to ``POSTGRES_URL``."""
+    """Prefer ``DATABASE_URL``, then fall back to ``POSTGRES_URL``.
+
+    Preview isolation does not live here: callers that open a database must go
+    through ``resolve_database_target()``.
+    """
     return normalize_database_url(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
+
+
+def preview_database_url_from_env() -> str | None:
+    """Dedicated preview database URL. Never falls back to production URLs."""
+    if not is_vercel_preview():
+        return None
+    return normalize_database_url(os.environ.get("PREVIEW_DATABASE_URL"))
 
 
 def is_postgres_url(value: str | None) -> bool:
@@ -132,7 +154,41 @@ def default_sqlite_path() -> str:
 
 
 def resolve_database_target() -> str:
+    """Choose the database URL or SQLite path for this process.
+
+    This is the single selection point used at startup. Preview deployments
+    never read ``DATABASE_URL``, ``POSTGRES_URL``, or any other production
+    Postgres env var. They use ``PREVIEW_DATABASE_URL`` when it is set,
+    otherwise ephemeral SQLite under ``/tmp``.
+    """
+    if is_vercel_preview():
+        preview_url = preview_database_url_from_env()
+        if preview_url:
+            return preview_url
+        return PREVIEW_SQLITE_PATH
     return database_url_from_env() or default_sqlite_path()
+
+
+def guard_preview_database_target(target: str | None) -> str:
+    """Keep preview processes off the production database.
+
+    SQLite paths stay as given so tests can still point at a temp file.
+    A Postgres URL is allowed in preview only when it matches
+    ``PREVIEW_DATABASE_URL``. Any other Postgres URL is replaced with the
+    preview target from ``resolve_database_target()``.
+    """
+    if not is_vercel_preview():
+        return target if target is not None else resolve_database_target()
+    allowed = resolve_database_target()
+    if not target:
+        return allowed
+    if not is_postgres_url(target):
+        return target
+    preview_url = preview_database_url_from_env()
+    normalized = normalize_database_url(target)
+    if preview_url and normalized == preview_url:
+        return preview_url
+    return allowed
 
 
 def _read_or_create_secret(path: Path) -> str | None:
@@ -179,11 +235,13 @@ class Config:
     SERVERLESS = is_serverless()
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or None  # resolved in create_app
-    DATABASE_URL = database_url_from_env()
+    # Preview never stores the production URL on the config object.
+    DATABASE_URL = None if is_vercel_preview() else database_url_from_env()
     # SQLite file used when no Postgres URL is set (local development).
     DATABASE_PATH = default_sqlite_path()
-    # Active target: Postgres URL when DATABASE_URL/POSTGRES_URL is set, else SQLite path.
-    DATABASE = DATABASE_URL or DATABASE_PATH
+    # Active target from resolve_database_target(): preview SQLite, optional
+    # PREVIEW_DATABASE_URL, production Postgres, or local SQLite.
+    DATABASE = resolve_database_target()
 
     SEED_SAMPLE_DATA = env_flag("HPL_SEED_SAMPLE_DATA", True)
     # Demo accounts share a published password, so they are never seeded in production

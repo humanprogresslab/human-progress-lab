@@ -9,7 +9,17 @@ from datetime import datetime, timezone
 from flask import Flask, g, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import Config, dev_secret_key, is_postgres_url, is_serverless, redact_database_url
+from .config import (
+    PREVIEW_SQLITE_LOG,
+    Config,
+    dev_secret_key,
+    guard_preview_database_target,
+    is_postgres_url,
+    is_serverless,
+    is_vercel_preview,
+    redact_database_url,
+    resolve_database_target,
+)
 
 
 class JsonFormatter(logging.Formatter):
@@ -73,7 +83,7 @@ def _ensure_runtime_dirs(app) -> None:
     except OSError:
         if is_serverless() or app.config.get("SERVERLESS"):
             # Read-only project filesystem: SQLite belongs in /tmp.
-            fallback = "/tmp/hpl.db"
+            fallback = resolve_database_target() if is_vercel_preview() else "/tmp/hpl.db"
             app.config["DATABASE"] = fallback
             os.makedirs("/tmp", exist_ok=True)
             return
@@ -84,6 +94,17 @@ def create_app(config_object=Config, **overrides):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_object)
     app.config.update(overrides)
+    # Preview isolation always wins over import-time Config values and over a
+    # production Postgres URL left on the config object. Tests that pass an
+    # explicit SQLite DATABASE keep that path; connect()/init_db() still refuse
+    # production Postgres if a preview process is handed that URL later.
+    if is_vercel_preview():
+        if "DATABASE" not in overrides:
+            target = resolve_database_target()
+            app.config["DATABASE"] = target
+            app.config["DATABASE_URL"] = target if is_postgres_url(target) else None
+        else:
+            app.config["DATABASE"] = guard_preview_database_target(app.config.get("DATABASE"))
     # CSRF cannot be turned off in production, even if HPL_CSRF=0 or an override
     # tries to disable it.
     if app.config.get("PRODUCTION"):
@@ -94,6 +115,9 @@ def create_app(config_object=Config, **overrides):
 
     if app.config.get("BEHIND_PROXY"):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    if is_vercel_preview():
+        app.config["DATABASE"] = guard_preview_database_target(app.config.get("DATABASE"))
 
     _ensure_runtime_dirs(app)
 
@@ -127,6 +151,7 @@ def create_app(config_object=Config, **overrides):
 
     register_share_metadata(app)
     register_atlas_context(app)
+    register_preview_context(app)
     register_template_helpers(app)
     register_error_handlers(app)
     register_request_logging(app)
@@ -134,6 +159,8 @@ def create_app(config_object=Config, **overrides):
 
     # Create or migrate the schema on startup (idempotent, never drops data).
     with app.app_context():
+        if is_vercel_preview() and not is_postgres_url(app.config.get("DATABASE")):
+            app.logger.info(PREVIEW_SQLITE_LOG)
         report = db.init_db()
         app.logger.info("Database ready at %s: %s", redact_database_url(app.config["DATABASE"]), report)
 
@@ -240,6 +267,14 @@ def register_share_metadata(app):
             "url": absolute_url(request.path),
             "image": default_og_image_url(),
         }}
+
+
+def register_preview_context(app):
+    """Show a Field Atlas notice on Vercel preview deployments only."""
+
+    @app.context_processor
+    def inject_preview():
+        return {"preview_build": is_vercel_preview()}
 
 
 def register_atlas_context(app):

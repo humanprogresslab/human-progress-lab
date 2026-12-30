@@ -35,7 +35,14 @@ import click
 from flask.cli import with_appcontext
 from flask import current_app, g
 
-from .config import is_postgres_url, normalize_database_url, redact_database_url
+from .config import (
+    guard_preview_database_target,
+    is_postgres_url,
+    is_vercel_preview,
+    normalize_database_url,
+    preview_database_url_from_env,
+    redact_database_url,
+)
 
 SCHEMA_VERSION = 11
 PG_INIT_LOCK_KEY = 872314001
@@ -814,6 +821,14 @@ def connect_sqlite(path: str) -> sqlite3.Connection:
 
 
 def connect_postgres(url: str) -> PgConnection:
+    if is_vercel_preview():
+        allowed = preview_database_url_from_env()
+        normalized = normalize_database_url(url) or url
+        if not allowed or normalized != allowed:
+            raise RuntimeError(
+                "preview: refusing Postgres connection; production database not used"
+            )
+
     import psycopg
 
     normalized = normalize_database_url(url) or url
@@ -822,6 +837,7 @@ def connect_postgres(url: str) -> PgConnection:
 
 
 def connect(target: str):
+    target = guard_preview_database_target(target)
     if is_postgres_url(target):
         return connect_postgres(target)
     return connect_sqlite(target)
@@ -829,6 +845,7 @@ def connect(target: str):
 
 def database_engine(target: str | None = None) -> str:
     value = target if target is not None else current_app.config["DATABASE"]
+    value = guard_preview_database_target(value)
     return "postgres" if is_postgres_url(value) else "sqlite"
 
 
@@ -851,6 +868,7 @@ def init_app(app) -> None:
 
 
 @click.command("init-db")
+@with_appcontext
 def init_db_command():
     """Create or migrate the database (safe to run repeatedly)."""
     report = init_db()
@@ -2003,6 +2021,9 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
 
 
 def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
+    url = guard_preview_database_target(url)
+    if not is_postgres_url(url):
+        return _init_sqlite(url, seed_samples, seed_demo_users)
     conn = connect_postgres(url)
     try:
         # Session-level work happens inside one transaction so the advisory lock
@@ -2041,7 +2062,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
 
 def init_db(path: str | None = None, seed_samples: bool | None = None,
             seed_demo_users: bool | None = None) -> str:
-    path = path or current_app.config["DATABASE"]
+    path = guard_preview_database_target(path or current_app.config["DATABASE"])
     if seed_samples is None:
         seed_samples = current_app.config.get("SEED_SAMPLE_DATA", True)
     if seed_demo_users is None:
