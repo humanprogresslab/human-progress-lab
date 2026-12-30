@@ -47,6 +47,8 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     )[0]
     assert row["title"] == SAMPLE["new_title"]
     assert row["description"] == SAMPLE["new_description"]
+    later = query(db_path, "SELECT title FROM problems WHERE id = 26")[0]
+    assert later["title"] == "Destroying PFAS 'forever chemicals' in water and waste"
 
 
 def test_plain_language_upgrade_rewrites_exact_originals_only(db_path):

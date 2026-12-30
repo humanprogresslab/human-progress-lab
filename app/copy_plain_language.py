@@ -2,8 +2,8 @@
 
 Fresh databases seed the updated catalog text. Existing databases still hold
 the previous wording, so this module rewrites matching rows once.
-``copy_plain_language_catalog_v1`` is checked first: if the marker exists, the
-migration returns immediately.
+``copy_plain_language_b1`` is checked first: if the marker exists, the
+migration returns immediately. Batch 1 covers problem ids 1–24.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_catalog_v1"
+COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 
 
@@ -196,7 +196,7 @@ def _rewrite_comments(conn, comments) -> int:
 def apply_copy_plain_language(conn) -> list[str]:
     """Rewrite catalog copy in place, once.
 
-    Returns immediately when ``copy_plain_language_catalog_v1`` is already set.
+    Returns immediately when ``copy_plain_language_b1`` is already set.
     """
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:

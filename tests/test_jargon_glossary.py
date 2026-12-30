@@ -20,6 +20,10 @@ PHOTO_CREDIT_RE = re.compile(
     re.I,
 )
 URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+RELATED_RE = re.compile(
+    r'<section class="related related-problems".*?</section>',
+    re.S,
+)
 
 
 class _VisibleText(HTMLParser):
@@ -43,7 +47,7 @@ class _VisibleText(HTMLParser):
 
 def _parse_glossary_yaml(text: str) -> dict:
     """Load the glossary subset of YAML without adding a PyYAML dependency."""
-    data: dict = {"terms": [], "skipped": []}
+    data: dict = {"terms": [], "skipped": [], "cleaned_slugs": []}
     section = None
     current = None
     current_key = None
@@ -64,6 +68,12 @@ def _parse_glossary_yaml(text: str) -> dict:
             current = None
             current_key = None
             continue
+        if raw == "cleaned_slugs:":
+            finish_scan()
+            section = "cleaned_slugs"
+            current = None
+            current_key = None
+            continue
         if raw == "terms:":
             finish_scan()
             section = "terms"
@@ -74,6 +84,9 @@ def _parse_glossary_yaml(text: str) -> dict:
             section = "skipped"
             current = None
             current_key = None
+            continue
+        if section == "cleaned_slugs" and raw.startswith("- "):
+            data["cleaned_slugs"].append(raw[2:].strip())
             continue
         if raw.startswith("- term:"):
             if section not in {"terms", "skipped"}:
@@ -108,6 +121,9 @@ def load_glossary():
 
 
 def visible_text(html: str) -> str:
+    # Related titles belong to other catalog pages. Later batches clean those
+    # pages; this check covers only the page's own copy.
+    html = RELATED_RE.sub(" ", html)
     parser = _VisibleText()
     parser.feed(html)
     text = html_lib.unescape(" ".join(parser.parts))
@@ -167,12 +183,19 @@ def test_glossary_lists_banned_and_needs_expansion_terms():
             assert item.get("expansion")
 
 
-def test_every_problem_page_avoids_banned_jargon_and_unexpanded_acronyms(db_path):
+def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_path):
     glossary = load_glossary()
+    cleaned = glossary.get("cleaned_slugs") or []
+    assert cleaned, "cleaned_slugs allowlist is empty"
+    assert len(cleaned) == len(set(cleaned))
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
-    rows = query(db_path, "SELECT slug FROM problems ORDER BY id")
+    rows = query(db_path, "SELECT id, slug FROM problems ORDER BY id")
     assert len(rows) == 95
+    by_slug = {row["slug"]: row["id"] for row in rows}
+    missing = [slug for slug in cleaned if slug not in by_slug]
+    assert missing == []
+    assert [by_slug[slug] for slug in cleaned] == list(range(1, 25))
 
     banned = [item["term"] for item in glossary["terms"] if item["kind"] == "banned"]
     expansions = [
@@ -181,8 +204,7 @@ def test_every_problem_page_avoids_banned_jargon_and_unexpanded_acronyms(db_path
     expansions.sort(key=lambda item: len(item["term"]), reverse=True)
 
     failures = []
-    for row in rows:
-        slug = row["slug"]
+    for slug in cleaned:
         response = client.get(f"/problems/{slug}")
         assert response.status_code == 200, slug
         text = visible_text(response.get_data(as_text=True))

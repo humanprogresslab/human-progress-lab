@@ -147,5 +147,9 @@ def rewind_plain_language(db_path) -> None:
             (comment["old_body"], comment["new_body"]),
         )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_catalog_v1",),
+    )
     conn.commit()
     conn.close()

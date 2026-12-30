@@ -1,6 +1,31 @@
 scan: Built by rendering all 95 problem pages and collecting ALL-CAPS tokens plus
   technical vocabulary from titles, leads, descriptions, notes, captions, open questions,
   and visible link text.
+cleaned_slugs:
+- antimicrobial-resistance
+- long-duration-energy-storage
+- foundational-learning-in-low-income-countries
+- safe-drinking-water-and-sanitation-access
+- carbon-dioxide-removal-at-scale
+- pandemic-early-detection-and-rapid-response
+- finding-many-cancers-early-with-a-single-blood-test
+- discovering-new-medicines-faster-with-ai-driven-drug-design
+- screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a
+- finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+- giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic
+- detecting-sepsis-early-enough-to-treat-it-in-hospitals
+- making-animal-free-dairy-proteins-at-scale-through-precision-fermentation
+- breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing
+- diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai
+- cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+- preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm
+- helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes
+- demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+- raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells
+- reducing-dependence-on-lithium-with-sodium-ion-batteries
+- making-clean-firm-power-widely-available-with-enhanced-geothermal-systems
+- building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+- producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry
 terms:
 - term: WHO
   kind: needs-expansion

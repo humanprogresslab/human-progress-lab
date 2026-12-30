@@ -98,9 +98,9 @@ def test_verified_researcher_notes_are_seeded_with_exact_citation_fields(seeded,
     assert housing["source_url"] == PLESS_NOTE_URL
     from plain_copy import shown_note_content
 
-    assert housing["content"] == shown_note_content(HOUSING_SLUG, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT)
+    assert housing["content"] == PLESS_NOTE_CONTENT
     assert "2026" in housing["content"]
-    assert "American Council for an Energy-Efficient Economy (ACEEE)" in housing["content"]
+    assert "ACEEE" in housing["content"]
     assert "20%" in housing["content"]
     assert "per square foot" in housing["content"]
     assert "$818/ft²" in housing["content"]
@@ -164,12 +164,7 @@ def test_outdated_housing_summary_is_rewritten_without_touching_curator_edits(se
     with app.app_context():
         init_db()
     refreshed = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
-    from plain_copy import shown_note_content
-
-    assert refreshed["content"] in {
-        PLESS_NOTE_CONTENT,
-        shown_note_content(HOUSING_SLUG, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT),
-    }
+    assert refreshed["content"] == PLESS_NOTE_CONTENT
 
     conn = sqlite3.connect(db_path)
     conn.execute(
@@ -280,12 +275,7 @@ def test_reviewed_correction_does_not_change_the_note(seeded, db_path):
     row = query(db_path, "SELECT * FROM note_correction_submissions WHERE id = ?", (correction_id,))[0]
     assert row["status"] == "reviewed"
     refreshed = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
-    from plain_copy import shown_note_content
-
-    assert refreshed["content"] in {
-        PLESS_NOTE_CONTENT,
-        shown_note_content(HOUSING_SLUG, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT),
-    }
+    assert refreshed["content"] == PLESS_NOTE_CONTENT
     public = client.get(f"/problems/{HOUSING_SLUG}").get_data(as_text=True)
     assert "The year in this note should be checked against the paper." not in public
 
