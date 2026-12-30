@@ -1205,7 +1205,8 @@ terms:
   kind: needs-explanation
   explanation: superheated gas
   alt_explanation: electrically charged gas
-  why: Fusion plasma is superheated gas. PFAS treatment plasma is an electrically charged gas, including cold plasma. Accept either explanation on first use.
+  blood_explanation: the liquid part of blood
+  why: Fusion plasma is superheated gas. PFAS treatment plasma is an electrically charged gas, including cold plasma. Snakebite antivenom plasma is the liquid part of blood. Accept any of these explanations on first use.
 - term: neutron-resistant first-wall materials
   kind: needs-explanation
   explanation: inner-wall materials that withstand neutrons
@@ -1289,6 +1290,14 @@ terms:
   explanation: a pipe that releases desalination brine into the sea
   alt_explanation: a pipe that releases wastewater into the sea
   why: Keep the term and explain it on first use. On the desalination page the pipe releases brine.
+- term: bioplastics
+  kind: needs-explanation
+  explanation: plastics made from plants or other living material
+  why: Introduced while explaining PHA barrier coatings on the PFAS replacement page.
+- term: cyanobacteria
+  kind: needs-explanation
+  explanation: toxin-making bacteria
+  why: Introduced while explaining CyanoHAB blooms on the harmful algal bloom page.
 skipped:
 - term: AC
   why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier

@@ -42,7 +42,7 @@ EXISTING_WORK_HINTS = (
     "outbreak vaccines",
     "seawater desalination",
     "far-uvc",
-    "hfc refrigerants",
+    "hydrofluorocarbon",
     "snakebite",
     "postpartum hemorrhage",
     "lead",
@@ -53,7 +53,7 @@ EXISTING_WORK_HINTS = (
     "textile-to-textile",
     "deoxyribonucleic acid",
     "dyslexia",
-    "biological ai design",
+    "biological artificial intelligence",
     "illegal, unreported",
 )
 PROTECTED_NOTES = {

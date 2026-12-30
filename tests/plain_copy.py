@@ -11,7 +11,13 @@ _ROOT = Path(__file__).resolve().parent.parent / "app"
 REWRITES = json.loads((_ROOT / "copy_plain_language_rewrites.json").read_text())
 REWRITES_B2 = json.loads((_ROOT / "copy_plain_language_rewrites_b2.json").read_text())
 REWRITES_B3 = json.loads((_ROOT / "copy_plain_language_rewrites_b3.json").read_text())
-_ALL_REWRITES = REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
+REWRITES_B4 = json.loads((_ROOT / "copy_plain_language_rewrites_b4.json").read_text())
+_ALL_REWRITES = (
+    REWRITES["problems"]
+    + REWRITES_B2["problems"]
+    + REWRITES_B3["problems"]
+    + REWRITES_B4["problems"]
+)
 _BY_SLUG = {}
 for _item in _ALL_REWRITES:
     _BY_SLUG.setdefault(_item["slug"], []).append(_item)
@@ -27,14 +33,23 @@ def shown_problem_title(title: str) -> str:
 
 
 def shown_problem_description(slug: str, description: str) -> str:
-    from app.page_improvements import OLD_DESCRIPTIONS, PRE_B3_DESCRIPTIONS, new_description
+    from app.page_improvements import (
+        OLD_DESCRIPTIONS,
+        PRE_B3_DESCRIPTIONS,
+        PRE_B4_DESCRIPTIONS,
+        new_description,
+    )
 
     for item in _BY_SLUG.get(slug) or []:
         if description == item["old_description"]:
             description = item["new_description"]
         elif item.get("improved_description") == description:
             description = item["improved_new_description"]
-    if OLD_DESCRIPTIONS.get(slug) == description or PRE_B3_DESCRIPTIONS.get(slug) == description:
+    if (
+        OLD_DESCRIPTIONS.get(slug) == description
+        or PRE_B3_DESCRIPTIONS.get(slug) == description
+        or PRE_B4_DESCRIPTIONS.get(slug) == description
+    ):
         description = new_description(slug)
     from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_OLD_DESCRIPTION, MALARIA_SLUG
 
@@ -54,6 +69,15 @@ _PAGE_IMPROVEMENT_NOTE_TITLES = {
     (
         "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
         "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, blended cotton-polyester waste, and immature sorting.",
+    ): (
+        "Chemical textile recyclers remain stuck between pilot and commercial "
+        "scale; recycled textiles supplied less than 1% of the global fiber market "
+        "in 2025, while total fiber production hit a record 139 million tonnes "
+        "(Textile Exchange, September 2026)."
+    ),
+    (
+        "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
+        "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, meaning purchase commitments that lenders treat as reliable, blended cotton-polyester waste, and immature sorting.",
     ): (
         "Chemical textile recyclers remain stuck between pilot and commercial "
         "scale; recycled textiles supplied less than 1% of the global fiber market "
@@ -242,6 +266,10 @@ def rewind_plain_language(db_path) -> None:
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",
         ("copy_plain_language_b3v4",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b4",),
     )
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",

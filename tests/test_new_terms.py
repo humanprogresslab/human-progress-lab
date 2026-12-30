@@ -175,6 +175,7 @@ def new_term_failures(pairs: list[dict], rewrites: dict, glossary: list[dict], w
                 accepted = [
                     (item.get("explanation") or "").lower(),
                     (item.get("alt_explanation") or "").lower(),
+                    (item.get("blood_explanation") or "").lower(),
                 ]
                 if any(explanation and explanation in context.lower() for explanation in accepted):
                     continue
@@ -284,6 +285,17 @@ def test_batch3_green_fuels_are_not_glossed_as_clean_electricity():
         and (GREEN_FUEL_RE.search(text) or CLEAN_ELECTRICITY_GLOSS_RE.search(text))
     ]
     assert glossed == []
+
+
+def test_batch4_rewrites_explain_introduced_and_glossary_terms():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b4_pairs.json"
+    rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b4.json"
+    payload = json.loads(fixture.read_text())
+    rewrites = json.loads(rewrites_path.read_text())
+    glossary = load_glossary()["terms"]
+    words = _words()
+    failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
+    assert failures == []
 
 
 def test_batch3_event_and_workshop_names_stay_verbatim():

@@ -19,6 +19,10 @@ jargon flagged in QA. ``copy_plain_language_b3v4`` then replaces the
 desalination open-question hint when the stored hint still equals the
 previous exact string. On the grid and malaria pages, batch 3
 rewrites the older overview and leaves the later research sentences unchanged.
+Batch 4 uses the marker ``copy_plain_language_b4`` and covers problem ids
+73–95. Batch 4 still runs when batch 3 is already marked done. On the
+textile and deforestation pages, batch 4 rewrites the older overview and
+leaves the later research sentences unchanged.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
@@ -46,9 +50,11 @@ COPY_PLAIN_LANGUAGE_B3_KEY = "copy_plain_language_b3"
 COPY_PLAIN_LANGUAGE_B3V2_KEY = "copy_plain_language_b3v2"
 COPY_PLAIN_LANGUAGE_B3V3_KEY = "copy_plain_language_b3v3"
 COPY_PLAIN_LANGUAGE_B3V4_KEY = "copy_plain_language_b3v4"
+COPY_PLAIN_LANGUAGE_B4_KEY = "copy_plain_language_b4"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 _REWRITES_B2_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b2.json")
 _REWRITES_B3_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b3.json")
+_REWRITES_B4_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b4.json")
 _B1_ELECTROCHEMICAL_OLD = (
     "Industry council tracking long-duration energy storage technologies "
     "(thermal, mechanical, electrochemical, meaning batteries and other storage "
@@ -73,6 +79,10 @@ def _load_rewrites_b2() -> dict:
 
 def _load_rewrites_b3() -> dict:
     return json.loads(_REWRITES_B3_PATH.read_text())
+
+
+def _load_rewrites_b4() -> dict:
+    return json.loads(_REWRITES_B4_PATH.read_text())
 
 
 def _tables(conn) -> set[str]:
@@ -410,4 +420,10 @@ def apply_copy_plain_language(conn) -> list[str]:
             _set_meta(conn, COPY_PLAIN_LANGUAGE_B3V4_KEY, "done")
         if updated:
             actions.append(f"revised batch 3 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B4_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b4())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B4_KEY, "done")
+        if updated:
+            actions.append(f"rewrote batch 4 plain-language catalog copy on {updated} rows")
     return actions

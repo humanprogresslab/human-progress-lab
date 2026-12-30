@@ -9,6 +9,7 @@ _APP = Path(__file__).resolve().parent.parent / "app"
 REWRITES = json.loads((_APP / "copy_plain_language_rewrites.json").read_text())
 REWRITES_B2 = json.loads((_APP / "copy_plain_language_rewrites_b2.json").read_text())
 REWRITES_B3 = json.loads((_APP / "copy_plain_language_rewrites_b3.json").read_text())
+REWRITES_B4 = json.loads((_APP / "copy_plain_language_rewrites_b4.json").read_text())
 
 DOUBLED_WORD_RE = re.compile(r"\b([A-Za-z][A-Za-z'-]*)\s+\1\b", re.I)
 DOUBLED_ACRONYM_RE = re.compile(
@@ -77,3 +78,7 @@ def test_batch2_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings
 
 def test_batch3_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
     assert _grammar_failures(REWRITES_B3) == []
+
+
+def test_batch4_rewritten_strings_avoid_doubled_words_acronyms_and_stray_endings():
+    assert _grammar_failures(REWRITES_B4) == []
