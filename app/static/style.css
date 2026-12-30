@@ -462,6 +462,29 @@ textarea { resize: vertical; min-height: 92px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .auth-card { max-width: none; margin: 0; padding: 0; background: transparent; border: 0; }
 .suggest-page .split, .partner-page { padding-top: 8px; }
+.note-correct { margin: 8px 0 0; }
+.note-correct a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-family: var(--sans); font-size: 14px; color: var(--terra);
+  border-bottom: 1px solid var(--terra); max-width: 100%;
+}
+.correction-page, .correction-page .split, .correction-page form,
+.correction-page input, .correction-page textarea, .correction-page .btn {
+  max-width: 100%; min-width: 0;
+}
+.correction-page input, .correction-page textarea, .correction-page .btn,
+.correction-page .back, .review-corrections .btn, .review-corrections .chip {
+  min-height: 44px;
+}
+.correction-page input[readonly], .correction-page textarea[readonly] {
+  background: #EFEAE0; color: var(--ink);
+}
+.correction-page h1, .correction-page .lede, .review-corrections h2,
+.review-corrections .review-title, .review-corrections .review-text {
+  overflow-wrap: anywhere;
+}
+.review-corrections { margin-top: 36px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.review-corrections .review-primary-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .suggest-form, .partner-page form.stack { border-top: 2px solid var(--ink); padding-top: 16px; }
 fieldset { border: 0; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); min-width: 0; }
 legend { font-family: var(--sans); font-size: 13.5px; font-weight: 600; padding: 0; }

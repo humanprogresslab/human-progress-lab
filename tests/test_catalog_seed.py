@@ -9,11 +9,18 @@ from app.db import NOTE_TYPES, PRIORITIES, STAGES, STATUSES, init_db
 from app.content_review import MERGED_FRAGMENT_NOTES
 from app.seed_catalog_updates import BIOSECURITY_EXPANSION_5
 from app.seed_data import SAMPLE_PROBLEMS
+from app.seed_researcher_notes import (
+    RESEARCHER_EXISTING_WORK_NOTES,
+    RESEARCHER_NOTES_SEED_KEY,
+)
 from conftest import query, strip_accepted_catalog_seed
 
 CATALOG_NOTES = sum(len(p["research_notes"]) for p in CATALOG_PROBLEMS)
 BIO_NOTES = sum(len(p["research_notes"]) for p in BIOSECURITY_EXPANSION_5)
-SEEDED_NOTES = 14 + CATALOG_NOTES + BIO_NOTES - MERGED_FRAGMENT_NOTES
+SEEDED_NOTES = (
+    14 + CATALOG_NOTES + BIO_NOTES - MERGED_FRAGMENT_NOTES
+    + len(RESEARCHER_EXISTING_WORK_NOTES)
+)
 ORIGINAL_TITLES = {p["title"] for p in SAMPLE_PROBLEMS}
 
 
@@ -32,14 +39,17 @@ def _simulate_pre_expansion_db(db_path):
     conn.execute(f"DELETE FROM research_notes WHERE problem_id NOT IN ({marks})", keep)
     conn.execute(f"DELETE FROM problem_media WHERE problem_id NOT IN ({marks})", keep)
     conn.execute(f"DELETE FROM problems WHERE id NOT IN ({marks})", keep)
+    for note in RESEARCHER_EXISTING_WORK_NOTES:
+        conn.execute("DELETE FROM research_notes WHERE title = ?", (note["title"],))
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?)",
         (
             "seed_catalog_50_v1",
             "backfill_missing_problem_media_v1",
             "fix_catalog_link_audit_v1",
             "seed_biosecurity_expansion_v1",
             "seed_accepted_catalog_drafts_v1",
+            RESEARCHER_NOTES_SEED_KEY,
         ),
     )
     conn.commit()

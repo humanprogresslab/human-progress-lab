@@ -255,6 +255,26 @@ CREATE TABLE IF NOT EXISTS problem_endorsements (
     UNIQUE (problem_id, visitor_hash)
 );
 
+CREATE TABLE IF NOT EXISTS note_correction_submissions (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    problem_id          INTEGER REFERENCES problems(id) ON DELETE SET NULL,
+    note_id             INTEGER REFERENCES research_notes(id) ON DELETE SET NULL,
+    problem_slug        TEXT,
+    problem_title       TEXT NOT NULL,
+    note_title          TEXT NOT NULL,
+    note_type           TEXT,
+    what_should_change  TEXT NOT NULL CHECK (length(trim(what_should_change)) > 0),
+    source_url          TEXT,
+    submitter_email     TEXT,
+    submission_key      TEXT UNIQUE,
+    status              TEXT NOT NULL DEFAULT 'pending'
+                        CHECK (status IN ('pending', 'reviewed', 'rejected')),
+    review_note         TEXT NOT NULL DEFAULT '',
+    reviewed_by         INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_at         TEXT,
+    created_at          TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
 CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -282,6 +302,7 @@ CREATE INDEX IF NOT EXISTS idx_open_calls_status_created ON open_calls(status, c
 CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at);
 CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id);
+CREATE INDEX IF NOT EXISTS idx_note_corrections_status_created ON note_correction_submissions(status, created_at);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -461,6 +482,27 @@ PG_SCHEMA_STATEMENTS = [
         UNIQUE (problem_id, visitor_hash)
     )
     """,
+    f"""
+    CREATE TABLE IF NOT EXISTS note_correction_submissions (
+        id                  SERIAL PRIMARY KEY,
+        problem_id          INTEGER REFERENCES problems(id) ON DELETE SET NULL,
+        note_id             INTEGER REFERENCES research_notes(id) ON DELETE SET NULL,
+        problem_slug        TEXT,
+        problem_title       TEXT NOT NULL,
+        note_title          TEXT NOT NULL,
+        note_type           TEXT,
+        what_should_change  TEXT NOT NULL CHECK (length(trim(what_should_change)) > 0),
+        source_url          TEXT,
+        submitter_email     TEXT,
+        submission_key      TEXT UNIQUE,
+        status              TEXT NOT NULL DEFAULT 'pending'
+                            CHECK (status IN ('pending', 'reviewed', 'rejected')),
+        review_note         TEXT NOT NULL DEFAULT '',
+        reviewed_by         INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        reviewed_at         TEXT,
+        created_at          TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
     """
     CREATE TABLE IF NOT EXISTS schema_meta (
         key   TEXT PRIMARY KEY,
@@ -490,6 +532,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_problem_submissions_status_created ON problem_submissions(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_partner_inquiries_created ON partner_inquiries(created_at)",
     "CREATE INDEX IF NOT EXISTS idx_problem_endorsements_problem ON problem_endorsements(problem_id)",
+    "CREATE INDEX IF NOT EXISTS idx_note_corrections_status_created ON note_correction_submissions(status, created_at)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_handle_lower ON users (LOWER(handle))",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_email_subscribers_email_lower ON email_subscribers (LOWER(email))",
@@ -498,6 +541,7 @@ PG_INDEX_STATEMENTS = [
 TABLES_WITH_ID = {
     "problems", "research_notes", "users", "threads", "comments", "reactions", "email_subscribers",
     "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements",
+    "note_correction_submissions",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -1035,6 +1079,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_accepted_catalog_drafts(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
+    actions += seed_researcher_existing_work(conn)
     if seed_demo_users:
         actions += seed_community(conn)
     if commit:
@@ -1612,6 +1657,56 @@ def seed_accepted_catalog_drafts(conn) -> list[str]:
     return []
 
 
+def seed_researcher_existing_work(conn) -> list[str]:
+    """Insert verified Existing Work notes for housing and AMR once, by slug.
+
+    Live databases already have earlier catalog markers, so this step has its
+    own ``schema_meta`` key. A note is skipped when the same title or source
+    URL is already on that problem. The marker is written only after both
+    target problems exist, so an empty unseeded database does not skip later.
+    """
+    from .seed_researcher_notes import (
+        RESEARCHER_EXISTING_WORK_NOTES,
+        RESEARCHER_NOTES_SEED_KEY,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, RESEARCHER_NOTES_SEED_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    now = utcnow()
+    notes_inserted = 0
+    found_slugs = set()
+    for note in RESEARCHER_EXISTING_WORK_NOTES:
+        problem_id = _problem_id_for_slug(conn, note["slug"])
+        if problem_id is None:
+            continue
+        found_slugs.add(note["slug"])
+        if _note_present(conn, problem_id, note["title"]):
+            continue
+        source = note.get("source_url")
+        if source:
+            existing_url = conn.execute(
+                "SELECT 1 FROM research_notes WHERE problem_id = ? AND source_url = ?",
+                (problem_id, source),
+            ).fetchone()
+            if existing_url is not None:
+                continue
+        _insert_note(conn, problem_id, note, now)
+        notes_inserted += 1
+
+    expected = {note["slug"] for note in RESEARCHER_EXISTING_WORK_NOTES}
+    if found_slugs == expected:
+        _set_meta(conn, RESEARCHER_NOTES_SEED_KEY, "done")
+    if notes_inserted:
+        return [f"seeded {notes_inserted} researcher existing-work notes"]
+    return []
+
+
 def seed_community(conn) -> list[str]:
     """Seed starter users, threads, comments and upvotes once (tracked in schema_meta)."""
     from werkzeug.security import generate_password_hash
@@ -1729,6 +1824,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
+        actions += seed_researcher_existing_work(conn)
         conn.commit()
     finally:
         conn.close()
@@ -1755,6 +1851,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
+        actions += seed_researcher_existing_work(conn)
         conn.commit()
         return ", ".join(actions) if actions else "no changes"
     except Exception:

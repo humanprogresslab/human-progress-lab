@@ -19,6 +19,7 @@ LIMITS = {
     "subscribe": (5, 60 * 60),
     "write": (30, 10 * 60),
     "suggest": (5, 60 * 60),
+    "suggest_correction": (5, 60 * 60),
     "inquiry": (5, 60 * 60),
     "matters": (20, 10 * 60),
 }

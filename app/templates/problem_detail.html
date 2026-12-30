@@ -218,6 +218,9 @@
           {% if link %}
             <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
           {% endif %}
+          <p class="note-correct">
+            <a href="{{ url_for('corrections.suggest_correction', problem=problem.slug or problem.id, note=n.id) }}">Suggest a correction</a>
+          </p>
           {% if can_curate() %}
           <div class="note-actions">
             <a class="btn btn-ghost btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, edit=n.id, _anchor='add-note') }}">Edit</a>

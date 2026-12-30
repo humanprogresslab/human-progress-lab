@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Correction received{% endblock %}
+{% block body_attrs %} data-event="suggest_correction_submitted"{% endblock %}
+{% block content %}
+<div class="suggest-page correction-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Contribute to the catalog</p>
+    <h1>Thank you for the correction</h1>
+  </section>
+  <section class="card form-card">
+    <p>Your correction has been sent for review. A curator will check it before anything on the catalog changes.</p>
+    <div class="suggest-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.index') }}#catalog">Back to catalog</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
