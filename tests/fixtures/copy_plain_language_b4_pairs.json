@@ -28,7 +28,7 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "description",
       "original": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms rely on century-old horse or sheep plasma immunization, which is expensive, species-specific, prone to severe allergic reactions, and dependent on cold-chain storage. Progress means heat-stable, broadly neutralizing recombinant antibodies and AI-designed miniproteins manufactured cheaply at scale via microbial fermentation so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design & DTU (de novo AI-designed proteins neutralizing lethal cobra/elapid toxins, Nature Jan 2025); WHO Snakebite Envenoming Strategy & Target Product Profiles.",
-      "rewritten": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms rely on century-old horse or sheep plasma, meaning the liquid part of blood, immunization, which is expensive, species-specific, prone to severe allergic reactions, and dependent on cold-chain storage, meaning refrigerated storage and transport. Progress means heat-stable, broadly neutralizing recombinant antibodies, meaning lab-made antibodies that work against many venoms, and artificial intelligence (AI)-designed miniproteins, meaning very small proteins, manufactured cheaply at scale via microbial fermentation, meaning growing them in microbes, so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design & Technical University of Denmark (DTU) (de novo AI-designed proteins, meaning proteins designed from scratch, neutralizing lethal cobra/elapid toxins, meaning toxins from cobras and related snakes, Nature Jan 2025); World Health Organization (WHO) Snakebite Envenoming Strategy & Target Product Profiles, meaning the product features WHO says a treatment should have."
+      "rewritten": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms rely on century-old horse or sheep plasma immunization, meaning immunization using plasma, the liquid part of blood, which is expensive, species-specific, prone to severe allergic reactions, and dependent on cold-chain storage, meaning temperature-controlled storage and transport. Progress means heat-stable, broadly neutralizing recombinant antibodies, meaning lab-made antibodies that work against many venoms, and artificial intelligence (AI)-designed miniproteins, meaning very small proteins, manufactured cheaply at scale via microbial fermentation, meaning growing them in microbes, so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design & Technical University of Denmark (DTU) (de novo AI-designed proteins, meaning proteins designed from scratch, neutralizing lethal cobra/elapid toxins, meaning toxins from cobras and related snakes, Nature Jan 2025); World Health Organization (WHO) Snakebite Envenoming Strategy & Target Product Profiles, meaning the product features WHO says a treatment should have."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_title:0",
@@ -77,28 +77,28 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_title:3",
       "original": "Fragmented low-income markets, cold-chain dependence, and complex multi-toxin venoms stall clinical translation and rural antivenom access.",
-      "rewritten": "Fragmented low-income markets, cold-chain dependence, meaning dependence on refrigerated storage and transport, and complex multi-toxin venoms stall clinical translation, meaning the move from lab results to patient care, and rural antivenom access."
+      "rewritten": "Fragmented low-income markets, cold-chain dependence, meaning dependence on temperature-controlled storage and transport, and complex multi-toxin venoms stall clinical translation, meaning the move from lab results to patient care, and rural antivenom access."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_content:3",
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_content:3",
       "original": "A multidisciplinary analysis in Toxicon: X highlights that antivenom markets in developing countries suffer from low commercial profitability, weak regulatory oversight, cold-chain distribution barriers, and the need to neutralize diverse regional venom cocktails before reaching rural clinics.",
-      "rewritten": "A multidisciplinary analysis in Toxicon: X highlights that antivenom markets in developing countries suffer from low commercial profitability, weak regulatory oversight, cold-chain distribution barriers, meaning barriers from needing refrigerated storage and transport, and the need to neutralize diverse regional venom cocktails before reaching rural clinics."
+      "rewritten": "A multidisciplinary analysis in Toxicon: X highlights that antivenom markets in developing countries suffer from low commercial profitability, weak regulatory oversight, cold-chain distribution barriers, meaning barriers from needing temperature-controlled storage and transport, and the need to neutralize diverse regional venom cocktails before reaching rural clinics."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_title:4",
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_title:4",
       "original": "WHO publishes target product profiles for small-molecule and engineered-antibody snakebite treatments",
-      "rewritten": "World Health Organization (WHO) publishes target product profiles, meaning the product features a treatment should have, for small-molecule and engineered-antibody snakebite treatments"
+      "rewritten": "World Health Organization (WHO) publishes target product profiles, meaning the product features a treatment should have, for small-molecule, meaning conventional chemical drugs, and engineered-antibody snakebite treatments"
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_content:4",
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_content:4",
       "original": "On December 31, 2025, WHO published its first target product profiles for novel snakebite therapeutics, covering small-molecule drugs and engineered antibody biologics. The profiles set out minimum and optimum characteristics for products in early-stage development or clinical trials, complementing earlier profiles for conventional antivenoms.",
-      "rewritten": "On December 31, 2025, WHO published its first target product profiles, meaning the product features a treatment should have, for novel snakebite therapeutics, covering small-molecule drugs and engineered antibody biologics. The profiles set out minimum and optimum characteristics for products in early-stage development or clinical trials, complementing earlier profiles for conventional antivenoms."
+      "rewritten": "On December 31, 2025, WHO published its first target product profiles, meaning the product features a treatment should have, for novel snakebite therapeutics, covering small-molecule drugs, meaning conventional chemical drugs, and engineered antibody biologics, meaning medicines made from living cells or organisms. The profiles set out minimum and optimum characteristics for products in early-stage development or clinical trials, complementing earlier profiles for conventional antivenoms."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:call_title:0",
@@ -112,7 +112,7 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "call_hint:0",
       "original": "Cover clinical evidence, manufacturing, cold chain, and access in high-burden regions.",
-      "rewritten": "Cover clinical evidence, manufacturing, cold chain, meaning refrigerated storage and transport, and access in high-burden regions."
+      "rewritten": "Cover clinical evidence, manufacturing, cold chain, meaning temperature-controlled storage and transport, and access in high-burden regions."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:call_hint:1",
@@ -141,20 +141,6 @@
       "field": "note_author:1",
       "original": "U.S. EPA ORD",
       "rewritten": "U.S. EPA Office of Research and Development (ORD)"
-    },
-    {
-      "id": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal:note_title:2",
-      "slug": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",
-      "field": "note_title:2",
-      "original": "Peer-reviewed review of lead service line identification strategies (AWWA Water Science)",
-      "rewritten": "Peer-reviewed review of lead service line identification strategies (American Water Works Association (AWWA) Water Science)"
-    },
-    {
-      "id": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal:note_author:2",
-      "slug": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",
-      "field": "note_author:2",
-      "original": "Hensley et al., AWWA Water Science",
-      "rewritten": "Hensley et al., American Water Works Association (AWWA) Water Science"
     },
     {
       "id": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal:note_content:3",
@@ -210,7 +196,7 @@
       "slug": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials",
       "field": "description",
       "original": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires drop-in bio-based and fluorine-free barrier chemistries that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: EU Horizon ZeroF Project (VTT-coordinated 12-partner consortium developing safe PFAS-free coatings for food packaging and textiles); Kemira & Bluepha (bio-based PHA barrier coatings); Impermea & INX International; OECD PFAS alternatives reports.",
-      "rewritten": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires drop-in bio-based and fluorine-free barrier chemistries, meaning coatings that block grease and water and can replace current ones without rebuilding factories, that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: European Union (EU) Horizon ZeroF Project (VTT Technical Research Centre of Finland (VTT)-coordinated 12-partner consortium developing safe PFAS-free coatings for food packaging and textiles); Kemira & Bluepha (bio-based PHA barrier coatings, meaning coatings made from a family of bioplastics, meaning plastics made from plants or other living material); Impermea & INX International; Organisation for Economic Co-operation and Development (OECD) PFAS alternatives reports."
+      "rewritten": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires drop-in bio-based and fluorine-free barrier chemistries, meaning materials that block grease and water and can replace current ones without rebuilding factories, that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: European Union (EU) Horizon ZeroF Project (VTT Technical Research Centre of Finland (VTT)-coordinated 12-partner consortium developing safe PFAS-free coatings for food packaging and textiles); Kemira & Bluepha (bio-based PHA (polyhydroxyalkanoates, a family of bio-based plastics) barrier coatings, meaning coatings made from a family of bioplastics, meaning plastics that are bio-based, biodegradable, or both); Impermea & INX International; Organisation for Economic Co-operation and Development (OECD) PFAS alternatives reports."
     },
     {
       "id": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials:note_content:0",
@@ -322,7 +308,7 @@
       "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
       "field": "description",
       "original": "Sickle cell disease (SCD) is the most common inherited blood disorder worldwide, contributing to an estimated 376,000 deaths across all age groups and 81,100 deaths among children under five in 2021, with nearly 80% of cases occurring in sub-Saharan Africa. Although newborn screening and first-line hydroxyurea therapy prevent severe complications and save lives, access to early diagnosis, child-friendly weight-based hydroxyurea formulations, and affordable curative therapies remains severely limited in low- and middle-income countries.\n\nExisting work: WHO and the Global Accelerator for Paediatric Formulations (GAP-f) issued updated pediatric SCD clinical guidance and invited manufacturer expressions of interest for prequalification of child-friendly hydroxyurea formulations (Sep 2026). Academic and clinical networks in Africa are piloting newborn screening and evaluating regional infrastructure pathways for stem cell transplant and gene therapy.",
-      "rewritten": "Sickle cell disease (SCD) is the most common inherited blood disorder worldwide, contributing to an estimated 376,000 deaths across all age groups and 81,100 deaths among children under five in 2021, with nearly 80% of cases occurring in sub-Saharan Africa. Although newborn screening and first-line hydroxyurea therapy, meaning a daily medicine that reduces sickle cell complications, prevent severe complications and save lives, access to early diagnosis, child-friendly weight-based hydroxyurea formulations, and affordable curative therapies remains severely limited in low- and middle-income countries.\n\nExisting work: World Health Organization (WHO) and the Global Accelerator for Paediatric Formulations (GAP-f) issued updated pediatric SCD clinical guidance and invited manufacturer expressions of interest for prequalification, meaning WHO review that a medicine meets quality standards, of child-friendly hydroxyurea formulations (Sep 2026). Academic and clinical networks in Africa are piloting newborn screening and evaluating regional infrastructure pathways for stem cell transplant and gene therapy."
+      "rewritten": "Sickle cell disease (SCD) is the most common inherited blood disorder worldwide, contributing to an estimated 376,000 deaths across all age groups and 81,100 deaths among children under five in 2021, with nearly 80% of cases occurring in sub-Saharan Africa. Although newborn screening and first-line hydroxyurea therapy, meaning a daily medicine that reduces sickle cell complications, prevent severe complications and save lives, access to early diagnosis, child-friendly weight-based hydroxyurea formulations, and affordable curative therapies remains severely limited in low- and middle-income countries.\n\nExisting work: World Health Organization (WHO) and the Global Accelerator for Paediatric Formulations (GAP-f) issued updated pediatric SCD, meaning sickle cell disease, clinical guidance and invited manufacturer expressions of interest for prequalification, meaning WHO review that a medicine meets quality standards, of child-friendly hydroxyurea formulations (Sep 2026). Academic and clinical networks in Africa are piloting newborn screening and evaluating regional infrastructure pathways for stem cell transplant and gene therapy."
     },
     {
       "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_title:0",
@@ -336,14 +322,14 @@
       "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
       "field": "note_content:0",
       "original": "On September 1, 2026, WHO announced a package of updated clinical guidance and tools developed with the Global Accelerator for Paediatric Formulations (GAP-f) to expand access to quality-assured, child-friendly sickle cell disease medicines, starting with hydroxyurea. WHO notes that SCD contributed to an estimated 81,100 deaths in children under five in 2021 and that nearly 80% of cases occur in sub-Saharan Africa.",
-      "rewritten": "On September 1, 2026, WHO announced a package of updated clinical guidance and tools developed with the Global Accelerator for Paediatric Formulations (GAP-f) to expand access to quality-assured, child-friendly sickle cell disease medicines, starting with hydroxyurea, meaning a daily medicine that reduces sickle cell complications. WHO notes that SCD contributed to an estimated 81,100 deaths in children under five in 2021 and that nearly 80% of cases occur in sub-Saharan Africa."
+      "rewritten": "On September 1, 2026, WHO announced a package of updated clinical guidance and tools developed with the Global Accelerator for Paediatric Formulations (GAP-f) to expand access to quality-assured, child-friendly sickle cell disease medicines, starting with hydroxyurea, meaning a daily medicine that reduces sickle cell complications. WHO notes that SCD, meaning sickle cell disease, contributed to an estimated 81,100 deaths in children under five in 2021 and that nearly 80% of cases occur in sub-Saharan Africa."
     },
     {
       "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_content:1",
       "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
       "field": "note_content:1",
       "original": "A 2026 review in the American Journal of Hematology (Kassim, Thompson & Malik) examines pathways to affordable curative therapy (gene therapy and hematopoietic stem cell transplantation) for sickle cell disease in Africa. It highlights prohibitive treatment costs and argues for pairing newborn screening and expanded hydroxyurea access with regional treatment centers, local manufacturing, and international partnerships.",
-      "rewritten": "A 2026 review in the American Journal of Hematology (Kassim, Thompson & Malik) examines pathways to affordable curative therapy (gene therapy and hematopoietic stem cell transplantation, meaning a transplant of blood-forming stem cells) for sickle cell disease in Africa. It highlights prohibitive treatment costs and argues for pairing newborn screening and expanded hydroxyurea access with regional treatment centers, local manufacturing, and international partnerships."
+      "rewritten": "A 2026 review in the American Journal of Hematology (Kassim, Thompson & Malik) examines pathways to affordable curative therapy (gene therapy and hematopoietic, meaning blood-forming, stem cell transplantation, meaning a transplant of blood-forming stem cells) for sickle cell disease in Africa. It highlights prohibitive treatment costs and argues for pairing newborn screening and expanded hydroxyurea access with regional treatment centers, local manufacturing, and international partnerships."
     },
     {
       "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_title:2",
@@ -385,7 +371,7 @@
       "slug": "phasing-down-super-polluting-hfc-refrigerants-with-low-gwp-and-efficient-cooling",
       "field": "description",
       "original": "Hydrofluorocarbons (HFCs) used in air conditioning and refrigeration have global warming potentials thousands of times higher than CO₂ and have grown at over 10% per year without controls. Under business as usual, surging heat and rising incomes could more than triple global cooling demand by 2050, pushing cooling-related greenhouse gas emissions to an estimated 7.2 billion metric tons of CO₂ per year unless low-GWP refrigerants (such as propane and ammonia), passive cooling, and high-efficiency equipment scale rapidly.\n\nExisting work: Over 170 countries have ratified the Kigali Amendment to the Montreal Protocol, with Multilateral Fund financing supporting developing countries' shift to low-GWP refrigerants and higher-efficiency cooling equipment. UNEP's Cool Coalition and Global Cooling Pledge track national sustainable cooling action plans.",
-      "rewritten": "Hydrofluorocarbons (HFCs) used in air conditioning and refrigeration have global warming potentials thousands of times higher than CO₂ and have grown at over 10% per year without controls. Under business as usual, surging heat and rising incomes could more than triple global cooling demand by 2050, pushing cooling-related greenhouse gas emissions to an estimated 7.2 billion metric tons of CO₂ per year unless low-GWP refrigerants, meaning refrigerants with low global warming potential (GWP), such as propane and ammonia, passive cooling, and high-efficiency equipment scale rapidly.\n\nExisting work: Over 170 countries have ratified the Kigali Amendment to the Montreal Protocol, with Multilateral Fund financing supporting developing countries' shift to low-GWP refrigerants and higher-efficiency cooling equipment. United Nations Environment Programme (UNEP)'s Cool Coalition and Global Cooling Pledge track national sustainable cooling action plans."
+      "rewritten": "Hydrofluorocarbons (HFCs) used in air conditioning and refrigeration have global warming potentials thousands of times higher than CO₂ and have grown at over 10% per year without controls. Under business as usual, surging heat and rising incomes could more than triple global cooling demand by 2050, pushing cooling-related greenhouse gas emissions to an estimated 7.2 billion metric tons of CO₂ per year unless low-GWP refrigerants, meaning refrigerants with low global warming potential (GWP), such as propane and ammonia, passive cooling, meaning cooling that reduces heat without powered air conditioning, and high-efficiency equipment scale rapidly.\n\nExisting work: Over 170 countries have ratified the Kigali Amendment to the Montreal Protocol, with Multilateral Fund financing supporting developing countries' shift to low-GWP refrigerants and higher-efficiency cooling equipment. United Nations Environment Programme (UNEP)'s Cool Coalition and Global Cooling Pledge track national sustainable cooling action plans."
     },
     {
       "id": "phasing-down-super-polluting-hfc-refrigerants-with-low-gwp-and-efficient-cooling:note_title:0",
@@ -448,14 +434,14 @@
       "slug": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
       "field": "description",
       "original": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake from apparel brands.\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the EU-funded Pesco-Up project are developing cotton-polyester blend separation.",
-      "rewritten": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled, meaning turned into a lower-value product, rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake, meaning purchase commitments that lenders treat as reliable, from apparel brands.\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the European Union (EU)-funded Pesco-Up project are developing cotton-polyester blend separation."
+      "rewritten": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled, meaning turned into a lower-value product, rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake, meaning commitments by buyers to purchase future output that lenders treat as reliable, from apparel brands.\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the European Union (EU)-funded Pesco-Up project are developing cotton-polyester blend separation."
     },
     {
       "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:improved_description",
       "slug": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
       "field": "improved_description",
       "original": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake from apparel brands. In 2025, less than 1% of the global fiber market came from recycled textiles. Recycled polyester from plastic bottles accounted for 6.8% of all fiber produced worldwide (Textile Exchange, September 2026).\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the EU-funded Pesco-Up project are developing cotton-polyester blend separation.",
-      "rewritten": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled, meaning turned into a lower-value product, rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake, meaning purchase commitments that lenders treat as reliable, from apparel brands. In 2025, less than 1% of the global fiber market came from recycled textiles. Recycled polyester from plastic bottles accounted for 6.8% of all fiber produced worldwide (Textile Exchange, September 2026).\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the European Union (EU)-funded Pesco-Up project are developing cotton-polyester blend separation."
+      "rewritten": "The world generates roughly 92 million metric tons of textile waste each year—projected to reach 134 million metric tons by 2030—yet almost all discarded garments are landfilled, incinerated, or downcycled, meaning turned into a lower-value product, rather than recycled into new fibers. Closing the loop requires automated sorting, chemical, and mechanical separation of blended cotton-polyester fabrics, and bankable commercial offtake, meaning commitments by buyers to purchase future output that lenders treat as reliable, from apparel brands. In 2025, less than 1% of the global fiber market came from recycled textiles. Recycled polyester from plastic bottles accounted for 6.8% of all fiber produced worldwide (Textile Exchange, September 2026).\n\nExisting work: Circulose (the Altor-backed reboot of Renewcell) plans to restart commercial-scale chemical cotton recycling in Sundsvall, Sweden; Infinited Fiber is starting with a 200 metric tons per year unit ahead of a planned 30,000 metric tons per year factory with Inditex supply agreements; Nordic Bioproducts Group and the European Union (EU)-funded Pesco-Up project are developing cotton-polyester blend separation."
     },
     {
       "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:note_title:0",
@@ -483,7 +469,7 @@
       "slug": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
       "field": "note_title:2",
       "original": "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, blended cotton-polyester waste, and immature sorting.",
-      "rewritten": "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, meaning purchase commitments that lenders treat as reliable, blended cotton-polyester waste, and immature sorting."
+      "rewritten": "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, meaning binding commitments by brands to purchase future output, blended cotton-polyester waste, and immature sorting."
     },
     {
       "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:call_hint:0",
@@ -504,7 +490,7 @@
       "slug": "securing-biological-ai-design-tools-against-pathogen-misuse",
       "field": "description",
       "original": "Protein language models and AI-enabled biological design tools accelerate vaccine and therapeutic discovery, but when paired with automated laboratory workflows they also create dual-use risks—including generating synthetic protein homologs that can evade biosecurity screening or optimizing viral fitness. Preventing misuse without halting beneficial biology requires pre-deployment capability evaluations, safe proxy testing, training- and inference-time safeguards, and responsive risk-threshold governance.\n\nExisting work: NIST conducted experimental evaluations of AI-driven protein design risks using safe biological proxies (June 2025). RAND published an 'if-then' biorisk management framework mapping 21 hazardous biotool capabilities to policy responses (Dec 2026). Academic groups in PLOS Computational Biology (2025) and Frontiers in Microbiology (2026) are defining pre-deployment evaluation and training/inference-time safeguard agendas.",
-      "rewritten": "Protein language models, meaning AI models trained on protein sequences, and AI-enabled biological design tools accelerate vaccine and therapeutic discovery, but when paired with automated laboratory workflows they also create dual-use risks, meaning risks that the same tools can help or harm—including generating synthetic protein homologs, meaning lab-made proteins similar to known ones, that can evade biosecurity screening or optimizing viral fitness, meaning making a virus better able to spread or cause harm. Preventing misuse without halting beneficial biology requires pre-deployment capability evaluations, safe proxy testing, meaning tests that use safer stand-ins, training- and inference-time safeguards, meaning checks while a model is trained and while it is used, and responsive risk-threshold governance.\n\nExisting work: National Institute of Standards and Technology (NIST) conducted experimental evaluations of AI-driven protein design risks using safe biological proxies (June 2025). RAND Corporation (RAND) published an 'if-then' biorisk management framework mapping 21 hazardous biotool capabilities to policy responses (Dec 2026). Academic groups in Public Library of Science (PLOS) Computational Biology (2025) and Frontiers in Microbiology (2026) are defining pre-deployment evaluation and training/inference-time safeguard agendas."
+      "rewritten": "Protein language models, meaning AI models trained on protein sequences, and AI-enabled biological design tools accelerate vaccine and therapeutic discovery, but when paired with automated laboratory workflows they also create dual-use risks, meaning risks that the same tools can help or harm—including generating synthetic protein homologs, meaning lab-made proteins similar to known ones, that can evade biosecurity screening or optimizing viral fitness, meaning making a virus better able to spread or cause harm. Preventing misuse without halting beneficial biology requires pre-deployment capability evaluations, safe proxy testing, meaning tests that use safer stand-ins, training- and inference-time safeguards, meaning checks while a model is trained and while it is used, and responsive risk-threshold governance.\n\nExisting work: National Institute of Standards and Technology (NIST) conducted experimental evaluations of AI-driven protein design risks using safe biological proxies (June 2025). RAND Corporation (RAND) published an 'if-then' biorisk management framework mapping 21 hazardous biotool capabilities to policy responses (Dec 2026). Academic groups in PLOS Computational Biology (2025) and Frontiers in Microbiology (2026) are defining pre-deployment evaluation and training/inference-time safeguard agendas."
     },
     {
       "id": "securing-biological-ai-design-tools-against-pathogen-misuse:note_title:0",
@@ -532,7 +518,7 @@
       "slug": "securing-biological-ai-design-tools-against-pathogen-misuse",
       "field": "note_content:1",
       "original": "Peer-reviewed analyses in PLOS Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026) map how protein language models integrated with active learning and lab automation accelerate closed-loop biological design, arguing for pre-deployment evaluations focused on high-consequence pandemic risks alongside training- and inference-time safeguards. Sources: PLOS Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026).",
-      "rewritten": "Peer-reviewed analyses in Public Library of Science (PLOS) Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026) map how protein language models integrated with active learning and lab automation accelerate closed-loop biological design, meaning design that feeds lab results back into the next round, arguing for pre-deployment evaluations focused on high-consequence pandemic risks alongside training- and inference-time safeguards. Sources: PLOS Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026)."
+      "rewritten": "Peer-reviewed analyses in PLOS Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026) map how protein language models integrated with active learning, meaning a method where the model chooses which experiments to run next, and lab automation accelerate closed-loop biological design, meaning design that feeds lab results back into the next round, arguing for pre-deployment evaluations focused on high-consequence pandemic risks alongside training- and inference-time safeguards. Sources: PLOS Computational Biology (May 2025) and Frontiers in Microbiology (Jan 2026)."
     },
     {
       "id": "securing-biological-ai-design-tools-against-pathogen-misuse:note_content:2",
@@ -560,28 +546,28 @@
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "description",
       "original": "Toxic freshwater cyanobacterial harmful algal blooms (CyanoHABs) are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted in situ treatments with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026).",
-      "rewritten": "Toxic freshwater cyanobacterial harmful algal blooms (CyanoHABs), meaning blooms of toxin-making bacteria, are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted in situ treatments, meaning treatments applied in the lake itself, with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026)."
+      "rewritten": "Toxic freshwater cyanobacterial harmful algal blooms (CyanoHABs), meaning blooms of cyanobacteria, photosynthetic bacteria often called blue-green algae but not true algae, are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted in situ treatments, meaning treatments applied in the water body itself, with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026)."
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:note_title:0",
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "note_title:0",
       "original": "Practitioner-informed decision tree maps trade-offs across in situ cyanobacterial bloom controls (WIREs Water, 2025)",
-      "rewritten": "Practitioner-informed decision tree maps trade-offs across in situ, meaning in the lake itself, cyanobacterial bloom controls (WIREs Water, 2025)"
+      "rewritten": "Practitioner-informed decision tree maps trade-offs across in situ, meaning in the water body itself, cyanobacterial bloom controls (WIREs Water, 2025)"
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:note_content:1",
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "note_content:1",
       "original": "Moon et al. (Water, Oct 2026) audit recurrent freshwater CyanoHAB interventions, showing how monitoring serves as a cross-cutting safeguard while reactive bloom suppression provides only bounded rapid relief unless paired with recurrence-oriented interventions addressing internal nutrient loading and ecosystem resilience.",
-      "rewritten": "Moon et al. (Water, Oct 2026) audit recurrent freshwater CyanoHAB, meaning toxic blooms of cyanobacteria, meaning toxin-making bacteria, interventions, showing how monitoring serves as a cross-cutting safeguard while reactive bloom suppression provides only bounded rapid relief unless paired with recurrence-oriented interventions addressing internal nutrient loading and ecosystem resilience."
+      "rewritten": "Moon et al. (Water, Oct 2026) audit recurrent freshwater CyanoHAB interventions, meaning interventions against toxic blooms of cyanobacteria, photosynthetic bacteria often called blue-green algae but not true algae, showing how monitoring serves as a cross-cutting safeguard while reactive bloom suppression provides only bounded rapid relief unless paired with recurrence-oriented interventions addressing internal nutrient loading and ecosystem resilience."
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:note_title:2",
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "note_title:2",
       "original": "In situ cyanobacterial bloom controls have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads.",
-      "rewritten": "In situ, meaning in the lake itself, cyanobacterial bloom controls have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads."
+      "rewritten": "In situ, meaning in the water body itself, cyanobacterial bloom controls have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads."
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:caption:0",
@@ -595,7 +581,7 @@
       "slug": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care",
       "field": "description",
       "original": "An estimated 13.4 million babies were born preterm in 2020. Complications of preterm birth were responsible for approximately 900,000 deaths in 2019, making them the leading cause of death among children under 5. In low-income settings, half of the babies born at or below 32 weeks die because of a lack of feasible, cost-effective care such as warmth, breastfeeding support, and basic care for infections and breathing difficulties.\n\nExisting work: WHO's 2022 recommendations include kangaroo mother care immediately after birth. A multicountry implementation research study is developing a model for integrating immediate kangaroo mother care into level 2 special newborn care units in Bangladesh, Ethiopia, India, and Nigeria.",
-      "rewritten": "An estimated 13.4 million babies were born preterm in 2020. Complications of preterm birth were responsible for approximately 900,000 deaths in 2019, making them the leading cause of death among children under 5. In low-income settings, half of the babies born at or below 32 weeks die because of a lack of feasible, cost-effective care such as warmth, breastfeeding support, and basic care for infections and breathing difficulties.\n\nExisting work: World Health Organization (WHO)'s 2022 recommendations include kangaroo mother care immediately after birth. A multicountry implementation research study is developing a model for integrating immediate kangaroo mother care into level 2 special newborn care units in Bangladesh, Ethiopia, India, and Nigeria."
+      "rewritten": "An estimated 13.4 million babies were born preterm in 2020. Complications of preterm birth were responsible for approximately 900,000 deaths in 2019, making them the leading cause of death among children under 5. In low-income settings, half of the babies born at or below 32 weeks die because of a lack of feasible, cost-effective care such as warmth, breastfeeding support, and basic care for infections and breathing difficulties.\n\nExisting work: World Health Organization (WHO)'s 2022 recommendations include kangaroo mother care, meaning skin-to-skin care where a baby is held upright on a caregiver's chest, immediately after birth. A multicountry implementation research study is developing a model for integrating immediate kangaroo mother care into level 2 special newborn care units in Bangladesh, Ethiopia, India, and Nigeria."
     },
     {
       "id": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care:note_title:0",
@@ -609,7 +595,7 @@
       "slug": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care",
       "field": "note_author:1",
       "original": "WHO Immediate KMC Study Group (New England Journal of Medicine)",
-      "rewritten": "WHO Immediate kangaroo mother care (KMC) Study Group (New England Journal of Medicine)"
+      "rewritten": "WHO Immediate KMC Study Group (New England Journal of Medicine)"
     },
     {
       "id": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care:note_content:2",
@@ -745,20 +731,6 @@
       "rewritten": "Teacher-led school vision screening shows 0.70 sensitivity, meaning how often the screen correctly finds a vision problem, and 0.96 specificity, meaning how often it correctly clears children without a problem, in a meta-analysis, meaning a study that pools results from several studies"
     },
     {
-      "id": "connecting-school-vision-screening-to-eyeglasses-for-children:note_content:1",
-      "slug": "connecting-school-vision-screening-to-eyeglasses-for-children",
-      "field": "note_content:1",
-      "original": "An April 2026 systematic review in BMC Public Health compared vision screening by school teachers with screening by eye care professionals. Pooled results from seven studies gave a sensitivity of 0.70 and a specificity of 0.96. The authors concluded that teachers can be a potential workforce for early identification of visual impairment.",
-      "rewritten": "An April 2026 systematic review in BioMed Central (BMC) Public Health compared vision screening by school teachers with screening by eye care professionals. Pooled results from seven studies gave a sensitivity of 0.70 and a specificity of 0.96. The authors concluded that teachers can be a potential workforce for early identification of visual impairment."
-    },
-    {
-      "id": "connecting-school-vision-screening-to-eyeglasses-for-children:note_author:1",
-      "slug": "connecting-school-vision-screening-to-eyeglasses-for-children",
-      "field": "note_author:1",
-      "original": "Umesh et al. (BMC Public Health)",
-      "rewritten": "Umesh et al. (BioMed Central (BMC) Public Health)"
-    },
-    {
       "id": "connecting-school-vision-screening-to-eyeglasses-for-children:note_title:2",
       "slug": "connecting-school-vision-screening-to-eyeglasses-for-children",
       "field": "note_title:2",
@@ -868,7 +840,7 @@
       "slug": "reaching-children-with-severe-wasting-with-therapeutic-food",
       "field": "note_title:1",
       "original": "UNICEF is developing RUTF formulations that use alternative ingredients",
-      "rewritten": "United Nations Children's Fund (UNICEF) is developing RUTF formulations that use alternative ingredients"
+      "rewritten": "United Nations Children's Fund (UNICEF) is developing RUTF, meaning ready-to-use therapeutic food, formulations that use alternative ingredients"
     },
     {
       "id": "reaching-children-with-severe-wasting-with-therapeutic-food:caption:0",
@@ -959,7 +931,7 @@
       "slug": "rewetting-drained-peatlands-to-cut-emissions-and-prevent-fires",
       "field": "note_content:0",
       "original": "Formed at UNFCCC COP22 in 2016, the UNEP-led Global Peatlands Initiative is an international platform that works to translate science into policy and accelerate the conservation, restoration, and sustainable management of peatlands. UNEP notes that peatlands also support biodiversity, purify water, and provide ecosystem services for local livelihoods.",
-      "rewritten": "Formed at United Nations Framework Convention on Climate Change (UNFCCC) the 22nd United Nations climate conference (COP22) in 2016, the UNEP-led Global Peatlands Initiative is an international platform that works to translate science into policy and accelerate the conservation, restoration, and sustainable management of peatlands. UNEP notes that peatlands also support biodiversity, purify water, and provide ecosystem services, meaning benefits people get from nature, for local livelihoods."
+      "rewritten": "Formed at UNFCCC COP22, the 22nd United Nations climate conference under the United Nations Framework Convention on Climate Change, in 2016, the UNEP-led Global Peatlands Initiative is an international platform that works to translate science into policy and accelerate the conservation, restoration, and sustainable management of peatlands. UNEP notes that peatlands also support biodiversity, purify water, and provide ecosystem services, meaning benefits people get from nature, for local livelihoods."
     },
     {
       "id": "rewetting-drained-peatlands-to-cut-emissions-and-prevent-fires:note_title:2",
@@ -1008,7 +980,7 @@
       "slug": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals",
       "field": "description",
       "original": "An estimated 47 million people have chronic hepatitis C virus infection, and about 0.9 million new infections occur each year. WHO estimated that hepatitis C caused approximately 239,000 deaths in 2024, mostly from cirrhosis and primary liver cancer. Direct-acting antiviral medicines can cure more than 95% of people with the infection, but access to diagnosis and treatment is low.\n\nExisting work: WHO recommends testing and treatment in primary care, harm reduction services, and prisons by trained non-specialist doctors and nurses. Egypt has moved from nationwide screening campaigns to a routine, health-system-integrated approach. There is currently no effective vaccine against hepatitis C.",
-      "rewritten": "An estimated 47 million people have chronic hepatitis C virus infection, and about 0.9 million new infections occur each year. World Health Organization (WHO) estimated that hepatitis C caused approximately 239,000 deaths in 2024, mostly from cirrhosis, meaning severe scarring of the liver, and primary liver cancer. Direct-acting antiviral medicines, meaning medicines that attack the virus directly, can cure more than 95% of people with the infection, but access to diagnosis and treatment is low.\n\nExisting work: WHO recommends testing and treatment in primary care, harm reduction services, and prisons by trained non-specialist doctors and nurses. Egypt has moved from nationwide screening campaigns to a routine, health-system-integrated approach. There is currently no effective vaccine against hepatitis C."
+      "rewritten": "An estimated 47 million people have chronic hepatitis C virus infection, and about 0.9 million new infections occur each year. World Health Organization (WHO) estimated that hepatitis C caused approximately 239,000 deaths in 2024, mostly from cirrhosis, meaning severe scarring of the liver, and primary liver cancer. Direct-acting antiviral medicines, meaning medicines that attack the virus directly, can cure more than 95% of people with the infection, but access to diagnosis and treatment is low.\n\nExisting work: WHO recommends testing and treatment in primary care, harm reduction services, meaning services that reduce the harms of drug use, such as needle exchange, and prisons by trained non-specialist doctors and nurses. Egypt has moved from nationwide screening campaigns to a routine, health-system-integrated approach. There is currently no effective vaccine against hepatitis C."
     },
     {
       "id": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals:note_content:0",
@@ -1022,7 +994,7 @@
       "slug": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals",
       "field": "note_title:1",
       "original": "Egypt is the first country to maintain WHO Gold Tier status on the path to hepatitis C elimination",
-      "rewritten": "Egypt is the first country to maintain World Health Organization (WHO) Gold Tier status on the path to hepatitis C elimination"
+      "rewritten": "Egypt is the first country to maintain World Health Organization (WHO) Gold Tier status, meaning a WHO status on the path to eliminating hepatitis C on the path to hepatitis C elimination"
     },
     {
       "id": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals:note_author:1",
@@ -1043,7 +1015,7 @@
       "slug": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals",
       "field": "caption:0",
       "original": "A laboratory plate labelled HCV ELISA holds mostly clear wells and two yellow wells. The Commons description identifies it as a demonstration of hepatitis C virus ELISA test results. Photo: Ajay Kumar Chaurasiya, CC BY-SA 4.0, via Wikimedia Commons.",
-      "rewritten": "A laboratory plate labelled hepatitis C virus (HCV) enzyme-linked immunosorbent assay (ELISA) holds mostly clear wells and two yellow wells. The Commons description identifies it as a demonstration of hepatitis C virus ELISA test results. Photo: Ajay Kumar Chaurasiya, CC BY-SA 4.0, via Wikimedia Commons."
+      "rewritten": "A laboratory plate labelled hepatitis C virus (HCV) enzyme-linked immunosorbent assay (ELISA) holds mostly clear wells and two yellow wells. The Commons description identifies it as a demonstration of hepatitis C virus ELISA, meaning enzyme-linked immunosorbent assay, test results. Photo: Ajay Kumar Chaurasiya, CC BY-SA 4.0, via Wikimedia Commons."
     },
     {
       "id": "halting-deforestation-by-protecting-standing-forests:description",
@@ -1071,14 +1043,7 @@
       "slug": "halting-deforestation-by-protecting-standing-forests",
       "field": "note_content:1",
       "original": "A 2026 PLOS One study covering 2001–2023 found that protected areas in the Peruvian Amazon reduced long-term deforestation by 1.3 to 2.8 hectares per square kilometre. No significant short-term effects on deforestation were observed. Households in buffer zones had lower per capita income and expenditure, particularly near indirect-use protected areas.",
-      "rewritten": "A 2026 Public Library of Science (PLOS) One study covering 2001–2023 found that protected areas in the Peruvian Amazon reduced long-term deforestation by 1.3 to 2.8 hectares per square kilometre. No significant short-term effects on deforestation were observed. Households in buffer zones, meaning areas next to protected areas, had lower per capita income and expenditure, particularly near indirect-use protected areas."
-    },
-    {
-      "id": "halting-deforestation-by-protecting-standing-forests:note_author:1",
-      "slug": "halting-deforestation-by-protecting-standing-forests",
-      "field": "note_author:1",
-      "original": "Paredes TL, Eckhardt KI (PLOS One)",
-      "rewritten": "Paredes TL, Eckhardt KI (Public Library of Science (PLOS) One)"
+      "rewritten": "A 2026 PLOS One study covering 2001–2023 found that protected areas in the Peruvian Amazon reduced long-term deforestation by 1.3 to 2.8 hectares per square kilometre. No significant short-term effects on deforestation were observed. Households in buffer zones, meaning areas next to protected areas, had lower per capita income and expenditure, particularly near indirect-use protected areas, meaning protected areas where some sustainable use is allowed."
     },
     {
       "id": "halting-deforestation-by-protecting-standing-forests:note_title:2",
@@ -1107,6 +1072,41 @@
       "field": "call_hint:1",
       "original": "Name protected-area or REDD-style efforts, with sources.",
       "rewritten": "Name protected-area or REDD-style, meaning efforts that pay to reduce emissions from deforestation and forest degradation, programs, with sources."
+    },
+    {
+      "id": "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins:note_content:2",
+      "slug": "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins",
+      "field": "note_content:2",
+      "original": "A 2024 review evaluates insect meals, microalgae, and single-cell proteins as aquafeed replacements, confirming strong nutritional potential when amino-acid and fatty-acid profiles are balanced.",
+      "rewritten": "A 2024 review evaluates insect meals, microalgae, and single-cell proteins, meaning protein grown from microbes, as aquafeed replacements, confirming strong nutritional potential when amino-acid and fatty-acid profiles are balanced."
+    },
+    {
+      "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_content:2",
+      "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
+      "field": "note_content:2",
+      "original": "WHO's GAP-f sickle cell portfolio reports that although a major price reduction for a quality-assured 500 mg hydroxyurea capsule was announced in June 2025 for low- and middle-income countries, that formulation is unsuitable for young children due to limited dose flexibility and poor acceptability, while lower-strength capsules, dispersible tablets, and oral suspensions remain inconsistently available or suboptimal.",
+      "rewritten": "WHO's GAP-f, meaning Global Accelerator for Paediatric Formulations, sickle cell portfolio reports that although a major price reduction for a quality-assured 500 mg hydroxyurea capsule was announced in June 2025 for low- and middle-income countries, that formulation is unsuitable for young children due to limited dose flexibility and poor acceptability, while lower-strength capsules, dispersible tablets, and oral suspensions remain inconsistently available or suboptimal."
+    },
+    {
+      "id": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care:note_content:0",
+      "slug": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care",
+      "field": "note_content:0",
+      "original": "WHO's 2022 recommendations reflect evidence that kangaroo mother care immediately after birth, early initiation of breastfeeding, continuous positive airway pressure (CPAP), and medicines such as caffeine for breathing problems can substantially reduce mortality in preterm and low-birth-weight babies. WHO says mothers and newborns should remain together from birth unless the baby is critically ill.",
+      "rewritten": "WHO's 2022 recommendations reflect evidence that kangaroo mother care immediately after birth, early initiation of breastfeeding, continuous positive airway pressure (CPAP), meaning a way of helping a baby breathe, and medicines such as caffeine for breathing problems can substantially reduce mortality in preterm and low-birth-weight babies. WHO says mothers and newborns should remain together from birth unless the baby is critically ill."
+    },
+    {
+      "id": "reaching-children-with-severe-wasting-with-therapeutic-food:note_content:1",
+      "slug": "reaching-children-with-severe-wasting-with-therapeutic-food",
+      "field": "note_content:1",
+      "original": "Milk powder and peanuts account for about two-thirds of RUTF production costs, and the local availability of quality supplies fluctuates. UNICEF is working with researchers, manufacturers, and donors on formulations using alternative ingredients; soybeans and chickpeas are being tested as alternatives to peanuts.",
+      "rewritten": "Milk powder and peanuts account for about two-thirds of RUTF, meaning ready-to-use therapeutic food, production costs, and the local availability of quality supplies fluctuates. UNICEF is working with researchers, manufacturers, and donors on formulations using alternative ingredients; soybeans and chickpeas are being tested as alternatives to peanuts."
+    },
+    {
+      "id": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals:note_content:1",
+      "slug": "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals",
+      "field": "note_content:1",
+      "original": "On October 14, 2026, WHO announced that Egypt was the first country to maintain Gold Tier status on the path to hepatitis C elimination. Egypt's 100 million seha (healthy lives) campaign screened more than 60 million people and treated more than 4.5 million people with hepatitis C. Egypt has since expanded routine case finding and integrated hepatitis services into primary health care.",
+      "rewritten": "On October 14, 2026, WHO announced that Egypt was the first country to maintain Gold Tier status, meaning a WHO status on the path to eliminating hepatitis C on the path to hepatitis C elimination. Egypt's 100 million seha (healthy lives) campaign screened more than 60 million people and treated more than 4.5 million people with hepatitis C. Egypt has since expanded routine case finding and integrated hepatitis services into primary health care."
     }
   ]
 }

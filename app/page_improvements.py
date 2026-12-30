@@ -126,8 +126,8 @@ ITEM3_SOURCE = (
 )
 ITEM3_OLD_BOTTLENECK = (
     "Chemical textile recyclers remain stuck between pilot and commercial "
-    "scale due to scarce binding brand offtake, meaning purchase commitments "
-    "that lenders treat as reliable, blended cotton-polyester waste, and "
+    "scale due to scarce binding brand offtake, meaning binding commitments "
+    "by brands to purchase future output, blended cotton-polyester waste, and "
     "immature sorting."
 )
 ITEM3_PRE_B4_BOTTLENECK = (
@@ -355,8 +355,9 @@ OLD_DESCRIPTIONS = {
         "downcycled, meaning turned into a lower-value product, rather than "
         "recycled into new fibers. Closing the loop requires automated sorting, "
         "chemical, and mechanical separation of blended cotton-polyester "
-        "fabrics, and bankable commercial offtake, meaning purchase commitments "
-        "that lenders treat as reliable, from apparel brands.\n\n"
+        "fabrics, and bankable commercial offtake, meaning commitments by buyers "
+        "to purchase future output that lenders treat as reliable, from apparel "
+        "brands.\n\n"
         "Existing work: Circulose (the Altor-backed reboot of Renewcell) plans "
         "to restart commercial-scale chemical cotton recycling in Sundsvall, "
         "Sweden; Infinited Fiber is starting with a 200 metric tons per year "

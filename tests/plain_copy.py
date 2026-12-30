@@ -77,7 +77,7 @@ _PAGE_IMPROVEMENT_NOTE_TITLES = {
     ),
     (
         "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
-        "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, meaning purchase commitments that lenders treat as reliable, blended cotton-polyester waste, and immature sorting.",
+        "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, meaning binding commitments by brands to purchase future output, blended cotton-polyester waste, and immature sorting.",
     ): (
         "Chemical textile recyclers remain stuck between pilot and commercial "
         "scale; recycled textiles supplied less than 1% of the global fiber market "
