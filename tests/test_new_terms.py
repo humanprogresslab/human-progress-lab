@@ -206,6 +206,92 @@ def test_batch2_rewrites_explain_introduced_and_glossary_terms():
     assert failures == []
 
 
+GREEN_FUEL_RE = re.compile(
+    r"\bgreen(?:[-\s]+\w+){0,4}[-\s]+(?:e-fuels?|fuels?|hydrogen|methanol|ammonia)\b"
+    r"|\b(?:e-fuels?|hydrogen|methanol|ammonia)\b(?:\s+\w+){0,4}\s+\bgreen\b",
+    re.I,
+)
+CLEAN_ELECTRICITY_GLOSS_RE = re.compile(
+    r"(?:green(?:[-\s]+\w+){0,4}[-\s]+(?:e-fuels?|fuels?|hydrogen|methanol|ammonia)"
+    r"|(?:e-fuels?|hydrogen|methanol|ammonia))"
+    r".{0,80}clean electricity",
+    re.I | re.S,
+)
+EVENT_NAME_RE = re.compile(
+    r"\b(?:ACL RepL4NLP(?: 2025)?|ACEEE Summer Study on Energy Efficiency in Buildings|"
+    r"AI for African Languages Conference(?: 2026)?)\b"
+)
+
+
+def _green_fuel_clean_electricity_failures(pairs) -> list[str]:
+    failures = []
+    for pair in pairs:
+        rewritten = pair["rewritten"]
+        if "clean electricity" not in rewritten.lower():
+            continue
+        if (
+            GREEN_FUEL_RE.search(rewritten)
+            or GREEN_FUEL_RE.search(pair["original"])
+            or CLEAN_ELECTRICITY_GLOSS_RE.search(rewritten)
+        ):
+            failures.append(pair["id"])
+    return failures
+
+
+def _rewrite_strings(rewrites) -> list[str]:
+    texts = []
+    for item in rewrites["problems"]:
+        texts.extend([item.get("new_title") or "", item.get("new_description") or ""])
+        for note in item.get("notes") or []:
+            texts.extend([note.get("new_title") or "", note.get("new_content") or ""])
+        for call in item.get("calls") or []:
+            texts.extend([call.get("new_title") or "", call.get("new_hint") or ""])
+        for media in item.get("media") or []:
+            texts.append(media.get("new_caption") or "")
+    return texts
+
+
+def _event_name_failures(pairs) -> list[str]:
+    failures = []
+    for pair in pairs:
+        for name in EVENT_NAME_RE.findall(pair["original"]):
+            if name not in pair["rewritten"]:
+                failures.append(f"{pair['id']}: {name}")
+    return failures
+
+
+def test_batch3_rewrites_explain_introduced_and_glossary_terms():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b3_pairs.json"
+    rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json"
+    payload = json.loads(fixture.read_text())
+    rewrites = json.loads(rewrites_path.read_text())
+    glossary = load_glossary()["terms"]
+    words = _words()
+    failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
+    assert failures == []
+
+
+def test_batch3_green_fuels_are_not_glossed_as_clean_electricity():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b3_pairs.json"
+    rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json"
+    payload = json.loads(fixture.read_text())
+    rewrites = json.loads(rewrites_path.read_text())
+    assert _green_fuel_clean_electricity_failures(payload["pairs"]) == []
+    glossed = [
+        text
+        for text in _rewrite_strings(rewrites)
+        if "clean electricity" in text.lower()
+        and (GREEN_FUEL_RE.search(text) or CLEAN_ELECTRICITY_GLOSS_RE.search(text))
+    ]
+    assert glossed == []
+
+
+def test_batch3_event_and_workshop_names_stay_verbatim():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b3_pairs.json"
+    payload = json.loads(fixture.read_text())
+    assert _event_name_failures(payload["pairs"]) == []
+
+
 def test_circular_plasma_gloss_is_not_an_explanation():
     glossary = load_glossary()["terms"]
     words = _words()

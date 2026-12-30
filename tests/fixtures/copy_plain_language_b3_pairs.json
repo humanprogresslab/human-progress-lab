@@ -1,0 +1,1290 @@
+{
+  "batch": 3,
+  "normalization": "Spelled-out cardinals are converted to digits before comparison, so three in five matches 3 in 5. USD and $ amounts are compared by currency amount. Parenthetical acronyms stay visible when matching author-year citations.",
+  "allowlist": [
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:description",
+      "reason": "Spelling out SARS-CoV-2 repeats the virus number already present in SARS-CoV-2."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_content:0",
+      "reason": "Spelling out COVID-19 states 2019, the year already encoded in COVID-19."
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:description",
+      "reason": "Spelling out COVID-19 states 2019, the year already encoded in COVID-19."
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:note_content:0",
+      "reason": "Spelling out SARS-CoV-2 repeats the virus number already present in SARS-CoV-2."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:description",
+      "reason": "Spelling out SARS-CoV-2 repeats the virus number already present in SARS-CoV-2."
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:description",
+      "reason": "Spelling out COVID-19 states 2019, the year already encoded in COVID-19."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:description",
+      "reason": "Spelling out K–3 states 3rd grade, the grade already encoded in K–3."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_content:0",
+      "reason": "Spelling out K–3 states 3rd grade, the grade already encoded in K–3."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_title:2",
+      "reason": "Spelling out K–3 states 3rd grade, the grade already encoded in K–3."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:title",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "title",
+      "original": "Making speech technology work for low-resource languages",
+      "rewritten": "Making speech technology work for low-resource languages, meaning languages with little digital speech data"
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:description",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "description",
+      "original": "Speech recognition approaches human accuracy in major languages, but most of Africa's more than 2,000 languages have little or no usable support, limiting voice-based learning and services; speakers of these languages, including children learning to read, would benefit. Open multilingual models are starting to close this gap. Progress means accurate, usable speech technology available in hundreds of low-resource languages and used in education and public services.",
+      "rewritten": "Speech recognition approaches human accuracy in major languages, but most of Africa's more than 2,000 languages have little or no usable support, limiting voice-based learning and services; speakers of these languages, including children learning to read, would benefit. Open multilingual models are starting to close this gap. Progress means accurate, usable speech technology available in hundreds of low-resource languages, meaning languages with little digital speech data, and used in education and public services."
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:note_title:2",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "note_title:2",
+      "original": "Severe shortages of transcribed audio, dialect diversity, and evaluation benchmarks keep error rates high for minoritized languages.",
+      "rewritten": "Severe shortages of transcribed audio, dialect diversity, and evaluation benchmarks, meaning shared test sets, keep error rates high for minoritized languages."
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:note_content:2",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "note_content:2",
+      "original": "Low-resource ASR studies (ACL RepL4NLP 2025; arXiv 2025) show that pre-trained multilingual speech models still degrade sharply on languages with scarce labeled transcripts, code-switching, and non-standardized orthographies.",
+      "rewritten": "Low-resource automatic speech recognition (ASR) studies, meaning studies of speech recognition for languages with little recorded speech (ACL RepL4NLP 2025, a workshop of the Association for Computational Linguistics; arXiv 2025) show that pre-trained multilingual speech models still degrade sharply on languages with scarce labeled transcripts, code-switching, meaning switching between languages in a conversation, and non-standardized orthographies, meaning writing systems that are not yet standardized."
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:caption:0",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "caption:0",
+      "original": "Speech waveform, spectrogram and phonetic transcription, the signals speech recognition models learn from (Wikimedia Commons, LGPL).",
+      "rewritten": "Speech waveform, spectrogram, meaning a picture of sound frequencies, and phonetic transcription, the signals speech recognition models learn from (Wikimedia Commons, LGPL)."
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:call_title:0",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "call_title:0",
+      "original": "Which low-resource languages now have usable speech recognition, and which are still left out?",
+      "rewritten": "Which low-resource languages, meaning languages with little digital speech data, now have usable speech recognition, and which are still left out?"
+    },
+    {
+      "id": "making-speech-technology-work-for-low-resource-languages:call_hint:1",
+      "slug": "making-speech-technology-work-for-low-resource-languages",
+      "field": "call_hint:1",
+      "original": "Compare community recording efforts, self-supervised pretraining, and transfer from related languages.",
+      "rewritten": "Compare community recording efforts, self-supervised pretraining, meaning learning from unlabeled recordings, and transfer from related languages."
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:title",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "title",
+      "original": "Helping blind and low-vision people understand the visual world with AI",
+      "rewritten": "Helping blind and low-vision people understand the visual world with artificial intelligence (AI)"
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:description",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "description",
+      "original": "Blind and low-vision people face daily barriers reading text, identifying objects and navigating unfamiliar places; they would benefit from tools that describe the visual world reliably. Smartphone apps that use AI to describe scenes, read text and answer questions about images increase independence, though accuracy and reliability still vary. Progress means AI assistance that is accurate, affordable, and trusted enough for blind and low-vision people to rely on daily.",
+      "rewritten": "Blind and low-vision people face daily barriers reading text, identifying objects and navigating unfamiliar places; they would benefit from tools that describe the visual world reliably. Smartphone apps that use artificial intelligence (AI) to describe scenes, read text and answer questions about images increase independence, though accuracy and reliability still vary. Progress means AI assistance that is accurate, affordable, and trusted enough for blind and low-vision people to rely on daily."
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:note_title:2",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "note_title:2",
+      "original": "Google Gemini and other AI visual interpretation apps reviewed by the National Federation of the Blind (2026)",
+      "rewritten": "Google Gemini and other artificial intelligence (AI) visual interpretation apps reviewed by the National Federation of the Blind (2026)"
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:note_title:3",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "note_title:3",
+      "original": "Confident hallucinations, camera-aiming friction, and latency make blind users unable to trust AI for safety-critical tasks.",
+      "rewritten": "Confident hallucinations, meaning confident wrong descriptions, camera-aiming friction, meaning the difficulty users have pointing the phone camera at the right thing, and latency, meaning delay, make blind users unable to trust artificial intelligence (AI) for safety-critical tasks."
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:note_content:3",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "note_content:3",
+      "original": "A 2025 CHI study of visually impaired smartphone users interacting with multimodal LLMs found that models frequently misread user intent or hallucinate visual details with high confidence, limiting safe reliance for medication labels, navigation, or hazards.",
+      "rewritten": "A 2025 CHI study of visually impaired smartphone users interacting with multimodal large language models (LLMs), meaning AI systems that take in images and text, found that models frequently misread user intent or hallucinate visual details, meaning state wrong visual details, with high confidence, limiting safe reliance for medication labels, navigation, or hazards."
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:caption:0",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "caption:0",
+      "original": "Helping blind and low-vision people understand the visual world with AI",
+      "rewritten": "Helping blind and low-vision people understand the visual world with artificial intelligence (AI)"
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:call_title:0",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "call_title:0",
+      "original": "How do blind and low-vision users actually use AI description tools day to day?",
+      "rewritten": "How do blind and low-vision users actually use artificial intelligence (AI) description tools day to day?"
+    },
+    {
+      "id": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai:call_title:1",
+      "slug": "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",
+      "field": "call_title:1",
+      "original": "Which assistive AI apps or research groups for blind users are missing from our map?",
+      "rewritten": "Which assistive artificial intelligence (AI) apps or research groups for blind users are missing from our map?"
+    },
+    {
+      "id": "connecting-new-clean-power-and-storage-to-the-grid-faster:description",
+      "slug": "connecting-new-clean-power-and-storage-to-the-grid-faster",
+      "field": "description",
+      "original": "Thousands of gigawatts of proposed generation and storage are waiting in interconnection queues, and projects that get built are taking longer to complete required studies; electricity users would benefit from faster access to new, often cheaper clean power. Faster interconnection processes and better use of existing lines through reconductoring and grid-enhancing technologies can add capacity sooner. Progress means shorter waits to connect new projects and more grid capacity available for growing demand. The IEA said in 2026 that planning, permitting, and completing new grid infrastructure can take 5 to 15 years, compared with 1 to 5 years for new solar and wind projects. It estimated that over 2,500 GW of renewable energy, large electricity-demand, and storage projects worldwide are stalled in grid connection queues. IEA is the International Energy Agency. GW means gigawatts.",
+      "rewritten": "Thousands of gigawatts of proposed generation and storage are waiting in interconnection queues, meaning waiting lists to connect to the grid, and projects that get built are taking longer to complete required studies; electricity users would benefit from faster access to new, often cheaper clean power. Faster interconnection processes and better use of existing lines through reconductoring, meaning replacing power lines with higher-capacity wire, and grid-enhancing technologies, meaning devices that let existing power lines carry more electricity, can add capacity sooner. Progress means shorter waits to connect new projects and more grid capacity available for growing demand. The IEA said in 2026 that planning, permitting, and completing new grid infrastructure can take 5 to 15 years, compared with 1 to 5 years for new solar and wind projects. It estimated that over 2,500 GW of renewable energy, large electricity-demand, and storage projects worldwide are stalled in grid connection queues. IEA is the International Energy Agency. GW means gigawatts."
+    },
+    {
+      "id": "connecting-new-clean-power-and-storage-to-the-grid-faster:note_title:0",
+      "slug": "connecting-new-clean-power-and-storage-to-the-grid-faster",
+      "field": "note_title:0",
+      "original": "Berkeley Lab Queued Up 2026: over 2,060 GW of generation and storage seeking grid connection at end of 2025",
+      "rewritten": "Berkeley Lab Queued Up 2026: over 2,060 gigawatts (GW) of generation and storage seeking grid connection at end of 2025"
+    },
+    {
+      "id": "connecting-new-clean-power-and-storage-to-the-grid-faster:note_title:1",
+      "slug": "connecting-new-clean-power-and-storage-to-the-grid-faster",
+      "field": "note_title:1",
+      "original": "U.S. DOE SPARK program funding reconductoring and grid-enhancing technologies",
+      "rewritten": "U.S. Department of Energy (DOE) SPARK program funding reconductoring, meaning replacing power lines with higher-capacity wire, and grid-enhancing technologies, meaning devices that let existing lines carry more electricity"
+    },
+    {
+      "id": "connecting-new-clean-power-and-storage-to-the-grid-faster:call_title:0",
+      "slug": "connecting-new-clean-power-and-storage-to-the-grid-faster",
+      "field": "call_title:0",
+      "original": "How long do clean energy projects wait in interconnection queues, and why?",
+      "rewritten": "How long do clean energy projects wait in interconnection queues, meaning waiting lists to connect to the grid, and why?"
+    },
+    {
+      "id": "connecting-new-clean-power-and-storage-to-the-grid-faster:call_hint:1",
+      "slug": "connecting-new-clean-power-and-storage-to-the-grid-faster",
+      "field": "call_hint:1",
+      "original": "Compare reforms such as cluster studies and first-ready, first-served rules and their results.",
+      "rewritten": "Compare reforms such as cluster studies, meaning studying nearby projects together, and first-ready, first-served rules and their results."
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:description",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "description",
+      "original": "Many bridges and roads are aging, and traditional inspections rely on manual visual surveys that are labor-intensive, subjective, and sometimes unsafe; drivers, communities, and infrastructure agencies would benefit from earlier detection of damage. Drones and AI can detect and grade defects from images, helping agencies prioritize repairs. Progress means inspections that are faster, safer, and more consistent, leading to timely repairs and fewer structural failures.",
+      "rewritten": "Many bridges and roads are aging, and traditional inspections rely on manual visual surveys that are labor-intensive, subjective, and sometimes unsafe; drivers, communities, and infrastructure agencies would benefit from earlier detection of damage. Drones and artificial intelligence (AI) can detect and grade defects from images, helping agencies prioritize repairs. Progress means inspections that are faster, safer, and more consistent, leading to timely repairs and fewer structural failures."
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:note_title:0",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "note_title:0",
+      "original": "University of Maryland research on AI bridge defect detection from drone imagery (Communications Engineering, 2026)",
+      "rewritten": "University of Maryland research on artificial intelligence (AI) bridge defect detection from drone imagery (Communications Engineering, 2026)"
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:note_title:1",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "note_title:1",
+      "original": "Autonomous UAV inspection research for steel railway bridges",
+      "rewritten": "Autonomous uncrewed aerial vehicle (UAV) inspection research for steel railway bridges"
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:note_title:2",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "note_title:2",
+      "original": "Strict National Bridge Inspection Standards (NBIS) inspection rules, airspace waivers, and unintegrated DOT asset databases slow routine drone-and-AI inspections.",
+      "rewritten": "Strict National Bridge Inspection Standards (NBIS) inspection rules, airspace waivers, and unintegrated Department of Transportation (DOT) asset databases slow routine inspections that use drones and artificial intelligence (AI)."
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:note_content:2",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "note_content:2",
+      "original": "National Academies (NCHRP) guidance on UAS bridge inspections notes that while drones capture high-resolution element data safely, agency compliance with National Bridge Inspection Standards, FAA waivers, pilot certification, and legacy data pipelines slow mainstream adoption.",
+      "rewritten": "National Academies National Cooperative Highway Research Program (NCHRP) guidance on uncrewed aircraft system (UAS) bridge inspections notes that while drones capture high-resolution element data safely, agency compliance with National Bridge Inspection Standards, Federal Aviation Administration (FAA) waivers, pilot certification, and legacy data pipelines slow mainstream adoption."
+    },
+    {
+      "id": "inspecting-aging-bridges-and-roads-faster-and-more-consistently:call_title:1",
+      "slug": "inspecting-aging-bridges-and-roads-faster-and-more-consistently",
+      "field": "call_title:1",
+      "original": "Which agencies or companies using AI or drones for infrastructure inspection are missing from our map?",
+      "rewritten": "Which agencies or companies using artificial intelligence (AI) or drones for infrastructure inspection are missing from our map?"
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:title",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "title",
+      "original": "Keeping power on during disasters with resilient community microgrids",
+      "rewritten": "Keeping power on during disasters with resilient community microgrids, meaning local power systems that can run apart from the main grid"
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:description",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "description",
+      "original": "Storms and fragile grids leave communities without power for days or weeks, disrupting water, health care and communications; residents of disaster-prone and remote areas would benefit most. Solar, storage, and microgrids that can operate independently of the main grid can keep critical services running. Progress means vulnerable communities able to keep essential services powered through disasters, at affordable cost.",
+      "rewritten": "Storms and fragile grids leave communities without power for days or weeks, disrupting water, health care and communications; residents of disaster-prone and remote areas would benefit most. Solar, storage, and microgrids, meaning local power systems that can operate independently of the main grid, can keep critical services running. Progress means vulnerable communities able to keep essential services powered through disasters, at affordable cost."
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:note_title:0",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "note_title:0",
+      "original": "Cooperativa Hidroelectrica de la Montana microgrids in Puerto Rico, cleared to operate by the regulator in Jan 2026",
+      "rewritten": "Cooperativa Hidroelectrica de la Montana microgrids, meaning local power systems, in Puerto Rico, cleared to operate by the regulator in Jan 2026"
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:note_title:1",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "note_title:1",
+      "original": "Missing utility microgrid tariffs, slow interconnection approvals, and unvalued resilience benefits block community projects.",
+      "rewritten": "Missing utility microgrid tariffs, meaning the prices and rules for connecting local power systems, slow interconnection approvals, and unvalued resilience benefits block community projects."
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:note_content:1",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "note_content:1",
+      "original": "A Frontiers in Climate analysis of California community microgrids found that utilities lack standardized microgrid interconnection tariffs or compensation for outage-resilience value, making multi-customer community projects hard to finance and permit.",
+      "rewritten": "A Frontiers in Climate analysis of California community microgrids, meaning local power systems that can run apart from the main grid, found that utilities lack standardized microgrid interconnection tariffs or compensation for outage-resilience value, making multi-customer community projects hard to finance and permit."
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:caption:0",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "caption:0",
+      "original": "Keeping power on during disasters with resilient community microgrids",
+      "rewritten": "Keeping power on during disasters with resilient community microgrids, meaning local power systems that can run apart from the main grid"
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:call_title:0",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "call_title:0",
+      "original": "How did community microgrids perform in recent disasters?",
+      "rewritten": "How did community microgrids, meaning local power systems that can run apart from the main grid, perform in recent disasters?"
+    },
+    {
+      "id": "keeping-power-on-during-disasters-with-resilient-community-microgrids:call_title:1",
+      "slug": "keeping-power-on-during-disasters-with-resilient-community-microgrids",
+      "field": "call_title:1",
+      "original": "What makes a community microgrid affordable to build and maintain?",
+      "rewritten": "What makes a community microgrid, meaning a local power system, affordable to build and maintain?"
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:title",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "title",
+      "original": "Decarbonizing heating with heat pumps and cleaner district heating",
+      "rewritten": "Decarbonizing heating, meaning cutting carbon emissions from heating, with heat pumps and cleaner district heating"
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:description",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "description",
+      "original": "Heating buildings relies heavily on fossil fuels, driving emissions and exposure to fuel price swings; households, cities, and the climate would benefit from cleaner, more efficient heating. Heat pumps, including large units that recover heat from wastewater or seawater for district heating, can cut emissions, but upfront costs and building retrofits slow adoption. Progress means heat pumps and clean district heating becoming the affordable default for heating homes and cities.",
+      "rewritten": "Heating buildings relies heavily on fossil fuels, driving emissions and exposure to fuel price swings; households, cities, and the climate would benefit from cleaner, more efficient heating. Heat pumps, including large units that recover heat from wastewater or seawater for district heating, meaning heat piped through a neighborhood, can cut emissions, but upfront costs and building retrofits, meaning upgrades to existing buildings, slow adoption. Progress means heat pumps and clean district heating becoming the affordable default for heating homes and cities."
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:note_title:0",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "note_title:0",
+      "original": "IEA Heat Pump Monitor 2026",
+      "rewritten": "International Energy Agency (IEA) Heat Pump Monitor 2026"
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:note_title:1",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "note_title:1",
+      "original": "Helen's Eiranranta heat pump plant in Helsinki began operating in 2026 and produces about 300 GWh of district heating a year from treated wastewater",
+      "rewritten": "Helen's Eiranranta heat pump plant in Helsinki began operating in 2026 and produces about 300 gigawatt-hours (GWh) of district heating, meaning heat piped through a neighborhood, a year from treated wastewater"
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:note_content:2",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "note_content:2",
+      "original": "The IEA's Heat Pump Monitor 2026 and Future of Heat Pumps barrier analysis show that higher retail equipment/retrofit costs, taxes that make electricity far pricier than gas, and shortages of trained HVAC installers curb residential and district rollouts.",
+      "rewritten": "The International Energy Agency (IEA)'s Heat Pump Monitor 2026 and Future of Heat Pumps barrier analysis show that higher retail equipment/retrofit costs, taxes that make electricity far pricier than gas, and shortages of trained heating, ventilation, and air conditioning (HVAC) installers curb residential and district rollouts."
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:caption:0",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "caption:0",
+      "original": "Decarbonizing heating with heat pumps and cleaner district heating",
+      "rewritten": "Decarbonizing heating, meaning cutting carbon emissions from heating, with heat pumps and cleaner district heating"
+    },
+    {
+      "id": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating:caption:1",
+      "slug": "decarbonizing-heating-with-heat-pumps-and-cleaner-district-heating",
+      "field": "caption:1",
+      "original": "Decarbonizing heating with heat pumps and cleaner district heating",
+      "rewritten": "Decarbonizing heating, meaning cutting carbon emissions from heating, with heat pumps and cleaner district heating"
+    },
+    {
+      "id": "building-affordable-housing-faster-and-at-lower-cost:description",
+      "slug": "building-affordable-housing-faster-and-at-lower-cost",
+      "field": "description",
+      "original": "Housing shortages and high construction costs leave many people unable to afford decent homes; low- and middle-income households and communities facing homelessness would benefit most. Factory-built modular housing and 3D-printed construction promise faster, cheaper building, but modular methods remain a small share of construction and cost savings are inconsistent. Progress means new building methods that reliably deliver quality homes faster and at lower cost, at meaningful scale.",
+      "rewritten": "Housing shortages and high construction costs leave many people unable to afford decent homes; low- and middle-income households and communities facing homelessness would benefit most. Factory-built modular housing, meaning homes built in sections in a factory, and 3D-printed construction promise faster, cheaper building, but modular methods remain a small share of construction and cost savings are inconsistent. Progress means new building methods that reliably deliver quality homes faster and at lower cost, at meaningful scale."
+    },
+    {
+      "id": "building-affordable-housing-faster-and-at-lower-cost:note_title:2",
+      "slug": "building-affordable-housing-faster-and-at-lower-cost",
+      "field": "note_title:2",
+      "original": "Fragmented local zoning, permitting delays, and inconsistent municipal building codes prevent factory-built modular housing from reaching scale.",
+      "rewritten": "Fragmented local zoning, permitting delays, and inconsistent municipal building codes prevent factory-built modular housing, meaning homes built in sections in a factory, from reaching scale."
+    },
+    {
+      "id": "building-affordable-housing-faster-and-at-lower-cost:note_content:2",
+      "slug": "building-affordable-housing-faster-and-at-lower-cost",
+      "field": "note_content:2",
+      "original": "Modular and panelized construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals wipe out theoretical manufacturing savings.",
+      "rewritten": "Modular and panelized (built as wall panels in a factory) construction accounted for only ~3% of U.S. multifamily completions in 2025, as factory overhead, transport limits, and bespoke local approvals, meaning approvals written separately for each project, wipe out theoretical manufacturing savings."
+    },
+    {
+      "id": "building-affordable-housing-faster-and-at-lower-cost:note_content:3",
+      "slug": "building-affordable-housing-faster-and-at-lower-cost",
+      "field": "note_content:3",
+      "original": "Marzullo, Pless, Cindrick, Taylor, Caton, Patel, and Hess, in the 2026 ACEEE Summer Study on Energy Efficiency in Buildings, compare a 195-unit stick-built project with a 66-unit modular project built by the same Los Angeles developer. The modular project took 48% less time and generated an average of 46% less materials waste than the conventional project, but cost about 20% more per square foot (about $818/ft² versus $678/ft²).",
+      "rewritten": "Marzullo, Pless, Cindrick, Taylor, Caton, Patel, and Hess, in the 2026 ACEEE Summer Study on Energy Efficiency in Buildings, organized by the American Council for an Energy-Efficient Economy, compare a 195-unit stick-built project, meaning a building framed on site, with a 66-unit modular project built by the same Los Angeles developer. The modular project took 48% less time and generated an average of 46% less materials waste than the conventional project, but cost about 20% more per square foot (about $818/ft² versus $678/ft²)."
+    },
+    {
+      "id": "building-affordable-housing-faster-and-at-lower-cost:call_title:1",
+      "slug": "building-affordable-housing-faster-and-at-lower-cost",
+      "field": "call_title:1",
+      "original": "Does factory-built or modular housing lower costs in practice?",
+      "rewritten": "Does factory-built or modular housing, meaning homes built in sections in a factory, lower costs in practice?"
+    },
+    {
+      "id": "connecting-remote-schools-and-communities-to-reliable-internet:description",
+      "slug": "connecting-remote-schools-and-communities-to-reliable-internet",
+      "field": "description",
+      "original": "Many remote schools and communities still lack internet access, cutting students off from online learning resources and digital skills; students and teachers in isolated areas would benefit most. Satellite broadband, local ownership and reliable power can connect them, but cost and maintenance remain barriers. Progress means remote schools and communities reliably online and able to use digital learning resources.",
+      "rewritten": "Many remote schools and communities still lack internet access, cutting students off from online learning resources and digital skills; students and teachers in isolated areas would benefit most. Satellite broadband, meaning internet delivered by satellite, local ownership and reliable power can connect them, but cost and maintenance remain barriers. Progress means remote schools and communities reliably online and able to use digital learning resources."
+    },
+    {
+      "id": "connecting-remote-schools-and-communities-to-reliable-internet:note_title:1",
+      "slug": "connecting-remote-schools-and-communities-to-reliable-internet",
+      "field": "note_title:1",
+      "original": "Starlink and other low-Earth-orbit satellite services",
+      "rewritten": "Starlink and other low-Earth-orbit satellite services, meaning satellites that circle closer to Earth"
+    },
+    {
+      "id": "connecting-remote-schools-and-communities-to-reliable-internet:note_content:2",
+      "slug": "connecting-remote-schools-and-communities-to-reliable-internet",
+      "field": "note_content:2",
+      "original": "ITU and UNICEF Giga case studies (Kenya, Lesotho) show that capital grants alone fail when schools lack reliable grid/solar power and ministries cannot sustain recurring monthly bandwidth opex, leaving rural links intermittent or too slow for classrooms.",
+      "rewritten": "International Telecommunication Union (ITU) and United Nations Children's Fund (UNICEF) Giga case studies (Kenya, Lesotho) show that capital grants alone fail when schools lack reliable grid/solar power and ministries cannot sustain recurring monthly bandwidth operating costs (opex), leaving rural links intermittent or too slow for classrooms."
+    },
+    {
+      "id": "connecting-remote-schools-and-communities-to-reliable-internet:note_content:3",
+      "slug": "connecting-remote-schools-and-communities-to-reliable-internet",
+      "field": "note_content:3",
+      "original": "The Giga 2025 Report by ITU and UNICEF lists 2.2 million schools mapped, engagement expanded across 47 countries and territories, and more than 135,000 schools across 36 countries reporting real-time connectivity data through Giga Meter. Giga supports governments with school mapping, infrastructure modelling and cost analysis, financing, and contracting. The report notes that many schools were connected through pilots or short-term programmes outside core government systems, leaving financing uncertain.",
+      "rewritten": "The Giga 2025 Report by International Telecommunication Union (ITU) and United Nations Children's Fund (UNICEF) lists 2.2 million schools mapped, engagement expanded across 47 countries and territories, and more than 135,000 schools across 36 countries reporting real-time connectivity data through Giga Meter. Giga supports governments with school mapping, infrastructure modelling and cost analysis, financing, and contracting. The report notes that many schools were connected through pilots or short-term programmes outside core government systems, leaving financing uncertain."
+    },
+    {
+      "id": "connecting-remote-schools-and-communities-to-reliable-internet:caption:0",
+      "slug": "connecting-remote-schools-and-communities-to-reliable-internet",
+      "field": "caption:0",
+      "original": "VSAT satellite terminal installed by the SEND foundation to improve connectivity in Salaga, Ghana (Wikimedia Commons, CC BY 2.0).",
+      "rewritten": "Very small aperture terminal satellite dish (VSAT) installed by the SEND foundation to improve connectivity in Salaga, Ghana (Wikimedia Commons, CC BY 2.0)."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:title",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "title",
+      "original": "Screening synthetic DNA orders to prevent the misuse of dangerous pathogens",
+      "rewritten": "Screening synthetic deoxyribonucleic acid (DNA) orders to prevent the misuse of dangerous pathogens"
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:description",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "description",
+      "original": "DNA synthesis lets scientists build vaccines, diagnostics, and medicines quickly, but the same service could be misused to recreate dangerous pathogens; everyone benefits if orders are checked without slowing legitimate research. Free screening tools such as IBBIS's Common Mechanism and SecureDNA exist, yet the Global DNA Synthesis Map found that only about 10% of custom nucleic acid providers could be confirmed to screen, and the U.S. requirement for federally funded buyers to use certified suppliers does not take effect until 2027. Progress means verifiable customer and sequence screening becoming the default for commercial synthesis and benchtop synthesizers worldwide, including for AI-designed sequences that list-based checks may miss.\n\nExisting work: IBBIS Common Mechanism (Commec) open-source screening tool; SecureDNA free privacy-preserving screening; International Gene Synthesis Consortium Harmonized Screening Protocol; U.S. 2026 National Policy for Nucleic Acid Synthesis Screening (NSTM-6); Global DNA Synthesis Map (IBBIS).",
+      "rewritten": "Deoxyribonucleic acid (DNA) synthesis lets scientists build vaccines, diagnostics, and medicines quickly, but the same service could be misused to recreate dangerous pathogens; everyone benefits if orders are checked without slowing legitimate research. Free screening tools such as International Biosecurity and Biosafety Initiative for Science (IBBIS)'s Common Mechanism and SecureDNA exist, yet the Global DNA Synthesis Map found that only about 10% of custom nucleic acid providers, meaning companies that make custom DNA or RNA, could be confirmed to screen, and the U.S. requirement for federally funded buyers to use certified suppliers does not take effect until 2027. Progress means verifiable customer and sequence screening becoming the default for commercial synthesis and benchtop synthesizers, meaning small machines that make DNA or RNA, worldwide, including for artificial intelligence (AI)-designed sequences that list-based checks may miss.\n\nExisting work: International Biosecurity and Biosafety Initiative for Science (IBBIS) Common Mechanism (Commec) open-source screening tool; SecureDNA free privacy-preserving screening; International Gene Synthesis Consortium Harmonized Screening Protocol; U.S. 2026 National Policy for Nucleic Acid Synthesis Screening (NSTM-6); Global DNA Synthesis Map (IBBIS)."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_content:0",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_content:0",
+      "original": "The Global DNA Synthesis Map estimates around 600 companies worldwide provide customized nucleic acids. It found that approximately 10% of custom nucleic acid providers were confirmed to conduct some form of customer or sequence screening; the authors stress this measures confirmed adoption, not proof that the rest do not screen. It also reports that no country had enacted a standalone legal requirement for commercial providers to screen all domestic orders, and that awareness of screening among providers and users is low-to-moderate in several country studies. Caveat: unverified does not mean absent, so the real adoption rate is uncertain.",
+      "rewritten": "The Global DNA Synthesis Map estimates around 600 companies worldwide provide customized nucleic acids, meaning custom DNA or RNA. It found that approximately 10% of custom nucleic acid providers were confirmed to conduct some form of customer or sequence screening; the authors stress this measures confirmed adoption, not proof that the rest do not screen. It also reports that no country had enacted a standalone legal requirement for commercial providers to screen all domestic orders, and that awareness of screening among providers and users is low-to-moderate in several country studies. Caveat: unverified does not mean absent, so the real adoption rate is uncertain."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_title:1",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_title:1",
+      "original": "US moves from self-attestation to verified screening, phased in during 2027",
+      "rewritten": "United States (US) moves from self-attestation to verified screening, phased in during 2027"
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_content:1",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_content:1",
+      "original": "The November 2026 U.S. National Policy for Nucleic Acid Synthesis Screening (NSTM-6) requires recipients of federal life sciences funding to buy synthetic nucleic acids and benchtop synthesis equipment only from suppliers that use screeners verified against NIST standards. Suppliers must pass orders of sequences 50 nucleotides or longer to a verified screener, and adherent benchtop equipment must not start synthesis without a valid screener authorization. The memo sets NIST standards within 90 days and an HHS list of adherent suppliers within 160 days, with procurement requirements at 250 days (nucleic acids) and 340 days (benchtop equipment). Until full implementation, the earlier frameworks remain in effect. The policy applies to federally funded customers in the U.S., so global coverage still depends on other countries and voluntary adoption.",
+      "rewritten": "The November 2026 U.S. National Policy for Nucleic Acid Synthesis Screening (NSTM-6) requires recipients of federal life sciences funding to buy synthetic nucleic acids and benchtop synthesis equipment only from suppliers that use screeners verified against National Institute of Standards and Technology (NIST) standards. Suppliers must pass orders of sequences 50 nucleotides or longer to a verified screener, and adherent benchtop equipment must not start synthesis without a valid screener authorization. The memo sets NIST standards within 90 days and a Department of Health and Human Services (HHS) list of adherent suppliers within 160 days, with procurement requirements at 250 days (nucleic acids) and 340 days (benchtop equipment). Until full implementation, the earlier frameworks remain in effect. The policy applies to federally funded customers in the U.S., so global coverage still depends on other countries and voluntary adoption."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_content:2",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_content:2",
+      "original": "IBBIS built the Common Mechanism (Commec), a free, open-source tool meant as a global baseline for synthesis screening. IBBIS says it supports compliance with requirements in over 50 countries, screens each sequence in under a second, runs locally so customer sequences are not sent to IBBIS, and is designed to be more resilient to AI-generated and chimeric sequences. SecureDNA separately offers free, cryptographically privacy-preserving screening. Open tools make screening feasible for smaller providers, but adoption and independent performance testing remain the bottleneck.",
+      "rewritten": "International Biosecurity and Biosafety Initiative for Science (IBBIS) built the Common Mechanism (Commec), a free, open-source tool meant as a global baseline for synthesis screening. IBBIS says it supports compliance with requirements in over 50 countries, screens each sequence in under a second, runs locally so customer sequences are not sent to IBBIS, and is designed to be more resilient to artificial intelligence (AI)-generated and chimeric sequences, meaning sequences pieced together from more than a single source. SecureDNA separately offers free, cryptographically privacy-preserving screening. Open tools make screening feasible for smaller providers, but adoption and independent performance testing remain the bottleneck."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_title:3",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_title:3",
+      "original": "Only about 10% of custom nucleic acid providers globally are confirmed to screen orders, and no country yet enforces a standalone commercial screening law.",
+      "rewritten": "Only about 10% of custom nucleic acid providers, meaning companies that make custom DNA or RNA, globally are confirmed to screen orders, and no country yet enforces a standalone commercial screening law."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:note_content:3",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "note_content:3",
+      "original": "IBBIS's 2026 Global DNA Synthesis Map shows voluntary screening leaves major global blind spots, while list-based sequence checks also struggle with novel AI-designed biological sequences.",
+      "rewritten": "International Biosecurity and Biosafety Initiative for Science (IBBIS)'s 2026 Global DNA Synthesis Map shows voluntary screening leaves major global blind spots, while list-based sequence checks also struggle with novel artificial intelligence (AI)-designed biological sequences."
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:caption:1",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "caption:1",
+      "original": "Nuclear Threat Initiative: IBBIS & the International Common Mechanism for DNA Synthesis Screening",
+      "rewritten": "Nuclear Threat Initiative: International Biosecurity and Biosafety Initiative for Science (IBBIS) & the International Common Mechanism for DNA Synthesis Screening"
+    },
+    {
+      "id": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens:call_hint:0",
+      "slug": "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens",
+      "field": "call_hint:0",
+      "original": "Summarize what is known about screening coverage, obfuscated or variant sequences, and gaps among smaller or benchtop synthesizers.",
+      "rewritten": "Summarize what is known about screening coverage, obfuscated or variant sequences, meaning sequences disguised or altered, and gaps among smaller or benchtop synthesizers."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:title",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "title",
+      "original": "Developing broad-spectrum antivirals ready for the next viral outbreak",
+      "rewritten": "Developing broad-spectrum antivirals, meaning antiviral drugs that work against many viruses, ready for the next viral outbreak"
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:description",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "description",
+      "original": "When a new virus emerges, vaccines take months, and most approved antivirals work against only one virus, such as SARS-CoV-2, influenza, or HIV; patients and health systems need oral drugs that work across whole viral families and can be stockpiled in advance. The INTREPID Alliance's January 2026 landscape found ongoing clinical antiviral evaluations for only 6 of 14 priority viral families, and three families had no clinical or preclinical candidates at all. Progress means safe, oral, broadly active antivirals that are clinically tested and stockpiled before an outbreak, covering the viral families most likely to cause epidemics.\n\nExisting work: NIAID Antiviral Drug Discovery (AViDD) Centers; READDI (Rapidly Emerging Antiviral Drug Development Initiative); INTREPID Alliance antiviral landscape; BARDA Smart Antiviral Prize.",
+      "rewritten": "When a new virus emerges, vaccines take months, and most approved antivirals work against only one virus, such as severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2), influenza, or human immunodeficiency virus (HIV); patients and health systems need oral drugs that work across whole viral families and can be stockpiled in advance. The January 2026 landscape from INTREPID Alliance, a nonprofit antiviral group, found ongoing clinical antiviral evaluations for only 6 of 14 priority viral families, and three families had no clinical or preclinical candidates at all. Progress means safe, oral, broadly active antivirals that are clinically tested and stockpiled before an outbreak, covering the viral families most likely to cause epidemics.\n\nExisting work: National Institute of Allergy and Infectious Diseases (NIAID) Antiviral Drug Discovery (AViDD) Centers; READDI (Rapidly Emerging Antiviral Drug Development Initiative); INTREPID Alliance antiviral landscape; Biomedical Advanced Research and Development Authority (BARDA) Smart Antiviral Prize."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_content:0",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_content:0",
+      "original": "The INTREPID Alliance's 5th edition antiviral landscape (data as of January 2026) reports that only 6 of 14 priority viral families had ongoing clinical evaluations, covering 8 viral disease indications, while 11 of 14 had preclinical evaluations. Adenoviridae, Hantaviridae, and Peribunyaviridae had no clinical or preclinical evaluations. There were 3 new influenza antiviral approvals and none for COVID-19, and the report notes a continuing gap in phase-2-ready antivirals outside COVID-19 and influenza. It also notes growing efforts to test existing compounds for activity against additional viruses.",
+      "rewritten": "The INTREPID Alliance's 5th edition antiviral landscape (data as of January 2026) reports that only 6 of 14 priority viral families had ongoing clinical evaluations, covering 8 viral disease indications, while 11 of 14 had preclinical evaluations, meaning tests before human trials. Adenoviridae, Hantaviridae, and Peribunyaviridae had no clinical or preclinical evaluations. There were 3 new influenza antiviral approvals and none for coronavirus disease 2019 (COVID-19), and the report notes a continuing gap in phase-2-ready antivirals outside COVID-19 and influenza. It also notes growing efforts to test existing compounds for activity against additional viruses."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_title:1",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_title:1",
+      "original": "AViDD Centers produced mostly preclinical candidates",
+      "rewritten": "Antiviral Drug Discovery (AViDD) Centers produced mostly preclinical candidates"
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_content:1",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_content:1",
+      "original": "In May 2022 NIAID awarded $577 million to establish nine Antiviral Drug Discovery (AViDD) Centers for Pathogens of Pandemic Concern. INTREPID Alliance's July 2026 assessment, based on public information and center input as of September 2025, counted 21 AViDD compounds: 20 preclinical and 1 clinical (Phase 1). Most targeted coronaviruses, with a few for Ebola, dengue, Zika, Crimean-Congo hemorrhagic fever, measles, and enteroviruses. INTREPID notes the count likely underestimates output because some candidates are undisclosed, and says sustained investment is needed to reach the 100 Days Mission.",
+      "rewritten": "In May 2022 National Institute of Allergy and Infectious Diseases (NIAID) awarded $577 million to establish nine Antiviral Drug Discovery (AViDD) Centers for Pathogens of Pandemic Concern. INTREPID Alliance's July 2026 assessment, based on public information and center input as of September 2025, counted 21 AViDD compounds: 20 preclinical and 1 clinical (Phase 1). Most targeted coronaviruses, with a few for Ebola, dengue, Zika, Crimean-Congo hemorrhagic fever, measles, and enteroviruses. INTREPID notes the count likely underestimates output because some candidates are undisclosed, and says sustained investment is needed to reach the 100 Days Mission."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_content:2",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_content:2",
+      "original": "READDI, based in North Carolina's Research Triangle, develops small-molecule antivirals intended to work against entire virus families. As of August 2025 its Forethought team, with UNC-Chapel Hill, Duke, NC Central, and RTI International, was optimizing a hit compound against a validated host-cell target for coronaviruses and had started a second campaign on a backup target that may apply to other virus families. Both campaigns were being driven toward investigational new drug (IND) status, so these candidates are still preclinical.",
+      "rewritten": "READDI, based in North Carolina's Research Triangle, develops small-molecule antivirals intended to work against entire virus families. As of August 2025 its Forethought team, with University of North Carolina (UNC)-Chapel Hill, Duke, NC Central, and RTI International, was optimizing a hit compound against a validated host-cell target for coronaviruses and had started a second campaign on a backup target that may apply to other virus families. Both campaigns were being driven toward investigational new drug (IND) status, so these candidates are still preclinical."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_title:3",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_title:3",
+      "original": "Most priority viral families lack clinical-stage candidates because there is no commercial market to fund Phase II/III trials before an outbreak occurs.",
+      "rewritten": "Most priority viral families lack clinical-stage candidates because there is no commercial market to fund Phase II/III trials, the mid-stage and large later stages of human trials, before an outbreak occurs."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:note_content:3",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "note_content:3",
+      "original": "INTREPID Alliance's 2026 landscape found clinical antiviral evaluations in only 6 of 14 priority viral families, with NIH AViDD centers producing 20 preclinical candidates but just 1 clinical-stage drug.",
+      "rewritten": "INTREPID Alliance's 2026 landscape found clinical antiviral evaluations in only 6 of 14 priority viral families, with National Institutes of Health (NIH) Antiviral Drug Discovery (AViDD) centers producing 20 preclinical candidates but just 1 clinical-stage drug."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:caption:0",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "caption:0",
+      "original": "A chemist at work in the medicinal chemistry lab at NIH's National Center for Advancing Translational Sciences (Wikimedia Commons, public domain).",
+      "rewritten": "A chemist at work in the medicinal chemistry lab at National Institutes of Health (NIH)'s National Center for Advancing Translational Sciences (Wikimedia Commons, public domain)."
+    },
+    {
+      "id": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak:call_hint:1",
+      "slug": "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
+      "field": "call_hint:1",
+      "original": "Cover clinical trial design for sporadic outbreaks, manufacturing readiness, and procurement commitments.",
+      "rewritten": "Cover clinical trial design for sporadic outbreaks, manufacturing readiness, and procurement commitments, meaning purchase commitments."
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:title",
+      "slug": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens",
+      "field": "title",
+      "original": "Making indoor air safer with far-UVC light that inactivates airborne pathogens",
+      "rewritten": "Making indoor air safer with far-ultraviolet C (UVC) light that inactivates airborne pathogens, meaning stops airborne germs from infecting people"
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:description",
+      "slug": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens",
+      "field": "description",
+      "original": "Many respiratory infections, including influenza, tuberculosis, and COVID-19, spread through indoor air, and measures like masks and ventilation depend on people and buildings; occupants of schools, care homes, clinics, and transit would benefit from protection that works continuously in the background. Far-UVC light at 222 nm inactivates airborne microbes and is strongly absorbed by the outer layers of skin and eyes, and a room-sized chamber study measured large reductions in airborne bacteria, but high-quality trials showing fewer infections in real occupied spaces are still lacking. Progress means well-designed randomized trials showing fewer infections, agreed safety and ozone standards, and affordable installations in high-risk indoor spaces.\n\nExisting work: Blueprint Biosecurity Far-UVC Blueprint (2025); room-scale chamber studies of 222 nm inactivation; six-month nonrandomized far-UVC trial in Danish long-term care facilities (2026); cluster-randomized PRiVII trial in long-term care.",
+      "rewritten": "Many respiratory infections, including influenza, tuberculosis, and coronavirus disease 2019 (COVID-19), spread through indoor air, and measures like masks and ventilation depend on people and buildings; occupants of schools, care homes, clinics, and transit would benefit from protection that works continuously in the background. Far-ultraviolet C (UVC) light at 222 nm inactivates airborne microbes and is strongly absorbed by the outer layers of skin and eyes, and a room-sized chamber study measured large reductions in airborne bacteria, but high-quality trials showing fewer infections in real occupied spaces are still lacking. Progress means well-designed randomized trials showing fewer infections, agreed safety and ozone standards, and affordable installations in high-risk indoor spaces.\n\nExisting work: Blueprint Biosecurity Far-UVC Blueprint (2025); room-scale chamber studies of 222 nm inactivation; six-month nonrandomized far-UVC trial in Danish long-term care facilities (2026); cluster-randomized PRiVII trial in long-term care."
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:note_content:0",
+      "slug": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens",
+      "field": "note_content:0",
+      "original": "In a room-sized chamber ventilated at 3 air changes per hour, five filtered 222 nm KrCl sources reduced steady-state aerosolized Staphylococcus aureus by 98.4%, equivalent to about 184 additional air changes per hour. This was achieved at irradiances within ACGIH threshold limit values for skin over an 8-hour exposure. The authors note far-UVC is likely more effective against common airborne viruses such as SARS-CoV-2 than against bacteria. Chamber results do not by themselves show fewer infections in real buildings.",
+      "rewritten": "In a room-sized chamber ventilated at 3 air changes per hour, five filtered 222 nm KrCl sources reduced steady-state aerosolized Staphylococcus aureus by 98.4%, equivalent to about 184 additional air changes per hour. This was achieved at irradiances within American Conference of Governmental Industrial Hygienists (ACGIH) threshold limit values for skin over an 8-hour exposure. The authors note far-UVC is likely more effective against common airborne viruses such as severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) than against bacteria. Chamber results do not by themselves show fewer infections in real buildings."
+    },
+    {
+      "id": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens:note_content:1",
+      "slug": "making-indoor-air-safer-with-far-uvc-light-that-inactivates-airborne-pathogens",
+      "field": "note_content:1",
+      "original": "Blueprint Biosecurity's Far-UVC Blueprint lists four urgent priorities: establish how installations must be designed to suppress airborne transmission, identify biological effects that differ from solar UV and conventional germicidal UV, understand unintended air-quality impacts such as ozone and how to mitigate them, and obtain high-quality evidence of real-world effectiveness, ideally from cluster-randomized trials. The report frames far-UVC as a passive, always-on layer that could be deployed before an outbreak.",
+      "rewritten": "Blueprint Biosecurity's Far-UVC Blueprint lists four urgent priorities: establish how installations must be designed to suppress airborne transmission, identify biological effects that differ from solar ultraviolet (UV) and conventional germicidal UV, understand unintended air-quality impacts such as ozone and how to mitigate them, and obtain high-quality evidence of real-world effectiveness, ideally from cluster-randomized trials. The report frames far-UVC as a passive, always-on layer that could be deployed before an outbreak."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:title",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "title",
+      "original": "Diagnosing unknown infections fast with pathogen-agnostic tests near the patient",
+      "rewritten": "Diagnosing unknown infections fast with pathogen-agnostic tests near the patient, meaning tests able to detect unknown infections"
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:description",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "description",
+      "original": "Many patients with fever or severe infection never get a clear diagnosis because standard tests only look for pathogens clinicians already suspect, which delays the right treatment and can hide a new pathogen; patients, clinicians, and outbreak responders would benefit from tests that can detect any pathogen. CRISPR-based tests such as SHERLOCK and DETECTR showed rapid detection is possible, and metagenomic sequencing can identify unexpected organisms, but sequencing is still mostly confined to specialized labs because of cost, turnaround time, and hard-to-interpret results. Progress means affordable, validated tests usable near the patient that identify known and novel pathogens within hours and reliably separate the cause of illness from incidental findings.\n\nExisting work: CRISPR diagnostics SHERLOCK (Sherlock Biosciences) and DETECTR (Mammoth Biosciences), both authorized for SARS-CoV-2 under FDA emergency use; clinical metagenomic sequencing in reference and hospital labs; portable nanopore sequencing; FDA Microbiology Devices Panel review of pathogen-agnostic sequencing (November 2026); FIND/WHO target product profiles for multiplex febrile illness tests.",
+      "rewritten": "Many patients with fever or severe infection never get a clear diagnosis because standard tests only look for pathogens clinicians already suspect, which delays the right treatment and can hide a new pathogen; patients, clinicians, and outbreak responders would benefit from tests that can detect any pathogen. Clustered regularly interspaced short palindromic repeats (CRISPR)-based tests such as SHERLOCK and DETECTR showed rapid detection is possible, and metagenomic sequencing, meaning reading all the genetic material in a sample, can identify unexpected organisms, but sequencing is still mostly confined to specialized labs because of cost, turnaround time, and hard-to-interpret results. Progress means affordable, validated tests usable near the patient that identify known and novel pathogens within hours and reliably separate the cause of illness from incidental findings.\n\nExisting work: CRISPR diagnostics SHERLOCK (Sherlock Biosciences) and DETECTR (Mammoth Biosciences), both authorized for severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2) under U.S. Food and Drug Administration (FDA) emergency use; clinical metagenomic sequencing in reference and hospital labs; portable nanopore sequencing; FDA Microbiology Devices Panel review of pathogen-agnostic sequencing (November 2026); Foundation for Innovative New Diagnostics (FIND)/World Health Organization (WHO) target product profiles for multiplex febrile illness tests."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:note_title:0",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "note_title:0",
+      "original": "FDA advisers back pathogen-agnostic sequencing, with caveats",
+      "rewritten": "U.S. Food and Drug Administration (FDA) advisers back pathogen-agnostic sequencing, meaning sequencing able to detect unknown infections, with caveats"
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:note_title:1",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "note_title:1",
+      "original": "CRISPR diagnostics are promising but not yet widely adopted in clinics",
+      "rewritten": "Clustered regularly interspaced short palindromic repeats (CRISPR) diagnostics are promising but not yet widely adopted in clinics"
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:note_content:1",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "note_content:1",
+      "original": "A 2025 perspective in ACS Synthetic Biology notes that PCR and sequencing transformed diagnostics but remain limited by cost, sophisticated equipment, and trained personnel. It describes CRISPR/Cas sensing, including SHERLOCK and DETECTR, which detected SARS-CoV-2 with high sensitivity and specificity during the pandemic, as a promising new approach, while noting that widespread clinical adoption remains limited and that technological and regulatory hurdles must still be addressed. CRISPR tests are programmable but still targeted, so they complement rather than replace truly pathogen-agnostic sequencing.",
+      "rewritten": "A 2025 perspective in ACS Synthetic Biology notes that polymerase chain reaction (PCR) and sequencing transformed diagnostics but remain limited by cost, sophisticated equipment, and trained personnel. It describes CRISPR/Cas sensing, including SHERLOCK and DETECTR, which detected SARS-CoV-2 with high sensitivity and specificity during the pandemic, as a promising new approach, while noting that widespread clinical adoption remains limited and that technological and regulatory hurdles must still be addressed. CRISPR tests are programmable but still targeted, so they complement rather than replace truly pathogen-agnostic sequencing."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:note_content:2",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "note_content:2",
+      "original": "WHO and FIND's target product profile for a multiplex multi-analyte diagnostic platform notes that fever is one of the most common reasons for hospital admission in low-resource settings, and that among the millions of patients Médecins Sans Frontières sees each year, severe febrile illness without a known source is frequent. The profile sets requirements for tests intended to guide management of individual patients with fever, including use by minimally skilled health workers in the optimal case.",
+      "rewritten": "WHO and Foundation for Innovative New Diagnostics (FIND)'s target product profile for a multiplex multi-analyte diagnostic platform notes that fever is one of the most common reasons for hospital admission in low-resource settings, and that among the millions of patients Médecins Sans Frontières sees each year, severe febrile illness without a known source is frequent. The profile sets requirements for tests intended to guide management of individual patients with fever, including use by minimally skilled health workers in the optimal case."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:note_title:3",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "note_title:3",
+      "original": "Metagenomic sequencing remains too slow, costly, and complex for point-of-care clinics, with unresolved regulatory and reimbursement pathways.",
+      "rewritten": "Metagenomic sequencing, meaning reading all the genetic material in a sample, remains too slow, costly, and complex for point-of-care clinics, with unresolved regulatory and reimbursement pathways."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:caption:1",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "caption:1",
+      "original": "UCSF Department of Medicine: Metagenomic Next-Generation Sequencing: Updates on A Cutting-Edge Diagnostic Tool",
+      "rewritten": "University of California, San Francisco (UCSF) Department of Medicine: Metagenomic Next-Generation Sequencing: Updates on A Cutting-Edge Diagnostic Tool"
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:call_hint:0",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "call_hint:0",
+      "original": "Compare turnaround time, cost per sample, and accuracy of sequencing-based tests against culture and PCR panels.",
+      "rewritten": "Compare turnaround time, cost per sample, and accuracy of sequencing-based tests against culture and polymerase chain reaction (PCR) panels."
+    },
+    {
+      "id": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient:call_title:1",
+      "slug": "diagnosing-unknown-infections-fast-with-pathogen-agnostic-tests-near-the-patient",
+      "field": "call_title:1",
+      "original": "What regulatory pathway exists for pathogen-agnostic diagnostic tests?",
+      "rewritten": "What regulatory pathway exists for pathogen-agnostic diagnostic tests, meaning tests able to detect unknown infections?"
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:title",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "title",
+      "original": "Getting outbreak vaccines to people faster with heat-stable, needle-free, and mucosal vaccines",
+      "rewritten": "Getting outbreak vaccines to people faster with heat-stable, needle-free, and mucosal vaccines, meaning vaccines given through the nose, mouth, or airways"
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:description",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "description",
+      "original": "Even when an outbreak vaccine is designed quickly, cold-chain storage, needles, and trained staff slow delivery, especially in remote or low-resource areas; people at risk in outbreaks would benefit from vaccines that are stable without freezers, easy to administer, and ideally able to block infection at the airway. CEPI's 100 Days Mission aims for vaccines ready for initial authorization within 100 days of a pathogen being identified, and in the 2026 Bundibugyo ebolavirus outbreak vaccine candidates entered Phase 1 trials 80 days after the first reported case, yet no Bundibugyo vaccine was approved by day 100. Progress means outbreak vaccines that can be authorized within 100 days and delivered without ultra-cold storage or needles, with mucosal vaccines shown to reduce infection and transmission.\n\nExisting work: CEPI 100 Days Mission; Vaxxas high-density microarray patch with CEPI and SK bioscience for thermostable mRNA vaccines; intranasal and inhaled COVID-19 vaccines licensed in some countries.",
+      "rewritten": "Even when an outbreak vaccine is designed quickly, cold-chain storage, meaning temperature-controlled storage and transport, needles, and trained staff slow delivery, especially in remote or low-resource areas; people at risk in outbreaks would benefit from vaccines that are stable without freezers, easy to administer, and ideally able to block infection at the airway. Coalition for Epidemic Preparedness Innovations (CEPI)'s 100 Days Mission aims for vaccines ready for initial authorization within 100 days of a pathogen being identified, and in the 2026 Bundibugyo ebolavirus outbreak vaccine candidates entered Phase 1 trials 80 days after the first reported case, yet no Bundibugyo vaccine was approved by day 100. Progress means outbreak vaccines that can be authorized within 100 days and delivered without ultra-cold storage or needles, with mucosal vaccines shown to reduce infection and transmission.\n\nExisting work: CEPI 100 Days Mission; Vaxxas high-density microarray patch with CEPI and SK bioscience for thermostable messenger RNA (mRNA) vaccines; intranasal and inhaled coronavirus disease 2019 (COVID-19) vaccines licensed in some countries."
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:note_content:0",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "note_content:0",
+      "original": "CEPI reported in August 2026 that, in the Bundibugyo ebolavirus outbreak in the DRC, it issued first vaccine-development contracts within two weeks and funded three partners using different vaccine technologies. The first participants in Phase 1 trials were dosed 80 days after the first Bundibugyo case was reported, compared with more than twice as long in the 2014-16 West Africa Ebola epidemic. At the 100-day mark there was still no approved vaccine specifically against Bundibugyo virus, surveillance, and contact tracing were not robust enough to support rollout, and CEPI said it needed US$128 million in emergency funding to keep late-stage trials on track.",
+      "rewritten": "Coalition for Epidemic Preparedness Innovations (CEPI) reported in August 2026 that, in the Bundibugyo ebolavirus outbreak in the Democratic Republic of the Congo (DRC), it issued first vaccine-development contracts within two weeks and funded three partners using different vaccine technologies. The first participants in Phase 1 trials were dosed 80 days after the first Bundibugyo case was reported, compared with more than twice as long in the 2014-16 West Africa Ebola epidemic. At the 100-day mark there was still no approved vaccine specifically against Bundibugyo virus, surveillance, and contact tracing were not robust enough to support rollout, and CEPI said it needed US$128 million in emergency funding to keep late-stage trials on track."
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:note_title:1",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "note_title:1",
+      "original": "Microarray patches kept an mRNA vaccine stable outside the fridge in preclinical tests",
+      "rewritten": "Microarray patches kept a messenger RNA (mRNA) vaccine stable outside the fridge in preclinical tests"
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:note_title:2",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "note_title:2",
+      "original": "Licensed intranasal COVID-19 vaccines have not yet shown strong mucosal protection",
+      "rewritten": "Licensed intranasal COVID-19 vaccines have not yet shown strong mucosal protection, meaning protection at the nose, mouth, and airway lining"
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:note_title:3",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "note_title:3",
+      "original": "Heat-stable microarray patches and mucosal vaccines still lack scaled GMP manufacturing, late-stage human efficacy data, and rapid regulatory pathways.",
+      "rewritten": "Heat-stable microarray patches and mucosal vaccines still lack scaled good manufacturing practice (GMP) manufacturing, late-stage human efficacy data, and rapid regulatory pathways."
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:call_hint:0",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "call_hint:0",
+      "original": "Quantify cold-chain and administration bottlenecks in recent campaigns and what formulation or delivery changes would remove them.",
+      "rewritten": "Quantify cold-chain, meaning temperature-controlled storage and transport, and administration bottlenecks in recent campaigns and what formulation or delivery changes would remove them."
+    },
+    {
+      "id": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines:call_hint:2",
+      "slug": "getting-outbreak-vaccines-to-people-faster-with-heat-stable-needle-free-vaccines",
+      "field": "call_hint:2",
+      "original": "Identify developers and funders of thermostable or patch vaccines not yet in our research notes.",
+      "rewritten": "Identify developers and funders of thermostable, meaning heat-stable, or patch vaccines not yet in our research notes."
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:title",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "title",
+      "original": "Automating recycling sorting at material recovery facilities with AI vision robots",
+      "rewritten": "Automating recycling sorting at material recovery facilities, meaning recycling sorting plants, with artificial intelligence (AI) vision robots"
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:description",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "description",
+      "original": "Municipal recycling systems lose large volumes of recoverable plastics, aluminum, and paper to contamination, manual sorting bottlenecks, and high worker turnover; cities, sanitation workers, and manufacturers using recycled feedstock benefit when sorting is faster, safer, and cleaner. The U.S. EPA's 2024 Recycling Infrastructure Assessment estimates $36.5 to $43.4 billion is needed to modernize U.S. curbside and processing infrastructure, while AI vision sorting robots from companies such as AMP Robotics and Glacier are now deployed in commercial facilities recovering tens of thousands of items per day. Progress means AI-guided robotic sorting and optical sensors achieving high purity at lower cost per ton across mainstream municipal material recovery facilities, lifting residential recovery rates without exposing workers to hazardous manual sorting lines.\n\nExisting work: AMP Robotics (AI-guided sortation systems); Glacier (compact AI recycling robots at Circular Services Sarasota and Penn Waste MRFs); U.S. EPA Recycling Infrastructure Assessment (2024); The Recycling Partnership State of Recycling reports.",
+      "rewritten": "Municipal recycling systems lose large volumes of recoverable plastics, aluminum, and paper to contamination, manual sorting bottlenecks, and high worker turnover; cities, sanitation workers, and manufacturers using recycled feedstock, meaning sorted material used as factory input, benefit when sorting is faster, safer, and cleaner. The U.S. Environmental Protection Agency (EPA)'s 2024 Recycling Infrastructure Assessment estimates $36.5 to $43.4 billion is needed to modernize U.S. curbside and processing infrastructure, while artificial intelligence (AI) vision sorting robots from companies such as AMP Robotics and Glacier are now deployed in commercial facilities recovering tens of thousands of items per day. Progress means AI-guided robotic sorting and optical sensors achieving high purity at lower cost per ton across mainstream municipal material recovery facilities, lifting residential recovery rates without exposing workers to hazardous manual sorting lines.\n\nExisting work: AMP Robotics (AI-guided sortation systems); Glacier (compact AI recycling robots at Circular Services Sarasota and Penn Waste material recovery facilities (MRFs)); U.S. EPA Recycling Infrastructure Assessment (2024); The Recycling Partnership State of Recycling reports."
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:note_title:0",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "note_title:0",
+      "original": "U.S. EPA estimates $36.5B–$43.4B needed to modernize recycling infrastructure",
+      "rewritten": "U.S. Environmental Protection Agency (EPA) estimates $36.5B–$43.4B needed to modernize recycling infrastructure"
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:note_title:1",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "note_title:1",
+      "original": "Glacier AI sorting robot recovers ~35,000 recyclables per day in Sarasota MRF",
+      "rewritten": "Glacier artificial intelligence (AI) sorting robot recovers ~35,000 recyclables per day in Sarasota material recovery facility (MRF)"
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:note_title:2",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "note_title:2",
+      "original": "AMP Robotics scales AI sortation across commercial waste facilities",
+      "rewritten": "AMP Robotics scales artificial intelligence (AI) sortation across commercial waste facilities"
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:note_content:2",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "note_content:2",
+      "original": "Denver-based AMP Robotics develops computer-vision and robotic sortation systems for waste and recycling facilities and was named to Cleantech Group's 2026 Global Cleantech 100 Hall of Fame in January 2026 for its seventh consecutive year. Commercial adoption shows technical viability on high-speed conveyor streams, though facility capex and volatile recycled-commodity prices still constrain rollout speed.",
+      "rewritten": "Denver-based AMP Robotics develops computer-vision and robotic sortation systems for waste and recycling facilities and was named to Cleantech Group's 2026 Global Cleantech 100 Hall of Fame in January 2026 for its seventh consecutive year. Commercial adoption shows technical viability on high-speed conveyor streams, though facility capital spending (capex) and volatile recycled-commodity prices still constrain rollout speed."
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:note_title:3",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "note_title:3",
+      "original": "Contamination, flexible plastic films, and high material recovery facility (MRF) retrofit capex limit automated sorting purity and rollout.",
+      "rewritten": "Contamination, flexible plastic films, and high material recovery facility (MRF) retrofit capital spending (capex) limit automated sorting purity and rollout."
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:call_title:0",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "call_title:0",
+      "original": "Which contaminants and film plastics still defeat AI sorting robots in MRFs?",
+      "rewritten": "Which contaminants and film plastics still defeat artificial intelligence (AI) sorting robots in material recovery facilities (MRFs)?"
+    },
+    {
+      "id": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots:call_title:1",
+      "slug": "automating-recycling-sorting-at-material-recovery-facilities-with-ai-vision-robots",
+      "field": "call_title:1",
+      "original": "Which MRF operators or robot makers are missing from our map?",
+      "rewritten": "Which material recovery facility (MRF) operators or robot makers are missing from our map?"
+    },
+    {
+      "id": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots:title",
+      "slug": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots",
+      "field": "title",
+      "original": "Clearing landmines and unexploded ordnance faster with autonomous demining robots and drones",
+      "rewritten": "Clearing landmines and unexploded ordnance, meaning leftover bombs and shells, faster with autonomous demining robots and drones"
+    },
+    {
+      "id": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots:description",
+      "slug": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots",
+      "field": "description",
+      "original": "Landmines and explosive remnants of war kill or maim thousands of civilians every year and render vast tracts of farmland uninhabitable for decades; rural communities, farmers, and humanitarian deminers benefit directly from faster, safer clearance. Landmine Monitor 2026 recorded at least 6,929 casualties across 54 countries in 2025—the highest annual toll since 2020—while manual demining remains slow and dangerous. Progress means AI-assisted drone surveying, multi-sensor ground robots, and remote tripwire-clearing machines reliably cutting clearance time and cost per square kilometer while keeping human deminers out of blast zones.\n\nExisting work: The HALO Trust (AI drone mine detection, tripwire-clearing robots, Technology Accelerator Fund); Landmine Monitor (ICBL-CMC); State Emergency Service of Ukraine robotic demining; Mines Advisory Group (MAG).",
+      "rewritten": "Landmines and explosive remnants of war kill or maim thousands of civilians every year and render vast tracts of farmland uninhabitable for decades; rural communities, farmers, and humanitarian deminers benefit directly from faster, safer clearance. Landmine Monitor 2026 recorded at least 6,929 casualties across 54 countries in 2025—the highest annual toll since 2020—while manual demining remains slow and dangerous. Progress means artificial intelligence (AI)-assisted drone surveying, multi-sensor ground robots, and remote tripwire-clearing machines reliably cutting clearance time and cost per square kilometer while keeping human deminers out of blast zones.\n\nExisting work: The HALO Trust (AI drone mine detection, tripwire-clearing robots, Technology Accelerator Fund); Landmine Monitor (International Campaign to Ban Landmines – Cluster Munition Coalition (ICBL-CMC)); State Emergency Service of Ukraine robotic demining; Mines Advisory Group (MAG)."
+    },
+    {
+      "id": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots:note_title:1",
+      "slug": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots",
+      "field": "note_title:1",
+      "original": "HALO Trust deploys AI-powered drones and ground robots in Ukraine",
+      "rewritten": "HALO Trust deploys artificial intelligence (AI)-powered drones and ground robots in Ukraine"
+    },
+    {
+      "id": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots:note_content:2",
+      "slug": "clearing-landmines-and-unexploded-ordnance-faster-with-autonomous-demining-robots",
+      "field": "note_content:2",
+      "original": "A 2024 review of UAV and remote-sensing humanitarian demining in Ukraine (Hutsul et al., Heliyon) notes that no existing remote or robotic method guarantees 100% clearance: terrain, weather, vegetation cover, and soil metal splinters trigger high false-alarm rates, requiring slow human verification before land can be released.",
+      "rewritten": "A 2024 review of uncrewed aerial vehicle (UAV) and remote-sensing humanitarian demining in Ukraine (Hutsul et al., Heliyon) notes that no existing remote or robotic method guarantees 100% clearance: terrain, weather, vegetation cover, and soil metal splinters trigger high false-alarm rates, requiring slow human verification before land can be released."
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:title",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "title",
+      "original": "Decarbonizing ocean shipping with green methanol, ammonia, and wind-assisted propulsion",
+      "rewritten": "Decarbonizing ocean shipping, meaning cutting carbon emissions from ocean shipping, with green methanol, ammonia, and wind-assisted propulsion"
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:description",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "description",
+      "original": "International maritime shipping carries the vast majority of global trade while burning heavy fossil bunker fuels that drive roughly 3% of global greenhouse gas emissions and coastal air pollution; port communities, global supply chains, and everyone affected by climate change benefit from zero-emission vessels. Carriers have begun operating dual-fuel methanol container ships and wind-assisted bulk tankers, and the IMO has drafted a Net-Zero Framework combining a global fuel standard with emissions pricing, yet green e-fuels remain scarce and far costlier than marine gas oil. Progress means scalable green methanol and ammonia bunkering corridors, widespread wind-assisted propulsion retrofits, and enforceable global fuel standards that close the price gap with fossil bunker fuel.\n\nExisting work: International Maritime Organization (IMO) Net-Zero Framework; Maersk dual-fuel methanol fleet; BAR Technologies WindWings (BRANDS HATCH Aframax tanker classed by Lloyd's Register); Norsepower Rotor Sails.",
+      "rewritten": "International maritime shipping carries the vast majority of global trade while burning heavy fossil bunker fuels, meaning heavy ship fuels, that drive roughly 3% of global greenhouse gas emissions and coastal air pollution; port communities, global supply chains, and everyone affected by climate change benefit from zero-emission vessels. Carriers have begun operating dual-fuel methanol container ships, meaning ships that can burn more than a single fuel, and wind-assisted bulk tankers, and the International Maritime Organization (IMO) has drafted a Net-Zero Framework combining a global fuel standard with emissions pricing, yet green e-fuels, meaning synthetic fuels made with renewable electricity, remain scarce and far costlier than marine gas oil. Progress means scalable green methanol and ammonia bunkering corridors, meaning refueling routes, widespread wind-assisted propulsion retrofits, and enforceable global fuel standards that close the price gap with fossil bunker fuel.\n\nExisting work: International Maritime Organization (IMO) Net-Zero Framework; Maersk dual-fuel methanol fleet; BAR Technologies WindWings (BRANDS HATCH Aframax tanker classed by Lloyd's Register); Norsepower Rotor Sails."
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:note_title:0",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "note_title:0",
+      "original": "IMO Net-Zero Framework pairs a global marine fuel standard with emissions pricing",
+      "rewritten": "International Maritime Organization (IMO) Net-Zero Framework pairs a global marine fuel standard with emissions pricing"
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:note_content:0",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "note_content:0",
+      "original": "The International Maritime Organization's Net-Zero Framework translates its 2023 GHG Strategy into two linked regulatory instruments: a global fuel standard requiring ships to progressively lower fuel greenhouse gas intensity, and an economic pricing mechanism to incentivize zero- and near-zero-emission fuels.",
+      "rewritten": "The International Maritime Organization's Net-Zero Framework translates its 2023 greenhouse gas (GHG) Strategy into two linked regulatory instruments: a global fuel standard requiring ships to progressively lower fuel greenhouse gas intensity, and an economic pricing mechanism to incentivize zero- and near-zero-emission fuels."
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:note_title:1",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "note_title:1",
+      "original": "Maersk adds dual-fuel methanol vessels while retrofitting existing fleet",
+      "rewritten": "Maersk adds dual-fuel methanol vessels, meaning ships that can burn more than a single fuel, while retrofitting existing fleet"
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:note_content:2",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "note_content:2",
+      "original": "In June 2025, Lloyd's Register delivered classification for BRANDS HATCH, a 114,000 DWT Union Maritime Aframax tanker built in Shanghai with BAR Technologies WindWings rigid sails—demonstrating that wind-assisted propulsion is moving from small retrofits into large newbuild ocean tankers.",
+      "rewritten": "In June 2025, Lloyd's Register delivered classification for BRANDS HATCH, a 114,000 deadweight tonnage (DWT) Union Maritime Aframax tanker built in Shanghai with BAR Technologies WindWings rigid sails—demonstrating that wind-assisted propulsion is moving from small retrofits into large newbuild ocean tankers."
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:note_title:3",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "note_title:3",
+      "original": "Scarce green fuel supply, high fuel cost premiums, and lack of global port bunkering infrastructure block fleetwide adoption.",
+      "rewritten": "Scarce green fuel supply, high fuel cost premiums, and lack of global port bunkering infrastructure, meaning ship refueling facilities, block fleetwide adoption."
+    },
+    {
+      "id": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion:call_title:0",
+      "slug": "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion",
+      "field": "call_title:0",
+      "original": "Where will ships actually bunker green methanol or ammonia at scale?",
+      "rewritten": "Where will ships actually bunker, meaning refuel with, green methanol or ammonia at scale?"
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:title",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "title",
+      "original": "Scaling sustainable aviation fuel beyond waste oils with e-fuels and alcohol-to-jet pathways",
+      "rewritten": "Scaling sustainable aviation fuel beyond waste oils with e-fuels, meaning synthetic fuels made using electricity, and alcohol-to-jet pathways, meaning jet fuel made from alcohol"
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:description",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "description",
+      "original": "Long-haul aviation cannot rely on batteries in the foreseeable future and needs drop-in low-carbon jet fuel, yet today's sustainable aviation fuel (SAF) comes overwhelmingly from limited used cooking oil and waste fats; passengers, airlines, and climate-vulnerable populations benefit if non-oil pathways scale affordably. IATA estimated in December 2025 that global SAF output reached just 1.9 million metric tons in 2025—only 0.6% of total jet fuel consumption—with growth slowing to a projected 2.4 million metric tons (0.8%) in 2026 while costing 2x to 5x fossil jet fuel. Progress means commercial alcohol-to-jet and power-to-liquid e-SAF plants reaching multi-million-metric-ton output at costs low enough to meet rising blending mandates without exhausting waste lipid supplies.\n\nExisting work: IATA SAF production tracking; LanzaJet Freedom Pines Fuels (first commercial ethanol-to-jet plant in Soperton, Georgia); Twelve (e-SAF); EU ReFuelEU Aviation mandates.",
+      "rewritten": "Long-haul aviation cannot rely on batteries in the foreseeable future and needs drop-in low-carbon jet fuel, meaning fuel planes can use without engine changes, yet today's sustainable aviation fuel (SAF) comes overwhelmingly from limited used cooking oil and waste fats; passengers, airlines, and climate-vulnerable populations benefit if non-oil pathways scale affordably. International Air Transport Association (IATA) estimated in December 2025 that global SAF output reached just 1.9 million metric tons in 2025—only 0.6% of total jet fuel consumption—with growth slowing to a projected 2.4 million metric tons (0.8%) in 2026 while costing 2x to 5x fossil jet fuel. Progress means commercial alcohol-to-jet and power-to-liquid e-SAF plants reaching multi-million-metric-ton output at costs low enough to meet rising blending mandates without exhausting waste lipid supplies.\n\nExisting work: IATA SAF production tracking; LanzaJet Freedom Pines Fuels (first commercial ethanol-to-jet plant in Soperton, Georgia); Twelve (e-SAF); European Union (EU) ReFuelEU Aviation mandates."
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:note_title:0",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "note_title:0",
+      "original": "IATA reports SAF reached only 0.6% of global jet fuel in 2025 as growth slows",
+      "rewritten": "International Air Transport Association (IATA) reports sustainable aviation fuel (SAF) reached only 0.6% of global jet fuel in 2025 as growth slows"
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:note_title:1",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "note_title:1",
+      "original": "LanzaJet Freedom Pines achieves world's first commercial ethanol-to-jet SAF production",
+      "rewritten": "LanzaJet Freedom Pines achieves world's first commercial ethanol-to-jet sustainable aviation fuel (SAF) production"
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:note_content:1",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "note_content:1",
+      "original": "On November 13, 2025, LanzaJet announced that its Freedom Pines Fuels plant in Soperton, Georgia reached full operation and produced ASTM on-spec jet fuel from ethanol at commercial scale—demonstrating the first non-oil-based renewable jet fuel pathway compatible with existing aircraft.",
+      "rewritten": "On November 13, 2025, LanzaJet announced that its Freedom Pines Fuels plant in Soperton, Georgia reached full operation and produced ASTM International (ASTM) on-spec jet fuel from ethanol at commercial scale—demonstrating the first non-oil-based renewable jet fuel pathway compatible with existing aircraft."
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:note_title:2",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "note_title:2",
+      "original": "High green-hydrogen and feedstock costs, weak long-term offtake bankability, and slow plant financing stall advanced SAF.",
+      "rewritten": "High green-hydrogen and feedstock costs, weak long-term offtake bankability, meaning weak ability to finance plants on buyer commitments, and slow plant financing stall advanced sustainable aviation fuel (SAF)."
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:note_content:2",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "note_content:2",
+      "original": "ICCT's July 2025 industry assessment of advanced SAF barriers finds that non-HEFA pathways (alcohol-to-jet and power-to-liquid e-SAF) face steep production cost premiums over fossil jet fuel, limited sustainable feedstocks, high clean-electricity demand, and financing gaps due to uncertain long-term policy and offtake guarantees.",
+      "rewritten": "International Council on Clean Transportation (ICCT)'s July 2025 industry assessment of advanced SAF barriers finds that non-hydroprocessed esters and fatty acids (HEFA) pathways (alcohol-to-jet and power-to-liquid e-SAF) face steep production cost premiums over fossil jet fuel, limited sustainable feedstocks, high clean-electricity demand, and financing gaps due to uncertain long-term policy and offtake guarantees."
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:call_hint:0",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "call_hint:0",
+      "original": "Compare feedstock limits, offtake contracts, and production cost for pathways beyond HEFA.",
+      "rewritten": "Compare feedstock limits, offtake contracts, meaning buyer commitments to purchase future output, and production cost for pathways beyond hydroprocessed esters and fatty acids (HEFA)."
+    },
+    {
+      "id": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj:call_title:1",
+      "slug": "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",
+      "field": "call_title:1",
+      "original": "Which SAF producers or airline offtake deals are missing from our map?",
+      "rewritten": "Which sustainable aviation fuel (SAF) producers or airline offtake deals are missing from our map?"
+    },
+    {
+      "id": "restoring-heat-resilient-coral-reefs-at-scale-to-protect-coastal-communities:title",
+      "slug": "restoring-heat-resilient-coral-reefs-at-scale-to-protect-coastal-communities",
+      "field": "title",
+      "original": "Restoring heat-resilient coral reefs at scale to protect coastal communities and marine life",
+      "rewritten": "Restoring heat-resilient coral reefs, meaning reefs that can survive hotter water, at scale to protect coastal communities and marine life"
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:title",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "title",
+      "original": "Stopping illegal, unreported, and unregulated fishing with satellite tracking and AI",
+      "rewritten": "Stopping illegal, unreported, and unregulated fishing with satellite tracking and artificial intelligence (AI)"
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:description",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "description",
+      "original": "Illegal, unreported, and unregulated (IUU) fishing depletes fish stocks, undermines coastal livelihoods, and is linked to forced labor at sea, largely because vessels switch off public transponders in remote waters; coastal nations, legal fishers, and marine ecosystems benefit from continuous ocean transparency. A landmark 2024 Nature study by Global Fishing Watch revealed that 75% of the world's industrial fishing vessels were not publicly tracked, though radar/optical satellites and AI platforms like Skylight and Global Fishing Watch are now exposing dark fleets and supporting maritime interdictions. Progress means near-real-time dark-vessel detection integrated directly into national coast-guard and port-state enforcement workflows worldwide.\n\nExisting work: Global Fishing Watch (public satellite-AI fishing map); Ai2 Skylight maritime intelligence platform; September 2026 Ai2–Global Fishing Watch AI agents partnership.",
+      "rewritten": "Illegal, unreported, and unregulated (IUU) fishing depletes fish stocks, undermines coastal livelihoods, and is linked to forced labor at sea, largely because vessels switch off public transponders, meaning tracking beacons, in remote waters; coastal nations, legal fishers, and marine ecosystems benefit from continuous ocean transparency. A landmark 2024 Nature study by Global Fishing Watch revealed that 75% of the world's industrial fishing vessels were not publicly tracked, though radar/optical satellites and artificial intelligence (AI) platforms like Skylight and Global Fishing Watch are now exposing dark fleets, meaning vessels that hide their location, and supporting maritime interdictions. Progress means near-real-time dark-vessel detection integrated directly into national coast-guard and port-state enforcement workflows worldwide.\n\nExisting work: Global Fishing Watch (public satellite-AI fishing map); Ai2 Skylight maritime intelligence platform; September 2026 Ai2–Global Fishing Watch AI agents partnership."
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_title:0",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_title:0",
+      "original": "Satellite AI study finds 75% of industrial fishing vessels were not publicly tracked",
+      "rewritten": "Satellite artificial intelligence (AI) study finds 75% of industrial fishing vessels were not publicly tracked"
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_content:0",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_content:0",
+      "original": "A January 2024 Nature study led by Global Fishing Watch combined satellite radar, optical imagery, and machine learning to map global industrial activity at sea, revealing that 75% of the world's industrial fishing vessels were not publicly tracked via AIS transponders.",
+      "rewritten": "A January 2024 Nature study led by Global Fishing Watch combined satellite radar, optical imagery, and machine learning to map global industrial activity at sea, revealing that 75% of the world's industrial fishing vessels were not publicly tracked via Automatic Identification System (AIS) transponders."
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_content:1",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_content:1",
+      "original": "In its October 2026 Year in Review covering June 2025 through May 2026, Ai2's Skylight platform reported that government and conservation partners using its satellite-AI alerts interdicted over 21 vessels, collected more than $915,000 in fines, and seized over 6,000 kg of illegally caught fish.",
+      "rewritten": "In its October 2026 Year in Review covering June 2025 through May 2026, Ai2's Skylight platform reported that government and conservation partners using its satellite and artificial intelligence (AI) alerts interdicted over 21 vessels, collected more than $915,000 in fines, and seized over 6,000 kg of illegally caught fish."
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_title:2",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_title:2",
+      "original": "Ai2 and Global Fishing Watch unite to deploy AI agents for ocean monitoring",
+      "rewritten": "Ai2 and Global Fishing Watch unite to deploy artificial intelligence (AI) agents for ocean monitoring"
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_title:3",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_title:3",
+      "original": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment and weak flag-state rules to launder catches.",
+      "rewritten": "Detection outpaces enforcement: distant-water fleets use high-seas transshipment, meaning transferring catch between ships at sea, and weak flag-state rules, meaning the rules of the country where a ship is registered, to launder catches."
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:note_content:3",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "note_content:3",
+      "original": "A May 2026 systematic review in Frontiers in Ocean Sustainability highlights that at-sea transshipment beyond national jurisdictions lets fishing vessels remain at sea up to 13.3 months (versus ~3 months otherwise), serving as the primary channel for IUU catch laundering ($10B–$23.5B/year in estimated losses) even when satellite monitoring flags suspicious behavior.",
+      "rewritten": "A May 2026 systematic review in Frontiers in Ocean Sustainability highlights that at-sea transshipment beyond national jurisdictions lets fishing vessels remain at sea up to 13.3 months (versus ~3 months otherwise), serving as the primary channel for illegal, unreported, and unregulated (IUU) catch laundering ($10B–$23.5B/year in estimated losses) even when satellite monitoring flags suspicious behavior."
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:call_title:0",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "call_title:0",
+      "original": "Where does satellite and AI detection still fail to stop illegal fishing?",
+      "rewritten": "Where does satellite and artificial intelligence (AI) detection still fail to stop illegal fishing?"
+    },
+    {
+      "id": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai:call_hint:1",
+      "slug": "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai",
+      "field": "call_hint:1",
+      "original": "List satellite, AIS, and patrol efforts that publish results, with sources.",
+      "rewritten": "List satellite, Automatic Identification System (AIS), and patrol efforts that publish results, with sources."
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:title",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "title",
+      "original": "Preventing maternal deaths from postpartum hemorrhage with heat-stable drugs and calibrated drapes",
+      "rewritten": "Preventing maternal deaths from postpartum hemorrhage, meaning severe bleeding after childbirth, with heat-stable drugs and calibrated drapes"
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:description",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "description",
+      "original": "Postpartum hemorrhage (PPH)—severe bleeding within 24 hours of childbirth—is the leading cause of maternal death globally, affecting an estimated 14 million women and causing around 70,000 deaths each year, mostly in low- and middle-income countries; mothers, newborns, and frontline midwives benefit immediately from reliable early detection and treatment. Visual blood-loss estimation misses severe bleeding, and standard oxytocin degrades without cold-chain refrigeration, yet the WHO/University of Birmingham E-MOTIVE trial of over 200,000 births proved that calibrated blood-collection drapes paired with a rapid bundled treatment cut severe PPH, surgery, or death by 60%. Progress means routine procurement and clinical adoption of calibrated drapes, the E-MOTIVE treatment bundle, and heat-stable carbetocin across rural and low-resource maternity wards.\n\nExisting work: WHO & University of Birmingham E-MOTIVE trial (NEJM 2023); WHO consolidated PPH guidelines recommending heat-stable carbetocin where cold chain is unreliable; WHO REACH Phase III trial.",
+      "rewritten": "Postpartum hemorrhage (PPH)—severe bleeding within 24 hours of childbirth—is the leading cause of maternal death globally, affecting an estimated 14 million women and causing around 70,000 deaths each year, mostly in low- and middle-income countries; mothers, newborns, and frontline midwives benefit immediately from reliable early detection and treatment. Visual blood-loss estimation misses severe bleeding, and standard oxytocin degrades without cold-chain refrigeration, meaning reliable refrigerated storage, yet the World Health Organization (WHO)/University of Birmingham E-MOTIVE trial of over 200,000 births proved that calibrated blood-collection drapes, meaning sheets marked to measure blood loss, paired with a rapid bundled treatment cut severe PPH, surgery, or death by 60%. Progress means routine procurement and clinical adoption of calibrated drapes, the E-MOTIVE treatment bundle, and heat-stable carbetocin across rural and low-resource maternity wards.\n\nExisting work: WHO & University of Birmingham E-MOTIVE trial (New England Journal of Medicine (NEJM) 2023); WHO consolidated PPH guidelines recommending heat-stable carbetocin where cold chain is unreliable; WHO REACH Phase III, the large final stage of human trials."
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:note_content:0",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "note_content:0",
+      "original": "Published in the New England Journal of Medicine in May 2023 and involving over 200,000 women across Kenya, Nigeria, South Africa, and Tanzania, the WHO/University of Birmingham E-MOTIVE trial found that early detection via a calibrated blood-collection drape combined with a simultaneous first-response treatment bundle reduced severe PPH, laparotomy, or maternal death from bleeding by 60%.",
+      "rewritten": "Published in the New England Journal of Medicine in May 2023 and involving over 200,000 women across Kenya, Nigeria, South Africa, and Tanzania, the World Health Organization (WHO)/University of Birmingham E-MOTIVE trial found that early detection via a calibrated blood-collection drape combined with a simultaneous first-response treatment bundle reduced severe postpartum hemorrhage (PPH), laparotomy, meaning emergency abdominal surgery, or maternal death from bleeding by 60%."
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:note_title:1",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "note_title:1",
+      "original": "WHO guidelines recommend heat-stable carbetocin where cold chain cannot be guaranteed",
+      "rewritten": "World Health Organization (WHO) guidelines recommend heat-stable carbetocin where cold chain, meaning reliable refrigerated storage, cannot be guaranteed"
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:note_content:1",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "note_content:1",
+      "original": "Standard oxytocin requires 2–8°C refrigeration and frequently loses potency in warm, low-resource clinics. WHO's consolidated PPH guidelines recommend heat-stable carbetocin for preventing PPH in settings without reliable cold chains, while the international Phase III REACH trial is evaluating heat-stable carbetocin for PPH treatment across seven countries.",
+      "rewritten": "Standard oxytocin requires 2–8°C refrigeration and frequently loses potency in warm, low-resource clinics. WHO's consolidated postpartum hemorrhage (PPH) guidelines recommend heat-stable carbetocin for preventing PPH in settings without reliable cold chains, while the international Phase III REACH trial is evaluating heat-stable carbetocin for PPH treatment across seven countries."
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:note_title:2",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "note_title:2",
+      "original": "Cold-chain failures degrade oxytocin in rural clinics while staff shortages and supply gaps slow adoption of care bundles.",
+      "rewritten": "Cold-chain failures, meaning failures of refrigerated storage, degrade oxytocin in rural clinics while staff shortages and supply gaps slow adoption of care bundles."
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:call_title:0",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "call_title:0",
+      "original": "What still stops heat-stable PPH drugs and drapes from reaching births?",
+      "rewritten": "What still stops heat-stable postpartum hemorrhage (PPH) drugs and drapes from reaching births?"
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:call_title:1",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "call_title:1",
+      "original": "Which maternal-health programs scaling PPH tools are missing from our map?",
+      "rewritten": "Which maternal-health programs scaling postpartum hemorrhage (PPH) tools are missing from our map?"
+    },
+    {
+      "id": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs:call_hint:1",
+      "slug": "preventing-maternal-deaths-from-postpartum-hemorrhage-with-heat-stable-drugs",
+      "field": "call_hint:1",
+      "original": "Name trials, ministries, or suppliers already using heat-stable uterotonics or calibrated drapes.",
+      "rewritten": "Name trials, ministries, or suppliers already using heat-stable uterotonics, meaning drugs that tighten the uterus, or calibrated drapes."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:description",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "description",
+      "original": "Malaria remains one of the deadliest preventable infectious diseases, disproportionately killing young children in sub-Saharan Africa; children under five, families in endemic regions, and strained health systems benefit massively from durable transmission interruption. WHO's World Malaria Report 2026 estimated 287 million cases and 634,000 deaths globally in 2025—73% of them children under five—even as over 39 million doses of RTS,S and R21 vaccines have reached 25 African countries with Gavi support. Progress means high multi-dose coverage of affordable malaria vaccines paired with next-generation insecticide nets, antimalarials overcoming artemisinin resistance, and rigorously governed vector-control innovations such as gene drives. In Ghana, Kenya, and Malawi, introducing the RTS,S malaria vaccine in 2019 was associated with about one in eight deaths averted among young children eligible for three doses, excluding injury deaths, over a 46-month evaluation (The Lancet, 2026; an observational evaluation of a cluster-randomised implementation programme. The programme randomly chose groups of areas to introduce the vaccine in 2019, while other groups introduced it later; researchers then tracked deaths in both groups.)\n\nExisting work: WHO Global Malaria Programme; Gavi malaria vaccine rollout (RTS,S and R21/Matrix-M across 25 African countries); Target Malaria gene-drive mosquito research.",
+      "rewritten": "Malaria remains one of the deadliest preventable infectious diseases, disproportionately killing young children in sub-Saharan Africa; children under five, families in endemic regions, meaning regions where malaria is regularly present, and strained health systems benefit massively from durable transmission interruption, meaning stopping spread for the long term. World Health Organization (WHO)'s World Malaria Report 2026 estimated 287 million cases and 634,000 deaths globally in 2025—73% of them children under five—even as over 39 million doses of RTS,S and R21 vaccines have reached 25 African countries with Gavi, the Vaccine Alliance support. Progress means high multi-dose coverage of affordable malaria vaccines paired with next-generation insecticide nets, antimalarials overcoming artemisinin resistance, meaning resistance to a main malaria drug, and rigorously governed vector-control innovations such as gene drives, meaning genetic changes that spread through a mosquito population. In Ghana, Kenya, and Malawi, introducing the RTS,S malaria vaccine in 2019 was associated with about one in eight deaths averted among young children eligible for three doses, excluding injury deaths, over a 46-month evaluation (The Lancet, 2026; an observational evaluation of a cluster-randomised implementation programme. The programme randomly chose groups of areas to introduce the vaccine in 2019, while other groups introduced it later; researchers then tracked deaths in both groups.)\n\nExisting work: WHO Global Malaria Programme; Gavi malaria vaccine rollout (RTS,S and R21/Matrix-M across 25 African countries); Target Malaria gene-drive mosquito research."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:note_title:0",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "note_title:0",
+      "original": "WHO World Malaria Report 2026 estimates 287M cases and 634,000 deaths in 2025",
+      "rewritten": "World Health Organization (WHO) World Malaria Report 2026 estimates 287M cases and 634,000 deaths in 2025"
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:note_content:1",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "note_content:1",
+      "original": "As of January 28, 2026, 25 malaria-endemic countries in Africa had introduced malaria vaccines (RTS,S and R21) into routine childhood immunization programs with Gavi support, with over 39 million doses delivered. WHO estimates the vaccines save approximately one life for every 200 children vaccinated, though sustained financing is needed to maintain four-dose completion.",
+      "rewritten": "As of January 28, 2026, 25 malaria-endemic countries in Africa had introduced malaria vaccines (RTS,S and R21) into routine childhood immunization programs with Gavi support, with over 39 million doses delivered. World Health Organization (WHO) estimates the vaccines save approximately one life for every 200 children vaccinated, though sustained financing is needed to maintain four-dose completion."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:note_title:2",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "note_title:2",
+      "original": "Target Malaria develops gene-drive mosquitoes to suppress malaria transmission",
+      "rewritten": "Target Malaria develops gene-drive mosquitoes, meaning mosquitoes carrying a genetic change that spreads, to suppress malaria transmission"
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:note_title:3",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "note_title:3",
+      "original": "Widespread insecticide resistance in African malaria vectors and persistent funding gaps erode gains from bed nets and vaccines.",
+      "rewritten": "Widespread insecticide resistance in African malaria vectors, meaning mosquitoes that carry malaria, and persistent funding gaps erode gains from bed nets and vaccines."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:note_content:3",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "note_content:3",
+      "original": "A 2026 global review marking World Malaria Day (Nature Communications, 2026) notes that insecticide resistance is now widespread across Anopheles gambiae s.l. and An. funestus in Africa—blunting pyrethroid bed nets and indoor spraying—while partial vaccine efficacy, multi-dose delivery demands, and constrained program financing stall elimination.",
+      "rewritten": "A 2026 global review marking World Malaria Day (Nature Communications, 2026) notes that insecticide resistance is now widespread across Anopheles gambiae s.l. and An. funestus in Africa—blunting pyrethroid bed nets, meaning nets treated with a common insecticide class, and indoor spraying—while partial vaccine efficacy, multi-dose delivery demands, and constrained program financing stall elimination."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:caption:0",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "caption:0",
+      "original": "Anopheles gambiae mosquito, primary vector of malaria in sub-Saharan Africa (Wikimedia Commons, public domain / CDC).",
+      "rewritten": "Anopheles gambiae mosquito, primary vector of malaria in sub-Saharan Africa (Wikimedia Commons, public domain / Centers for Disease Control and Prevention (CDC))."
+    },
+    {
+      "id": "eliminating-malaria-with-next-generation-vaccines-and-vector-control:call_title:0",
+      "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+      "field": "call_title:0",
+      "original": "What still limits malaria vaccines and vector control in high-burden regions?",
+      "rewritten": "What still limits malaria vaccines and vector control, meaning mosquito control, in high-burden regions?"
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:title",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "title",
+      "original": "Lowering the energy and brine footprint of seawater desalination",
+      "rewritten": "Lowering the energy and brine footprint of seawater desalination, meaning turning seawater into drinking water"
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:description",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "description",
+      "original": "Arid coastal cities increasingly rely on seawater desalination for drinking water, yet conventional plants are energy-intensive and discharge roughly 1.5 liters of hypersaline brine for every liter of freshwater produced, threatening marine ecosystems; water-stressed coastal populations and marine habitats benefit from cleaner, lower-energy desalination. IEA noted in March 2026 that desalination accounts for up to 15% of total final energy consumption in heavily reliant nations while shifting rapidly from thermal plants toward electrified reverse osmosis, and new approaches such as deep-sea reverse osmosis and zero-liquid-discharge brine valorization are entering pilots. Progress means renewable-powered desalination with substantially lower specific energy consumption and safe brine dispersion or mineral recovery at competitive water costs.\n\nExisting work: IEA water-energy nexus tracking; UNU-INWEH global desalination brine assessment; OceanWell deep-sea reverse osmosis pods (Las Virgenes Municipal Water District pilot); Nature Reviews Clean Technology zero-liquid-discharge research.",
+      "rewritten": "Arid coastal cities increasingly rely on seawater desalination for drinking water, yet conventional plants are energy-intensive and discharge roughly 1.5 liters of hypersaline brine, meaning very salty leftover water, for every liter of freshwater produced, threatening marine ecosystems; water-stressed coastal populations and marine habitats benefit from cleaner, lower-energy desalination. International Energy Agency (IEA) noted in March 2026 that desalination accounts for up to 15% of total final energy consumption in heavily reliant nations while shifting rapidly from thermal plants toward electrified reverse osmosis, meaning pushing seawater through a membrane, and new approaches such as deep-sea reverse osmosis and zero-liquid-discharge brine valorization, meaning recovering value from leftover brine so no liquid waste is released, are entering pilots. Progress means renewable-powered desalination with substantially lower specific energy consumption and safe brine dispersion or mineral recovery at competitive water costs.\n\nExisting work: IEA water-energy nexus tracking; United Nations University Institute for Water, Environment and Health (UNU-INWEH) global desalination brine assessment; OceanWell deep-sea reverse osmosis pods (Las Virgenes Municipal Water District pilot); Nature Reviews Clean Technology zero-liquid-discharge research."
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_title:0",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_title:0",
+      "original": "IEA tracks shift from thermal to electrified desalination as water stress rises",
+      "rewritten": "International Energy Agency (IEA) tracks shift from thermal to electrified desalination as water stress rises"
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_title:1",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_title:1",
+      "original": "OceanWell pilots subsea reverse osmosis to cut pumping energy and neutralize brine",
+      "rewritten": "OceanWell pilots subsea reverse osmosis, meaning pushing seawater through a membrane, to cut pumping energy and neutralize brine"
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_title:2",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_title:2",
+      "original": "UNU-INWEH global assessment finds desalination produces ~142M m³/day of brine vs. ~95M m³/day of freshwater (~1.5x)",
+      "rewritten": "United Nations University Institute for Water, Environment and Health (UNU-INWEH) global assessment finds desalination produces ~142M m³/day of brine vs. ~95M m³/day of freshwater (~1.5x)"
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_content:2",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_content:2",
+      "original": "Jones et al. (2019, UNU-INWEH, Science of the Total Environment, PMID 30677901) synthesized data across 15,906 operational desalination plants worldwide and estimated ~95 million m³/day of desalinated water alongside ~142 million m³/day of hypersaline brine—roughly 1.5 liters of brine per liter of freshwater, about 50% higher than earlier estimates, with Saudi Arabia, UAE, Kuwait, and Qatar generating 55% of global brine.",
+      "rewritten": "Jones et al. (2019, UNU-INWEH, Science of the Total Environment, PubMed ID (PMID) 30677901) synthesized data across 15,906 operational desalination plants worldwide and estimated ~95 million m³/day of desalinated water alongside ~142 million m³/day of hypersaline brine—roughly 1.5 liters of brine per liter of freshwater, about 50% higher than earlier estimates, with Saudi Arabia, United Arab Emirates (UAE), Kuwait, and Qatar generating 55% of global brine."
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_title:3",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_title:3",
+      "original": "Zero-liquid-discharge brine treatment sharply raises energy demand and water cost, while ocean outfall harms marine ecosystems.",
+      "rewritten": "Zero-liquid-discharge brine treatment, meaning treating leftover brine so no liquid waste is released, sharply raises energy demand and water cost, while ocean outfall, meaning a pipe that releases desalination brine into the sea, harms marine ecosystems."
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:note_content:3",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "note_content:3",
+      "original": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water unless paired with cheap renewable power.",
+      "rewritten": "Modeling of electrified solar zero-liquid-discharge (ZLD) systems (Environmental Science & Technology, 2024) highlights the core trade-off blocking clean desalination: conventional brine disposal damages local ecosystems and wastes recoverable minerals, yet full ZLD substantially increases plant energy consumption, carbon footprint, and levelized cost of water, meaning the average cost of each unit of water, unless paired with cheap renewable power."
+    },
+    {
+      "id": "lowering-the-energy-and-brine-footprint-of-seawater-desalination:call_hint:0",
+      "slug": "lowering-the-energy-and-brine-footprint-of-seawater-desalination",
+      "field": "call_hint:0",
+      "original": "Compare zero-liquid-discharge costs with ocean outfall impacts and renewable-powered plants.",
+      "rewritten": "Compare zero-liquid-discharge costs with the impacts of an ocean outfall (a pipe that releases desalination brine into the sea) and with renewable-powered plants."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:description",
+      "slug": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+      "field": "description",
+      "original": "Dyslexia affects up to 10% of the population worldwide, yet most children are only identified after years of falling behind in reading, when remediation is slower and more emotionally costly; young students, families, and early-grade teachers globally benefit hugely when risk is caught before reading failure sets in. While most U.S. states mandate K–3 literacy screening, routine primary-school screening is still not standard across the UK and much of Europe, and a 2025 international review of school-based screeners found wide variation in tools, definitions, and diagnostic accuracy—mirroring U.S. survey evidence of uneven training and follow-up intervention. Progress means validated, low-burden early screeners adapted across languages and school systems worldwide and directly linked to evidence-based reading instruction.\n\nExisting work: International school-based screening evaluations (Imperial College London / Frontiers in Public Health 2025 review); European Dyslexia Association cross-country mapping (June 2025); British Dyslexia Association UK primary-school screening advocacy; Boston Children's Hospital EarlyBird tablet pre-reading screener; U.S. state universal K–3 literacy screening mandates (including Massachusetts Student Literacy Act, June 2026).",
+      "rewritten": "Dyslexia affects up to 10% of the population worldwide, yet most children are only identified after years of falling behind in reading, when remediation is slower and more emotionally costly; young students, families, and early-grade teachers globally benefit hugely when risk is caught before reading failure sets in. While most U.S. states mandate kindergarten through 3rd grade (K–3) literacy screening, routine primary-school screening is still not standard across the United Kingdom (UK) and much of Europe, and a 2025 international review of school-based screeners found wide variation in tools, definitions, and diagnostic accuracy—mirroring U.S. survey evidence of uneven training and follow-up intervention. Progress means validated, low-burden early screeners adapted across languages and school systems worldwide and directly linked to evidence-based reading instruction.\n\nExisting work: International school-based screening evaluations (Imperial College London / Frontiers in Public Health 2025 review); European Dyslexia Association cross-country mapping (June 2025); British Dyslexia Association UK primary-school screening advocacy; Boston Children's Hospital EarlyBird tablet pre-reading screener; U.S. state universal K–3 literacy screening mandates (including Massachusetts Student Literacy Act, June 2026)."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_content:0",
+      "slug": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+      "field": "note_content:0",
+      "original": "A peer-reviewed survey of 251 K–3 educators across 39 U.S. states ('(Not so) universal literacy screening') found that despite widespread state mandates, schools exhibit substantial variability in screener selection, administration fidelity, educator training, scoring accuracy, and whether screening results actually trigger targeted reading intervention.",
+      "rewritten": "A peer-reviewed survey of 251 kindergarten through 3rd grade (K–3) educators across 39 U.S. states ('(Not so) universal literacy screening') found that despite widespread state mandates, schools exhibit substantial variability in screener selection, administration fidelity, meaning how closely schools follow the screening steps, educator training, scoring accuracy, and whether screening results actually trigger targeted reading intervention."
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_title:2",
+      "slug": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+      "field": "note_title:2",
+      "original": "Massachusetts enacts Student Literacy Act in June 2026 to mandate evidence-based K–3 curricula",
+      "rewritten": "Massachusetts enacts Student Literacy Act in June 2026 to mandate evidence-based kindergarten through 3rd grade (K–3) curricula"
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_title:3",
+      "slug": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+      "field": "note_title:3",
+      "original": "Routine primary-school dyslexia screening remains non-standard in the UK and uneven across Europe",
+      "rewritten": "Routine primary-school dyslexia screening remains non-standard in the United Kingdom (UK) and uneven across Europe"
+    },
+    {
+      "id": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale:note_content:5",
+      "slug": "screening-young-children-early-for-dyslexia-and-reading-difficulties-at-scale",
+      "field": "note_content:5",
+      "original": "An October 2025 international narrative review in Frontiers in Public Health (Bakhti et al., Imperial College London) examined global school-based dyslexia screening studies for ages 4–16 and found 17 different screening tools with inconsistent definitions and variable sensitivity/specificity, concluding that stronger researcher-educator alignment and staged screening tied to intervention are still missing.",
+      "rewritten": "An October 2025 international narrative review in Frontiers in Public Health (Bakhti et al., Imperial College London) examined global school-based dyslexia screening studies for ages 4–16 and found 17 different screening tools with inconsistent definitions and variable sensitivity/specificity, meaning how well a screen catches children who need help and avoids false alarms, concluding that stronger researcher-educator alignment and staged screening tied to intervention are still missing."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:title",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "title",
+      "original": "Electrifying industrial process heat with thermal batteries and high-temperature heat pumps",
+      "rewritten": "Electrifying industrial process heat, meaning factory heat, with thermal batteries and high-temperature heat pumps"
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:description",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "description",
+      "original": "Manufacturing sectors such as food processing, chemicals, paper, and metals rely on fossil-fuel boilers and furnaces for continuous process steam and high-temperature heat, driving a large share of global industrial emissions. Thermal energy storage systems ('thermal batteries') from companies like Rondo Energy and Antora Energy charge on low-cost intermittent renewable electricity and deliver 24/7 high-temperature heat and steam, with commercial-scale deployments entering operation in 2025–2026. Progress means industrial facilities across low-, medium-, and high-temperature processes replacing coal and gas boilers with electrified heat systems at competitive operating cost without disrupting plant uptime.\n\nExisting work: Rondo Energy (100 MWh commercial Heat Battery delivering 24-hour steam from solar in California, Oct 2025); Antora Energy & POET (5 GWh thermal battery commercial deployment, May 2026); IEA Renewables for Industry & electrification analyses.",
+      "rewritten": "Manufacturing sectors such as food processing, chemicals, paper, and metals rely on fossil-fuel boilers and furnaces for continuous process steam and high-temperature heat, driving a large share of global industrial emissions. Thermal energy storage systems ('thermal batteries'), meaning systems that store energy as heat, from companies like Rondo Energy and Antora Energy charge on low-cost intermittent renewable electricity and deliver 24/7 high-temperature heat and steam, with commercial-scale deployments entering operation in 2025–2026. Progress means industrial facilities across low-, medium-, and high-temperature processes replacing coal and gas boilers with electrified heat systems at competitive operating cost without disrupting plant uptime.\n\nExisting work: Rondo Energy (100 megawatt-hours (MWh) commercial Heat Battery delivering 24-hour steam from solar in California, Oct 2025); Antora Energy & POET (5 gigawatt-hours (GWh) thermal battery commercial deployment, May 2026); International Energy Agency (IEA) Renewables for Industry & electrification analyses."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:note_title:0",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "note_title:0",
+      "original": "Rondo Energy starts commercial operation of 100 MWh industrial heat battery in California",
+      "rewritten": "Rondo Energy starts commercial operation of 100 megawatt-hours (MWh) industrial heat battery in California"
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:note_content:0",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "note_content:0",
+      "original": "On October 16, 2025, Rondo Energy announced commercial operation of a 100 MWh Rondo Heat Battery powered exclusively by on-site solar PV, delivering continuous 24-hour high-pressure industrial steam to a fuel production facility in California.",
+      "rewritten": "On October 16, 2025, Rondo Energy announced commercial operation of a 100 MWh Rondo Heat Battery powered exclusively by on-site solar photovoltaic (PV), delivering continuous 24-hour high-pressure industrial steam to a fuel production facility in California."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:note_title:2",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "note_title:2",
+      "original": "IEA analyzes cost competitiveness of electrifying factory process heat",
+      "rewritten": "International Energy Agency (IEA) analyzes cost competitiveness of electrifying factory process heat"
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:note_title:3",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "note_title:3",
+      "original": "High upfront capex, unfavorable electricity-to-gas price ratios, and plant integration downtime slow industrial heat electrification.",
+      "rewritten": "High upfront capital spending (capex), unfavorable electricity-to-gas price ratios, and plant integration downtime slow industrial heat electrification."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:note_content:3",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "note_content:3",
+      "original": "According to the IEA's December 2025 industrial heat analysis, low-emissions electric heat options often cost more upfront than fossil boilers, face higher operating costs where electricity prices exceed natural gas, and require complex retrofits into continuous factory steam systems.",
+      "rewritten": "According to the International Energy Agency (IEA)'s December 2025 industrial heat analysis, low-emissions electric heat options often cost more upfront than fossil boilers, face higher operating costs where electricity prices exceed natural gas, and require complex retrofits into continuous factory steam systems."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:caption:0",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "caption:0",
+      "original": "Rondo Energy's 100 MWh commercial industrial Heat Battery delivering continuous steam from solar power (Rondo Energy press photo, Oct 2025).",
+      "rewritten": "Rondo Energy's 100 megawatt-hours (MWh) commercial industrial Heat Battery delivering continuous steam from solar power (Rondo Energy press photo, Oct 2025)."
+    },
+    {
+      "id": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps:call_hint:0",
+      "slug": "electrifying-industrial-process-heat-with-thermal-batteries-and-high-temperature-heat-pumps",
+      "field": "call_hint:0",
+      "original": "Cover temperature limits, uptime, electricity prices, and retrofit cost for thermal batteries and heat pumps.",
+      "rewritten": "Cover temperature limits, uptime, electricity prices, and retrofit cost for thermal batteries, meaning systems that store energy as heat, and heat pumps."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:title",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "title",
+      "original": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins that drive chemical reactions",
+      "rewritten": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes"
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:description",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "description",
+      "original": "Most plastic waste is landfilled, incinerated or downcycled, meaning turned into lower-quality products, and food-grade recycling, meaning recycling clean enough for food packaging, is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. Engineered enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling, meaning recycling that uses enzymes, operating at industrial scale and turning more plastic waste into new, high-quality material.",
+      "rewritten": "Engineered enzymes, meaning lab-designed proteins that drive chemical reactions, can recycle hard-to-recycle polyethylene terephthalate (PET). Most plastic waste is landfilled, incinerated or downcycled, meaning turned into lower-quality products, and food-grade recycling, meaning recycling clean enough for food packaging, is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. These enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling, meaning recycling that uses enzymes, operating at industrial scale and turning more plastic waste into new, high-quality material."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:caption:0",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "caption:0",
+      "original": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins that drive chemical reactions",
+      "rewritten": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes"
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_content:cement",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_content:cement",
+      "original": "December 2026 findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
+      "rewritten": "December 2026 concrete accelerator findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement."
+    }
+  ]
+}

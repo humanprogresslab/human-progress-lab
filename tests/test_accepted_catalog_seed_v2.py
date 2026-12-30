@@ -130,11 +130,11 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         )
         assert media
         assert media[0]["url"] == problem["media"][0]["url"]
-        from plain_copy import REWRITES, REWRITES_B2
+        from plain_copy import REWRITES, REWRITES_B2, REWRITES_B3
 
         rewritten_captions = {
             media["new_caption"]
-            for item in REWRITES["problems"] + REWRITES_B2["problems"]
+            for item in REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
             if item["slug"] == problem["slug"]
             for media in item["media"]
         }
@@ -196,11 +196,11 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         assert item["media"][0]["url"] in html
         caption = item["media"][0]["caption"]
         polished = polish_text(caption)
-        from plain_copy import REWRITES, REWRITES_B2
+        from plain_copy import REWRITES, REWRITES_B2, REWRITES_B3
 
         rewritten = {
             media["new_caption"]
-            for problem in REWRITES["problems"] + REWRITES_B2["problems"]
+            for problem in REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
             if problem["slug"] == item["slug"]
             for media in problem["media"]
         }

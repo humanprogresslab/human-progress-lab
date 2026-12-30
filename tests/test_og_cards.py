@@ -576,6 +576,44 @@ def test_vague_bottleneck_prefers_problem_summary():
     assert "Scaling with fidelity inside government systems" not in shown
 
 
+def test_qa_jargon_preview_cards_keep_the_full_bottleneck(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    expected = {
+        "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai": (
+            "camera-aiming friction, meaning the difficulty users have pointing the phone camera at the right thing"
+        ),
+        "building-affordable-housing-faster-and-at-lower-cost": (
+            "factory-built modular housing, meaning homes built in sections in a factory"
+        ),
+        "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai": (
+            "flag-state rules, meaning the rules of the country where a ship is registered"
+        ),
+        "lowering-the-energy-and-brine-footprint-of-seawater-desalination": (
+            "ocean outfall, meaning a pipe that releases desalination brine into the sea"
+        ),
+        "producing-low-carbon-cement-and-concrete-at-commercial-scale": (
+            "Prescriptive building codes"
+        ),
+    }
+    with app.app_context():
+        from app.db import get_db
+
+        rows = {
+            row["slug"]: row
+            for row in get_db().execute(
+                "SELECT * FROM problems WHERE slug IN (?, ?, ?, ?, ?)",
+                tuple(expected),
+            ).fetchall()
+        }
+        for slug, phrase in expected.items():
+            placed = og_cards.problem_card_layout(rows[slug])
+            shown = " ".join(item["text"] for item in placed["detail_lines"])
+            detail = placed["data"]["bottleneck"] or placed["data"]["summary"]
+            assert shown == " ".join(detail.split()), slug
+            assert "…" not in shown, slug
+            assert phrase in shown, slug
+
+
 def test_seeded_cards_keep_word_boundaries_and_clear_footer(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():

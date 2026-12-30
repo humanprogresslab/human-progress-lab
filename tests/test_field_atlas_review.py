@@ -51,7 +51,7 @@ EXISTING_WORK_HINTS = (
     "coral reefs",
     "aviation fuel",
     "textile-to-textile",
-    "synthetic dna",
+    "deoxyribonucleic acid",
     "dyslexia",
     "biological ai design",
     "illegal, unreported",

@@ -10,30 +10,40 @@ from app.copy_plain_language import COPY_PLAIN_LANGUAGE_KEY
 _ROOT = Path(__file__).resolve().parent.parent / "app"
 REWRITES = json.loads((_ROOT / "copy_plain_language_rewrites.json").read_text())
 REWRITES_B2 = json.loads((_ROOT / "copy_plain_language_rewrites_b2.json").read_text())
-_BY_SLUG = {item["slug"]: item for item in REWRITES["problems"] + REWRITES_B2["problems"]}
-_TITLE_BY_OLD = {
-    item["old_title"]: item["new_title"]
-    for item in REWRITES["problems"] + REWRITES_B2["problems"]
-}
+REWRITES_B3 = json.loads((_ROOT / "copy_plain_language_rewrites_b3.json").read_text())
+_ALL_REWRITES = REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
+_BY_SLUG = {}
+for _item in _ALL_REWRITES:
+    _BY_SLUG.setdefault(_item["slug"], []).append(_item)
+_TITLE_BY_OLD = {item["old_title"]: item["new_title"] for item in _ALL_REWRITES}
 
 
 def shown_problem_title(title: str) -> str:
-    return _TITLE_BY_OLD.get(title, title)
+    seen = set()
+    while title in _TITLE_BY_OLD and title not in seen:
+        seen.add(title)
+        title = _TITLE_BY_OLD[title]
+    return title
 
 
 def shown_problem_description(slug: str, description: str) -> str:
-    from app.page_improvements import OLD_DESCRIPTIONS, new_description
+    from app.page_improvements import OLD_DESCRIPTIONS, PRE_B3_DESCRIPTIONS, new_description
 
-    if OLD_DESCRIPTIONS.get(slug) == description:
+    for item in _BY_SLUG.get(slug) or []:
+        if description == item["old_description"]:
+            description = item["new_description"]
+        elif item.get("improved_description") == description:
+            description = item["improved_new_description"]
+    if OLD_DESCRIPTIONS.get(slug) == description or PRE_B3_DESCRIPTIONS.get(slug) == description:
         return new_description(slug)
     return description
 
 
 def shown_problem_title_for_slug(slug: str, fallback: str = "") -> str:
-    item = _BY_SLUG.get(slug)
-    if item is None:
+    items = _BY_SLUG.get(slug) or []
+    if not items:
         return fallback
-    return item["new_title"]
+    return items[-1]["new_title"]
 
 
 _PAGE_IMPROVEMENT_NOTE_TITLES = {
@@ -60,32 +70,28 @@ def shown_note_title(slug: str, title: str) -> str:
     improved = _PAGE_IMPROVEMENT_NOTE_TITLES.get((slug, title))
     if improved:
         return improved
-    item = _BY_SLUG.get(slug)
-    if item is None:
-        return title
-    for note in item["notes"]:
-        if note["old_title"] == title:
-            return note["new_title"]
+    for item in _BY_SLUG.get(slug) or []:
+        for note in item["notes"]:
+            if note["old_title"] == title:
+                title = note["new_title"]
     return title
 
 
 def shown_note_author(slug: str, title: str, author: str) -> str:
-    item = _BY_SLUG.get(slug)
-    if item is None:
-        return author
-    for note in item["notes"]:
-        if note["old_title"] == title and (note["old_author"] or "") == (author or ""):
-            return note["new_author"] or ""
+    for item in _BY_SLUG.get(slug) or []:
+        for note in item["notes"]:
+            if note["old_title"] == title and (note["old_author"] or "") == (author or ""):
+                title = note["new_title"]
+                author = note["new_author"] or ""
     return author
 
 
 def shown_note_content(slug: str, title: str, content: str) -> str:
-    item = _BY_SLUG.get(slug)
-    if item is None:
-        return content
-    for note in item["notes"]:
-        if note["old_title"] == title and (note["old_content"] or "") == (content or ""):
-            return note["new_content"] or ""
+    for item in _BY_SLUG.get(slug) or []:
+        for note in item["notes"]:
+            if note["old_title"] == title and (note["old_content"] or "") == (content or ""):
+                title = note["new_title"]
+                content = note["new_content"] or ""
     return content
 
 
@@ -93,7 +99,7 @@ def rewind_plain_language(db_path) -> None:
     """Restore exact plain-language rows to the pre-rewrite catalog wording."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    for item in REWRITES["problems"] + REWRITES_B2["problems"]:
+    for item in reversed(_ALL_REWRITES):
         row = conn.execute(
             "SELECT id, title, description FROM problems WHERE slug = ?",
             (item["slug"],),
@@ -106,6 +112,8 @@ def rewind_plain_language(db_path) -> None:
             title = item["old_title"]
         if description == item["new_description"]:
             description = item["old_description"]
+        elif item.get("improved_new_description") and description == item["improved_new_description"]:
+            description = item["improved_description"]
         if title != row["title"] or description != row["description"]:
             conn.execute(
                 "UPDATE problems SET title = ?, description = ? WHERE id = ?",
@@ -202,6 +210,22 @@ def rewind_plain_language(db_path) -> None:
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",
         ("copy_plain_language_b2v3",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b3",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b3v2",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b3v3",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b3v4",),
     )
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",

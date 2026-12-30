@@ -239,9 +239,40 @@ ITEM6_BOTTLENECK_SOURCE_V2 = (
 )
 ITEM6_BOTTLENECK_SOURCE = ITEM6_SOURCE
 ITEM6_US_NOTE_TITLE = (
-    "Berkeley Lab Queued Up 2026: over 2,060 GW of generation and storage "
+    "Berkeley Lab Queued Up 2026: over 2,060 gigawatts (GW) of generation and storage "
     "seeking grid connection at end of 2025"
 )
+
+# Descriptions stored before batch 3 plain-language copy. Page improvements
+# still match these on a database that has not yet applied batch 3.
+PRE_B3_DESCRIPTIONS = {
+    "eliminating-malaria-with-next-generation-vaccines-and-vector-control": (
+        "Malaria remains one of the deadliest preventable infectious diseases, "
+        "disproportionately killing young children in sub-Saharan Africa; "
+        "children under five, families in endemic regions, and strained health "
+        "systems benefit massively from durable transmission interruption. "
+        "WHO's World Malaria Report 2026 estimated 287 million cases and "
+        "634,000 deaths globally in 2025—73% of them children under five—even "
+        "as over 39 million doses of RTS,S and R21 vaccines have reached 25 "
+        "African countries with Gavi support. Progress means high multi-dose "
+        "coverage of affordable malaria vaccines paired with next-generation "
+        "insecticide nets, antimalarials overcoming artemisinin resistance, and "
+        "rigorously governed vector-control innovations such as gene drives.\n\n"
+        "Existing work: WHO Global Malaria Programme; Gavi malaria vaccine "
+        "rollout (RTS,S and R21/Matrix-M across 25 African countries); Target "
+        "Malaria gene-drive mosquito research."
+    ),
+    "connecting-new-clean-power-and-storage-to-the-grid-faster": (
+        "Thousands of gigawatts of proposed generation and storage are waiting "
+        "in interconnection queues, and projects that get built are taking "
+        "longer to complete required studies; electricity users would benefit "
+        "from faster access to new, often cheaper clean power. Faster "
+        "interconnection processes and better use of existing lines through "
+        "reconductoring and grid-enhancing technologies can add capacity sooner. "
+        "Progress means shorter waits to connect new projects and more grid "
+        "capacity available for growing demand."
+    ),
+}
 
 OLD_DESCRIPTIONS = {
     "halting-deforestation-by-protecting-standing-forests": (
@@ -258,15 +289,19 @@ OLD_DESCRIPTIONS = {
     "eliminating-malaria-with-next-generation-vaccines-and-vector-control": (
         "Malaria remains one of the deadliest preventable infectious diseases, "
         "disproportionately killing young children in sub-Saharan Africa; "
-        "children under five, families in endemic regions, and strained health "
-        "systems benefit massively from durable transmission interruption. "
-        "WHO's World Malaria Report 2026 estimated 287 million cases and "
-        "634,000 deaths globally in 2025—73% of them children under five—even "
-        "as over 39 million doses of RTS,S and R21 vaccines have reached 25 "
-        "African countries with Gavi support. Progress means high multi-dose "
-        "coverage of affordable malaria vaccines paired with next-generation "
-        "insecticide nets, antimalarials overcoming artemisinin resistance, and "
-        "rigorously governed vector-control innovations such as gene drives.\n\n"
+        "children under five, families in endemic regions, meaning regions where "
+        "malaria is regularly present, and strained health systems benefit "
+        "massively from durable transmission interruption, meaning stopping "
+        "spread for the long term. World Health Organization (WHO)'s World "
+        "Malaria Report 2026 estimated 287 million cases and 634,000 deaths "
+        "globally in 2025—73% of them children under five—even as over 39 "
+        "million doses of RTS,S and R21 vaccines have reached 25 African "
+        "countries with Gavi, the Vaccine Alliance support. Progress means high "
+        "multi-dose coverage of affordable malaria vaccines paired with "
+        "next-generation insecticide nets, antimalarials overcoming artemisinin "
+        "resistance, meaning resistance to a main malaria drug, and rigorously "
+        "governed vector-control innovations such as gene drives, meaning "
+        "genetic changes that spread through a mosquito population.\n\n"
         "Existing work: WHO Global Malaria Programme; Gavi malaria vaccine "
         "rollout (RTS,S and R21/Matrix-M across 25 African countries); Target "
         "Malaria gene-drive mosquito research."
@@ -288,13 +323,15 @@ OLD_DESCRIPTIONS = {
     ),
     "connecting-new-clean-power-and-storage-to-the-grid-faster": (
         "Thousands of gigawatts of proposed generation and storage are waiting "
-        "in interconnection queues, and projects that get built are taking "
-        "longer to complete required studies; electricity users would benefit "
-        "from faster access to new, often cheaper clean power. Faster "
-        "interconnection processes and better use of existing lines through "
-        "reconductoring and grid-enhancing technologies can add capacity sooner. "
-        "Progress means shorter waits to connect new projects and more grid "
-        "capacity available for growing demand."
+        "in interconnection queues, meaning waiting lists to connect to the "
+        "grid, and projects that get built are taking longer to complete "
+        "required studies; electricity users would benefit from faster access "
+        "to new, often cheaper clean power. Faster interconnection processes "
+        "and better use of existing lines through reconductoring, meaning "
+        "replacing power lines with higher-capacity wire, and grid-enhancing "
+        "technologies, meaning devices that let existing power lines carry more "
+        "electricity, can add capacity sooner. Progress means shorter waits to "
+        "connect new projects and more grid capacity available for growing demand."
     ),
 }
 
@@ -443,13 +480,17 @@ def _problem_id(conn, slug):
 
 
 def _append_description(conn, slug) -> int:
-    old = OLD_DESCRIPTIONS[slug]
     new = new_description(slug)
-    cur = conn.execute(
-        "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
-        (new, slug, old),
-    )
-    return int(cur.rowcount or 0)
+    updated = 0
+    for old in (OLD_DESCRIPTIONS[slug], PRE_B3_DESCRIPTIONS.get(slug)):
+        if not old:
+            continue
+        cur = conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
+            (new, slug, old),
+        )
+        updated += int(cur.rowcount or 0)
+    return updated
 
 
 def _replace_bottleneck(
@@ -830,6 +871,17 @@ def rewind_page_improvements(conn) -> None:
         conn.execute(
             "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
             (old, slug, new_description(slug)),
+        )
+    for slug, original in PRE_B3_DESCRIPTIONS.items():
+        addition = DESCRIPTION_APPENDS[slug]
+        if "\n\n" in original:
+            first, rest = original.split("\n\n", 1)
+            improved = first + " " + addition + "\n\n" + rest
+        else:
+            improved = original + " " + addition
+        conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
+            (original, slug, improved),
         )
     textile_id = _problem_id(
         conn, "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste"

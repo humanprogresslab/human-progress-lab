@@ -97,6 +97,7 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
     from plain_copy import (
         REWRITES,
         REWRITES_B2,
+        REWRITES_B3,
         shown_note_author,
         shown_note_content,
         shown_note_title,
@@ -105,7 +106,7 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
 
     rewrites = {
         item["slug"]: item
-        for item in REWRITES["problems"] + REWRITES_B2["problems"]
+        for item in REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
     }
     slug_by_id = {row[0]: row[1] for row in before_problems}
     expected_problems = []
