@@ -10,9 +10,11 @@ refuses to start without ``SECRET_KEY`` and marks session cookies ``Secure``.
 PostgreSQL is used when ``DATABASE_URL`` or ``POSTGRES_URL`` is set. Otherwise
 the app stores data in a local SQLite file (``DATABASE_PATH``).
 
-Vercel preview deployments (``VERCEL_ENV=preview``) never use those production
-URLs. They open ephemeral SQLite at ``/tmp/hpl-preview.db``, or
-``PREVIEW_DATABASE_URL`` when that dedicated preview URL is set.
+Vercel preview and development deployments (``VERCEL_ENV`` of ``preview`` or
+``development``, after strip and lower) never use those production URLs. They
+open ephemeral SQLite at ``/tmp/hpl-preview.db``, or ``PREVIEW_DATABASE_URL``
+when that dedicated URL is a distinct ``postgres://`` / ``postgresql://`` or
+absolute ``sqlite:///`` target.
 """
 from __future__ import annotations
 
@@ -99,9 +101,23 @@ FEATURED_PROBLEM_SHORTLIST = (
 )
 
 
+def vercel_env() -> str:
+    """Normalized ``VERCEL_ENV`` (strip + lower). Empty when unset."""
+    return (os.environ.get("VERCEL_ENV") or "").strip().lower()
+
+
 def is_vercel_preview() -> bool:
     """True only for Vercel preview deployments."""
-    return os.environ.get("VERCEL_ENV") == "preview"
+    return vercel_env() == "preview"
+
+
+def uses_isolated_vercel_database() -> bool:
+    """True when this process must not open production Postgres.
+
+    ``preview`` and ``development`` are non-production for database selection.
+    Local development with ``VERCEL`` / ``VERCEL_ENV`` unset is unchanged.
+    """
+    return vercel_env() in ("preview", "development")
 
 
 def database_url_from_env() -> str | None:
@@ -113,11 +129,77 @@ def database_url_from_env() -> str | None:
     return normalize_database_url(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
 
 
-def preview_database_url_from_env() -> str | None:
-    """Dedicated preview database URL. Never falls back to production URLs."""
-    if not is_vercel_preview():
+def production_database_urls_from_env() -> set[str]:
+    """Normalized production URLs that preview must never reuse."""
+    found: set[str] = set()
+    for key, raw in os.environ.items():
+        if key != "DATABASE_URL" and not key.startswith("POSTGRES_"):
+            continue
+        value = (raw or "").strip()
+        if not value:
+            continue
+        found.add(value)
+        normalized = normalize_database_url(value)
+        if normalized:
+            found.add(normalized)
+    return found
+
+
+def sqlite_path_from_url(url: str | None) -> str | None:
+    """Return an absolute SQLite path from a ``sqlite:///`` URL, else None."""
+    if not url:
         return None
-    return normalize_database_url(os.environ.get("PREVIEW_DATABASE_URL"))
+    value = url.strip()
+    if not value.lower().startswith("sqlite:///"):
+        return None
+    path = value[len("sqlite:///"):]
+    if not path.startswith("/"):
+        return None
+    return path
+
+
+def _preview_url_matches_production(candidate: str) -> bool:
+    production = production_database_urls_from_env()
+    if candidate in production:
+        return True
+    normalized = normalize_database_url(candidate)
+    return bool(normalized and normalized in production)
+
+
+def preview_database_url_from_env() -> str | None:
+    """Dedicated preview Postgres URL, or None to use ephemeral SQLite.
+
+    Accepts only ``postgres://`` / ``postgresql://`` values that do not match
+    ``DATABASE_URL`` or any ``POSTGRES_*`` URL. Never falls back to production
+    URLs. SQLite preview URLs are resolved separately.
+    """
+    if not uses_isolated_vercel_database():
+        return None
+    raw = (os.environ.get("PREVIEW_DATABASE_URL") or "").strip()
+    if not raw:
+        return None
+    if not is_postgres_url(raw):
+        return None
+    normalized = normalize_database_url(raw)
+    if not normalized:
+        return None
+    if _preview_url_matches_production(raw) or _preview_url_matches_production(normalized):
+        log.warning(
+            "PREVIEW_DATABASE_URL matches a production database URL; "
+            "using ephemeral SQLite"
+        )
+        return None
+    return normalized
+
+
+def preview_sqlite_path_from_env() -> str | None:
+    """Absolute SQLite path from ``PREVIEW_DATABASE_URL``, if that form is set."""
+    if not uses_isolated_vercel_database():
+        return None
+    raw = (os.environ.get("PREVIEW_DATABASE_URL") or "").strip()
+    if not raw:
+        return None
+    return sqlite_path_from_url(raw)
 
 
 def is_postgres_url(value: str | None) -> bool:
@@ -153,37 +235,64 @@ def default_sqlite_path() -> str:
     return str(DEFAULT_DB_PATH)
 
 
+def _is_plausible_sqlite_path(target: str) -> bool:
+    value = target.strip()
+    if not value or "://" in value:
+        return False
+    if os.path.isabs(value):
+        return True
+    if os.sep in value or (os.altsep and os.altsep in value):
+        return True
+    return value.endswith(".db")
+
+
 def resolve_database_target() -> str:
     """Choose the database URL or SQLite path for this process.
 
-    This is the single selection point used at startup. Preview deployments
-    never read ``DATABASE_URL``, ``POSTGRES_URL``, or any other production
-    Postgres env var. They use ``PREVIEW_DATABASE_URL`` when it is set,
-    otherwise ephemeral SQLite under ``/tmp``.
+    This is the single selection point used at startup. Preview and Vercel
+    development deployments never read ``DATABASE_URL``, ``POSTGRES_URL``, or
+    any other production Postgres env var. They use ``PREVIEW_DATABASE_URL``
+    when it is a distinct, well-formed URL, otherwise ephemeral SQLite under
+    ``/tmp``. Production and local selection are unchanged.
     """
-    if is_vercel_preview():
+    if uses_isolated_vercel_database():
         preview_url = preview_database_url_from_env()
         if preview_url:
             return preview_url
+        sqlite_path = preview_sqlite_path_from_env()
+        if sqlite_path:
+            return sqlite_path
+        raw = (os.environ.get("PREVIEW_DATABASE_URL") or "").strip()
+        if raw and not is_postgres_url(raw):
+            log.warning(
+                "PREVIEW_DATABASE_URL is not a postgres://, postgresql://, or "
+                "absolute sqlite:/// URL; using ephemeral SQLite"
+            )
         return PREVIEW_SQLITE_PATH
     return database_url_from_env() or default_sqlite_path()
 
 
 def guard_preview_database_target(target: str | None) -> str:
-    """Keep preview processes off the production database.
+    """Keep preview and Vercel development processes off the production database.
 
     SQLite paths stay as given so tests can still point at a temp file.
-    A Postgres URL is allowed in preview only when it matches
-    ``PREVIEW_DATABASE_URL``. Any other Postgres URL is replaced with the
-    preview target from ``resolve_database_target()``.
+    A Postgres URL is allowed only when it matches a valid
+    ``PREVIEW_DATABASE_URL``. Any other Postgres URL, malformed value, or
+    production URL is replaced with the preview target from
+    ``resolve_database_target()``.
     """
-    if not is_vercel_preview():
+    if not uses_isolated_vercel_database():
         return target if target is not None else resolve_database_target()
     allowed = resolve_database_target()
     if not target:
         return allowed
+    sqlite_from_url = sqlite_path_from_url(target)
+    if sqlite_from_url:
+        return sqlite_from_url
     if not is_postgres_url(target):
-        return target
+        if _is_plausible_sqlite_path(target):
+            return target
+        return allowed
     preview_url = preview_database_url_from_env()
     normalized = normalize_database_url(target)
     if preview_url and normalized == preview_url:
@@ -235,8 +344,8 @@ class Config:
     SERVERLESS = is_serverless()
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or None  # resolved in create_app
-    # Preview never stores the production URL on the config object.
-    DATABASE_URL = None if is_vercel_preview() else database_url_from_env()
+    # Preview and Vercel development never store the production URL on the config object.
+    DATABASE_URL = None if uses_isolated_vercel_database() else database_url_from_env()
     # SQLite file used when no Postgres URL is set (local development).
     DATABASE_PATH = default_sqlite_path()
     # Active target from resolve_database_target(): preview SQLite, optional

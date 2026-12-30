@@ -210,6 +210,107 @@ def test_production_selects_postgres_path(monkeypatch):
     assert seen["url"] == "postgresql://prod-host/hpl"
 
 
+def test_vercel_env_is_normalized_for_preview_isolation(monkeypatch, tmp_path):
+    db_path = tmp_path / "normalized.db"
+    _preview_env(monkeypatch, db_path, VERCEL_ENV=" Preview ")
+    assert resolve_database_target() == str(db_path)
+
+
+def test_development_env_never_uses_production_postgres(monkeypatch, tmp_path):
+    db_path = tmp_path / "development.db"
+    _preview_env(monkeypatch, db_path, VERCEL_ENV="development")
+    _forbid_postgres(monkeypatch)
+    assert resolve_database_target() == str(db_path)
+
+    class PreviewConfig(Config):
+        PRODUCTION = True
+        SECRET_KEY = "preview-test-secret"
+        SEED_SAMPLE_DATA = True
+        SEED_DEMO_USERS = False
+        CSRF_ENABLED = True
+        RATELIMIT_ENABLED = False
+        SESSION_COOKIE_SECURE = False
+
+    app = create_app(PreviewConfig)
+    assert app.config["DATABASE"] == str(db_path)
+    assert app.config["DATABASE_URL"] in (None, "")
+    health = app.test_client().get("/health")
+    assert health.status_code == 200
+    assert health.get_json() == {"status": "ok", "database": "ok"}
+
+
+def test_preview_database_url_matching_database_url_is_refused(monkeypatch, tmp_path, caplog):
+    db_path = tmp_path / "refused-prod.db"
+    _preview_env(monkeypatch, db_path, PREVIEW_DATABASE_URL=BOGUS_POSTGRES)
+    with caplog.at_level("WARNING"):
+        assert resolve_database_target() == str(db_path)
+    assert "matches a production database URL" in caplog.text
+    assert "preview:secret@" not in caplog.text
+
+
+def test_preview_database_url_matching_postgres_var_is_refused(monkeypatch, tmp_path, caplog):
+    db_path = tmp_path / "refused-postgres-var.db"
+    other = "postgres://pooled-host/hpl"
+    _preview_env(
+        monkeypatch,
+        db_path,
+        POSTGRES_URL_NON_POOLING=other,
+        PREVIEW_DATABASE_URL="postgresql://pooled-host/hpl",
+    )
+    with caplog.at_level("WARNING"):
+        assert resolve_database_target() == str(db_path)
+    assert "matches a production database URL" in caplog.text
+
+
+def test_malformed_preview_database_url_does_not_create_cwd_file(monkeypatch, tmp_path, caplog):
+    db_path = tmp_path / "malformed.db"
+    workdir = tmp_path / "cwd"
+    workdir.mkdir()
+    _preview_env(monkeypatch, db_path, PREVIEW_DATABASE_URL="not-a-url")
+    _forbid_postgres(monkeypatch)
+    monkeypatch.chdir(workdir)
+
+    with caplog.at_level("WARNING"):
+        assert resolve_database_target() == str(db_path)
+    assert "not a postgres://" in caplog.text
+
+    class PreviewConfig(Config):
+        PRODUCTION = True
+        SECRET_KEY = "preview-test-secret"
+        SEED_SAMPLE_DATA = True
+        SEED_DEMO_USERS = False
+        CSRF_ENABLED = True
+        RATELIMIT_ENABLED = False
+        SESSION_COOKIE_SECURE = False
+
+    app = create_app(PreviewConfig)
+    assert app.config["DATABASE"] == str(db_path)
+    assert not (workdir / "not-a-url").exists()
+    assert list(workdir.iterdir()) == []
+    health = app.test_client().get("/health")
+    assert health.status_code == 200
+
+
+def test_preview_sqlite_url_is_accepted(monkeypatch, tmp_path):
+    db_path = tmp_path / "unused.db"
+    sqlite_target = tmp_path / "preview-escape.db"
+    _preview_env(
+        monkeypatch,
+        db_path,
+        PREVIEW_DATABASE_URL=f"sqlite:///{sqlite_target}",
+    )
+    assert resolve_database_target() == str(sqlite_target)
+
+
+def test_local_database_url_still_used_when_vercel_unset(monkeypatch):
+    monkeypatch.delenv("VERCEL", raising=False)
+    monkeypatch.delenv("VERCEL_ENV", raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgres://local-host/hpl")
+    monkeypatch.delenv("POSTGRES_URL", raising=False)
+    monkeypatch.delenv("PREVIEW_DATABASE_URL", raising=False)
+    assert resolve_database_target() == "postgresql://local-host/hpl"
+
+
 def test_local_dev_database_selection_unchanged(monkeypatch, tmp_path):
     monkeypatch.delenv("VERCEL", raising=False)
     monkeypatch.delenv("VERCEL_ENV", raising=False)
