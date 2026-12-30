@@ -698,6 +698,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
         COPY_PLAIN_LANGUAGE_B2V2_KEY,
         COPY_PLAIN_LANGUAGE_B2V3_KEY,
         COPY_PLAIN_LANGUAGE_B3_KEY,
+        COPY_PLAIN_LANGUAGE_B3V2_KEY,
     )
 
     rewrites_b2 = json.loads(
@@ -710,6 +711,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     conn = sqlite3.connect(db_path)
     _rewind_rewrites(conn, rewrites_b3["problems"], improved=True)
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     _rewind_rewrites(conn, rewrites_b2["problems"])
     for key in (
         COPY_PLAIN_LANGUAGE_B2_KEY,
@@ -718,10 +720,11 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     ):
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (key,))
     # Hold batch 3 so this check measures batch 2 alone.
-    conn.execute(
-        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
-        (COPY_PLAIN_LANGUAGE_B3_KEY, "done"),
-    )
+    for key in (COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY):
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+            (key, "done"),
+        )
     conn.commit()
     conn.close()
 
@@ -857,7 +860,7 @@ def _catalog_copy_outside_batch3(db_path):
 
 
 def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY
     from app.page_improvements import ITEM2_TEXT, ITEM6_GLOSS, ITEM6_TEXT
 
     rewrites_b3 = json.loads(
@@ -867,6 +870,7 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
     conn = sqlite3.connect(db_path)
     _rewind_rewrites(conn, rewrites_b3["problems"], improved=True)
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.commit()
     conn.close()
 
@@ -914,7 +918,7 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
 
 
 def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3_KEY, COPY_PLAIN_LANGUAGE_B3V2_KEY
 
     rewrites_b3 = json.loads(
         (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
@@ -940,6 +944,7 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
         ("Curator kept this overview.", "helping-blind-and-low-vision-people-understand-the-visual-world-with-ai"),
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
     conn.commit()
     conn.close()
 
@@ -958,4 +963,55 @@ def test_batch3_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
         ("helping-blind-and-low-vision-people-understand-the-visual-world-with-ai",),
     )[0]
     assert curator["description"] == "Curator kept this overview."
+
+
+def test_batch3_review_upgrade_rewrites_first_batch3_wording_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B3V2_KEY
+
+    rewrites_b3 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json").read_text()
+    )
+    sample = next(
+        item
+        for item in rewrites_b3["problems"]
+        if item["slug"] == "decarbonizing-ocean-shipping-with-green-methanol-ammonia-and-wind-propulsion"
+    )
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (sample["prev_new_description"], sample["slug"]),
+    )
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        ("Curator kept this shipping overview.", "scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj"),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT description, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    assert row["description"] == sample["new_description"]
+    assert "green e-fuels, meaning synthetic fuels made with renewable electricity" in row["description"]
+    assert row["updated_at"] == before["updated_at"]
+    curator = query(
+        db_path,
+        "SELECT description FROM problems WHERE slug = ?",
+        ("scaling-sustainable-aviation-fuel-beyond-waste-oils-with-e-fuels-and-atj",),
+    )[0]
+    assert curator["description"] == "Curator kept this shipping overview."
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3V2_KEY,))[0][0]
+        == "done"
+    )
 
