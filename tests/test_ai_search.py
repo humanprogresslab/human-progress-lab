@@ -439,7 +439,10 @@ def test_csv_matches_domain_review_replacements():
             continue
         assert csv_by_slug[slug] == text, slug
     cervical = csv_by_slug["eliminating-cervical-cancer-through-hpv-vaccination-and-screening"]
-    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in cervical
+    assert "2000–2014" not in cervical
+    assert "historical" not in cervical
+    assert "continued" not in cervical
     assert (
         "the authors describe this as an observational study, so it shows a link, not proof of cause."
         in cervical
