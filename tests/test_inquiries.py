@@ -151,7 +151,7 @@ def test_production_without_admins_denies_review(app, admin, db_path, client):
     assert admin.get("/admin/inquiries").status_code == 403
 
 
-def test_normal_signed_out_submit_passes_spam_protection_and_csrf(app, client, db_path):
+def test_normal_signed_out_submit_passes_spam_protection_and_csrf(app, client, db_path, freeze_rate_limit_clock):
     app.config.update(CSRF_ENABLED=True, RATELIMIT_ENABLED=True)
     page = client.get("/partner").get_data(as_text=True)
     token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
@@ -173,14 +173,14 @@ def test_csrf_required_for_inquiry(app, client, db_path):
     assert query(db_path, "SELECT COUNT(*) FROM partner_inquiries")[0][0] == 0
 
 
-def test_honeypot_discards_spam(app, client, db_path):
+def test_honeypot_discards_spam(app, client, db_path, freeze_rate_limit_clock):
     app.config["RATELIMIT_ENABLED"] = True
     r = client.post("/partner", data=payload(contact_website="https://spam.example"))
     assert r.status_code == 303
     assert query(db_path, "SELECT COUNT(*) FROM partner_inquiries")[0][0] == 0
 
 
-def test_rate_limit_blocks_excess_inquiries_per_ip(app, client, db_path):
+def test_rate_limit_blocks_excess_inquiries_per_ip(app, client, db_path, freeze_rate_limit_clock):
     app.config["RATELIMIT_ENABLED"] = True
     for i in range(5):
         assert client.post("/partner", data=payload(organization=f"Org {i}")).status_code == 303

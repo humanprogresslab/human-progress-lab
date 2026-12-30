@@ -174,7 +174,7 @@ def test_blank_user_agent_is_not_counted_as_dau(client, db_path):
 
 # ---------------------------------------------------------------- rate limits (SQLite)
 
-def test_login_rate_limit_returns_429(db_path):
+def test_login_rate_limit_returns_429(db_path, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
     _signup(client, "loginlimit")
@@ -189,7 +189,7 @@ def test_login_rate_limit_returns_429(db_path):
     assert b"Too many requests" in blocked.data
 
 
-def test_signup_rate_limit_returns_429(db_path):
+def test_signup_rate_limit_returns_429(db_path, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
     for i in range(5):
@@ -201,7 +201,7 @@ def test_signup_rate_limit_returns_429(db_path):
     assert "Retry-After" in blocked.headers
 
 
-def test_subscribe_rate_limit_returns_429(db_path):
+def test_subscribe_rate_limit_returns_429(db_path, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
     for i in range(5):
@@ -212,7 +212,7 @@ def test_subscribe_rate_limit_returns_429(db_path):
     assert "Retry-After" in blocked.headers
 
 
-def test_write_rate_limit_returns_429(db_path):
+def test_write_rate_limit_returns_429(db_path, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
     _signup(client, "ratelimitwriter")
@@ -231,7 +231,24 @@ def test_write_rate_limit_returns_429(db_path):
     assert "Retry-After" in blocked.headers
 
 
-def test_rate_limit_prunes_expired_windows(db_path):
+def test_rate_limit_allows_requests_after_window_boundary(db_path, freeze_rate_limit_clock):
+    app = _limited_app(db_path)
+    client = app.test_client()
+    for _ in range(10):
+        response = client.post("/login", data={"email": "nobody@example.org", "password": "wrong-password"})
+        assert response.status_code == 401
+    blocked = client.post("/login", data={"email": "nobody@example.org", "password": "wrong-password"})
+    assert blocked.status_code == 429
+
+    window_seconds = LIMITS["login"][1]
+    start = window_start(int(freeze_rate_limit_clock["now"]), window_seconds)
+    freeze_rate_limit_clock["now"] = float(start + window_seconds)
+    allowed = client.post("/login", data={"email": "nobody@example.org", "password": "wrong-password"})
+    assert allowed.status_code == 401
+    assert b"Incorrect email/handle or password." in allowed.data
+
+
+def test_rate_limit_prunes_expired_windows(db_path, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
     conn = sqlite3.connect(db_path)
@@ -246,7 +263,7 @@ def test_rate_limit_prunes_expired_windows(db_path):
     assert remaining == []
 
 
-def test_rate_limit_db_errors_fail_open(db_path, monkeypatch):
+def test_rate_limit_db_errors_fail_open(db_path, monkeypatch, freeze_rate_limit_clock):
     app = _limited_app(db_path)
     client = app.test_client()
 
@@ -259,7 +276,7 @@ def test_rate_limit_db_errors_fail_open(db_path, monkeypatch):
     assert b"Incorrect email/handle or password." in response.data
 
 
-def test_rate_limit_disabled_in_default_tests(client):
+def test_rate_limit_disabled_in_default_tests(client, freeze_rate_limit_clock):
     for _ in range(12):
         response = client.post("/login", data={"email": "nobody@example.org", "password": "password123"})
         assert response.status_code == 401
@@ -301,7 +318,7 @@ def _reset_postgres(url: str) -> None:
 
 
 @pytest.mark.skipif(not POSTGRES_AVAILABLE, reason="PostgreSQL is not available")
-def test_postgres_schema_v6_rate_limits_and_429():
+def test_postgres_schema_v6_rate_limits_and_429(freeze_rate_limit_clock):
     from app.db import connect
 
     url = normalize_database_url(POSTGRES_URL)

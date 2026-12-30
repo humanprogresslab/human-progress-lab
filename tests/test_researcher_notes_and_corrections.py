@@ -304,7 +304,7 @@ def test_invalid_problem_or_note_returns_404(seeded, db_path):
     assert query(db_path, "SELECT COUNT(*) AS c FROM note_correction_submissions")[0]["c"] == 0
 
 
-def test_correction_spam_protection_csrf_honeypot_and_rate_limit(seeded, db_path):
+def test_correction_spam_protection_csrf_honeypot_and_rate_limit(seeded, db_path, freeze_rate_limit_clock):
     app, client = seeded
     note = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
     app.config.update(CSRF_ENABLED=True, RATELIMIT_ENABLED=True)

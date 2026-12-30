@@ -295,7 +295,7 @@ def test_reject_and_duplicate_stay_unlisted(client, admin, db_path):
     assert target["title"] in admin.get("/admin/submissions?status=duplicate").get_data(as_text=True)
 
 
-def test_normal_signed_out_submit_passes_spam_protection_and_csrf(app, client, db_path):
+def test_normal_signed_out_submit_passes_spam_protection_and_csrf(app, client, db_path, freeze_rate_limit_clock):
     app.config.update(CSRF_ENABLED=True, RATELIMIT_ENABLED=True)
     page = client.get("/suggest").get_data(as_text=True)
     token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
@@ -321,14 +321,14 @@ def test_csrf_required_for_submission_and_review(app, client, admin, db_path):
     assert submission(db_path, sid)["status"] == "pending"
 
 
-def test_honeypot_discards_spam(app, client, db_path):
+def test_honeypot_discards_spam(app, client, db_path, freeze_rate_limit_clock):
     app.config["RATELIMIT_ENABLED"] = True
     r = client.post("/suggest", data=payload(contact_website="https://spam.example"))
     assert r.status_code == 303
     assert query(db_path, "SELECT COUNT(*) FROM problem_submissions")[0][0] == 0
 
 
-def test_rate_limit_blocks_excess_submissions_per_ip(app, client, db_path):
+def test_rate_limit_blocks_excess_submissions_per_ip(app, client, db_path, freeze_rate_limit_clock):
     app.config["RATELIMIT_ENABLED"] = True
     for i in range(5):
         assert client.post("/suggest", data=payload(title=f"Suggestion {i}")).status_code == 303

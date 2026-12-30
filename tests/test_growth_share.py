@@ -193,7 +193,7 @@ def test_visitor_cookie_dedupes_repeat_and_refresh(db_path):
     assert query(db_path, "SELECT COUNT(*) AS c FROM problem_endorsements")[0]["c"] == 2
 
 
-def test_rate_limit_blocks_automated_inflation(db_path):
+def test_rate_limit_blocks_automated_inflation(db_path, freeze_rate_limit_clock):
     app = _seeded(db_path, RATELIMIT_ENABLED=True)
     client = app.test_client()
     last = None
