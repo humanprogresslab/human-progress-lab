@@ -9,6 +9,7 @@ from app.config import TestConfig
 from app.db import connect, init_db
 from app.page_improvements import (
     ITEM1_GLOSS,
+    ITEM1_PRELIMINARY,
     ITEM1_SOURCE,
     ITEM1_TEXT,
     ITEM2_DOI,
@@ -33,6 +34,7 @@ from app.page_improvements import (
     NEW_NOTE_COUNT,
     OLD_DESCRIPTIONS,
     PAGE_IMPROVEMENTS_KEY,
+    PAGE_IMPROVEMENTS_V2_KEY,
     SLUGS,
     new_description,
 )
@@ -57,6 +59,10 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_KEY,))[0][0]
         == "done"
     )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V2_KEY,))[0][0]
+        == "done"
+    )
     for slug in OLD_DESCRIPTIONS:
         row = _problem(db_path, slug)
         assert row["description"] == new_description(slug)
@@ -67,6 +73,8 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         "/problems/halting-deforestation-by-protecting-standing-forests"
     ).get_data(as_text=True))
     assert ITEM1_TEXT in deforestation
+    assert ITEM1_PRELIMINARY in deforestation
+    assert deforestation.index(ITEM1_TEXT) < deforestation.index(ITEM1_PRELIMINARY)
     assert ITEM1_GLOSS in deforestation
     assert "10.9 million hectares" in deforestation
     assert ITEM1_SOURCE in deforestation
@@ -245,6 +253,67 @@ def test_curator_edits_are_not_clobbered(db_path):
         (ITEM4_OLD_URL,),
     )[0]
     assert caption["caption"] == "Curator caption"
+
+
+def test_v1_database_receives_the_review_wording(db_path):
+    _seeded(db_path)
+    from app.page_improvements import (
+        ITEM1_NOTE_CONTENT_V1,
+        ITEM1_NOTE_TITLE_V1,
+        ITEM3_BOTTLENECK_V1,
+        v1_description,
+    )
+
+    slug = "halting-deforestation-by-protecting-standing-forests"
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (v1_description(slug), slug),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ? WHERE source_url = ?",
+        (ITEM1_NOTE_TITLE_V1, ITEM1_SOURCE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ? WHERE title = ?",
+        (ITEM3_BOTTLENECK_V1, ITEM3_BOTTLENECK),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V2_KEY,),
+    )
+    before = query(
+        db_path,
+        "SELECT updated_at FROM problems WHERE slug = ?",
+        (slug,),
+    )[0]["updated_at"]
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    with app.app_context():
+        init_db()
+
+    assert _problem(db_path, slug)["description"] == new_description(slug)
+    assert _problem(db_path, slug)["updated_at"] == before
+    note = query(
+        db_path,
+        "SELECT title, content FROM research_notes WHERE source_url = ?",
+        (ITEM1_SOURCE,),
+    )[0]
+    assert note["title"] == ITEM1_TEXT + " " + ITEM1_PRELIMINARY
+    assert note["content"] == ITEM1_NOTE_CONTENT_V1
+    titles = {
+        row["title"]
+        for row in query(
+            db_path,
+            "SELECT n.title FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+            "WHERE p.slug = ?",
+            ("scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",),
+        )
+    }
+    assert ITEM3_BOTTLENECK in titles
+    assert ITEM3_BOTTLENECK_V1 not in titles
 
 
 def test_second_startup_is_a_noop(db_path):

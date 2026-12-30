@@ -450,6 +450,24 @@ def test_batch2_preview_cards_keep_required_bottleneck_wording(db_path):
     assert "meaning long-term commitments by buyers to purchase future output" in steel_shown
 
 
+def test_textile_preview_card_keeps_the_full_bottleneck_claim(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import get_db
+        from app.page_improvements import ITEM3_BOTTLENECK
+
+        problem = get_db().execute(
+            "SELECT * FROM problems WHERE slug = ?",
+            ("scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",),
+        ).fetchone()
+        placed = og_cards.problem_card_layout(problem)
+    shown = " ".join(item["text"] for item in placed["detail_lines"])
+    assert shown == " ".join(ITEM3_BOTTLENECK.split())
+    assert "…" not in shown
+    assert "139 million tonnes" in shown
+    assert "Textile Exchange, September 2026" in shown
+
+
 def test_fusion_preview_card_keeps_first_wall_explanation(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():

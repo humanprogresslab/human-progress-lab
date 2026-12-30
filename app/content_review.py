@@ -519,6 +519,10 @@ def _restore_urls(text: str, urls: list[str]) -> str:
 _KEEP_EXACT = frozenset({
     "Old textiles supplied less than 1% of the global fiber market in 2025, "
     "while total fiber production hit a record 139 million tonnes.",
+    "Chemical textile recyclers remain stuck between pilot and commercial "
+    "scale; recycled textiles supplied less than 1% of the global fiber market "
+    "in 2025, while total fiber production hit a record 139 million tonnes "
+    "(Textile Exchange, September 2026).",
 })
 
 

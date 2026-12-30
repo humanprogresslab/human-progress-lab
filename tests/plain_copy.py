@@ -41,8 +41,10 @@ _PAGE_IMPROVEMENT_NOTE_TITLES = {
         "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
         "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, blended cotton-polyester waste, and immature sorting.",
     ): (
-        "Old textiles supplied less than 1% of the global fiber market in 2025, "
-        "while total fiber production hit a record 139 million tonnes."
+        "Chemical textile recyclers remain stuck between pilot and commercial "
+        "scale; recycled textiles supplied less than 1% of the global fiber market "
+        "in 2025, while total fiber production hit a record 139 million tonnes "
+        "(Textile Exchange, September 2026)."
     ),
     (
         "connecting-new-clean-power-and-storage-to-the-grid-faster",

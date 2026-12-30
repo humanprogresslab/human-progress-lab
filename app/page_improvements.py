@@ -6,12 +6,15 @@ updated only when the stored text still equals the pre-improvement wording.
 ``updated_at`` is left unchanged. New notes are inserted only when that
 problem does not already have a note with the same source URL. The marker
 ``page_improvements_research_v1`` makes later startups a no-op.
+``page_improvements_research_v2`` then applies the domain-review wording on
+databases that already stored the first improvement text.
 
 Compatible with SQLite and PostgreSQL.
 """
 from __future__ import annotations
 
 PAGE_IMPROVEMENTS_KEY = "page_improvements_research_v1"
+PAGE_IMPROVEMENTS_V2_KEY = "page_improvements_research_v2"
 
 SLUGS = (
     "halting-deforestation-by-protecting-standing-forests",
@@ -26,9 +29,15 @@ ITEM1_TEXT = (
     "August 2024–July 2025 to 3,335 km² in August 2025–July 2026, the lowest "
     "level since Brazil's records began in 1988 (INPE, October 2026)."
 )
+ITEM1_PRELIMINARY = (
+    "The 2025–2026 figure is INPE's preliminary estimate; the consolidated "
+    "figure is due in the first half of 2027."
+)
 ITEM1_GLOSS = (
     "INPE is Brazil's National Institute for Space Research (INPE)."
 )
+ITEM1_NOTE_TITLE_V1 = ITEM1_TEXT
+ITEM1_NOTE_CONTENT_V1 = ITEM1_GLOSS + " Reported in October 2026."
 ITEM1_SOURCE = (
     "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/"
     "brasil-alcanca-menores-taxas-de-desmatamento-da-serie-historica-na-amazonia-e-no-cerrado"
@@ -60,9 +69,15 @@ ITEM3_TEXT = (
     "textiles. Recycled polyester from plastic bottles accounted for 6.8% of "
     "all fiber produced worldwide (Textile Exchange, September 2026)."
 )
-ITEM3_BOTTLENECK = (
+ITEM3_BOTTLENECK_V1 = (
     "Old textiles supplied less than 1% of the global fiber market in 2025, "
     "while total fiber production hit a record 139 million tonnes."
+)
+ITEM3_BOTTLENECK = (
+    "Chemical textile recyclers remain stuck between pilot and commercial "
+    "scale; recycled textiles supplied less than 1% of the global fiber market "
+    "in 2025, while total fiber production hit a record 139 million tonnes "
+    "(Textile Exchange, September 2026)."
 )
 ITEM3_SOURCE = (
     "https://textileexchange.org/app/uploads/2026/09/2026-Materials-Market-Report.pdf"
@@ -218,7 +233,9 @@ OLD_DESCRIPTIONS = {
 }
 
 DESCRIPTION_APPENDS = {
-    "halting-deforestation-by-protecting-standing-forests": ITEM1_TEXT + " " + ITEM1_GLOSS,
+    "halting-deforestation-by-protecting-standing-forests": (
+        ITEM1_TEXT + " " + ITEM1_PRELIMINARY + " " + ITEM1_GLOSS
+    ),
     "eliminating-malaria-with-next-generation-vaccines-and-vector-control": ITEM2_TEXT,
     "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste": ITEM3_TEXT,
     "connecting-new-clean-power-and-storage-to-the-grid-faster": ITEM6_TEXT + " " + ITEM6_GLOSS,
@@ -227,7 +244,7 @@ DESCRIPTION_APPENDS = {
 NEW_NOTES = (
     {
         "slug": "halting-deforestation-by-protecting-standing-forests",
-        "title": ITEM1_TEXT,
+        "title": ITEM1_TEXT + " " + ITEM1_PRELIMINARY,
         "note_type": "Research Note",
         "content": ITEM1_GLOSS + " Reported in October 2026.",
         "source_url": ITEM1_SOURCE,
@@ -271,6 +288,19 @@ NEW_NOTES = (
 )
 
 NEW_NOTE_COUNT = len(NEW_NOTES)
+
+
+def v1_description(slug: str) -> str:
+    """Description stored by page_improvements_research_v1."""
+    old = OLD_DESCRIPTIONS[slug]
+    if slug == "halting-deforestation-by-protecting-standing-forests":
+        addition = ITEM1_TEXT + " " + ITEM1_GLOSS
+    else:
+        addition = DESCRIPTION_APPENDS[slug]
+    if "\n\n" in old:
+        first, rest = old.split("\n\n", 1)
+        return first + " " + addition + "\n\n" + rest
+    return old + " " + addition
 
 
 def new_description(slug: str) -> str:
@@ -390,8 +420,9 @@ def apply_page_improvements(conn) -> list[str]:
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:
         return []
+    actions = []
     if "schema_meta" in tables and _meta(conn, PAGE_IMPROVEMENTS_KEY) is not None:
-        return []
+        return _apply_review_wording(conn)
     updated = 0
     for slug in DESCRIPTION_APPENDS:
         updated += _append_description(conn, slug)
@@ -418,12 +449,54 @@ def apply_page_improvements(conn) -> list[str]:
         inserted += _insert_note(conn, note)
     if "schema_meta" in tables:
         _set_meta(conn, PAGE_IMPROVEMENTS_KEY, "done")
-    actions = []
     if updated:
         actions.append(f"applied research page improvements on {updated} rows")
     if inserted:
         actions.append(f"added {inserted} research page-improvement notes")
+    actions += _apply_review_wording(conn)
     return actions
+
+
+def _apply_review_wording(conn) -> list[str]:
+    """Revise v1 improvement rows that still match the first shipped wording."""
+    tables = _tables(conn)
+    if "schema_meta" in tables and _meta(conn, PAGE_IMPROVEMENTS_V2_KEY) is not None:
+        return []
+    slug = "halting-deforestation-by-protecting-standing-forests"
+    updated = 0
+    cur = conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
+        (new_description(slug), slug, v1_description(slug)),
+    )
+    updated += int(cur.rowcount or 0)
+    problem_id = _problem_id(conn, slug)
+    if problem_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET title = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
+            "AND note_type = 'Research Note'",
+            (
+                ITEM1_TEXT + " " + ITEM1_PRELIMINARY,
+                problem_id,
+                ITEM1_NOTE_TITLE_V1,
+                ITEM1_NOTE_CONTENT_V1,
+                ITEM1_SOURCE,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+    updated += _rewrite_bottleneck(
+        conn,
+        "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
+        ITEM3_BOTTLENECK_V1,
+        ITEM3_BOTTLENECK,
+        ITEM3_BOTTLENECK_CONTENT,
+        ITEM3_BOTTLENECK_SOURCE,
+    )
+    if "schema_meta" in tables:
+        _set_meta(conn, PAGE_IMPROVEMENTS_V2_KEY, "done")
+    if updated:
+        return [f"revised research page improvements on {updated} rows"]
+    return []
 
 
 def rewind_page_improvements(conn) -> None:
@@ -494,3 +567,4 @@ def rewind_page_improvements(conn) -> None:
             )
     if "schema_meta" in tables:
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_KEY,))
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V2_KEY,))
