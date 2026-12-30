@@ -28,12 +28,14 @@ from app.short_answers import (
     SHORT_ANSWER_SEED_V1_KEY,
     SHORT_ANSWER_SEED_V2_KEY,
     SHORT_ANSWER_SEED_V3_KEY,
+    SHORT_ANSWER_SEED_V4_KEY,
     load_short_answer_rows,
 )
 from conftest import query
 
 BASE = "https://human-progress-lab.vercel.app"
 ROOT = Path(__file__).resolve().parent.parent
+DATA_9961BBC = ROOT / "data" / "short-answers-9961bbc.csv"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -100,6 +102,7 @@ def test_short_answer_csv_has_95_sourced_rows():
         if row["source_fields_used"] not in {
             "SME domain review replacement",
             "QA round 2 rewrite",
+            "QA round 4 rewrite",
         }:
             assert row["source_fields_used"].startswith("description")
             assert "Bottleneck" in row["source_fields_used"]
@@ -179,6 +182,7 @@ def test_short_answers_match_live_catalog_text(db_path):
         if row["source_fields_used"] in {
             "SME domain review replacement",
             "QA round 2 rewrite",
+            "QA round 4 rewrite",
         }:
             continue
         notes = query(
@@ -417,6 +421,7 @@ def test_csv_matches_domain_review_replacements():
         "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
         "securing-biological-ai-design-tools-against-pathogen-misuse",
         "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
+        "developing-broad-spectrum-antivirals-ready-for-the-next-viral-outbreak",
     }
     for slug, text in replacements.items():
         if slug in round2_sme_edits:
@@ -546,6 +551,10 @@ def test_seed_upgrades_0b47214_fill(db_path):
 
 
 def test_seed_upgrades_9961bbc_fill(db_path):
+    _upgrade_from_prior_csv(db_path, DATA_9961BBC)
+
+
+def test_seed_upgrades_d82765d_fill(db_path):
     _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[-1])
 
 
@@ -574,11 +583,42 @@ def test_csv_matches_round3_sme_tweaks():
     assert sentences[2] == forest_third
     prior = {
         row["slug"]: row["short_answer"]
-        for row in load_short_answer_rows(PRIOR_CSV_PATHS[-1])
+        for row in load_short_answer_rows(DATA_9961BBC)
     }
     prior_sentences = prior["halting-deforestation-by-protecting-standing-forests"].split(". ")
     assert sentences[0] == prior_sentences[0]
     assert sentences[1] == prior_sentences[1]
+
+
+ROUND4_PATH = ROOT / "tests" / "fixtures" / "pr45-round4-sme.md"
+
+
+def parse_round4_sme(path=ROUND4_PATH):
+    text = path.read_text(encoding="utf-8")
+    replacements = {}
+    chunks = re.split(r"^## ", text, flags=re.M)
+    for chunk in chunks:
+        chunk = chunk.strip("\n")
+        if not chunk.strip():
+            continue
+        slug, _, body = chunk.partition("\n")
+        replacements[slug.strip()] = body.strip()
+    return replacements
+
+
+def test_csv_matches_round4_sme_replacements():
+    replacements = parse_round4_sme()
+    assert len(replacements) == 6
+    csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    missing = [slug for slug in replacements if slug not in csv_by_slug]
+    assert missing == []
+    for slug, text in replacements.items():
+        assert csv_by_slug[slug] == text, slug
+        assert csv_by_slug[slug].encode("utf-8") == text.encode("utf-8")
+    snake = csv_by_slug[
+        "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms"
+    ]
+    assert len(snake.split()) == 91
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
