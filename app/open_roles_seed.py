@@ -6,10 +6,9 @@ lists: exclusions always win.
 """
 from __future__ import annotations
 
-# Default exclusions for every mapping: general applications and typical
-# corporate support titles named in the pilot scope. Matching uses whole
-# words or full phrases, not raw substrings.
-DEFAULT_EXCLUDE_KEYWORDS = (
+# defaults_v2 exclusion list. The v3 migration upgrades only rows that still
+# match this exact list, so later curator edits stay in place.
+LEGACY_EXCLUDE_KEYWORDS_V2 = (
     "general application",
     "talent pool",
     "talent community",
@@ -40,6 +39,32 @@ DEFAULT_EXCLUDE_KEYWORDS = (
     "procurement",
     "payroll",
     "business development",
+)
+
+# Default exclusions for every mapping: general applications and typical
+# corporate support titles named in the pilot scope. Matching uses whole
+# words or full phrases, not raw substrings. Bare "facilities" is omitted so
+# facilities engineering and technician titles stay listed.
+DEFAULT_EXCLUDE_KEYWORDS = LEGACY_EXCLUDE_KEYWORDS_V2 + (
+    "customer success",
+    "customer support",
+    "technical support",
+    "support manager",
+    "it support specialist",
+    "facilities operations",
+    "facilities manager",
+    "supply chain",
+    "origination",
+    "enterprise applications",
+    "business systems",
+    "recruiting",
+    "human resources",
+    "people partner",
+    "people business partner",
+    "financial",
+    "fp&a",
+    "attorney",
+    "paralegal",
 )
 
 # Exact exclusion lists shipped at 8449a07 and 0ceacfc. Used only to upgrade

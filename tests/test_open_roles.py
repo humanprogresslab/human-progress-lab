@@ -23,6 +23,7 @@ from app.open_roles_seed import (
     FORM_ENERGY_BOARD_URL,
     FORM_ENERGY_LEGACY_BOARD_URL,
     LEGACY_EXCLUDE_KEYWORDS_8449A07,
+    LEGACY_EXCLUDE_KEYWORDS_V2,
     PILOT_PAGES,
     PILOT_SLUGS,
     filters_json_for,
@@ -111,6 +112,7 @@ def test_schema_includes_opportunity_tables(db_path):
     assert maps == 15
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'")[0][0] == "done"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_filters_v3'")[0][0] == "done"
     slugs = {
         row["slug"]
         for row in query(
@@ -132,7 +134,10 @@ def test_migration_preserves_problem_updated_at(db_path):
     conn.execute("DROP TABLE IF EXISTS opportunities")
     conn.execute("DROP TABLE IF EXISTS problem_opportunity_sources")
     conn.execute("DROP TABLE IF EXISTS opportunity_sources")
-    conn.execute("DELETE FROM schema_meta WHERE key IN ('open_roles_seed_v1', 'open_roles_defaults_v2')")
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key IN "
+        "('open_roles_seed_v1', 'open_roles_defaults_v2', 'open_roles_filters_v3')"
+    )
     conn.execute("UPDATE schema_meta SET value = '11' WHERE key = 'schema_version'")
     conn.commit()
     conn.close()
@@ -508,6 +513,46 @@ def test_off_topic_titles_are_excluded():
         "Manufacturing Engineer - Contract",
         "Machinist - Contract",
         "Senior Quality Engineer - Purchased Hardware",
+        "Sorter Operator",
+        "Production Operator",
+        "Machinist",
+        "Facilities Engineer",
+        "Plant Operations Manager (Jet Fuel Plant)",
+        "Field Mechanical Engineer - Assembly",
+    ):
+        assert role_matches_filters({"title": title, "department": ""}, focused), title
+
+
+def test_cpo_corporate_titles_are_excluded():
+    focused = {"include_keywords": [], "exclude_keywords": list(DEFAULT_EXCLUDE_KEYWORDS)}
+    titles = [
+        "Director of Customer Success",
+        "Software Engineer, Enterprise Applications",
+        "Senior Director, Origination",
+        "Technical Customer Success Manager",
+        "Manager, Technical Support",
+        "Senior Manager, Facilities Operations",
+        "Director, Global Supply Chain",
+        "Director, Global Supply Chain & Strategic Sourcing",
+        "Senior IT Support Specialist",
+        "Staff Recruiter",
+        "Recruiting Coordinator",
+        "Human Resources Manager",
+        "Director, Financial Planning & Analysis",
+        "Labor & Employment Attorney",
+    ]
+    for title in titles:
+        assert not role_matches_filters({"title": title, "department": ""}, focused), title
+    for title in (
+        "Contract Manufacturing Engineer",
+        "Manufacturing Engineer - Contract",
+        "Machinist - Contract",
+        "Senior Quality Engineer - Purchased Hardware",
+        "Sorter Operator",
+        "Production Operator",
+        "Machinist",
+        "Controls Engineer",
+        "Facilities Mechanical Engineer",
     ):
         assert role_matches_filters({"title": title, "department": ""}, focused), title
 
@@ -709,7 +754,10 @@ def test_8449a07_defaults_upgrade_preserves_curator_edit(db_path):
     app = _app(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
-    conn.execute("DELETE FROM schema_meta WHERE key IN ('open_roles_seed_v1', 'open_roles_defaults_v2')")
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key IN "
+        "('open_roles_seed_v1', 'open_roles_defaults_v2', 'open_roles_filters_v3')"
+    )
     conn.execute(
         "UPDATE opportunity_sources SET board_url = ? WHERE token = 'formenergy'",
         (FORM_ENERGY_LEGACY_BOARD_URL,),
@@ -759,9 +807,72 @@ def test_8449a07_defaults_upgrade_preserves_curator_edit(db_path):
     assert "curator-kept-filter" in grail["filters_json"]
     assert "talent acquisition" in planet["filters_json"]
     assert "contract administrator" in planet["filters_json"]
+    assert "customer success" in planet["filters_json"]
     assert '"contract"' not in planet["filters_json"]
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'")[0][0] == "done"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_filters_v3'")[0][0] == "done"
+
+
+def test_defaults_v2_filters_upgrade_preserves_curator_edit(db_path):
+    app = _app(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("DELETE FROM schema_meta WHERE key = 'open_roles_filters_v3'")
+    pages = {page["slug"]: page for page in PILOT_PAGES}
+    rows = conn.execute(
+        "SELECT m.id, p.slug, s.adapter, s.token FROM problem_opportunity_sources m "
+        "JOIN problems p ON p.id = m.problem_id "
+        "JOIN opportunity_sources s ON s.id = m.source_id"
+    ).fetchall()
+    for row in rows:
+        org = next(
+            item for item in pages[row["slug"]]["orgs"]
+            if item["adapter"] == row["adapter"] and item["token"] == row["token"]
+        )
+        conn.execute(
+            "UPDATE problem_opportunity_sources SET filters_json = ? WHERE id = ?",
+            (filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_V2), row["id"]),
+        )
+    conn.execute(
+        "UPDATE problem_opportunity_sources SET filters_json = ? "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'grailbio')",
+        ('{"exclude_keywords":["curator-kept-filter"]}',),
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        init_db()
+    grail = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'grailbio')",
+    )[0]
+    afresh = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'afresh')",
+    )[0]
+    planet = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'planetlabs')",
+    )[0]
+    assert "curator-kept-filter" in grail["filters_json"]
+    assert "customer success" not in grail["filters_json"]
+    assert "customer success" in afresh["filters_json"]
+    assert "enterprise applications" in afresh["filters_json"]
+    assert "supply chain" in planet["filters_json"]
+    assert "methane" in planet["filters_json"]
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_filters_v3'")[0][0] == "done"
+    with app.app_context():
+        init_db()
+    grail_again = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'grailbio')",
+    )[0]
+    assert grail_again["filters_json"] == grail["filters_json"]
 
 
 def test_page_refresh_honors_overall_deadline(db_path, monkeypatch):

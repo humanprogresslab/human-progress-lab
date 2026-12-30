@@ -27,6 +27,7 @@ from .open_roles_seed import (
     FORM_ENERGY_LEGACY_BOARD_URL,
     LEGACY_EXCLUDE_KEYWORDS_0CEACFC,
     LEGACY_EXCLUDE_KEYWORDS_8449A07,
+    LEGACY_EXCLUDE_KEYWORDS_V2,
     PILOT_PAGES,
     PILOT_SLUGS,
     filters_json_for,
@@ -49,6 +50,7 @@ CRON_FETCH_TIMEOUT = 10.0
 CRON_RETRIES = 1
 OPEN_ROLES_SEED_KEY = "open_roles_seed_v1"
 OPEN_ROLES_DEFAULTS_V2_KEY = "open_roles_defaults_v2"
+OPEN_ROLES_FILTERS_V3_KEY = "open_roles_filters_v3"
 FETCH_HOSTS = {
     "greenhouse": "boards-api.greenhouse.io",
     "lever": "api.lever.co",
@@ -500,7 +502,7 @@ def upgrade_open_roles_defaults_v2(conn) -> list[str]:
             continue
         conn.execute(
             "UPDATE problem_opportunity_sources SET filters_json = ? WHERE id = ?",
-            (filters_json_for(org), row["id"] if hasattr(row, "keys") else row[0]),
+            (filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_V2), row["id"] if hasattr(row, "keys") else row[0]),
         )
         updated_maps += 1
     _set_meta_value(conn, OPEN_ROLES_DEFAULTS_V2_KEY, "done")
@@ -511,6 +513,53 @@ def upgrade_open_roles_defaults_v2(conn) -> list[str]:
     return actions
 
 
+def upgrade_open_roles_filters_v3(conn) -> list[str]:
+    """One-time upgrade of untouched defaults_v2 filters. Never touches curator edits."""
+    tables = _table_set(conn)
+    needed = {"schema_meta", "opportunity_sources", "problem_opportunity_sources", "problems"}
+    if not needed <= tables:
+        return []
+    if _meta_value(conn, OPEN_ROLES_FILTERS_V3_KEY) is not None:
+        return []
+    actions = []
+    updated_maps = 0
+    pages_by_slug = {page["slug"]: page for page in PILOT_PAGES}
+    rows = conn.execute(
+        "SELECT m.id, m.filters_json, m.evidence_note, p.slug, s.adapter, s.token "
+        "FROM problem_opportunity_sources m "
+        "JOIN problems p ON p.id = m.problem_id "
+        "JOIN opportunity_sources s ON s.id = m.source_id "
+        "WHERE m.opportunity_type = 'role'"
+    ).fetchall()
+    for row in rows:
+        slug = row["slug"] if hasattr(row, "keys") else row[3]
+        adapter = row["adapter"] if hasattr(row, "keys") else row[4]
+        token = row["token"] if hasattr(row, "keys") else row[5]
+        page = pages_by_slug.get(slug)
+        if page is None:
+            continue
+        org = next((item for item in page["orgs"] if item["adapter"] == adapter and item["token"] == token), None)
+        if org is None:
+            continue
+        current = _normalize_filters_json(row["filters_json"] if hasattr(row, "keys") else row[1])
+        defaults_v2 = _normalize_filters_json(filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_V2))
+        if current != defaults_v2:
+            continue
+        evidence = row["evidence_note"] if hasattr(row, "keys") else row[2]
+        default_evidence = org.get("evidence_note") or ""
+        if evidence != default_evidence:
+            continue
+        conn.execute(
+            "UPDATE problem_opportunity_sources SET filters_json = ? WHERE id = ?",
+            (filters_json_for(org), row["id"] if hasattr(row, "keys") else row[0]),
+        )
+        updated_maps += 1
+    _set_meta_value(conn, OPEN_ROLES_FILTERS_V3_KEY, "done")
+    if updated_maps:
+        actions.append(f"updated {updated_maps} problem opportunity mapping filters")
+    return actions
+
+
 def seed_open_roles_pilot(conn) -> list[str]:
     """Insert curated sources and mappings once. Later startups never re-insert defaults."""
     tables = _table_set(conn)
@@ -518,6 +567,7 @@ def seed_open_roles_pilot(conn) -> list[str]:
     if not needed <= tables:
         return []
     actions = upgrade_open_roles_defaults_v2(conn)
+    actions.extend(upgrade_open_roles_filters_v3(conn))
     if _meta_value(conn, OPEN_ROLES_SEED_KEY) is not None:
         return actions
     inserted_sources = 0
