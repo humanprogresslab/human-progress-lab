@@ -1,9 +1,11 @@
 """Schema v5 DAU table, privacy-preserving visitor recording, and /api/metrics."""
 from __future__ import annotations
 
+import csv
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -141,6 +143,8 @@ REAL_BROWSER_UAS = (
     "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
     "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
     "Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 10; CUBOT_NOVA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 12; RobotPad-A1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
 )
 BOT_UAS = (
@@ -155,7 +159,30 @@ BOT_UAS = (
     "curl/8.0",
     "python-requests/2.32.0",
     "wget/1.21",
+    "Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; https://zhanzhang.toutiao.com/)",
+    "Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
+    "Mozilla/5.0 (compatible; YandexImages/3.0; +http://yandex.com/bots)",
+    "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
 )
+UA_DIFF = Path(__file__).with_name("fixtures") / "ua-diff.csv"
+INTENDED_DEVICE_NAMES = {"CUBOT KINGKONG", "Robot Android RobotPad-A1"}
+
+
+def test_ua_diff_corpus_matches_main_except_known_devices():
+    with UA_DIFF.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows
+    for row in rows:
+        bot = is_bot_user_agent(row["user_agent"])
+        if row["name"] in INTENDED_DEVICE_NAMES:
+            assert bot is False, row["name"]
+            continue
+        if row["main_dau"] == "bot":
+            assert bot is True, row["name"]
+        if row["name"] in {"facebookexternalhit", "wget", "Yahoo Slurp"}:
+            assert bot is True, row["name"]
+        if row["expected"] == "real" and row["main_dau"] == "count":
+            assert bot is False, row["name"]
 
 
 def test_bot_user_agent_tokens_do_not_match_cubot():
@@ -172,6 +199,11 @@ def test_cubot_user_agent_is_recorded_as_a_visitor(client, db_path):
     response = _get(client, "/", ua=cubot)
     assert response.status_code == 200
     assert _count(db_path, "daily_active_visitors") == 1
+    nova = _get(client, "/privacy", ua=REAL_BROWSER_UAS[5], ip="203.0.113.11")
+    assert nova.status_code == 200
+    robotpad = _get(client, "/privacy", ua=REAL_BROWSER_UAS[6], ip="203.0.113.12")
+    assert robotpad.status_code == 200
+    assert _count(db_path, "daily_active_visitors") == 3
 
 
 def test_bot_user_agents_are_not_recorded(client, db_path):

@@ -1,0 +1,9 @@
+name,expected,user_agent,main_dau,main_open_roles,new_helper,new_findings,new_open_roles,main_dau_e2e,new_dau_e2e,judgment
+CUBOT KINGKONG,real,"Mozilla/5.0 (Linux; Android 11; CUBOT KINGKONG 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",bot,bot,count,count,count,bot,count,intended: fixes false positive for a real Android device
+Robot Android RobotPad-A1,real,"Mozilla/5.0 (Linux; Android 12; RobotPad-A1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",bot,bot,count,count,count,bot,count,intended: fixes false positive for a real Android device
+facebookexternalhit,bot,facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php),count,count,bot,bot,bot,count,bot,intended: excludes a real bot
+wget,bot,Wget/1.21.4,count,count,bot,bot,bot,count,bot,intended: excludes a real bot
+Bytespider,bot,"Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; https://zhanzhang.toutiao.com/)",bot,bot,count,count,count,bot,count,unexpected regression: crawler excluded by main is now counted
+Yahoo Slurp,bot,Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp),count,count,bot,bot,bot,count,bot,intended: excludes a real bot
+Baiduspider,bot,Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html),bot,bot,count,count,count,bot,count,unexpected regression: crawler excluded by main is now counted
+YandexImages,bot,Mozilla/5.0 (compatible; YandexImages/3.0; +http://yandex.com/bots),bot,bot,count,count,count,bot,count,unexpected regression: crawler excluded by main is now counted

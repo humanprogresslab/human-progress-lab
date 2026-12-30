@@ -19,20 +19,37 @@ bp = Blueprint("metrics", __name__)
 
 EXCLUDED_PATHS = {"/health", "/favicon.ico"}
 EXCLUDED_PREFIXES = ("/api/", "/static/")
-# Token match, not substring match. "CUBOT KINGKONG" is a phone model, not a bot.
-# A *bot token must be followed by /, ;, ), _, -, or the end of the string.
-BOT_UA_RE = re.compile(
-    r"(?:"
-    r"(?:^|[\s;(/+_-])(?:"
-    r"[a-z0-9_-]*bot(?:[/;)_-]|$)"
-    r"|(?:crawler|spider|slurp|uptime|monitoring|vercel-screenshot|facebookexternalhit)"
-    r"(?:[/;\s)_-]|$)"
-    r"|headless"
-    r")"
-    r"|(?:^|[\s;(/])(?:curl|wget|python-requests|python-urllib)/"
-    r")",
-    re.IGNORECASE,
+# Main's DAU markers, kept as substrings so crawlers such as Bytespider stay excluded.
+BOT_UA_MARKERS = (
+    "bot",
+    "crawler",
+    "spider",
+    "headless",
+    "curl",
+    "python-urllib",
+    "python-requests",
+    "vercel-screenshot",
+    "uptime",
+    "monitoring",
 )
+# Extra crawlers and clients that main counted, plus names QA asked to keep out.
+EXTRA_BOT_UA_MARKERS = (
+    "slurp",
+    "facebookexternalhit",
+    "wget",
+    "yandex",
+    "bytedance",
+    "petalbot",
+    "semrush",
+    "mj12bot",
+    "dotbot",
+    "applebot",
+    "duckduckbot",
+    "ia_archiver",
+    "crawl",
+)
+# Real device names that contain main's "bot" substring.
+DEVICE_NAME_RE = re.compile(r"\bcubot[\s_]|\brobotpad", re.IGNORECASE)
 
 INSERT_SQL = (
     "INSERT INTO daily_active_visitors (day, visitor_hash, user_id, created_at) "
@@ -59,7 +76,12 @@ def is_bot_user_agent(user_agent: str) -> bool:
     value = (user_agent or "").strip()
     if not value:
         return True
-    return BOT_UA_RE.search(value) is not None
+    lowered = value.lower()
+    if any(marker in lowered for marker in EXTRA_BOT_UA_MARKERS):
+        return True
+    # Ignore known device names, then apply main's substring check to the rest.
+    scrubbed = DEVICE_NAME_RE.sub(" ", value).lower()
+    return any(marker in scrubbed for marker in BOT_UA_MARKERS)
 
 
 def is_bot_or_prefetch(req=None) -> bool:
