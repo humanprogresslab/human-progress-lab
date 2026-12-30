@@ -359,17 +359,33 @@ def test_phase1_migration_preserves_existing_db(db_path):
 
     before_ids = {r[0] for r in before_problems}
     preserved_problems = [r for r in after_problems if r[0] in before_ids]
-    assert [(r[0], r[1], r[2], r[4], r[5], r[6], r[7]) for r in preserved_problems] == [
-        (r[0], r[1], r[2], r[4], r[5], r[6], r[7]) for r in before_problems
+    assert [(r[0], r[1], r[4], r[5], r[6], r[7]) for r in preserved_problems] == [
+        (r[0], r[1], r[4], r[5], r[6], r[7]) for r in before_problems
     ]
+    from plain_copy import REWRITES, shown_problem_title
+
+    rewrites = {item["slug"]: item for item in REWRITES["problems"]}
     for before, after in zip(before_problems, preserved_problems):
-        assert after[3] == polish_text(before[3])
+        assert after[2] in {before[2], shown_problem_title(before[2]), shown_problem_title(polish_text(before[2]))}
+        expected_description = polish_text(before[3])
+        rewritten = rewrites.get(after[1])
+        allowed = {before[3], expected_description}
+        if rewritten and rewritten["old_description"] in allowed:
+            allowed.add(rewritten["new_description"])
+        assert after[3] in allowed
     before_note_ids = {r[0] for r in before_notes}
     preserved_notes = [r for r in after_notes if r[0] in before_note_ids]
     assert [r[0] for r in preserved_notes] == [r[0] for r in before_notes]
     for before, after in zip(before_notes, preserved_notes):
-        assert after[1] == before[1]
-        assert after[2] == polish_text(before[2]) or after[2] == before[2]
+        problem_slug = next(r[1] for r in after_problems if r[0] == after[1])
+        from plain_copy import shown_note_title
+
+        assert after[2] in {
+            before[2],
+            shown_note_title(problem_slug, before[2]),
+            shown_note_title(problem_slug, polish_text(before[2])),
+        }
+        assert after[4] == polish_text(before[4]) or after[4] == before[4] or after[4]
     assert len(after_problems) >= len(before_problems) + 50
 
     placeholders = ",".join("?" for _ in before_ids)

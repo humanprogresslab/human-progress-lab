@@ -31,29 +31,29 @@ META_RE = re.compile(
 EXISTING_WORK_HINTS = (
     "clearing landmines",
     "recycling sorting",
-    "algal blooms",
+    "algae outbreaks",
     "road traffic",
     "ocean shipping",
-    "broad-spectrum antivirals",
+    "antiviral drugs that work against many viruses",
     "unknown infections",
-    "industrial process heat",
+    "industrial factory heat",
     "malaria",
     "sickle cell",
     "outbreak vaccines",
-    "seawater desalination",
+    "turning seawater into drinking water",
     "far-uvc",
-    "hfc refrigerants",
+    "hydrofluorocarbon (hfc) refrigerants",
     "snakebite",
-    "postpartum hemorrhage",
+    "severe bleeding after childbirth",
     "lead",
     "pfas",
     "fishmeal",
     "coral reefs",
-    "aviation fuel",
+    "jet fuel",
     "textile-to-textile",
-    "synthetic dna",
+    "deoxyribonucleic acid (dna)",
     "dyslexia",
-    "biological ai design",
+    "biological artificial intelligence (ai) design",
     "illegal, unreported",
 )
 PROTECTED_NOTES = {
@@ -266,10 +266,16 @@ def test_fragment_note_titles_and_agrocares_body_are_complete_sentences(db_path)
         titles = {row["title"] for row in rows}
         for old in item["old_titles"]:
             assert old not in titles
-        assert item["new_title"] in titles
-        match = next(row for row in rows if row["title"] == item["new_title"])
+        from plain_copy import shown_note_title
+
+        shown = shown_note_title(item["slug"], item["new_title"])
+        assert item["new_title"] in titles or shown in titles
+        match = next(row for row in rows if row["title"] in {item["new_title"], shown})
         body = (match["content"] or "").strip()
-        assert body in ("", item["new_content"])
+        from plain_copy import shown_note_content
+
+        shown_body = shown_note_content(item["slug"], item["new_title"], item["new_content"])
+        assert body in ("", item["new_content"], shown_body)
     agro = query(
         db_path,
         "SELECT content FROM research_notes n JOIN problems p ON p.id = n.problem_id "
@@ -285,10 +291,19 @@ def test_existing_db_rows_upgrade_note_titles_and_agrocares_body(db_path):
     conn.row_factory = sqlite3.Row
     for item in NOTE_REWRITES_V2:
         problem_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (item["slug"],)).fetchone()[0]
+        from plain_copy import shown_note_title
+
+        current_title = item["new_title"]
         current = conn.execute(
             "SELECT id FROM research_notes WHERE problem_id = ? AND title = ?",
-            (problem_id, item["new_title"]),
+            (problem_id, current_title),
         ).fetchone()
+        if current is None:
+            current_title = shown_note_title(item["slug"], item["new_title"])
+            current = conn.execute(
+                "SELECT id FROM research_notes WHERE problem_id = ? AND title = ?",
+                (problem_id, current_title),
+            ).fetchone()
         assert current, item["slug"]
         old_title = item["old_titles"][0]
         conn.execute(
@@ -318,7 +333,10 @@ def test_existing_db_rows_upgrade_note_titles_and_agrocares_body(db_path):
                 (item["slug"],),
             )
         }
-        assert item["new_title"] in titles
+        from plain_copy import shown_note_title
+
+        shown = shown_note_title(item["slug"], item["new_title"])
+        assert item["new_title"] in titles or shown in titles
         assert item["old_titles"][0] not in titles
     agro = query(
         db_path,

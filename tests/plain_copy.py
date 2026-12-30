@@ -1,0 +1,151 @@
+"""Look up catalog copy after the plain-language rewrite."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+from app.copy_plain_language import COPY_PLAIN_LANGUAGE_KEY
+
+REWRITES = json.loads(
+    (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites.json").read_text()
+)
+_BY_SLUG = {item["slug"]: item for item in REWRITES["problems"]}
+_TITLE_BY_OLD = {item["old_title"]: item["new_title"] for item in REWRITES["problems"]}
+
+
+def shown_problem_title(title: str) -> str:
+    return _TITLE_BY_OLD.get(title, title)
+
+
+def shown_problem_title_for_slug(slug: str, fallback: str = "") -> str:
+    item = _BY_SLUG.get(slug)
+    if item is None:
+        return fallback
+    return item["new_title"]
+
+
+def shown_note_title(slug: str, title: str) -> str:
+    item = _BY_SLUG.get(slug)
+    if item is None:
+        return title
+    for note in item["notes"]:
+        if note["old_title"] == title:
+            return note["new_title"]
+    return title
+
+
+def shown_note_author(slug: str, title: str, author: str) -> str:
+    item = _BY_SLUG.get(slug)
+    if item is None:
+        return author
+    for note in item["notes"]:
+        if note["old_title"] == title and (note["old_author"] or "") == (author or ""):
+            return note["new_author"] or ""
+    return author
+
+
+def shown_note_content(slug: str, title: str, content: str) -> str:
+    item = _BY_SLUG.get(slug)
+    if item is None:
+        return content
+    for note in item["notes"]:
+        if note["old_title"] == title and (note["old_content"] or "") == (content or ""):
+            return note["new_content"] or ""
+    return content
+
+
+def rewind_plain_language(db_path) -> None:
+    """Restore exact plain-language rows to the pre-rewrite catalog wording."""
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    for item in REWRITES["problems"]:
+        row = conn.execute(
+            "SELECT id, title, description FROM problems WHERE slug = ?",
+            (item["slug"],),
+        ).fetchone()
+        if row is None:
+            continue
+        title = row["title"]
+        description = row["description"]
+        if title == item["new_title"]:
+            title = item["old_title"]
+        if description == item["new_description"]:
+            description = item["old_description"]
+        if title != row["title"] or description != row["description"]:
+            conn.execute(
+                "UPDATE problems SET title = ?, description = ? WHERE id = ?",
+                (title, description, row["id"]),
+            )
+        problem_id = row["id"]
+        notes = conn.execute(
+            "SELECT id, title, content, source_url, author, note_type FROM research_notes "
+            "WHERE problem_id = ?",
+            (problem_id,),
+        ).fetchall()
+        for expected in item["notes"]:
+            for note in notes:
+                if (note["title"] or "") != (expected["new_title"] or ""):
+                    continue
+                if (note["content"] or "") != (expected["new_content"] or ""):
+                    continue
+                if (note["source_url"] or "") != (expected["source_url"] or ""):
+                    continue
+                if (note["author"] or "") != (expected["new_author"] or ""):
+                    continue
+                if (note["note_type"] or "") != (expected["note_type"] or ""):
+                    continue
+                conn.execute(
+                    "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+                    (
+                        expected["old_title"],
+                        expected["old_content"],
+                        expected["old_author"],
+                        note["id"],
+                    ),
+                )
+                break
+        for media in item["media"]:
+            if media["old_caption"] == media["new_caption"]:
+                continue
+            conn.execute(
+                "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
+                (media["old_caption"], problem_id, media["url"], media["new_caption"]),
+            )
+        for call in item["calls"]:
+            if call["old_title"] == call["new_title"] and call["old_hint"] == call["new_hint"]:
+                continue
+            conn.execute(
+                "UPDATE open_calls SET title = ?, brief_hint = ? "
+                "WHERE problem_id = ? AND title = ? AND brief_hint = ?",
+                (
+                    call["old_title"],
+                    call["old_hint"],
+                    problem_id,
+                    call["new_title"],
+                    call["new_hint"],
+                ),
+            )
+        for thread in item.get("threads") or []:
+            if thread["old_title"] == thread["new_title"] and thread["old_body"] == thread["new_body"]:
+                continue
+            conn.execute(
+                "UPDATE threads SET title = ?, body = ? WHERE problem_id = ? AND title = ? AND body = ?",
+                (
+                    thread["old_title"],
+                    thread["old_body"],
+                    problem_id,
+                    thread["new_title"],
+                    thread["new_body"],
+                ),
+            )
+    for comment in REWRITES.get("comments") or []:
+        if comment["old_body"] == comment["new_body"]:
+            continue
+        conn.execute(
+            "UPDATE comments SET body = ? WHERE body = ?",
+            (comment["old_body"], comment["new_body"]),
+        )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))
+    conn.commit()
+    conn.close()

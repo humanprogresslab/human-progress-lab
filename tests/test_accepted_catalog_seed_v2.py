@@ -111,7 +111,16 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         urls = {n["source_url"] for n in notes}
         for note in problem["research_notes"]:
             expected_title = polish_text(note["title"])
-            assert note["title"] in titles or expected_title in titles
+            from plain_copy import shown_note_title
+
+            shown = shown_note_title(problem["slug"], expected_title)
+            shown_seed = shown_note_title(problem["slug"], note["title"])
+            assert (
+                note["title"] in titles
+                or expected_title in titles
+                or shown in titles
+                or shown_seed in titles
+            )
             assert note["source_url"] in urls
         media = query(
             db_path,
@@ -121,19 +130,31 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         )
         assert media
         assert media[0]["url"] == problem["media"][0]["url"]
+        from plain_copy import REWRITES
+
+        rewritten_captions = {
+            media["new_caption"]
+            for item in REWRITES["problems"]
+            if item["slug"] == problem["slug"]
+            for media in item["media"]
+        }
         assert media[0]["caption"] in {
             problem["media"][0]["caption"],
             polish_text(problem["media"][0]["caption"]),
+            *rewritten_captions,
         }
         detail = client.get(f"/problems/{problem['slug']}")
         assert detail.status_code == 200
         html = detail.get_data(as_text=True)
         text = html_lib.unescape(html)
-        assert problem["title"] in text
+        from plain_copy import shown_problem_title
+
+        shown_title = shown_problem_title(problem["title"])
+        assert shown_title in text
         assert problem["media"][0]["url"] in html
         caption = media[0]["caption"]
         assert caption in text
-        needle = problem["title"]
+        needle = shown_title
         q = quote(needle)
         search = client.get("/?q=" + q)
         assert search.status_code == 200
@@ -150,7 +171,16 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
     for note in EXISTING_BOTTLENECK_NOTES + EXISTING_PROBLEM_UPDATES:
         titles = {n["title"] for n in _notes_for_slug(db_path, note["slug"])}
         expected = polish_text(note["title"])
-        assert note["title"] in titles or expected in titles, (note["slug"], note["title"])
+        from plain_copy import shown_note_title
+
+        shown = shown_note_title(note["slug"], expected)
+        shown_seed = shown_note_title(note["slug"], note["title"])
+        assert (
+            note["title"] in titles
+            or expected in titles
+            or shown in titles
+            or shown_seed in titles
+        ), (note["slug"], note["title"])
 
     for item in MEDIA_UPDATES:
         media = query(
@@ -166,7 +196,15 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         assert item["media"][0]["url"] in html
         caption = item["media"][0]["caption"]
         polished = polish_text(caption)
-        assert caption in html or polished in html
+        from plain_copy import REWRITES
+
+        rewritten = {
+            media["new_caption"]
+            for problem in REWRITES["problems"]
+            if problem["slug"] == item["slug"]
+            for media in problem["media"]
+        }
+        assert caption in html or polished in html or any(cap in html for cap in rewritten)
 
     grants = query(db_path, "SELECT funder, grant_name, problem_slug, scope_note FROM grants")
     assert len(grants) == 8

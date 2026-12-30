@@ -31,6 +31,9 @@ def _count(db_path, table):
 def _simulate_pre_expansion_db(db_path):
     """Turn a fully seeded DB back into the live state before this release:
     only the original 6 problems and their 14 notes, no catalog marker."""
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     strip_accepted_catalog_seed(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
@@ -146,7 +149,28 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
     titles = [r[2] for r in after]
     assert len(titles) == len(set(titles))
     notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
-    assert notes[:14] == before_notes
+    from plain_copy import shown_note_author, shown_note_content, shown_note_title
+
+    slug_by_id = {
+        row["id"]: row["slug"]
+        for row in query(db_path, "SELECT id, slug FROM problems")
+    }
+    rewritten_before = []
+    for row in before_notes:
+        slug = slug_by_id[row[1]]
+        rewritten_before.append(
+            (
+                row[0],
+                row[1],
+                shown_note_title(slug, row[2]),
+                row[3],
+                shown_note_content(slug, row[2], row[4]),
+                row[5],
+                shown_note_author(slug, row[2], row[6]),
+                *row[7:],
+            )
+        )
+    assert notes[:14] == rewritten_before
     from app.seed_accepted_catalog import (
         EXISTING_BOTTLENECK_NOTES,
         EXISTING_PROBLEM_UPDATES,

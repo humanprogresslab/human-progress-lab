@@ -1,0 +1,140 @@
+"""Glossary-based plain-language check for every problem page."""
+from __future__ import annotations
+
+import html as html_lib
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+
+import yaml
+
+from app import create_app
+from app.config import TestConfig
+from conftest import query
+
+GLOSSARY_PATH = Path(__file__).with_name("jargon_glossary.yml")
+CREDIT_RE = re.compile(
+    r"\([^)]*(?:Wikimedia Commons|CC BY|CC0|public domain)[^)]*\)",
+    re.I,
+)
+PHOTO_CREDIT_RE = re.compile(
+    r"Photo:[^.]*?(?:CC BY(?:-SA)?(?:\s+\d\.\d)?|Public domain|public domain)[^.]*\.",
+    re.I,
+)
+URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+
+
+class _VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts: list[str] = []
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "noscript"}:
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in {"script", "style", "noscript"} and self._skip:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if not self._skip:
+            self.parts.append(data)
+
+
+def load_glossary():
+    data = yaml.safe_load(GLOSSARY_PATH.read_text())
+    assert data and data.get("terms"), "jargon glossary is empty"
+    return data
+
+
+def visible_text(html: str) -> str:
+    parser = _VisibleText()
+    parser.feed(html)
+    text = html_lib.unescape(" ".join(parser.parts))
+    text = URL_RE.sub(" ", text)
+    text = CREDIT_RE.sub(" ", text)
+    text = PHOTO_CREDIT_RE.sub(" ", text)
+    return text
+
+
+def _first_use_spelled_out(text: str, acronym: str, expansion: str) -> bool:
+    pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(acronym)}(?![A-Za-z0-9])")
+    match = None
+    for candidate in pattern.finditer(text):
+        after = text[candidate.end() : candidate.end() + 4]
+        before = text[max(0, candidate.start() - 7) : candidate.start()]
+        if acronym == "US" and text[candidate.end() : candidate.end() + 1] == "$":
+            continue
+        if acronym == "SARS" and after.startswith("-CoV"):
+            continue
+        if acronym == "PV" and before.endswith("Oxford "):
+            continue
+        match = candidate
+        break
+    if match is None:
+        return True
+    nearby = text[
+        max(0, match.start() - len(expansion) - 8) : match.end() + max(len(expansion), 8) + 48
+    ]
+    if expansion and expansion in nearby:
+        return True
+    # Accept an existing first-use form such as "Hydrofluorocarbons (HFCs)"
+    # or a nested form such as "messenger ribonucleic acid (RNA) (mRNA)".
+    if match.start() > 0 and text[match.start() - 1] == "(" and text[match.end() : match.end() + 1] == ")":
+        return bool(re.search(r"[A-Za-z]", text[max(0, match.start() - 80) : match.start()]))
+    window = text[max(0, match.start() - 120) : match.end() + 1]
+    if re.search(rf"[A-Za-z][^()]{{0,120}}\({re.escape(acronym)}\)", window):
+        return True
+    # Accept "spelled-out name, or ACRONYM" inside the same parentheses.
+    if expansion:
+        spelled = expansion.split("(", 1)[0].strip(" ,")
+        prior = text[max(0, match.start() - 160) : match.start()]
+        if spelled and spelled.lower() in prior.lower() and "(" in prior and ")" in text[match.end() : match.end() + 3]:
+            return True
+    return False
+
+
+def test_glossary_lists_banned_and_needs_expansion_terms():
+    glossary = load_glossary()
+    kinds = {item["kind"] for item in glossary["terms"]}
+    assert "banned" in kinds
+    assert "needs-expansion" in kinds
+    for item in glossary["terms"]:
+        assert item["kind"] in {"banned", "needs-expansion"}
+        assert item["term"]
+        assert item.get("why")
+        if item["kind"] == "needs-expansion":
+            assert item.get("expansion")
+
+
+def test_every_problem_page_avoids_banned_jargon_and_unexpanded_acronyms(db_path):
+    glossary = load_glossary()
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    client = app.test_client()
+    rows = query(db_path, "SELECT slug FROM problems ORDER BY id")
+    assert len(rows) == 95
+
+    banned = [item["term"] for item in glossary["terms"] if item["kind"] == "banned"]
+    expansions = [
+        item for item in glossary["terms"] if item["kind"] == "needs-expansion"
+    ]
+    expansions.sort(key=lambda item: len(item["term"]), reverse=True)
+
+    failures = []
+    for row in rows:
+        slug = row["slug"]
+        response = client.get(f"/problems/{slug}")
+        assert response.status_code == 200, slug
+        text = visible_text(response.get_data(as_text=True))
+        lowered = text.lower()
+        for term in banned:
+            if term.lower() in lowered:
+                failures.append(f"{slug}: banned term {term!r}")
+        for item in expansions:
+            if not _first_use_spelled_out(text, item["term"], item["expansion"]):
+                failures.append(
+                    f"{slug}: {item['term']} appears before {item['expansion']!r}"
+                )
+    assert failures == []

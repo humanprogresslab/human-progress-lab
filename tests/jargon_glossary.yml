@@ -1,0 +1,1464 @@
+scan: Built by rendering all 95 problem pages and collecting ALL-CAPS tokens plus
+  technical vocabulary from titles, leads, descriptions, notes, captions, open questions,
+  and visible link text.
+terms:
+- term: WHO
+  kind: needs-expansion
+  expansion: World Health Organization (WHO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as World Health Organization (WHO).
+- term: AI
+  kind: needs-expansion
+  expansion: artificial intelligence (AI)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as artificial intelligence (AI).
+- term: FDA
+  kind: needs-expansion
+  expansion: U.S. Food and Drug Administration (FDA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as U.S. Food and Drug Administration (FDA).
+- term: IEA
+  kind: needs-expansion
+  expansion: International Energy Agency (IEA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Energy Agency (IEA).
+- term: UNEP
+  kind: needs-expansion
+  expansion: United Nations Environment Programme (UNEP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Environment Programme (UNEP).
+- term: UNICEF
+  kind: needs-expansion
+  expansion: United Nations Children's Fund (UNICEF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Children's Fund (UNICEF).
+- term: UNESCO
+  kind: needs-expansion
+  expansion: United Nations Educational, Scientific and Cultural Organization (UNESCO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Educational, Scientific and Cultural Organization (UNESCO).
+- term: EPA
+  kind: needs-expansion
+  expansion: Environmental Protection Agency (EPA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Environmental Protection Agency (EPA).
+- term: CDC
+  kind: needs-expansion
+  expansion: Centers for Disease Control and Prevention (CDC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Centers for Disease Control and Prevention (CDC).
+- term: NIH
+  kind: needs-expansion
+  expansion: National Institutes of Health (NIH)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Institutes of Health (NIH).
+- term: DOE
+  kind: needs-expansion
+  expansion: Department of Energy (DOE)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Department of Energy (DOE).
+- term: NRC
+  kind: needs-expansion
+  expansion: Nuclear Regulatory Commission (NRC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Nuclear Regulatory Commission (NRC).
+- term: NIST
+  kind: needs-expansion
+  expansion: National Institute of Standards and Technology (NIST)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Institute of Standards and Technology (NIST).
+- term: NASA
+  kind: needs-expansion
+  expansion: National Aeronautics and Space Administration (NASA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Aeronautics and Space Administration (NASA).
+- term: NOAA
+  kind: needs-expansion
+  expansion: National Oceanic and Atmospheric Administration (NOAA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Oceanic and Atmospheric Administration (NOAA).
+- term: FAO
+  kind: needs-expansion
+  expansion: Food and Agriculture Organization (FAO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Food and Agriculture Organization (FAO).
+- term: OECD
+  kind: needs-expansion
+  expansion: Organisation for Economic Co-operation and Development (OECD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Organisation for Economic Co-operation and Development (OECD).
+- term: ITU
+  kind: needs-expansion
+  expansion: International Telecommunication Union (ITU)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Telecommunication Union (ITU).
+- term: IMO
+  kind: needs-expansion
+  expansion: International Maritime Organization (IMO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Maritime Organization (IMO).
+- term: IATA
+  kind: needs-expansion
+  expansion: International Air Transport Association (IATA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Air Transport Association (IATA).
+- term: UN
+  kind: needs-expansion
+  expansion: United Nations (UN)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations (UN).
+- term: EU
+  kind: needs-expansion
+  expansion: European Union (EU)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Union (EU).
+- term: UK
+  kind: needs-expansion
+  expansion: United Kingdom (UK)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Kingdom (UK).
+- term: US
+  kind: needs-expansion
+  expansion: United States (US)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United States (US).
+- term: USAID
+  kind: needs-expansion
+  expansion: United States Agency for International Development (USAID)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United States Agency for International Development (USAID).
+- term: HIV
+  kind: needs-expansion
+  expansion: human immunodeficiency virus (HIV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as human immunodeficiency virus (HIV).
+- term: TB
+  kind: needs-expansion
+  expansion: tuberculosis (TB)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as tuberculosis (TB).
+- term: HPV
+  kind: needs-expansion
+  expansion: human papillomavirus (HPV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as human papillomavirus (HPV).
+- term: PFAS
+  kind: needs-expansion
+  expansion: per- and polyfluoroalkyl substances (PFAS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as per- and polyfluoroalkyl substances (PFAS).
+- term: PET
+  kind: needs-expansion
+  expansion: polyethylene terephthalate (PET)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as polyethylene terephthalate (PET).
+- term: HFC
+  kind: needs-expansion
+  expansion: hydrofluorocarbon (HFC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as hydrofluorocarbon (HFC).
+- term: HFCs
+  kind: needs-expansion
+  expansion: hydrofluorocarbons (HFCs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as hydrofluorocarbons (HFCs).
+- term: GWP
+  kind: needs-expansion
+  expansion: global warming potential (GWP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as global warming potential (GWP).
+- term: COVID-19
+  kind: needs-expansion
+  expansion: coronavirus disease 2019 (COVID-19)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as coronavirus disease 2019 (COVID-19).
+- term: SARS
+  kind: needs-expansion
+  expansion: severe acute respiratory syndrome (SARS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as severe acute respiratory syndrome (SARS).
+- term: DNA
+  kind: needs-expansion
+  expansion: deoxyribonucleic acid (DNA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as deoxyribonucleic acid (DNA).
+- term: RNA
+  kind: needs-expansion
+  expansion: ribonucleic acid (RNA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as ribonucleic acid (RNA).
+- term: mRNA
+  kind: needs-expansion
+  expansion: messenger RNA (mRNA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as messenger RNA (mRNA).
+- term: PCR
+  kind: needs-expansion
+  expansion: polymerase chain reaction (PCR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as polymerase chain reaction (PCR).
+- term: ELISA
+  kind: needs-expansion
+  expansion: enzyme-linked immunosorbent assay (ELISA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as enzyme-linked immunosorbent assay (ELISA).
+- term: CRISPR
+  kind: needs-expansion
+  expansion: clustered regularly interspaced short palindromic repeats (CRISPR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as clustered regularly interspaced short palindromic repeats (CRISPR).
+- term: EHR
+  kind: needs-expansion
+  expansion: electronic health record (EHR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as electronic health record (EHR).
+- term: RCT
+  kind: needs-expansion
+  expansion: randomized controlled trial (RCT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as randomized controlled trial (RCT).
+- term: MCED
+  kind: needs-expansion
+  expansion: multi-cancer early detection (MCED)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as multi-cancer early detection (MCED).
+- term: NHS
+  kind: needs-expansion
+  expansion: National Health Service (NHS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Health Service (NHS).
+- term: PPH
+  kind: needs-expansion
+  expansion: postpartum hemorrhage (PPH)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as postpartum hemorrhage (PPH).
+- term: SCD
+  kind: needs-expansion
+  expansion: sickle cell disease (SCD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as sickle cell disease (SCD).
+- term: RUTF
+  kind: needs-expansion
+  expansion: ready-to-use therapeutic food (RUTF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as ready-to-use therapeutic food (RUTF).
+- term: KMC
+  kind: needs-expansion
+  expansion: kangaroo mother care (KMC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as kangaroo mother care (KMC).
+- term: IUU
+  kind: needs-expansion
+  expansion: illegal, unreported, and unregulated (IUU)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as illegal, unreported, and unregulated (IUU).
+- term: SAF
+  kind: needs-expansion
+  expansion: sustainable aviation fuel (SAF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as sustainable aviation fuel (SAF).
+- term: DAC
+  kind: needs-expansion
+  expansion: direct air capture (DAC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as direct air capture (DAC).
+- term: CDR
+  kind: needs-expansion
+  expansion: carbon dioxide removal (CDR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as carbon dioxide removal (CDR).
+- term: MRV
+  kind: needs-expansion
+  expansion: measurement, reporting, and verification (MRV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as measurement, reporting, and verification (MRV).
+- term: LDES
+  kind: needs-expansion
+  expansion: long-duration energy storage (LDES)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as long-duration energy storage (LDES).
+- term: LFP
+  kind: needs-expansion
+  expansion: lithium iron phosphate (LFP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as lithium iron phosphate (LFP).
+- term: PV
+  kind: needs-expansion
+  expansion: photovoltaic (PV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as photovoltaic (PV).
+- term: UAV
+  kind: needs-expansion
+  expansion: uncrewed aerial vehicle (UAV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as uncrewed aerial vehicle (UAV).
+- term: UAS
+  kind: needs-expansion
+  expansion: uncrewed aircraft system (UAS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as uncrewed aircraft system (UAS).
+- term: FAA
+  kind: needs-expansion
+  expansion: Federal Aviation Administration (FAA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Federal Aviation Administration (FAA).
+- term: CEPI
+  kind: needs-expansion
+  expansion: Coalition for Epidemic Preparedness Innovations (CEPI)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Coalition for Epidemic Preparedness Innovations (CEPI).
+- term: Gavi
+  kind: needs-expansion
+  expansion: Gavi, the Vaccine Alliance
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Gavi, the Vaccine Alliance.
+- term: JMP
+  kind: needs-expansion
+  expansion: Joint Monitoring Programme (JMP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Joint Monitoring Programme (JMP).
+- term: COP30
+  kind: needs-expansion
+  expansion: the 30th United Nations climate conference (COP30)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as the 30th United Nations climate conference (COP30).
+- term: CO₂e
+  kind: needs-expansion
+  expansion: carbon dioxide equivalent (CO₂e)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as carbon dioxide equivalent (CO₂e).
+- term: AMR
+  kind: needs-expansion
+  expansion: antimicrobial resistance (AMR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as antimicrobial resistance (AMR).
+- term: CARB-X
+  kind: needs-expansion
+  expansion: Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator
+    (CARB-X)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X).
+- term: TaRL
+  kind: needs-expansion
+  expansion: Teaching at the Right Level (TaRL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Teaching at the Right Level (TaRL).
+- term: J-PAL
+  kind: needs-expansion
+  expansion: Abdul Latif Jameel Poverty Action Lab (J-PAL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Abdul Latif Jameel Poverty Action Lab (J-PAL).
+- term: GEEAP
+  kind: needs-expansion
+  expansion: Global Education Evidence Advisory Panel (GEEAP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Global Education Evidence Advisory Panel (GEEAP).
+- term: RTS,S
+  kind: needs-expansion
+  expansion: RTS,S malaria vaccine
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as RTS,S malaria vaccine.
+- term: R21
+  kind: needs-expansion
+  expansion: R21, a malaria vaccine
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as R21, a malaria vaccine.
+- term: CAD
+  kind: needs-expansion
+  expansion: computer-aided detection (CAD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as computer-aided detection (CAD).
+- term: CRP
+  kind: needs-expansion
+  expansion: C-reactive protein (CRP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as C-reactive protein (CRP).
+- term: FQHCs
+  kind: needs-expansion
+  expansion: federally qualified health centers (FQHCs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as federally qualified health centers (FQHCs).
+- term: GRAS
+  kind: needs-expansion
+  expansion: generally recognized as safe (GRAS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as generally recognized as safe (GRAS).
+- term: ICAR
+  kind: needs-expansion
+  expansion: Indian Council of Agricultural Research (ICAR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Indian Council of Agricultural Research (ICAR).
+- term: 3-NOP
+  kind: needs-expansion
+  expansion: 3-nitrooxypropanol (3-NOP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as 3-nitrooxypropanol (3-NOP).
+- term: IBBIS
+  kind: needs-expansion
+  expansion: International Biosecurity and Biosafety Initiative for Science (IBBIS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Biosecurity and Biosafety Initiative for Science (IBBIS).
+- term: INTREPID
+  kind: needs-expansion
+  expansion: a nonprofit antiviral group
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as INTREPID Alliance, a nonprofit antiviral group.
+- term: UVC
+  kind: needs-expansion
+  expansion: ultraviolet C (UVC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as ultraviolet C (UVC).
+- term: UV
+  kind: needs-expansion
+  expansion: ultraviolet (UV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as ultraviolet (UV).
+- term: LPG
+  kind: needs-expansion
+  expansion: liquefied petroleum gas (LPG)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as liquefied petroleum gas (LPG).
+- term: VSAT
+  kind: needs-expansion
+  expansion: very small aperture terminal satellite dish (VSAT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as very small aperture terminal satellite dish (VSAT).
+- term: AIS
+  kind: needs-expansion
+  expansion: Automatic Identification System (AIS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Automatic Identification System (AIS).
+- term: REDD
+  kind: needs-expansion
+  expansion: Reducing Emissions from Deforestation and Forest Degradation (REDD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Reducing Emissions from Deforestation and Forest Degradation (REDD).
+- term: UNDP
+  kind: needs-expansion
+  expansion: United Nations Development Programme (UNDP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Development Programme (UNDP).
+- term: UNFCCC
+  kind: needs-expansion
+  expansion: United Nations Framework Convention on Climate Change (UNFCCC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Framework Convention on Climate Change (UNFCCC).
+- term: UNIDO
+  kind: needs-expansion
+  expansion: United Nations Industrial Development Organization (UNIDO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Industrial Development Organization (UNIDO).
+- term: UNITAR
+  kind: needs-expansion
+  expansion: United Nations Institute for Training and Research (UNITAR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations Institute for Training and Research (UNITAR).
+- term: WMO
+  kind: needs-expansion
+  expansion: World Meteorological Organization (WMO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as World Meteorological Organization (WMO).
+- term: NREL
+  kind: needs-expansion
+  expansion: National Renewable Energy Laboratory (NREL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Renewable Energy Laboratory (NREL).
+- term: NRDC
+  kind: needs-expansion
+  expansion: Natural Resources Defense Council (NRDC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Natural Resources Defense Council (NRDC).
+- term: LCRI
+  kind: needs-expansion
+  expansion: Lead and Copper Rule Improvements (LCRI)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Lead and Copper Rule Improvements (LCRI).
+- term: NBIS
+  kind: needs-expansion
+  expansion: National Bridge Inspection Standards (NBIS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Bridge Inspection Standards (NBIS).
+- term: NCHRP
+  kind: needs-expansion
+  expansion: National Cooperative Highway Research Program (NCHRP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Cooperative Highway Research Program (NCHRP).
+- term: MRF
+  kind: needs-expansion
+  expansion: material recovery facility (MRF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as material recovery facility (MRF).
+- term: MRFs
+  kind: needs-expansion
+  expansion: material recovery facilities (MRFs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as material recovery facilities (MRFs).
+- term: RFNBO
+  kind: needs-expansion
+  expansion: renewable fuels of non-biological origin (RFNBO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as renewable fuels of non-biological origin (RFNBO).
+- term: ZLD
+  kind: needs-expansion
+  expansion: zero liquid discharge (ZLD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as zero liquid discharge (ZLD).
+- term: HEFA
+  kind: needs-expansion
+  expansion: hydroprocessed esters and fatty acids (HEFA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as hydroprocessed esters and fatty acids (HEFA).
+- term: LLMs
+  kind: needs-expansion
+  expansion: large language models (LLMs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as large language models (LLMs).
+- term: ASR
+  kind: needs-expansion
+  expansion: automatic speech recognition (ASR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as automatic speech recognition (ASR).
+- term: ACL
+  kind: needs-expansion
+  expansion: Association for Computational Linguistics (ACL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Association for Computational Linguistics (ACL).
+- term: LREC
+  kind: needs-expansion
+  expansion: Language Resources and Evaluation Conference (LREC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Language Resources and Evaluation Conference (LREC).
+- term: NEJM
+  kind: needs-expansion
+  expansion: New England Journal of Medicine (NEJM)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as New England Journal of Medicine (NEJM).
+- term: PLOS
+  kind: needs-expansion
+  expansion: Public Library of Science (PLOS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Public Library of Science (PLOS).
+- term: PNAS
+  kind: needs-expansion
+  expansion: Proceedings of the National Academy of Sciences (PNAS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Proceedings of the National Academy of Sciences (PNAS).
+- term: BMC
+  kind: needs-expansion
+  expansion: BioMed Central (BMC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as BioMed Central (BMC).
+- term: PMC
+  kind: needs-expansion
+  expansion: PubMed Central (PMC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as PubMed Central (PMC).
+- term: PMID
+  kind: needs-expansion
+  expansion: PubMed ID (PMID)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as PubMed ID (PMID).
+- term: RAND
+  kind: needs-expansion
+  expansion: RAND Corporation (RAND)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as RAND Corporation (RAND).
+- term: NBER
+  kind: needs-expansion
+  expansion: National Bureau of Economic Research (NBER)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Bureau of Economic Research (NBER).
+- term: ACEEE
+  kind: needs-expansion
+  expansion: American Council for an Energy-Efficient Economy (ACEEE)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Council for an Energy-Efficient Economy (ACEEE).
+- term: AWWA
+  kind: needs-expansion
+  expansion: American Water Works Association (AWWA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Water Works Association (AWWA).
+- term: OSTP
+  kind: needs-expansion
+  expansion: Office of Science and Technology Policy (OSTP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Office of Science and Technology Policy (OSTP).
+- term: DTU
+  kind: needs-expansion
+  expansion: Technical University of Denmark (DTU)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Technical University of Denmark (DTU).
+- term: ICBL-CMC
+  kind: needs-expansion
+  expansion: International Campaign to Ban Landmines – Cluster Munition Coalition
+    (ICBL-CMC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Campaign to Ban Landmines – Cluster Munition Coalition (ICBL-CMC).
+- term: CINEA
+  kind: needs-expansion
+  expansion: European Climate, Infrastructure and Environment Executive Agency (CINEA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Climate, Infrastructure and Environment Executive Agency (CINEA).
+- term: CORDIS
+  kind: needs-expansion
+  expansion: Community Research and Development Information Service (CORDIS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Community Research and Development Information Service (CORDIS).
+- term: UNU-INWEH
+  kind: needs-expansion
+  expansion: United Nations University Institute for Water, Environment and Health
+    (UNU-INWEH)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Nations University Institute for Water, Environment and Health (UNU-INWEH).
+- term: iRAP
+  kind: needs-expansion
+  expansion: International Road Assessment Programme (iRAP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Road Assessment Programme (iRAP).
+- term: PASTEUR
+  kind: needs-expansion
+  expansion: Pioneering Antimicrobial Subscriptions to End Upsurging Resistance (PASTEUR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Pioneering Antimicrobial Subscriptions to End Upsurging Resistance (PASTEUR).
+- term: SHERLOCK
+  kind: needs-expansion
+  expansion: specific high-sensitivity enzymatic reporter unlocking (SHERLOCK)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as specific high-sensitivity enzymatic reporter unlocking (SHERLOCK).
+- term: DETECTR
+  kind: needs-expansion
+  expansion: DNA endonuclease-targeted CRISPR trans reporter (DETECTR)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as DNA endonuclease-targeted CRISPR trans reporter (DETECTR).
+- term: FIND
+  kind: needs-expansion
+  expansion: Foundation for Innovative New Diagnostics (FIND)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Foundation for Innovative New Diagnostics (FIND).
+- term: CATL
+  kind: needs-expansion
+  expansion: Contemporary Amperex Technology Co. Limited (CATL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Contemporary Amperex Technology Co. Limited (CATL).
+- term: SSAB
+  kind: needs-expansion
+  expansion: SSAB steel company
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as SSAB steel company.
+- term: ITER
+  kind: needs-expansion
+  expansion: International Thermonuclear Experimental Reactor (ITER)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Thermonuclear Experimental Reactor (ITER).
+- term: SPARC
+  kind: needs-expansion
+  expansion: Soonest/Smallest Possible Affordable Robust Compact fusion experiment
+    (SPARC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Soonest/Smallest Possible Affordable Robust Compact fusion experiment (SPARC).
+- term: STRATOS
+  kind: needs-expansion
+  expansion: a plant that pulls carbon dioxide out of outdoor air
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as STRATOS, a plant that pulls carbon dioxide out of outdoor air.
+- term: GW
+  kind: needs-expansion
+  expansion: gigawatts (GW)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as gigawatts (GW).
+- term: MW
+  kind: needs-expansion
+  expansion: megawatts (MW)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as megawatts (MW).
+- term: MWh
+  kind: needs-expansion
+  expansion: megawatt-hours (MWh)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as megawatt-hours (MWh).
+- term: K-12
+  kind: needs-expansion
+  expansion: kindergarten through 12th grade (K-12)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as kindergarten through 12th grade (K-12).
+- term: K–3
+  kind: needs-expansion
+  expansion: kindergarten through 3rd grade (K–3)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as kindergarten through 3rd grade (K–3).
+- term: Phase III
+  kind: needs-expansion
+  expansion: Phase III, the large final stage of human trials
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Phase III, the large final stage of human trials.
+- term: Phase II
+  kind: needs-expansion
+  expansion: Phase II, the mid-stage of human trials
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Phase II, the mid-stage of human trials.
+- term: Series G
+  kind: needs-expansion
+  expansion: Series G funding round
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Series G funding round.
+- term: ASTM
+  kind: needs-expansion
+  expansion: ASTM International (ASTM)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as ASTM International (ASTM).
+- term: ACGIH
+  kind: needs-expansion
+  expansion: American Conference of Governmental Industrial Hygienists (ACGIH)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Conference of Governmental Industrial Hygienists (ACGIH).
+- term: ASL
+  kind: needs-expansion
+  expansion: American Sign Language (ASL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Sign Language (ASL).
+- term: BARDA
+  kind: needs-expansion
+  expansion: Biomedical Advanced Research and Development Authority (BARDA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Biomedical Advanced Research and Development Authority (BARDA).
+- term: CPAP
+  kind: needs-expansion
+  expansion: continuous positive airway pressure (CPAP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as continuous positive airway pressure (CPAP).
+- term: CSIRO
+  kind: needs-expansion
+  expansion: Commonwealth Scientific and Industrial Research Organisation (CSIRO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Commonwealth Scientific and Industrial Research Organisation (CSIRO).
+- term: DOT
+  kind: needs-expansion
+  expansion: Department of Transportation (DOT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Department of Transportation (DOT).
+- term: DOTs
+  kind: needs-expansion
+  expansion: Departments of Transportation (DOTs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Departments of Transportation (DOTs).
+- term: DWT
+  kind: needs-expansion
+  expansion: deadweight tons (DWT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as deadweight tons (DWT).
+- term: ECMWF
+  kind: needs-expansion
+  expansion: European Centre for Medium-Range Weather Forecasts (ECMWF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Centre for Medium-Range Weather Forecasts (ECMWF).
+- term: AIFS
+  kind: needs-expansion
+  expansion: Artificial Intelligence Forecasting System (AIFS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Artificial Intelligence Forecasting System (AIFS).
+- term: EEA
+  kind: needs-expansion
+  expansion: European Economic Area (EEA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Economic Area (EEA).
+- term: EFSA
+  kind: needs-expansion
+  expansion: European Food Safety Authority (EFSA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Food Safety Authority (EFSA).
+- term: EGS
+  kind: needs-expansion
+  expansion: engineered geothermal systems (EGS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as engineered geothermal systems (EGS).
+- term: FCDO
+  kind: needs-expansion
+  expansion: Foreign, Commonwealth and Development Office (FCDO)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Foreign, Commonwealth and Development Office (FCDO).
+- term: GHG
+  kind: needs-expansion
+  expansion: greenhouse gas (GHG)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as greenhouse gas (GHG).
+- term: GMP
+  kind: needs-expansion
+  expansion: good manufacturing practice (GMP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as good manufacturing practice (GMP).
+- term: HALEU
+  kind: needs-expansion
+  expansion: high-assay low-enriched uranium (HALEU)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as high-assay low-enriched uranium (HALEU).
+- term: HVAC
+  kind: needs-expansion
+  expansion: heating, ventilation, and air conditioning (HVAC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as heating, ventilation, and air conditioning (HVAC).
+- term: HYBRIT
+  kind: needs-expansion
+  expansion: Hydrogen Breakthrough Ironmaking Technology (HYBRIT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Hydrogen Breakthrough Ironmaking Technology (HYBRIT).
+- term: H2-DRI
+  kind: needs-expansion
+  expansion: hydrogen direct reduction of iron (H2-DRI)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as hydrogen direct reduction of iron (H2-DRI).
+- term: ICCT
+  kind: needs-expansion
+  expansion: International Council on Clean Transportation (ICCT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as International Council on Clean Transportation (ICCT).
+- term: ICT
+  kind: needs-expansion
+  expansion: information and communications technology (ICT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as information and communications technology (ICT).
+- term: LSL
+  kind: needs-expansion
+  expansion: lead service line (LSL)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as lead service line (LSL).
+- term: NIAID
+  kind: needs-expansion
+  expansion: National Institute of Allergy and Infectious Diseases (NIAID)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Institute of Allergy and Infectious Diseases (NIAID).
+- term: HCV
+  kind: needs-expansion
+  expansion: hepatitis C virus (HCV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as hepatitis C virus (HCV).
+- term: EV
+  kind: needs-expansion
+  expansion: electric vehicle (EV)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as electric vehicle (EV).
+- term: ML
+  kind: needs-expansion
+  expansion: machine learning (ML)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as machine learning (ML).
+- term: COP31
+  kind: needs-expansion
+  expansion: the 31st United Nations climate conference (COP31)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as the 31st United Nations climate conference (COP31).
+- term: COP22
+  kind: needs-expansion
+  expansion: the 22nd United Nations climate conference (COP22)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as the 22nd United Nations climate conference (COP22).
+- term: SMRs
+  kind: needs-expansion
+  expansion: small modular reactors (SMRs)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as small modular reactors (SMRs).
+- term: AViDD
+  kind: needs-expansion
+  expansion: Antiviral Drug Discovery (AViDD)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Antiviral Drug Discovery (AViDD).
+- term: ACS
+  kind: needs-expansion
+  expansion: American Chemical Society (ACS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Chemical Society (ACS).
+- term: HHS
+  kind: needs-expansion
+  expansion: Department of Health and Human Services (HHS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Department of Health and Human Services (HHS).
+- term: TVA
+  kind: needs-expansion
+  expansion: Tennessee Valley Authority (TVA)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Tennessee Valley Authority (TVA).
+- term: UCSF
+  kind: needs-expansion
+  expansion: University of California, San Francisco (UCSF)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as University of California, San Francisco (UCSF).
+- term: UNC
+  kind: needs-expansion
+  expansion: University of North Carolina (UNC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as University of North Carolina (UNC).
+- term: NFER
+  kind: needs-expansion
+  expansion: National Foundation for Educational Research (NFER)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as National Foundation for Educational Research (NFER).
+- term: EURATEX
+  kind: needs-expansion
+  expansion: European Apparel and Textile Confederation (EURATEX)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as European Apparel and Textile Confederation (EURATEX).
+- term: VTT
+  kind: needs-expansion
+  expansion: VTT Technical Research Centre of Finland (VTT)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as VTT Technical Research Centre of Finland (VTT).
+- term: AWS
+  kind: needs-expansion
+  expansion: Amazon Web Services (AWS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Amazon Web Services (AWS).
+- term: ASME
+  kind: needs-expansion
+  expansion: American Society of Mechanical Engineers (ASME)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as American Society of Mechanical Engineers (ASME).
+- term: UW
+  kind: needs-expansion
+  expansion: University of Washington (UW)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as University of Washington (UW).
+- term: DRC
+  kind: needs-expansion
+  expansion: Democratic Republic of the Congo (DRC)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Democratic Republic of the Congo (DRC).
+- term: UAE
+  kind: needs-expansion
+  expansion: United Arab Emirates (UAE)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as United Arab Emirates (UAE).
+- term: ERP
+  kind: needs-expansion
+  expansion: enterprise resource planning (ERP)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as enterprise resource planning (ERP).
+- term: MARS
+  kind: needs-expansion
+  expansion: Methane Alert and Response System (MARS)
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as Methane Alert and Response System (MARS).
+- term: RMI
+  kind: needs-expansion
+  expansion: RMI, a nonprofit energy research group
+  why: ALL-CAPS token found while scanning the 95 problem pages; spell out on first
+    use as RMI, a nonprofit energy research group.
+- term: geriatric-care
+  kind: banned
+  why: Clinical label for care of older people; rewrite as what the care is.
+- term: geriatric
+  kind: banned
+  why: Unexplained clinical adjective; say older people or care for older people.
+- term: ultra-low-GWP
+  kind: banned
+  why: Acronym-heavy refrigerant jargon from the related HFC title.
+- term: help from other customers
+  kind: banned
+  why: Vague wording for cross-subsidies on electricity bills.
+- term: help from other customers' bills
+  kind: banned
+  why: Same cross-subsidy wording QA flagged.
+- term: heat resilience
+  kind: banned
+  why: Must be said as the ability to survive hotter water.
+- term: heat-resilient
+  kind: banned
+  why: Must be said as able to survive hotter water.
+- term: tariffs
+  kind: banned
+  why: Price jargon in an open question; say electricity prices.
+- term: tariff
+  kind: banned
+  why: Price jargon; say price unless a license or URL is excluded.
+- term: telematics
+  kind: banned
+  why: Road-safety jargon banned on the five-page copy pass.
+- term: star-rat
+  kind: banned
+  why: Star-rating jargon banned on the road page.
+- term: outplant
+  kind: banned
+  why: Coral-restoration jargon; say planting nursery coral on reefs.
+- term: thermal tolerance
+  kind: banned
+  why: Coral heat jargon; say able to handle hotter water.
+- term: precancer
+  kind: banned
+  why: Clinical term; say early cell changes that can become cancer.
+- term: LIDAR
+  kind: banned
+  why: Sensor acronym that must stay rewritten on the road page.
+- term: AiRAP
+  kind: banned
+  why: Program acronym that must stay rewritten on the road page.
+- term: NESDIS
+  kind: banned
+  why: Agency acronym that must stay rewritten on the coral page.
+- term: assisted evolution
+  kind: banned
+  why: Coral-science jargon from the earlier five-page pass.
+- term: lifeline tariffs
+  kind: banned
+  why: Electricity-price jargon from the earlier five-page pass.
+- term: cross-subsidies
+  kind: banned
+  why: Electricity-bill jargon; say slightly higher charges for other customers.
+- term: structured pedagogy
+  kind: banned
+  why: Education jargon; say a structured teaching method with lesson plans.
+- term: smallholder
+  kind: banned
+  why: Farm jargon; say small-scale farmer.
+- term: cold-chain
+  kind: banned
+  why: Logistics jargon; say refrigerated storage and transport.
+- term: cold chain
+  kind: banned
+  why: Logistics jargon; say refrigerated storage and transport.
+- term: off-grid
+  kind: banned
+  why: Power jargon; say stand-alone.
+- term: on-grid
+  kind: banned
+  why: Power jargon; say connected to the main power grid.
+- term: pre-primary
+  kind: banned
+  why: Education jargon; say preschool.
+- term: pathogen-agnostic
+  kind: banned
+  why: Lab jargon; say tests that look for any infection.
+skipped:
+- term: pull incentives
+  why: Official paper title "Estimating The Appropriate Size Of Global Pull Incentives For Antibacterial Medicines"; the note explains the term as rewards paid when a useful antibiotic reaches patients.
+- term: AC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: AIM-ETH
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: AMP
+  why: Company name AMP Robotics, not an unexplained acronym.
+- term: ARC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: B8
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: BAR
+  why: Company name BAR Technologies.
+- term: BB
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: BRANDS
+  why: Ship name BRANDS HATCH.
+- term: BY
+  why: Photo license token.
+- term: BY-SA
+  why: Photo license token.
+- term: CBS
+  why: Broadcaster name.
+- term: CC
+  why: Photo license token; license strings may stay in credit lines.
+- term: CC0
+  why: Photo license token.
+- term: CHI
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: CI
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: CONN-2023-PDF-E
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: CPAR-1
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: CROO
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: DDD6C8
+  why: CSS color token that can leak from page chrome, not catalog copy.
+- term: DR
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: DRR
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: DST1
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: E2
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: EDA
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: EN
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ES
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ESTI
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: F8F5EE
+  why: CSS color token that can leak from page chrome, not catalog copy.
+- term: FR
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: GAP
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: GRAIL
+  why: Company name behind the Galleri test.
+- term: GRN
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: HALO
+  why: Organization name The HALO Trust.
+- term: HATCH
+  why: Ship name BRANDS HATCH.
+- term: HOPE
+  why: Organization name Project HOPE.
+- term: HTS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: IA
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ICON
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ID
+  why: Ordinary abbreviation in identifiers.
+- term: ID-373
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: IF25
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: II
+  why: Roman numeral, not an acronym.
+- term: III
+  why: Roman numeral, not an acronym.
+- term: IMAS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: IND
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: INX
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: IR
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: IT
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: KI
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: KP
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: LGPL
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: LIVES
+  why: Part of the named Save LIVES road-safety package.
+- term: LLC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: MA
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: MAG
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: MED
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: MM
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: MOTIVE
+  why: Trial name E-MOTIVE, already named in the surrounding sentence.
+- term: MS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: NC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: NCT07171086
+  why: Clinical-trial identifier, not catalog jargon.
+- term: NOP
+  why: Part of 3-NOP, expanded as 3-nitrooxypropanol (3-NOP).
+- term: NP
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: NPS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: NSTM-6
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: NSTM-6-NASS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: OC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ONE
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: ORD
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PAL
+  why: Part of J-PAL, expanded on the page.
+- term: PARJ
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PARJ000438
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PAS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PHA
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PIALEOS
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC10700131
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC10700133
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC10788651
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11015405
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11044265
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11152035
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11375782
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11399666
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11648605
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11703125
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11854988
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC11887456
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12268811
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12337131
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12338113
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12480272
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12591040
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12599415
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12637242
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12833039
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12872745
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12911285
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC12988580
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13110362
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13233806
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13235086
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13237172
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13320365
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13332074
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13350952
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13432773
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13642755
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13647025
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13667790
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13809203
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13873078
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC13875810
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC5851997
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC6156023
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC7775399
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC8108485
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC8578041
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC8943125
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC9285987
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PMC9545251
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: POET
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PREF-EF
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: PUB
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: Q1
+  why: License, numeral, or identifier token excluded from the acronym check.
+- term: REACH
+  why: Trial name WHO REACH.
+- term: READDI
+  why: Program name already expanded in the same sentence as Rapidly Emerging Antiviral
+    Drug Development Initiative.
+- term: RRA5277-1
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: RRAP
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: RSC
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: RTI
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: RTS
+  why: Part of the malaria vaccine name RTS,S, expanded on the page.
+- term: S0140-6736
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SCWO-Q
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SD
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SEB
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SEND
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SF
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SFR
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SK
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SL2T
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SPARK
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: STEP
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SWOT
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: TL
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: TN
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: UC
+  why: Part of the campus name UC San Diego.
+- term: UVC-V1
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: V7
+  why: Scanned ALL-CAPS token that is a name, code, citation initial, or identifier
+    rather than an unexplained catalog acronym.
+- term: SA
+  why: Photo license token.
+- term: IV
+  why: Roman numeral, not an acronym.
+- term: PDF
+  why: File-format label.
+- term: HTML
+  why: Markup label.
+- term: HTTP
+  why: Protocol label.
+- term: HTTPS
+  why: Protocol label.
+- term: WWW
+  why: Web label.
+- term: DOI
+  why: Citation identifier label.

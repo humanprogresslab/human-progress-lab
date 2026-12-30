@@ -189,13 +189,24 @@ def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
         detail = client.get(f"/problems/{problem['slug']}")
         assert detail.status_code == 200
         html = detail.get_data(as_text=True)
-        assert problem["title"] in html
+        from plain_copy import shown_problem_title
+
+        assert shown_problem_title(problem["title"]) in html
         assert "Existing work:" not in html
         assert ">Existing work</h2>" in html
         from app.content_review import polish_text
 
         for note in problem["research_notes"]:
-            assert note["title"] in html or polish_text(note["title"]) in html
+            from plain_copy import shown_note_title
+
+            shown = shown_note_title(problem["slug"], polish_text(note["title"]))
+            shown_seed = shown_note_title(problem["slug"], note["title"])
+            assert (
+                note["title"] in html
+                or polish_text(note["title"]) in html
+                or shown in html
+                or shown_seed in html
+            )
         image = next(m["url"] for m in problem["media"] if m["media_type"] == "image")
         video = next(m["url"] for m in problem["media"] if m["media_type"] == "video")
         assert image in html
@@ -205,9 +216,15 @@ def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
     assert home.status_code == 200
     html = home.get_data(as_text=True)
     for problem in BIOSECURITY_EXPANSION_5:
-        assert problem["title"] in html
+        from plain_copy import shown_problem_title
+
+        assert shown_problem_title(problem["title"]) in html
     assert "Pandemic early detection and rapid response" in html
-    assert "Securing biological AI design tools against pathogen misuse with biosecurity evaluations and safeguards" in html
+    from plain_copy import shown_problem_title
+
+    assert shown_problem_title(
+        "Securing biological AI design tools against pathogen misuse with biosecurity evaluations and safeguards"
+    ) in html
     assert html.count('class="problem-card-title"') == 7
     assert 'value="Biosecurity"' in client.get("/").get_data(as_text=True)
 
@@ -231,15 +248,24 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
 
     for fix in LINK_AUDIT_URL_FIXES:
         notes = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, fix["slug"])}
-        matched = [notes[title] for title in note_title_aliases(fix["slug"], fix["title"]) if title in notes]
+        from plain_copy import shown_note_title
+
+        aliases = list(note_title_aliases(fix["slug"], fix["title"]))
+        aliases += [shown_note_title(fix["slug"], title) for title in list(aliases)]
+        matched = [notes[title] for title in aliases if title in notes]
         assert matched, (fix["slug"], fix["title"])
         assert all(url == fix["new_url"] for url in matched), (fix["slug"], fix["title"], matched)
+    from plain_copy import shown_note_title
+
     wb = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, WORLD_BANK_SLUG)}
-    assert wb[WORLD_BANK_NOTE_TITLE] == WORLD_BANK_NEW_URL
+    wb_title = WORLD_BANK_NOTE_TITLE if WORLD_BANK_NOTE_TITLE in wb else shown_note_title(WORLD_BANK_SLUG, WORLD_BANK_NOTE_TITLE)
+    assert wb[wb_title] == WORLD_BANK_NEW_URL
     methane = {row["title"]: row["source_url"] for row in _notes_for_slug(db_path, ID30_SLUG)}
     assert ID30_OLD_TITLE not in methane
-    assert methane[ID30_TEXAS_NOTE["title"]] == ID30_TEXAS_NOTE["source_url"]
-    assert methane[ID30_METHANESAT_NOTE["title"]] == ID30_METHANESAT_NOTE["source_url"]
+    texas_title = shown_note_title(ID30_SLUG, ID30_TEXAS_NOTE["title"])
+    methane_title = shown_note_title(ID30_SLUG, ID30_METHANESAT_NOTE["title"])
+    assert methane[texas_title if texas_title in methane else ID30_TEXAS_NOTE["title"]] == ID30_TEXAS_NOTE["source_url"]
+    assert methane[methane_title if methane_title in methane else ID30_METHANESAT_NOTE["title"]] == ID30_METHANESAT_NOTE["source_url"]
     housing_after = {
         row["title"]: row["source_url"] for row in _notes_for_slug(db_path, HOUSING_SLUG)
     }

@@ -54,7 +54,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     block = _block(page)
     assert "Share or cite this problem" in block
     assert "Antimicrobial resistance" in block
-    assert "Low-resource clinics lack simple point-of-care diagnostics" in block
+    assert "Low-resource clinics lack simple tests done at the clinic" in block
     assert f"{BASE}/problems/antimicrobial-resistance" in block
     assert "Copy citation" in block and "Copy link" in block and "Copy embed code" in block
     assert 'aria-live="polite"' in block
@@ -65,7 +65,7 @@ def test_detail_page_shows_cite_block(client, db_path):
     assert _textarea(block, "cite-link") == f"{BASE}/problems/antimicrobial-resistance"
     embed = _textarea(block, "cite-embed")
     assert embed.startswith("<div style=")
-    assert "Top bottleneck:</span> Low-resource clinics lack simple point-of-care diagnostics" in embed
+    assert "Top bottleneck:</span> Low-resource clinics lack simple tests done at the clinic" in embed
     assert f'href="{BASE}/problems/antimicrobial-resistance"' in embed
     assert "<script" not in embed and "<iframe" not in embed
 

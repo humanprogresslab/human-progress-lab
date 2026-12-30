@@ -1,0 +1,235 @@
+"""Plain-language catalog copy for existing databases.
+
+Fresh databases seed the updated catalog text. Existing databases still hold
+the previous wording, so this module rewrites matching rows once.
+``copy_plain_language_catalog_v1`` is checked first: if the marker exists, the
+migration returns immediately.
+
+A problem title or description is rewritten only when the stored text still
+equals the seeded original. Notes are rewritten only when title, text, source
+URL, author, and type all match the seeded original. Captions, open questions,
+and demo posts follow the same exact-match rule. Curator-edited or
+curator-added content stays untouched.
+
+Compatible with SQLite and PostgreSQL.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_catalog_v1"
+_REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
+
+
+def _load_rewrites() -> dict:
+    return json.loads(_REWRITES_PATH.read_text())
+
+
+def _tables(conn) -> set[str]:
+    from .db import _tables as db_tables
+
+    return db_tables(conn)
+
+
+def _meta(conn, key):
+    from .db import _meta as db_meta
+
+    return db_meta(conn, key)
+
+
+def _set_meta(conn, key, value):
+    from .db import _set_meta as db_set_meta
+
+    db_set_meta(conn, key, value)
+
+
+def _utcnow() -> str:
+    from .db import utcnow
+
+    return utcnow()
+
+
+def _rewrite_problem(conn, item, now: str) -> int:
+    row = conn.execute(
+        "SELECT id, title, description FROM problems WHERE slug = ?",
+        (item["slug"],),
+    ).fetchone()
+    if row is None:
+        return 0
+    updated = 0
+    title = row["title"] or ""
+    description = row["description"] or ""
+    new_title = title
+    new_description = description
+    if title == item["old_title"] and item["new_title"] != item["old_title"]:
+        new_title = item["new_title"]
+    if (
+        description == item["old_description"]
+        and item["new_description"] != item["old_description"]
+    ):
+        new_description = item["new_description"]
+    if new_title != title or new_description != description:
+        conn.execute(
+            "UPDATE problems SET title = ?, description = ?, updated_at = ? WHERE id = ?",
+            (new_title, new_description, now, row["id"]),
+        )
+        updated += 1
+    return updated
+
+
+def _rewrite_notes(conn, problem_id, notes, now: str) -> int:
+    updated = 0
+    rows = conn.execute(
+        "SELECT id, title, content, source_url, author, note_type FROM research_notes "
+        "WHERE problem_id = ? ORDER BY id",
+        (problem_id,),
+    ).fetchall()
+    for expected in notes:
+        for note in rows:
+            if (note["title"] or "") != (expected["old_title"] or ""):
+                continue
+            if (note["content"] or "") != (expected["old_content"] or ""):
+                continue
+            if (note["source_url"] or "") != (expected["source_url"] or ""):
+                continue
+            if (note["author"] or "") != (expected["old_author"] or ""):
+                continue
+            if (note["note_type"] or "") != (expected["note_type"] or ""):
+                continue
+            if (
+                expected["new_title"] == expected["old_title"]
+                and expected["new_content"] == expected["old_content"]
+                and expected["new_author"] == expected["old_author"]
+            ):
+                break
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ?, author = ?, updated_at = ? "
+                "WHERE id = ?",
+                (
+                    expected["new_title"],
+                    expected["new_content"],
+                    expected["new_author"],
+                    now,
+                    note["id"],
+                ),
+            )
+            updated += 1
+            break
+    return updated
+
+
+def _rewrite_media(conn, problem_id, media) -> int:
+    if "problem_media" not in _tables(conn):
+        return 0
+    updated = 0
+    for item in media:
+        if item["old_caption"] == item["new_caption"]:
+            continue
+        cur = conn.execute(
+            "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
+            (item["new_caption"], problem_id, item["url"], item["old_caption"]),
+        )
+        updated += cur.rowcount or 0
+    return updated
+
+
+def _rewrite_calls(conn, problem_id, calls) -> int:
+    if "open_calls" not in _tables(conn):
+        return 0
+    updated = 0
+    for item in calls:
+        if item["old_title"] == item["new_title"] and item["old_hint"] == item["new_hint"]:
+            continue
+        cur = conn.execute(
+            "UPDATE open_calls SET title = ?, brief_hint = ? "
+            "WHERE problem_id = ? AND title = ? AND brief_hint = ?",
+            (
+                item["new_title"],
+                item["new_hint"],
+                problem_id,
+                item["old_title"],
+                item["old_hint"],
+            ),
+        )
+        updated += cur.rowcount or 0
+    return updated
+
+
+def _rewrite_threads(conn, problem_id, threads) -> int:
+    if "threads" not in _tables(conn):
+        return 0
+    updated = 0
+    for item in threads:
+        if item["old_title"] == item["new_title"] and item["old_body"] == item["new_body"]:
+            continue
+        cur = conn.execute(
+            "UPDATE threads SET title = ?, body = ? "
+            "WHERE problem_id = ? AND title = ? AND body = ?",
+            (
+                item["new_title"],
+                item["new_body"],
+                problem_id,
+                item["old_title"],
+                item["old_body"],
+            ),
+        )
+        updated += cur.rowcount or 0
+    return updated
+
+
+def _rewrite_comments(conn, comments) -> int:
+    if "comments" not in _tables(conn):
+        return 0
+    updated = 0
+    for item in comments:
+        if item["old_body"] == item["new_body"]:
+            continue
+        cur = conn.execute(
+            "UPDATE comments SET body = ? WHERE body = ?",
+            (item["new_body"], item["old_body"]),
+        )
+        updated += cur.rowcount or 0
+    return updated
+
+
+def apply_copy_plain_language(conn) -> list[str]:
+    """Rewrite catalog copy in place, once.
+
+    Returns immediately when ``copy_plain_language_catalog_v1`` is already set.
+    """
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if "schema_meta" in tables and _meta(conn, COPY_PLAIN_LANGUAGE_KEY) is not None:
+        return []
+
+    now = _utcnow()
+    payload = _load_rewrites()
+    updated = 0
+    for item in payload["problems"]:
+        updated += _rewrite_problem(conn, item, now)
+        row = conn.execute(
+            "SELECT id FROM problems WHERE slug = ?",
+            (item["slug"],),
+        ).fetchone()
+        if row is None:
+            continue
+        problem_id = row["id"]
+        changed = 0
+        changed += _rewrite_notes(conn, problem_id, item["notes"], now)
+        changed += _rewrite_media(conn, problem_id, item["media"])
+        changed += _rewrite_calls(conn, problem_id, item["calls"])
+        changed += _rewrite_threads(conn, problem_id, item.get("threads") or [])
+        if changed:
+            conn.execute(
+                "UPDATE problems SET updated_at = ? WHERE id = ?",
+                (now, problem_id),
+            )
+            updated += changed
+    updated += _rewrite_comments(conn, payload.get("comments") or [])
+    if "schema_meta" in tables:
+        _set_meta(conn, COPY_PLAIN_LANGUAGE_KEY, "done")
+    if not updated:
+        return []
+    return [f"rewrote plain-language catalog copy on {updated} rows"]

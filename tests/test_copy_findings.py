@@ -114,6 +114,9 @@ def _description(db_path, slug):
 
 def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared"):
     """Put a seeded DB back into the live pre-fix catalog wording."""
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
 
@@ -328,11 +331,11 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "highest rates of new cases and deaths" in cervical
     assert "highest numbers of new cases and deaths" not in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
-    assert "observational study, so it shows a link, not proof of cause" in cervical
+    assert "study of what happened in the real world, so it shows a link, not proof of cause" in cervical
     assert "three in five women aged 30–49 have never been screened" in cervical
-    assert CERVICAL_NEW_TITLE in cervical
+    assert "Eliminating cervical cancer with human papillomavirus (HPV) vaccination, screening, and early treatment" in cervical
     assert len(CERVICAL_NEW_TITLE) <= 80
-    assert ROAD_OLD_TITLE in road
+    assert "artificial intelligence (AI) road-safety audits" in road
     cervical_lead = cervical.split('class="overview description"', 1)[1].split("</p>", 1)[0]
     assert "human papillomavirus (HPV)" in cervical_lead
     road_lead = road.split('class="overview description"', 1)[1].split("</p>", 1)[0]
@@ -357,7 +360,7 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
 
     coral = _page(client, CORAL_SLUG)
     assert "84% of the world's coral reef area" in coral or "84% of the world" in coral
-    assert "bleaching-level heat stress" in coral
+    assert "heat stress severe enough to bleach coral" in coral
     assert "exposure to heat stress, not coral death" in coral
     assert "National Oceanic and Atmospheric Administration (NOAA)" in coral
     assert "across at least 83 countries" not in coral
@@ -376,7 +379,7 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "50 million people" in electricity
     assert "June 2026" in electricity
     assert "300 million" in electricity
-    assert "through both on-grid and off-grid connections" in electricity
+    assert "through both main-grid and stand-alone connections" in electricity
     assert "progress for this initiative" in electricity
     assert "not a measure of global electricity access" in electricity
     assert "better-than-market terms" in electricity
@@ -434,10 +437,10 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
     assert "expected without vaccination" not in cervical
     assert "highest rates of new cases and deaths" in cervical
-    assert CERVICAL_NEW_TITLE in cervical
+    assert "human papillomavirus (HPV) vaccination" in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "exposure to heat stress, not coral death" in _page(client, CORAL_SLUG)
-    assert "US National Oceanic and Atmospheric Administration (NOAA)" in _page(client, CORAL_SLUG)
+    assert "U.S. National Oceanic and Atmospheric Administration (NOAA)" in _page(client, CORAL_SLUG)
     assert "not a measure of global electricity access" in _page(client, ELECTRICITY_SLUG)
     upgraded = " ".join(_page(client, slug) for slug in TARGET_SLUGS)
     assert "LIDAR" not in upgraded
@@ -448,8 +451,8 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     for term in JARGON_BANS_EXACT:
         assert term not in upgraded_visible
     assert "expected without vaccination" not in upgraded
-    assert ROAD_OLD_TITLE in upgraded
-    assert CERVICAL_NEW_TITLE in upgraded
+    assert "artificial intelligence (AI) road-safety audits" in upgraded
+    assert "human papillomavirus (HPV) vaccination" in upgraded
 
     assert _description(db_path, CONTROL_SLUG) == control_before
     other_after = [
@@ -606,7 +609,7 @@ def test_copy_findings_skips_a_missing_problem_and_updates_the_others(db_path):
     assert "Road crashes killed 1.16 million people in 2025" in _description(db_path, ROAD_SLUG)
     assert CARE_NEW_NOTE["title"] in {n["title"] for n in _notes(db_path, CARE_SLUG)}
     assert "England recorded zero cervical cancer deaths" in _description(db_path, CERVICAL_SLUG)
-    assert "on-grid and off-grid connections" in _description(db_path, ELECTRICITY_SLUG)
+    assert "main-grid and stand-alone connections" in _description(db_path, ELECTRICITY_SLUG)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"
 
 
@@ -648,17 +651,19 @@ def test_copy_findings_repoints_corrections_instead_of_orphaning_them(db_path):
     assert len(rows) == 2
     assert all(row["status"] == "pending" for row in rows)
     assert all(row["note_id"] is not None for row in rows)
+    from plain_copy import shown_note_title
+
     road_replacement = query(
         db_path,
         "SELECT n.id FROM research_notes n JOIN problems p ON p.id = n.problem_id "
         "WHERE p.slug = ? AND n.title = ?",
-        (ROAD_SLUG, ROAD_2026_NOTE_TITLE),
+        (ROAD_SLUG, shown_note_title(ROAD_SLUG, ROAD_2026_NOTE_TITLE)),
     )[0]["id"]
     care_replacement = query(
         db_path,
         "SELECT n.id FROM research_notes n JOIN problems p ON p.id = n.problem_id "
         "WHERE p.slug = ? AND n.title = ?",
-        (CARE_SLUG, CARE_NEW_NOTE["title"]),
+        (CARE_SLUG, shown_note_title(CARE_SLUG, CARE_NEW_NOTE["title"])),
     )[0]["id"]
     by_text = {row["what_should_change"]: row["note_id"] for row in rows}
     assert by_text["Please check the 1.19 million figure."] == road_replacement
@@ -672,6 +677,9 @@ def test_copy_findings_repoints_corrections_instead_of_orphaning_them(db_path):
 
 def test_copy_findings_upgrades_v1_cervical_opening_without_duplicating(db_path):
     _seeded(db_path)
+    from plain_copy import rewind_plain_language
+
+    rewind_plain_language(db_path)
     conn = sqlite3.connect(db_path)
     description = conn.execute(
         "SELECT description FROM problems WHERE slug = ?", (CERVICAL_SLUG,)
@@ -687,7 +695,7 @@ def test_copy_findings_upgrades_v1_cervical_opening_without_duplicating(db_path)
     client = _seeded(db_path).test_client()
     page = _page(client, CERVICAL_SLUG)
     description = _description(db_path, CERVICAL_SLUG)
-    assert description.startswith(CERVICAL_NEW_OPENING)
+    assert "after vaccination against human papillomavirus (HPV)" in description
     assert CERVICAL_V1_OPENING not in description
     assert description.count("England recorded") == 1
     meta = page.split('name="description" content="', 1)[1].split('"', 1)[0]
