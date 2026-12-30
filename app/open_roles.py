@@ -34,7 +34,7 @@ RETRY_AFTER_FAILURE_MINUTES = 30
 LEASE_SECONDS = 20
 DISPLAY_LIMIT = 5
 PAGE_BUDGET_SECONDS = 2.5
-PAGE_FETCH_TIMEOUT = 2.0
+PAGE_FETCH_TIMEOUT = 1.8
 CRON_FETCH_TIMEOUT = 10.0
 CRON_RETRIES = 1
 WORD_BOUNDARY_KEYWORDS = {"hr", "tax"}
@@ -279,12 +279,23 @@ def parse_ashby(payload) -> list[dict]:
     return parsed
 
 
-def fetch_source_jobs(adapter: str, token: str, fetcher=None, timeout: float | None = None) -> list[dict]:
+def fetch_source_jobs(
+    adapter: str,
+    token: str,
+    fetcher=None,
+    timeout: float | None = None,
+    deadline: float | None = None,
+) -> list[dict]:
     if fetcher is None:
         wait = 3.0 if timeout is None else float(timeout)
 
         def getter(url):
-            return fetch_json(url, timeout=wait)
+            remaining = wait
+            if deadline is not None:
+                remaining = min(wait, deadline - time.monotonic())
+                if remaining <= 0.05:
+                    raise RuntimeError("fetch timed out")
+            return fetch_json(url, timeout=remaining)
     else:
         getter = fetcher
     if adapter == "greenhouse":
@@ -536,7 +547,14 @@ def check_source_links(source, jobs: list[dict], timeout: float = 5.0, checker=N
     board = source["board_url"] if not isinstance(source, dict) else source.get("board_url")
     if board and link_is_missing(board, timeout=timeout, checker=checker):
         return False
-    sample = next((job.get("url") for job in jobs if job.get("url")), None)
+    sample = next(
+        (
+            job.get("url")
+            for job in jobs
+            if job.get("url") and "don't see the job" not in (job.get("title") or "").lower()
+        ),
+        None,
+    )
     if sample and link_is_missing(sample, timeout=timeout, checker=checker):
         return False
     return True
@@ -549,12 +567,14 @@ def _mark_links(db, source_id: int, ok: bool) -> None:
     )
 
 
-def _fetch_jobs_with_retry(adapter, token, timeout, retries, fetcher=None):
+def _fetch_jobs_with_retry(adapter, token, timeout, retries, fetcher=None, deadline=None):
     last_exc = None
     attempts = 1 + max(0, int(retries))
     for _ in range(attempts):
         try:
-            return fetch_source_jobs(adapter, token, fetcher=fetcher, timeout=timeout)
+            return fetch_source_jobs(
+                adapter, token, fetcher=fetcher, timeout=timeout, deadline=deadline
+            )
         except Exception as exc:
             last_exc = exc
     raise last_exc
@@ -576,52 +596,84 @@ def _refresh_sources(
         return
     logger = current_app.logger
     deadline = time.monotonic() + max(0.2, float(budget))
+    reserve = 0.6 if budget < 30 else 0.0
+    fetch_deadline = deadline - reserve
 
     def _run(source):
         jobs = _fetch_jobs_with_retry(
-            source["adapter"], source["token"], timeout, retries, fetcher=fetcher
+            source["adapter"],
+            source["token"],
+            timeout,
+            retries,
+            fetcher=fetcher,
+            deadline=fetch_deadline,
         )
         return source["id"], jobs
 
     results = {}
     errors = {}
+    pool = ThreadPoolExecutor(max_workers=min(8, len(todo)))
     try:
-        with ThreadPoolExecutor(max_workers=min(8, len(todo))) as pool:
-            futures = {pool.submit(_run, source): source for source in todo}
-            remaining = max(0.05, deadline - time.monotonic())
-            try:
-                for future in as_completed(futures, timeout=remaining):
-                    source = futures[future]
-                    try:
-                        _, jobs = future.result()
-                        results[source["id"]] = (source, jobs)
-                    except Exception as exc:
-                        errors[source["id"]] = (source, exc)
-            except TimeoutError:
-                for future, source in futures.items():
-                    if source["id"] not in results and source["id"] not in errors:
-                        errors[source["id"]] = (source, RuntimeError("fetch timed out"))
+        futures = {pool.submit(_run, source): source for source in todo}
+        remaining = max(0.05, fetch_deadline - time.monotonic())
+        try:
+            for future in as_completed(futures, timeout=remaining):
+                source = futures[future]
+                try:
+                    _, jobs = future.result()
+                    results[source["id"]] = (source, jobs)
+                except Exception as exc:
+                    errors[source["id"]] = (source, exc)
+        except TimeoutError:
+            for future, source in futures.items():
+                if source["id"] not in results and source["id"] not in errors:
+                    errors[source["id"]] = (source, RuntimeError("fetch timed out"))
+                    future.cancel()
     except Exception as exc:
         for source in todo:
             errors[source["id"]] = (source, exc)
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
 
     now_s = _now().strftime("%Y-%m-%dT%H:%M:%SZ")
+    stored = {}
     for source_id, (source, jobs) in results.items():
         try:
             _store_snapshot(db, source, jobs, now_s)
-            if check_links:
-                remaining = max(0.2, deadline - time.monotonic()) if budget < 30 else timeout
-                ok = check_source_links(source, jobs, timeout=min(timeout, remaining), checker=checker)
-                _mark_links(db, source_id, ok)
-                if not ok:
-                    db.execute(
-                        "UPDATE opportunity_sources SET last_error = ? WHERE id = ?",
-                        ("unhealthy: board or posting returned 404", source_id),
-                    )
             db.commit()
+            stored[source_id] = (source, jobs)
         except Exception as exc:
             db.rollback()
             errors[source_id] = (source, exc)
+    if check_links and stored:
+        remaining = deadline - time.monotonic()
+        if remaining >= 0.15 or budget >= 30:
+            wait = timeout if budget >= 30 else min(0.7, max(0.15, remaining))
+            health_pool = ThreadPoolExecutor(max_workers=min(8, len(stored)))
+            try:
+                futures = {
+                    health_pool.submit(check_source_links, source, jobs, wait, checker): source_id
+                    for source_id, (source, jobs) in stored.items()
+                }
+                health_wait = wait + 0.2 if budget >= 30 else max(0.05, deadline - time.monotonic())
+                try:
+                    for future in as_completed(futures, timeout=health_wait):
+                        source_id = futures[future]
+                        try:
+                            ok = bool(future.result())
+                        except Exception:
+                            ok = True
+                        _mark_links(db, source_id, ok)
+                        if not ok:
+                            db.execute(
+                                "UPDATE opportunity_sources SET last_error = ? WHERE id = ?",
+                                ("unhealthy: board or posting returned 404", source_id),
+                            )
+                    db.commit()
+                except TimeoutError:
+                    db.commit()
+            finally:
+                health_pool.shutdown(wait=False, cancel_futures=True)
     for source_id, (source, exc) in errors.items():
         try:
             db.execute(
@@ -674,7 +726,7 @@ def refresh_sources_for_problem(db, problem_id: int, fetcher=None, checker=None)
         budget = float(current_app.config.get("OPEN_ROLES_PAGE_BUDGET", PAGE_BUDGET_SECONDS))
     except (TypeError, ValueError):
         budget = PAGE_BUDGET_SECONDS
-    timeout = min(PAGE_FETCH_TIMEOUT, max(0.5, budget - 0.3))
+    timeout = min(PAGE_FETCH_TIMEOUT, max(0.5, budget - 0.8))
     check_links = fetcher is None or checker is not None
     _refresh_sources(
         db,
