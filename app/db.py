@@ -2023,10 +2023,26 @@ def seed_researcher_existing_work(conn) -> list[str]:
     actions: list[str] = []
     housing_id = _problem_id_for_slug(conn, HOUSING_SLUG)
     if housing_id is not None:
+        # Batch 3 rewrites this summary after the V1 refresh. A later refresh
+        # must write the rewritten summary, because the batch 3 marker is
+        # already set and the copy pass will not run again.
+        refreshed = PLESS_NOTE_CONTENT
+        if _meta(conn, "copy_plain_language_b3") is not None:
+            from .copy_plain_language import _load_rewrites_b3
+
+            for item in _load_rewrites_b3()["problems"]:
+                if item["slug"] != HOUSING_SLUG:
+                    continue
+                for note in item["notes"]:
+                    if (
+                        note["old_title"] == PLESS_NOTE_TITLE
+                        and note["old_content"] == PLESS_NOTE_CONTENT
+                    ):
+                        refreshed = note["new_content"]
         updated = conn.execute(
             "UPDATE research_notes SET content = ?, updated_at = ? "
             "WHERE problem_id = ? AND title = ? AND content = ?",
-            (PLESS_NOTE_CONTENT, utcnow(), housing_id, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT_V1),
+            (refreshed, utcnow(), housing_id, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT_V1),
         )
         if updated.rowcount:
             actions.append("updated the ACEEE modular housing note summary")

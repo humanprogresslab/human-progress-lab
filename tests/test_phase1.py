@@ -362,11 +362,11 @@ def test_phase1_migration_preserves_existing_db(db_path):
     assert [(r[0], r[1], r[4], r[5], r[6], r[7]) for r in preserved_problems] == [
         (r[0], r[1], r[4], r[5], r[6], r[7]) for r in before_problems
     ]
-    from plain_copy import REWRITES, REWRITES_B2, shown_problem_title
+    from plain_copy import REWRITES, REWRITES_B2, REWRITES_B3, shown_problem_title
 
     rewrites = {
         item["slug"]: item
-        for item in REWRITES["problems"] + REWRITES_B2["problems"]
+        for item in REWRITES["problems"] + REWRITES_B2["problems"] + REWRITES_B3["problems"]
     }
     for before, after in zip(before_problems, preserved_problems):
         assert after[2] in {before[2], shown_problem_title(before[2]), shown_problem_title(polish_text(before[2]))}

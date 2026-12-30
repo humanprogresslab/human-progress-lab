@@ -206,6 +206,17 @@ def test_batch2_rewrites_explain_introduced_and_glossary_terms():
     assert failures == []
 
 
+def test_batch3_rewrites_explain_introduced_and_glossary_terms():
+    fixture = Path(__file__).with_name("fixtures") / "copy_plain_language_b3_pairs.json"
+    rewrites_path = Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b3.json"
+    payload = json.loads(fixture.read_text())
+    rewrites = json.loads(rewrites_path.read_text())
+    glossary = load_glossary()["terms"]
+    words = _words()
+    failures = new_term_failures(payload["pairs"], rewrites, glossary, words)
+    assert failures == []
+
+
 def test_circular_plasma_gloss_is_not_an_explanation():
     glossary = load_glossary()["terms"]
     words = _words()

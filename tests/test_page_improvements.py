@@ -176,7 +176,7 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     assert ITEM6_BOTTLENECK_CONTENT in grid
     assert "Berkeley Lab's Queued Up 2026 Edition documents" not in grid
     assert ITEM6_US_NOTE_TITLE in grid
-    assert "2,060 GW" in grid
+    assert "2,060 gigawatts (GW)" in grid
     assert ITEM6_SOURCE in grid
     bottleneck = query(
         db_path,
