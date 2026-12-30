@@ -161,8 +161,10 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         __import__("re").sub(r"<[^>]+>", "", caption_html.split("</figcaption>")[0])
     )
     assert TEXTILE_NEW_CAPTION in caption_visible
+    assert TEXTILE_AUTHOR_URL == ITEM4_FILE_PAGE
     assert f'href="{TEXTILE_AUTHOR_URL}"' in caption_html
     assert ">Ellen Sillekens</a>" in caption_html
+    assert "User:Ellen_Sillekens" not in caption_html
     assert f'href="{ITEM4_LICENSE_URL}"' in caption_html
     assert ">CC BY-SA 4.0</a>" in caption_html
     assert f'href="{ITEM4_FILE_PAGE}"' in caption_html
@@ -456,9 +458,10 @@ def test_v2_database_receives_the_qa_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V4_KEY,),
     )
-    from app.mustfix_copy import MUSTFIX_COPY_KEY
+    from app.mustfix_copy import MUSTFIX_COPY_KEY, MUSTFIX_COPY_V2_KEY
 
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_V2_KEY,))
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",
@@ -546,9 +549,10 @@ def test_v3_database_receives_the_sentence_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V4_KEY,),
     )
-    from app.mustfix_copy import MUSTFIX_COPY_KEY
+    from app.mustfix_copy import MUSTFIX_COPY_KEY, MUSTFIX_COPY_V2_KEY
 
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_KEY,))
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_V2_KEY,))
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",

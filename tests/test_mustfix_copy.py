@@ -47,7 +47,38 @@ def test_fresh_seed_ships_mustfix_copy(db_path):
         db_path, "SELECT description FROM problems WHERE slug = ?", (MALARIA_SLUG,)
     )[0]["description"]
     assert malaria == MALARIA_NEW_DESCRIPTION
+    assert malaria == (
+        "Malaria remains one of the deadliest preventable infectious diseases. "
+        "It disproportionately kills young children in sub-Saharan Africa. "
+        "Children under five, families in regions where malaria is regularly "
+        "present, and strained health systems benefit when spread is stopped "
+        "for the long term. World Health Organization (WHO)'s World Malaria "
+        "Report 2026 estimated 287 million cases and 634,000 deaths globally "
+        "in 2025. Of those deaths, 73% were children under five. Over 39 million "
+        "doses of RTS,S and R21 vaccines have reached 25 African countries with "
+        "Gavi, the Vaccine Alliance support. Progress means high multi-dose "
+        "coverage of affordable malaria vaccines. It also means next-generation "
+        "insecticide nets and antimalarials that overcome artemisinin "
+        "resistance. Artemisinin resistance is resistance to a main malaria "
+        "drug. Progress also means rigorously governed vector-control "
+        "innovations such as gene drives. Gene drives are genetic changes that "
+        "spread through a mosquito population. In Ghana, Kenya, and Malawi, "
+        "introducing the RTS,S malaria vaccine in 2019 was associated with about "
+        "one in eight deaths averted among young children eligible for three "
+        "doses, excluding injury deaths, over a 46-month evaluation (The Lancet, "
+        "2026; an observational evaluation of a programme in which areas were "
+        "randomly assigned to introduce the vaccine in 2019 or to implement later)."
+        "\n\n"
+        "Existing work: WHO Global Malaria Programme; Gavi malaria vaccine "
+        "rollout (RTS,S and R21/Matrix-M across 25 African countries); Target "
+        "Malaria gene-drive mosquito research."
+    )
     assert MALARIA_STUDY_PARENTHETICAL in malaria
+    assert MALARIA_STUDY_PARENTHETICAL == (
+        "(The Lancet, 2026; an observational evaluation of a programme in which "
+        "areas were randomly assigned to introduce the vaccine in 2019 or to "
+        "implement later)"
+    )
     assert "meaning" not in malaria
     assert PAPER_STUDY_TEXT not in malaria
     paper = query(
@@ -77,7 +108,9 @@ def test_fresh_seed_ships_mustfix_copy(db_path):
     caption_html = textile[start:textile.find("</figcaption>", start)]
     visible = html.unescape(__import__("re").sub(r"<[^>]+>", "", caption_html)).strip()
     assert visible == TEXTILE_NEW_CAPTION
+    assert TEXTILE_AUTHOR_URL == TEXTILE_FILE_PAGE
     assert f'href="{TEXTILE_AUTHOR_URL}"' in caption_html
+    assert "User:Ellen_Sillekens" not in caption_html
     assert f'href="{TEXTILE_LICENSE_URL}"' in caption_html
     assert f'href="{TEXTILE_FILE_PAGE}"' in caption_html
     assert "https://" not in visible
@@ -90,9 +123,24 @@ def test_fresh_seed_ships_mustfix_copy(db_path):
         (AMR_SLUG, AMR_SOURCE),
     )[0]
     assert note["title"] == AMR_NEW_TITLE
+    assert note["title"] == (
+        "Low-resource clinics lack simple tests to distinguish infections and "
+        "find drug resistance."
+    )
     assert note["content"] == AMR_NEW_CONTENT
-    sentences = [part.strip() for part in AMR_NEW_CONTENT.split(". ") if part.strip()]
-    assert len(sentences) == 2
+    assert note["content"] == (
+        "World Health Organization (WHO)'s October 2, 2025 landscape analysis of "
+        "lab tests for bacterial priority pathogens identifies persistent frontline "
+        "gaps, especially in low- and middle-income countries. One gap is that "
+        "mid-level hospital labs have no tests that look for many infections at "
+        "once and can identify bloodstream infections directly from whole blood "
+        "without growing bacteria in a lab dish. Another is insufficient access to "
+        "tests that tell bacterial infections from viral ones, including tests for "
+        "C-reactive protein (CRP) and procalcitonin. Procalcitonin is a blood "
+        "marker that can help tell bacterial infection from other illness. A "
+        "further gap is the limited availability of simple tests done at the "
+        "clinic for primary and secondary care."
+    )
     amr_page = html.unescape(
         client.get(f"/problems/{AMR_SLUG}").get_data(as_text=True)
     )
@@ -199,3 +247,59 @@ def test_mustfix_leaves_curator_edited_rows(db_path):
     assert AMR_NEW_TITLE not in titles
     assert MALARIA_OLD_DESCRIPTION
     assert TEXTILE_OLD_CAPTION
+
+
+def test_mustfix_upgrades_previous_mustfix_wording(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    from app.mustfix_copy import (
+        AMR_PREV_MUSTFIX_CONTENT,
+        AMR_PREV_MUSTFIX_TITLE,
+        MALARIA_PREV_MUSTFIX_DESCRIPTION,
+        MUSTFIX_COPY_V2_KEY,
+        rewind_mustfix_copy,
+    )
+
+    rewind_mustfix_copy(conn)
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (MALARIA_PREV_MUSTFIX_DESCRIPTION, MALARIA_SLUG),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ? WHERE title = ? AND content = ?",
+        (
+            AMR_PREV_MUSTFIX_TITLE,
+            AMR_PREV_MUSTFIX_CONTENT,
+            AMR_OLD_TITLE,
+            AMR_OLD_CONTENT,
+        ),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        (MUSTFIX_COPY_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    with app.app_context():
+        init_db()
+
+    malaria = query(
+        db_path, "SELECT description FROM problems WHERE slug = ?", (MALARIA_SLUG,)
+    )[0]["description"]
+    assert malaria == MALARIA_NEW_DESCRIPTION
+    note = query(
+        db_path,
+        "SELECT n.title, n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.source_url = ?",
+        (AMR_SLUG, AMR_SOURCE),
+    )[0]
+    assert note["title"] == AMR_NEW_TITLE
+    assert note["content"] == AMR_NEW_CONTENT
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_V2_KEY,))[0][0]
+        == "done"
+    )
