@@ -38,7 +38,6 @@ EXTRA_BOT_UA_MARKERS = (
     "facebookexternalhit",
     "wget",
     "yandex",
-    "bytedance",
     "petalbot",
     "semrush",
     "mj12bot",
@@ -48,8 +47,20 @@ EXTRA_BOT_UA_MARKERS = (
     "ia_archiver",
     "crawl",
 )
-# Real device names that contain main's "bot" substring.
-DEVICE_NAME_RE = re.compile(r"\bcubot[\s_]|\brobotpad", re.IGNORECASE)
+# Real device names that contain main's "bot" or "spider" substring.
+DEVICE_NAME_RE = re.compile(
+    r"(?:"
+    r"\bcubot[\s_]"
+    r"|\brobotpad"
+    r"|\bid bot 53\b"
+    r"|\bspider 8\b"
+    r"|\bspider 10\b"
+    r"|\bspider_a10\b"
+    r"|\bxbot junior\b"
+    r"|\bmibot\b"
+    r")",
+    re.IGNORECASE,
+)
 
 INSERT_SQL = (
     "INSERT INTO daily_active_visitors (day, visitor_hash, user_id, created_at) "

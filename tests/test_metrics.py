@@ -146,6 +146,13 @@ REAL_BROWSER_UAS = (
     "Mozilla/5.0 (Linux; Android 10; CUBOT_NOVA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.104 Mobile Safari/537.36",
     "Mozilla/5.0 (Linux; Android 12; RobotPad-A1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 15; SM-S911U Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/137.0.7151.115 Mobile Safari/537.36 musical_ly_2024005030 AppName/musical_ly ByteLocale/en BytedanceWebview/d8a21c6",
+    "Mozilla/5.0 (Linux; Android 13; ID bot 53) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; Spider 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; SPIDER 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; Spider_A10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; XBot Junior) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 13; mibot) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
 )
 BOT_UAS = (
     "Mozilla/5.0 (compatible; Googlebot/2.1)",
@@ -164,25 +171,38 @@ BOT_UAS = (
     "Mozilla/5.0 (compatible; YandexImages/3.0; +http://yandex.com/bots)",
     "Mozilla/5.0 (compatible; Yahoo! Slurp; http://help.yahoo.com/help/us/ysearch/slurp)",
 )
-UA_DIFF = Path(__file__).with_name("fixtures") / "ua-diff.csv"
-INTENDED_DEVICE_NAMES = {"CUBOT KINGKONG", "Robot Android RobotPad-A1"}
+UA_ALL = Path(__file__).with_name("fixtures") / "ua-all.csv"
+INTENDED_COUNTED = {
+    "CUBOT KINGKONG",
+    "CUBOT underscore",
+    "Robot Android RobotPad-A1",
+    "Logicom ID bot 53",
+    "OSCAL Spider 8",
+    "OSCAL SPIDER 10",
+    "Spider_A10",
+    "xTouch XBot Junior",
+    "KGMotors mibot",
+    "TikTok Android",
+    "TikTok iOS",
+}
+INTENDED_BOTS = {"facebookexternalhit", "wget", "Yahoo Slurp"}
 
 
-def test_ua_diff_corpus_matches_main_except_known_devices():
-    with UA_DIFF.open(encoding="utf-8", newline="") as handle:
+def test_ua_all_corpus_matches_main_except_intended_diffs():
+    with UA_ALL.open(encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    assert rows
+    assert len(rows) >= 77
+    names = {row["name"] for row in rows}
+    assert INTENDED_COUNTED <= names
+    assert INTENDED_BOTS <= names
     for row in rows:
         bot = is_bot_user_agent(row["user_agent"])
-        if row["name"] in INTENDED_DEVICE_NAMES:
+        if row["name"] in INTENDED_COUNTED:
             assert bot is False, row["name"]
-            continue
-        if row["main_dau"] == "bot":
+        elif row["name"] in INTENDED_BOTS:
             assert bot is True, row["name"]
-        if row["name"] in {"facebookexternalhit", "wget", "Yahoo Slurp"}:
-            assert bot is True, row["name"]
-        if row["expected"] == "real" and row["main_dau"] == "count":
-            assert bot is False, row["name"]
+        else:
+            assert bot is (row["main_dau"] == "bot"), row["name"]
 
 
 def test_bot_user_agent_tokens_do_not_match_cubot():
@@ -195,15 +215,17 @@ def test_bot_user_agent_tokens_do_not_match_cubot():
 
 
 def test_cubot_user_agent_is_recorded_as_a_visitor(client, db_path):
-    cubot = REAL_BROWSER_UAS[4]
+    cubot = next(ua for ua in REAL_BROWSER_UAS if "CUBOT KINGKONG 5" in ua)
     response = _get(client, "/", ua=cubot)
     assert response.status_code == 200
     assert _count(db_path, "daily_active_visitors") == 1
-    nova = _get(client, "/privacy", ua=REAL_BROWSER_UAS[5], ip="203.0.113.11")
+    nova = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "CUBOT_NOVA" in ua), ip="203.0.113.11")
     assert nova.status_code == 200
-    robotpad = _get(client, "/privacy", ua=REAL_BROWSER_UAS[6], ip="203.0.113.12")
+    robotpad = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "RobotPad-A1" in ua), ip="203.0.113.12")
     assert robotpad.status_code == 200
-    assert _count(db_path, "daily_active_visitors") == 3
+    tiktok = _get(client, "/privacy", ua=next(ua for ua in REAL_BROWSER_UAS if "BytedanceWebview" in ua), ip="203.0.113.13")
+    assert tiktok.status_code == 200
+    assert _count(db_path, "daily_active_visitors") == 4
 
 
 def test_bot_user_agents_are_not_recorded(client, db_path):
