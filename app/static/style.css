@@ -631,3 +631,113 @@ form.inline { display: inline; margin: 0; }
 @media (min-width: 721px) {
   .deck-mobile, .edition-m { display: none; }
 }
+
+/* Finding charts: server-rendered SVG, HTML labels, Field Atlas tokens */
+.finding-chart {
+  margin: 16px 0;
+  max-width: 560px;
+  min-width: 0;
+}
+.finding-chart-plot { min-width: 0; }
+.finding-chart-big {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.finding-chart-big-label {
+  display: inline;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.finding-chart-block + .finding-chart-block { margin-top: 12px; }
+.finding-chart-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.finding-chart-value {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.finding-chart-name,
+.finding-chart-row,
+.finding-chart-axis,
+.finding-chart figcaption {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.finding-chart-name { min-width: 0; overflow-wrap: anywhere; }
+.finding-chart-bar,
+.finding-chart-dots {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.finding-chart-bar { aspect-ratio: 560 / 24; }
+.finding-chart-dots { aspect-ratio: 4 / 1; }
+.finding-chart-row,
+.finding-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 0;
+}
+.finding-chart-split span:last-child { text-align: right; }
+.finding-chart-axis {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.finding-chart-axis span:nth-child(2) { text-align: center; }
+.finding-chart figcaption {
+  display: block;
+  margin-top: 8px;
+  color: var(--secondary);
+}
+.finding-chart-source { display: block; margin-top: 4px; }
+.finding-chart-source a {
+  color: var(--secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fc-olive { fill: var(--olive); }
+.fc-terra { fill: var(--terra); }
+.fc-terra-bar { stroke: var(--terra); stroke-width: 1; }
+.fc-terra-stripe { stroke: var(--paper); stroke-width: 1.5; fill: none; }
+.fc-track { fill: var(--track); }
+.fc-rest { stroke: var(--secondary); stroke-width: 1.5; }
+.fc-hatch { stroke: var(--secondary); stroke-width: 1; fill: none; }
+.fc-base {
+  stroke: var(--secondary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.fc-dot-on { fill: var(--terra); }
+.fc-dot-off {
+  fill: var(--track);
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+@media (max-width: 480px) {
+  .finding-chart-big,
+  .finding-chart-value { font-size: 28px; }
+  .finding-chart-split { flex-direction: column; align-items: flex-start; }
+  .finding-chart-split span:last-child { text-align: left; }
+}
