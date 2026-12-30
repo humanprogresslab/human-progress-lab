@@ -450,6 +450,25 @@ def test_csv_matches_domain_review_replacements():
     )
 
 
+def test_cervical_jsonld_and_llms_use_updated_baseline(db_path):
+    client = public_client(db_path)
+    slug = "eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
+    phrase = "compared with 23.1 deaths expected without vaccination, based on past death rates"
+    html = client.get(f"/problems/{slug}").data.decode()
+    payload = extract_ld(html)[0]
+    description = payload["description"]
+    assert phrase in description
+    assert "2000–2014" not in description
+    assert "2000-2014" not in description
+    llms = client.get("/llms.txt").data.decode()
+    line = next(item for item in llms.splitlines() if f"/problems/{slug}" in item)
+    assert phrase in line
+    assert "2000–2014" not in line
+    assert "2000-2014" not in line
+    assert "2000–2014" not in llms
+    assert "2000-2014" not in llms
+
+
 def test_short_answers_avoid_verbless_label_fragments_and_abbreviation_cuts():
     for row in load_short_answer_rows():
         for sentence in split_sentences(row["short_answer"]):
