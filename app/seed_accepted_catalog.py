@@ -280,60 +280,65 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
   'description': 'Coral reefs shelter roughly a quarter of marine species and buffer hundreds of '
                  'millions of coastal residents from storm surges while supporting fisheries and '
                  'tourism, yet ocean heatwaves are bleaching reefs worldwide faster than natural '
-                 'recovery. NOAA reported in June 2026 that the fourth global coral bleaching '
-                 "event (early 2023 to mid-2025) subjected 84% of the world's coral reef area "
-                 'across at least 83 countries and territories to bleaching-level heat stress. '
-                 'Progress means scalable land- and ocean-based coral propagation, selective '
-                 'breeding for thermal tolerance, and automated outplanting that can restore '
-                 'kilometer-scale reef ecosystems at viable cost alongside emissions reductions.',
-  'existing_work': 'NOAA Coral Reef Watch; Australian Institute of Marine Science (AIMS) Reef '
-                   'Restoration and Adaptation Program (RRAP) & Pilot Deployments Program; Coral '
-                   'Vita land-based microfragmentation farms',
+                 'recovery. The US National Oceanic and Atmospheric Administration (NOAA) '
+                 'reported in June 2026 that the fourth global coral bleaching '
+                 "event (early 2023 to mid-2025) exposed 84% of the world's coral reef area "
+                 'to bleaching-level heat stress. Mass bleaching was documented in at least '
+                 '83 countries and territories. That 84% figure measures exposure to heat '
+                 'stress, not coral death. '
+                 'Progress means growing new coral at scale on land and in the ocean, breeding '
+                 'coral that can handle hotter water, and using machines to plant it on reefs, '
+                 'so restoration can rebuild large reef areas at a workable cost alongside '
+                 'emissions reductions.',
+  'existing_work': 'US National Oceanic and Atmospheric Administration (NOAA) Coral Reef Watch; '
+                   'Australian Institute of Marine Science Reef Restoration and '
+                   'Adaptation Program and its pilot deployments; Coral Vita land-based farms '
+                   'that grow small pieces of coral',
   'domain': 'Climate',
   'status': 'In Progress',
   'priority': 'High',
   'stage': 'Piloting',
   'progress': 25,
-  'research_notes': [{'title': "Fourth global coral bleaching event impacted 84% of the world's "
-                               'reef area',
+  'research_notes': [{'title': "Fourth global coral bleaching event exposed 84% of the world's "
+                               'reef area to bleaching-level heat stress',
                       'note_type': 'Research Note',
-                      'content': 'In a June 2, 2026 update, NOAA confirmed that the fourth global '
-                                 'coral bleaching event likely ended in mid-2025 after subjecting '
-                                 '84% of global coral reef area across the Pacific, Atlantic, and '
-                                 'Indian Oceans to bleaching-level heat stress, with mass '
-                                 'bleaching documented in at least 83 countries and territories.',
+                      'content': 'In a June 2, 2026 update, the US National Oceanic and '
+                                 'Atmospheric Administration (NOAA) confirmed that the fourth '
+                                 'global coral bleaching event likely ended in mid-2025 after '
+                                 '84% of global coral reef area across the Pacific, Atlantic, '
+                                 'and Indian Oceans faced bleaching-level heat stress. Mass '
+                                 'bleaching was documented in at least 83 countries and '
+                                 'territories. The 84% figure measures exposure to heat stress, '
+                                 'not coral death.',
                       'source_url': 'https://www.nesdis.noaa.gov/news/worlds-fourth-mass-coral-bleaching-event-likely-ended-2025',
-                      'author': 'NOAA NESDIS'},
-                     {'title': "Australia's RRAP transitions from R&D into Pilot Deployments "
-                               'Program in 2026',
+                      'author': 'US National Oceanic and Atmospheric Administration (NOAA)'},
+                     {'title': "Australia's Reef Restoration and Adaptation Program moves from "
+                               'research into pilot deployments in 2026',
                       'note_type': 'Organization',
-                      'content': 'The Reef Restoration and Adaptation Program (RRAP), led with the '
-                                 'Australian Institute of Marine Science (AIMS), concluded its '
-                                 'foundational R&D phase in 2026—including assisted evolution work '
-                                 'on selectively bred coral hosts and heat-tolerant algal '
-                                 'symbionts—and moved into the Reef Trust-funded Pilot Deployments '
-                                 'Program.',
+                      'content': 'Australia\'s Reef Restoration and Adaptation Program, led with the '
+                                 'Australian Institute of Marine Science, finished its first research '
+                                 'phase in 2026. That work included breeding coral, and the algae that '
+                                 'live inside coral, so they can better handle heat. The program then '
+                                 'moved into early field projects paid for by the Reef Trust.',
                       'source_url': 'https://www.aims.gov.au/research/reef-recovery/RRAP',
-                      'author': 'Australian Institute of Marine Science (AIMS)'},
-                     {'title': 'Coral Vita raises $8M+ Series A to scale land-based resilient '
-                               'coral farming',
+                      'author': 'Australian Institute of Marine Science'},
+                     {'title': 'Coral Vita raises more than $8 million to grow coral on land',
                       'note_type': 'Existing Work',
-                      'content': 'In July 2025, Freeport, Bahamas-based Coral Vita raised over $8 '
-                                 'million in Series A funding led by Builders Vision to expand '
-                                 'commercial land-based coral farms using microfragmentation and '
-                                 'assisted evolution techniques that accelerate coral growth and '
-                                 'heat resilience.',
+                      'content': 'In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 '
+                                 'million in a funding round led by Builders Vision to expand '
+                                 'commercial coral farms on land that grow small pieces of '
+                                 'coral and breed coral that can better handle heat.',
                       'source_url': 'https://www.globenewswire.com/news-release/2025/07/24/3121012/0/en/coral-vita-raises-8-million-in-series-a-funding-to-scale-global-coral-reef-restoration.html',
                       'author': 'Coral Vita / GlobeNewswire'},
-                     {'title': 'Recurring marine heatwaves kill outplanted corals faster than '
+                     {'title': 'Recurring marine heatwaves kill newly planted corals faster than '
                                'manual nurseries can scale, and most projects omit heat '
                                'resilience.',
                       'note_type': 'Bottleneck',
                       'content': 'A Global Change Biology roadmap on coral restoration resilience '
                                  '(Shaver et al., 2022) warns that while restoration efforts are '
                                  'proliferating, most programs still do not integrate climate '
-                                 'resilience into coral and site selection—leaving labor-intensive '
-                                 'outplants vulnerable to recurring mass bleaching events.',
+                                 'resilience into coral and site selection, leaving newly planted '
+                                 'corals vulnerable to recurring mass bleaching events.',
                       'source_url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9545251/',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
@@ -907,56 +912,54 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
  {'slug': 'cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits',
   'title': 'Cutting road traffic deaths in low- and middle-income countries with AI road-safety '
            'audits',
-  'description': 'Road traffic crashes kill roughly 1.19 million people every year and remain the '
-                 'leading cause of death for children and young adults aged 5–29, with over 90% of '
-                 'fatalities occurring in low- and middle-income countries. AI-powered road-safety '
-                 "assessment platforms such as iRAP's AiRAP combine street-level imagery, computer "
-                 'vision, LIDAR, and telematics to star-rate road corridors rapidly and pinpoint '
-                 'high-return engineering fixes like pedestrian crossings, medians, and safe '
-                 'speeds. Progress means national and city road agencies routinely embedding '
-                 'automated safety audits and proven low-cost road retrofits into every road '
-                 'investment cycle.',
-  'existing_work': 'iRAP & AiRAP (AI-accelerated road star-rating using computer vision, LIDAR, '
-                   'and telematics across >100 countries); WHO Global Status Report on Road Safety '
-                   '(2023) & SaveLIVES technical package',
+  'description': 'Road crashes killed 1.16 million people in 2025, the World Health Organization '
+                 '(WHO) reported in July 2026. The global road death '
+                 'rate fell 21% from 2011 to 2025. Road crashes remain the leading cause of death '
+                 'for children and young adults aged 5–29, with over 90% of '
+                 'fatalities occurring in low- and middle-income countries. Road-safety tools from '
+                 'the International Road Assessment Programme (iRAP) use artificial intelligence, '
+                 'cameras, and sensors to rate how safe roads are and to pinpoint fixes such as '
+                 'pedestrian crossings, medians, and safe speeds. Progress means national and city '
+                 'road agencies routinely checking road safety and fixing dangerous roads in every '
+                 'road investment cycle.',
+  'existing_work': 'The International Road Assessment Programme (iRAP) uses artificial intelligence, '
+                   'cameras, and sensors to rate how safe roads are in more than 100 countries; '
+                   'WHO road-safety reporting, including '
+                   'that road crashes killed 1.16 million people in 2025 (WHO, July 2026) and '
+                   'that the global road death rate fell 21% from 2011 to 2025, plus WHO\'s '
+                   'Save LIVES package of proven road-safety measures',
   'domain': 'Infrastructure',
   'status': 'In Progress',
   'priority': 'High',
   'stage': 'Scaling',
   'progress': 35,
-  'research_notes': [{'title': 'WHO Global Status Report on Road Safety documents 1.19M annual '
-                               'deaths and slow progress',
-                      'note_type': 'Research Note',
-                      'content': "WHO's Global Status Report on Road Safety 2023 found that annual "
-                                 'global road fatalities declined 5% between 2010 and 2021 to 1.19 '
-                                 'million deaths per year, leaving the world far behind the UN '
-                                 'target to halve road deaths by 2030.',
-                      'source_url': 'https://www.who.int/publications/i/item/9789240086517',
-                      'author': 'World Health Organization (WHO)'},
-                     {'title': 'iRAP scales AI-accelerated road safety assessments (AiRAP) across '
-                               'global networks',
+  'research_notes': [{'title': 'The International Road Assessment Programme uses cameras and '
+                               'sensors to rate road safety across global networks',
                       'note_type': 'Organization',
-                      'content': "iRAP's AiRAP initiative applies computer vision, machine "
-                                 'learning, LIDAR, and telematics to automate road-attribute '
-                                 'coding and Star Ratings; iRAP tools have supported assessments '
-                                 'across more than 1.3 million km of roads in over 100 countries.',
+                      'content': 'The International Road Assessment Programme (iRAP) uses '
+                                 'artificial intelligence, cameras, and sensors to record road '
+                                 'features and rate how safe roads are. Its tools have supported '
+                                 'assessments across more than 1.3 million km of roads in over '
+                                 '100 countries.',
                       'source_url': 'https://irap.org/airap/',
                       'author': 'International Road Assessment Programme (iRAP)'},
-                     {'title': 'iRAP analysis links road infrastructure upgrades and speed '
-                               'management to fatality reductions',
+                     {'title': 'Road Assessment Programme analysis links safer road design and '
+                               'speed management to fewer deaths',
                       'note_type': 'Research Note',
-                      'content': 'iRAP highlights that proven low-cost engineering '
+                      'content': 'The International Road Assessment Programme (iRAP) highlights '
+                                 'that proven low-cost engineering '
                                  'interventions—such as sidewalks, safe crossings, traffic '
                                  'calming, and roadside barriers—consistently deliver high '
-                                 'benefit-to-cost ratios when guided by Star Rating data.',
+                                 'benefit-to-cost ratios when guided by road-safety ratings.',
                       'source_url': 'https://irap.org/global-status-report-underlines-need-for-investment-in-safe-roads-and-speeds/',
-                      'author': 'iRAP'},
+                      'author': 'International Road Assessment Programme (iRAP)'},
                      {'title': 'In low- and middle-income countries, road safety audit '
                                'recommendations are not always implemented, and audits rarely '
                                'cover domestically funded roads.',
                       'note_type': 'Bottleneck',
                       'content': 'The 2018 Practical Guide for Road Safety Auditors and '
-                                 'Inspectors, prepared with PIARC support, says there is little '
+                                 'Inspectors, prepared with support from the World Road '
+                                 'Association, says there is little '
                                  'systematic application or acceptance of road safety audits in '
                                  'low- and middle-income countries. Audits that are done are '
                                  'mostly required by international financial institutions and '
@@ -973,7 +976,8 @@ NEW_PROBLEMS = [{'slug': 'automating-recycling-sorting-at-material-recovery-faci
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
              'url': 'https://irap.org/wp-content/uploads/2026/04/Status-Report-image.png',
-             'caption': "Illustration of a city street accompanying iRAP's coverage of the WHO "
+             'caption': "Illustration of a city street accompanying the International Road "
+                        "Assessment Programme's coverage of the World Health Organization "
                         'Global Status Report on Road Safety.'}]},
  {'slug': 'replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials',
   'title': 'Replacing PFAS forever chemicals in textiles, coatings, and food packaging with '

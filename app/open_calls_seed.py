@@ -447,7 +447,7 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
         ("Can heat-resilient coral restoration survive the next marine heatwave?",
          "Summarize survival after bleaching and the cost of scaling nursery-grown corals.", PU),
         ("Which reef restoration programs are missing from our map?",
-         "Name groups breeding or outplanting heat-tolerant corals, with sources.", EW),
+         "Name groups breeding heat-tolerant corals or planting them on reefs, with sources.", EW),
     ],
     "stopping-illegal-unreported-and-unregulated-fishing-with-satellite-tracking-and-ai": [
         ("Where does satellite and AI detection still fail to stop illegal fishing?",
@@ -500,7 +500,7 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": [
         ("Why do road-safety audit recommendations so often go unimplemented?",
          "Cover funding, lead-agency capacity, and whether audits reach domestically funded roads.", PU),
-        ("Which road-safety audit or iRAP programs are missing from our map?",
+        ("Which road-safety audit or International Road Assessment Programme (iRAP) programs are missing from our map?",
          "List audits that led to implemented fixes, with sources.", EW),
     ],
     "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials": [
@@ -578,8 +578,8 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": [
         ("What still keeps cervical screening coverage low in high-burden regions?",
          "Cover trained staff, screening services, travel distance, and follow-up after abnormal results.", PU),
-        ("Which HPV vaccination or cervical screening programs are missing from our map?",
-         "Name country programs expanding vaccination, screening, or precancer treatment, with sources.", EW),
+        ("Which human papillomavirus (HPV) vaccination or cervical screening programs are missing from our map?",
+         "Name country programs expanding vaccination, screening, or treatment of early cell changes that can become cancer, with sources.", EW),
     ],
     "bringing-affordable-electricity-to-people-without-power": [
         ("Why can households without electricity not afford even basic service?",

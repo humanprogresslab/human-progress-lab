@@ -353,39 +353,48 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                         'beside rows of previously planted seedlings. Photo: '
                         'Samyuctha, CC BY-SA 4.0, via Wikimedia Commons.'}]},
  {'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
-  'title': 'Eliminating cervical cancer through HPV vaccination, screening, and '
-           'treatment of precancer',
-  'description': 'There were around 604,000 new cases of cervical cancer and around '
-                 '280,000 deaths from the disease in 2024. Almost all cases are caused '
+  'title': 'Eliminating cervical cancer with HPV vaccination, screening, and early treatment',
+  'description': 'England recorded zero cervical cancer deaths among women aged 20–24 '
+                 'from 2020 to 2024, compared with 23.1 deaths expected if the '
+                 '2000–2014 death rate had continued (The Lancet, 2026). '
+                 'The World Health Organization (WHO) reported in November 2026 that '
+                 'three in five women aged 30–49 have never been screened for cervical '
+                 'cancer. There were around 604,000 new cases of cervical cancer and '
+                 'around 280,000 deaths from the disease in 2024. Almost all cases are caused '
                  'by persistent infection with cancer-causing types of human '
                  'papillomavirus (HPV). The disease is largely preventable, but the '
-                 'highest incidence and mortality are in low- and middle-income '
+                 'highest rates of new cases and deaths are in low- and middle-income '
                  'countries, where access to vaccination, screening, and treatment is '
                  'limited.',
-  'existing_work': "WHO's global strategy targets vaccinating 90% of girls by age 15, "
+  'existing_work': "The World Health Organization (WHO) global strategy targets "
+                   'vaccinating 90% of girls by age 15, '
                    'screening 70% of women by ages 35 and 45, and treating 90% of '
-                   'women with precancer or invasive cancer. Countries including '
-                   'Brazil, El Salvador, and Sierra Leone are expanding HPV-based '
-                   'screening.',
+                   'women with early cell changes that can become cancer, or with '
+                   'cancer that has spread into nearby tissue. Countries including '
+                   'Brazil, El Salvador, and Sierra Leone are expanding screening '
+                   'based on human papillomavirus (HPV) tests.',
   'domain': 'Health',
   'status': 'Open',
   'priority': 'High',
   'stage': 'Scaling',
   'progress': 40,
   'source_links': ['https://www.who.int/news-room/fact-sheets/detail/cervical-cancer',
-                   'https://europepmc.org/article/MED/42309117',
+                   'https://doi.org/10.1016/S0140-6736(26)00918-9',
                    'https://www.who.int/news/item/17-11-2026-countries-expand-cervical-cancer-screening-and-treatment--bringing-elimination-closer',
                    'https://europepmc.org/article/PMC/PMC12911285'],
-  'research_notes': [{'title': 'WHO sets 90–70–90 targets for eliminating cervical '
-                               'cancer',
+  'research_notes': [{'title': 'The World Health Organization (WHO) sets 90–70–90 targets '
+                               'for eliminating cervical cancer',
                       'note_type': 'Existing Work',
-                      'content': 'WHO defines elimination of cervical cancer as a '
-                                 'public health problem as reducing incidence to 4 or '
-                                 'fewer new cases per 100,000 women per year. Its 2030 '
-                                 'targets are 90% of girls vaccinated against HPV by '
+                      'content': 'The World Health Organization (WHO) defines elimination '
+                                 'of cervical cancer as a public health problem as '
+                                 'reducing new cases to 4 or fewer per 100,000 women '
+                                 'per year. Its 2030 targets are 90% of girls vaccinated '
+                                 'against human papillomavirus (HPV) by '
                                  'age 15, 70% of women screened with a '
-                                 'high-performance test, and 90% of women with '
-                                 'precancer or invasive cancer treated. Self-collected '
+                                 'test that reliably finds the virus that can cause '
+                                 'cervical cancer, and 90% of women with '
+                                 'early cell changes that can become cancer, or with '
+                                 'cancer that has spread into nearby tissue, treated. Self-collected '
                                  'samples for HPV testing are as reliable as samples '
                                  'collected by health-care providers.',
                       'source_url': 'https://www.who.int/news-room/fact-sheets/detail/cervical-cancer',
@@ -396,21 +405,25 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                       'content': 'A 2026 Lancet analysis of population data from '
                                  'England found no cervical cancer deaths among women '
                                  'aged 20–24 between 2020 and 2024, compared with 23.1 '
-                                 'expected deaths based on historical rates. Around '
+                                 'deaths expected if the 2000–2014 death rate had '
+                                 'continued. Around '
                                  '88–90% of this group had been vaccinated at ages '
-                                 '12–13. The authors describe the findings as '
-                                 'observational.',
-                      'source_url': 'https://europepmc.org/article/MED/42309117',
+                                 '12–13. The authors describe this as an observational '
+                                 'study, so it shows a link, not proof of cause.',
+                      'source_url': 'https://doi.org/10.1016/S0140-6736(26)00918-9',
                       'author': 'Sasieni P, Falcaro M (The Lancet)'},
-                     {'title': 'WHO reports expanding cervical cancer screening while '
-                               'three in five women aged 30–49 remain unscreened',
+                     {'title': 'The World Health Organization (WHO) reports expanding '
+                               'cervical cancer screening while three in five women '
+                               'aged 30–49 remain unscreened',
                       'note_type': 'Research Note',
-                      'content': 'In November 2026, WHO reported that three in five '
+                      'content': 'In November 2026, the World Health Organization (WHO) '
+                                 'reported that three in five '
                                  'women aged 30–49 have never been screened for '
                                  'cervical cancer. Only 2% of women in low- and '
                                  'middle-income countries had been screened with an '
                                  'HPV test in the preceding five years, compared with '
-                                 '32% in high-income countries. WHO urged countries to '
+                                 '32% in high-income countries. The World Health '
+                                 'Organization urged countries to '
                                  'reach unscreened women and ensure timely treatment '
                                  'after a positive result.',
                       'source_url': 'https://www.who.int/news/item/17-11-2026-countries-expand-cervical-cancer-screening-and-treatment--bringing-elimination-closer',
@@ -419,8 +432,8 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                                'long travel distances limit cervical screening in '
                                'sub-Saharan Africa',
                       'note_type': 'Bottleneck',
-                      'content': 'A January 2026 systematic review of seven '
-                                 'qualitative studies in sub-Saharan Africa found that '
+                      'content': 'A January 2026 review of seven studies of women\'s experiences '
+                                 'in sub-Saharan Africa found that '
                                  'the most frequent health-system barriers to cervical '
                                  'cancer screening were a lack of appropriately '
                                  'trained personnel, a lack of screening services in '
@@ -440,9 +453,12 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                  'million of them in Sub-Saharan Africa. The global access rate '
                  'stalled at 92%. Some people who are connected still receive '
                  'poor-quality, unreliable, or unaffordable service.',
-  'existing_work': 'The World Bank Group and African Development Bank Group lead '
-                   'Mission 300, which aims to connect 300 million people in Africa to '
-                   'electricity by 2030 through both on-grid and off-grid connections.',
+  'existing_work': 'Mission 300, led by the World Bank Group and African Development '
+                   'Bank Group, connected more than 50 million people in Africa to '
+                   'electricity by June 2026, through both on-grid and off-grid '
+                   'connections. That figure is progress for this initiative toward '
+                   'its goal of connecting 300 million people by 2030. It is not a '
+                   'measure of global electricity access.',
   'domain': 'Energy',
   'status': 'Open',
   'priority': 'High',
@@ -450,10 +466,10 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
   'progress': 50,
   'source_links': ['https://www.iea.org/files/5e20ffbb-fdb0-4bc4-98ea-41add3575f2f/TrackingSDG7TheEnergyProgressReport,2026.pdf',
                    'https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa'],
-  'research_notes': [{'title': 'Tracking SDG7 2026: 655 million people lacked '
+  'research_notes': [{'title': '2026 report on progress toward electricity for all: 655 million people lacked '
                                'electricity in 2024',
                       'note_type': 'Research Note',
-                      'content': 'The Tracking SDG7 Energy Progress Report 2026 states '
+                      'content': 'The 2026 report on progress toward electricity for all states '
                                  'that 655 million people lacked electricity in 2024. '
                                  'Nigeria, the Democratic Republic of Congo, and '
                                  'Ethiopia account for about one-third of the global '
@@ -470,23 +486,28 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                       'content': 'On June 16, 2026, the World Bank Group and the '
                                  'African Development Bank Group announced that '
                                  'Mission 300 had connected over 50 million people to '
-                                 'electricity across 40 countries. The initiative '
-                                 'combines government reforms with grants, guarantees, '
-                                 'and concessional loans. In Ethiopia, 4.6 million '
-                                 'people were connected, supported by reforms that '
-                                 'made grid connections more affordable.',
+                                 'electricity across 40 countries in Africa. That '
+                                 'figure is progress for this initiative toward its '
+                                 'goal of connecting 300 million people by 2030. It '
+                                 'is not a measure of global electricity access. The '
+                                 'initiative combines government reforms with grants, '
+                                 'guarantees, and concessional loans, meaning loans '
+                                 'offered on better-than-market terms. In Ethiopia, 4.6 '
+                                 'million people were connected, supported by reforms '
+                                 'that made grid connections more affordable.',
                       'source_url': 'https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa',
                       'author': 'World Bank Group'},
                      {'title': 'Globally, only 22% of households without electricity '
                                'earn enough to pay for basic service',
                       'note_type': 'Bottleneck',
-                      'content': 'The Tracking SDG7 Energy Progress Report 2026 '
+                      'content': 'The 2026 report on progress toward electricity for all '
                                  'identifies affordability as the primary barrier to '
                                  'electricity access: globally, only 22% of households '
                                  'without access earn enough to meet the monthly '
                                  'payment required for basic services. It calls for '
-                                 'measures such as lifeline tariffs, cross-subsidies, '
-                                 'and targeted social protection.',
+                                 'lower prices on a basic amount of electricity, help '
+                                 'from other customers\' bills, and support aimed at '
+                                 'households that cannot afford service.',
                       'source_url': 'https://www.iea.org/files/5e20ffbb-fdb0-4bc4-98ea-41add3575f2f/TrackingSDG7TheEnergyProgressReport,2026.pdf',
                       'author': 'Human Progress Lab'}],
   'media': [{'media_type': 'image',
@@ -1309,8 +1330,7 @@ GRANTS = [{'funder': 'U.S. Environmental Protection Agency — Science to Achiev
                 'are estimates; the full notice is expected on January 21, 2027.',
   'catalog_ref': 'batch-005',
   'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
-  'problem_title': 'Eliminating cervical cancer through HPV vaccination, screening, '
-                   'and treatment of precancer',
+  'problem_title': 'Eliminating cervical cancer with HPV vaccination, screening, and early treatment',
   'domain': 'Health'},
  {'funder': "Africa Enterprise Challenge Fund (AECF), for Liberia's Rural and "
             'Renewable Energy Agency',
