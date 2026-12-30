@@ -42,6 +42,7 @@ from app.page_improvements import (
     PAGE_IMPROVEMENTS_KEY,
     PAGE_IMPROVEMENTS_V2_KEY,
     PAGE_IMPROVEMENTS_V3_KEY,
+    PAGE_IMPROVEMENTS_V4_KEY,
     SLUGS,
     new_description,
 )
@@ -74,6 +75,10 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V3_KEY,))[0][0]
         == "done"
     )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V4_KEY,))[0][0]
+        == "done"
+    )
     for slug in OLD_DESCRIPTIONS:
         row = _problem(db_path, slug)
         assert row["description"] == new_description(slug)
@@ -89,7 +94,8 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     assert ITEM1_GLOSS in deforestation
     assert "final figure is due in the first half of 2027" in deforestation
     assert "consolidated figure" not in deforestation
-    assert "INPE is Brazil's" not in deforestation
+    assert "INPE is Brazil's National Institute for Space Research." in deforestation
+    assert "Brazil's National Institute for Space Research (INPE)." not in deforestation
     assert "10.9 million hectares" in deforestation
     assert ITEM1_SOURCE in deforestation
     assert "two-bar" not in deforestation.lower()
@@ -99,8 +105,14 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     ).get_data(as_text=True))
     assert ITEM2_TEXT in malaria
     assert "associated with" in malaria
-    assert "observational evaluation, meaning researchers compared areas" in malaria
-    assert "randomly assigned at program level" in malaria
+    assert (
+        "(The Lancet, 2026; an observational evaluation of a cluster-randomised "
+        "implementation programme. The programme randomly chose groups of areas "
+        "to introduce the vaccine in 2019, while other groups introduced it later; "
+        "researchers then tracked deaths in both groups.)"
+    ) in malaria
+    assert "compared areas rather than running a controlled experiment" not in malaria
+    assert "randomly assigned at program level" not in malaria
     assert ITEM2_DOI in malaria
     assert ITEM2_WHO in malaria
     paper = query(
@@ -115,6 +127,8 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     )[0]
     assert paper["note_type"] == "Paper"
     assert ITEM2_TEXT in paper["content"]
+    assert "compared areas rather than running a controlled experiment" not in paper["content"]
+    assert "randomly assigned at program level" not in paper["content"]
 
     textile = html.unescape(client.get(
         "/problems/scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste"
@@ -142,7 +156,9 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     ).get_data(as_text=True))
     assert ITEM5_TEXT in drowning
     assert ITEM5_NOTE_CONTENT in drowning
+    assert "WHO is the World Health Organization." in drowning
     assert "WHO means the World Health Organization" not in drowning
+    assert "World Health Organization (WHO)." not in drowning
     assert "specific to Bangladesh" in drowning
     assert "Many countries lack national programmes" in drowning
     assert "Teaching_children_to_float.jpg" in drowning
@@ -153,6 +169,8 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     ).get_data(as_text=True))
     assert ITEM6_TEXT in grid
     assert ITEM6_GLOSS in grid
+    assert "IEA is the International Energy Agency." in grid
+    assert "GW means gigawatts." in grid
     assert "IEA means the International Energy Agency" not in grid
     assert ITEM6_BOTTLENECK in grid
     assert ITEM6_BOTTLENECK_CONTENT in grid
@@ -320,6 +338,10 @@ def test_v1_database_receives_the_review_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V3_KEY,),
     )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V4_KEY,),
+    )
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",
@@ -408,6 +430,10 @@ def test_v2_database_receives_the_qa_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V3_KEY,),
     )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V4_KEY,),
+    )
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",
@@ -449,6 +475,87 @@ def test_v2_database_receives_the_qa_wording(db_path):
         (ITEM6_US_NOTE_TITLE,),
     )
     assert us_note
+
+
+def test_v3_database_receives_the_sentence_wording(db_path):
+    _seeded(db_path)
+    from app.page_improvements import (
+        ITEM1_NOTE_CONTENT_V3,
+        ITEM2_NOTE_CONTENT_V3,
+        ITEM2_NOTE_TITLE,
+        ITEM5_NOTE_CONTENT_V3,
+        ITEM5_NOTE_TITLE,
+        ITEM6_GLOSS_V3,
+        v3_description,
+    )
+
+    conn = sqlite3.connect(db_path)
+    for slug in (
+        "halting-deforestation-by-protecting-standing-forests",
+        "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+        "connecting-new-clean-power-and-storage-to-the-grid-faster",
+    ):
+        conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ?",
+            (v3_description(slug), slug),
+        )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE source_url = ?",
+        (ITEM1_NOTE_CONTENT_V3, ITEM1_SOURCE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM2_NOTE_CONTENT_V3, ITEM2_NOTE_TITLE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM5_NOTE_CONTENT_V3, ITEM5_NOTE_TITLE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM6_GLOSS_V3, ITEM6_TEXT),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V4_KEY,),
+    )
+    before = query(
+        db_path,
+        "SELECT updated_at FROM problems WHERE slug = ?",
+        ("eliminating-malaria-with-next-generation-vaccines-and-vector-control",),
+    )[0]["updated_at"]
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    with app.app_context():
+        init_db()
+
+    malaria = _problem(
+        db_path, "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
+    )
+    assert malaria["description"] == new_description(
+        "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
+    )
+    assert malaria["updated_at"] == before
+    assert "cluster-randomised implementation programme" in malaria["description"]
+    assert "compared areas rather than running a controlled experiment" not in malaria["description"]
+    assert "randomly assigned at program level" not in malaria["description"]
+    paper = query(
+        db_path,
+        "SELECT content FROM research_notes WHERE title = ?",
+        (ITEM2_NOTE_TITLE,),
+    )[0]
+    assert ITEM2_TEXT in paper["content"]
+    assert _problem(db_path, "halting-deforestation-by-protecting-standing-forests")[
+        "description"
+    ] == new_description("halting-deforestation-by-protecting-standing-forests")
+    note = query(
+        db_path,
+        "SELECT content FROM research_notes WHERE source_url = ?",
+        (ITEM1_SOURCE,),
+    )[0]
+    assert note["content"] == ITEM1_NOTE_CONTENT
 
 
 def test_second_startup_is_a_noop(db_path):
