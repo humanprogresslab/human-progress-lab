@@ -38,17 +38,17 @@ CHART_PAGES = (
         "kind": "paired_bars",
         "note_needles": (
             "no cervical cancer deaths",
-            "23.1 deaths expected if the 2000–2014 death rate had continued",
+            "23.1 deaths expected without vaccination, based on past death rates",
         ),
         "chart_needles": ("0", "23.1", "Actual deaths", "Expected deaths"),
         "caption_needles": (
-            "Expected deaths assume the 2000–2014 death rate continued",
+            "Expected deaths are deaths expected without vaccination, based on past death rates.",
         ),
         "source_line": "Source: The Lancet, Jun 2026",
         "alt": (
             "In England, between 2020 and 2024, there were 0 cervical cancer deaths "
-            "among women aged 20 to 24, compared with 23.1 deaths expected if the "
-            "2000 to 2014 death rate had continued."
+            "among women aged 20 to 24, compared with 23.1 deaths expected without "
+            "vaccination, based on past death rates."
         ),
     },
     {
@@ -266,7 +266,7 @@ def test_missing_chart_data_renders_no_chart(db_path, monkeypatch, tmp_path):
     app = _seeded(db_path)
     html, _response = _page(app.test_client(), CERVICAL_SLUG)
     assert "finding-chart" not in html
-    assert "23.1 deaths expected if the 2000–2014 death rate had continued" in html
+    assert "23.1 deaths expected without vaccination, based on past death rates" in html
 
 
 def _update_note(db_path, note_id, *, title=None, content=None):
@@ -295,6 +295,21 @@ def test_stored_hashes_match_current_seeded_notes(db_path):
         note = _note_for(db_path, slug, source_url)
         digest = note_content_hash(note["title"], note["content"])
         assert specs[chart_id]["note_hash"] == digest
+
+
+def test_cervical_chart_renders_without_the_unsourced_baseline_years(db_path):
+    app = _seeded(db_path)
+    html, _response = _page(app.test_client(), CERVICAL_SLUG)
+    assert "finding-chart" in html
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in html
+    assert "2000–2014" not in html
+    assert "2000-2014" not in html
+    assert "2000 to 2014" not in html
+    chart = _chart_html(html)
+    assert "Expected deaths are deaths expected without vaccination, based on past death rates." in chart
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in chart
+    assert "2000–2014" not in chart
+    assert "2000 to 2014" not in chart
 
 
 def test_unchanged_notes_still_show_charts(db_path):

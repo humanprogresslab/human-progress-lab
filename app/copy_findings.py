@@ -2,7 +2,7 @@
 
 Fresh databases seed the updated catalog text. Existing production databases
 still hold the previous wording, so this module rewrites matching rows once.
-``copy_shareable_findings_v3`` is checked first: if the marker exists, the
+``copy_shareable_findings_v4`` is checked first: if the marker exists, the
 migration returns immediately and does not run again on startup.
 
 Each of the five problems is handled on its own. A missing problem is skipped
@@ -22,9 +22,10 @@ Compatible with SQLite and PostgreSQL.
 """
 from __future__ import annotations
 
-COPY_FINDINGS_KEY = "copy_shareable_findings_v3"
+COPY_FINDINGS_KEY = "copy_shareable_findings_v4"
 COPY_FINDINGS_V1_KEY = "copy_shareable_findings_v1"
 COPY_FINDINGS_V2_KEY = "copy_shareable_findings_v2"
+COPY_FINDINGS_V3_KEY = "copy_shareable_findings_v3"
 
 ROAD_SLUG = (
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits"
@@ -263,10 +264,18 @@ CERVICAL_PREV_OPENING = (
     "been screened for cervical cancer. There were around 604,000 new cases of "
     "cervical cancer and around 280,000 deaths from the disease in 2024."
 )
-CERVICAL_NEW_OPENING = (
+CERVICAL_V3_OPENING = (
     "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
     "to 2024, compared with 23.1 deaths expected if the 2000–2014 death rate had "
     "continued (The Lancet, 2026). The World Health Organization "
+    "(WHO) reported in November 2026 that three in five women aged 30–49 have never "
+    "been screened for cervical cancer. There were around 604,000 new cases of "
+    "cervical cancer and around 280,000 deaths from the disease in 2024."
+)
+CERVICAL_NEW_OPENING = (
+    "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
+    "to 2024, compared with 23.1 deaths expected without vaccination, based on past "
+    "death rates (The Lancet, 2026). The World Health Organization "
     "(WHO) reported in November 2026 that three in five women aged 30–49 have never "
     "been screened for cervical cancer. There were around 604,000 new cases of "
     "cervical cancer and around 280,000 deaths from the disease in 2024."
@@ -342,10 +351,17 @@ CERVICAL_V2_NOTE_PLAIN = (
     "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
     "describe this as an observational study, so it shows a link, not proof of cause."
 )
-CERVICAL_NEW_NOTE_CONTENT = (
+CERVICAL_V3_NOTE_CONTENT = (
     "A 2026 Lancet analysis of population data from England found no cervical cancer "
     "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
     "deaths expected if the 2000–2014 death rate had continued. "
+    "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
+    "describe this as an observational study, so it shows a link, not proof of cause."
+)
+CERVICAL_NEW_NOTE_CONTENT = (
+    "A 2026 Lancet analysis of population data from England found no cervical cancer "
+    "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
+    "deaths expected without vaccination, based on past death rates. "
     "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
     "describe this as an observational study, so it shows a link, not proof of cause."
 )
@@ -1148,6 +1164,7 @@ def _fix_cervical(conn, now: str) -> int:
         conn,
         CERVICAL_SLUG,
         (
+            CERVICAL_V3_OPENING,
             CERVICAL_PREV_OPENING,
             CERVICAL_V2_OPENING,
             CERVICAL_V1_OPENING,
@@ -1189,6 +1206,7 @@ def _fix_cervical(conn, now: str) -> int:
         CERVICAL_OLD_NOTE_CONTENT,
         CERVICAL_V2_NOTE_CONTENT,
         CERVICAL_V2_NOTE_PLAIN,
+        CERVICAL_V3_NOTE_CONTENT,
     ):
         return updated
     if source not in (LANCET_CERVICAL_DOI_URL, LANCET_CERVICAL_EUROPEPMC_URL):
@@ -1348,7 +1366,7 @@ def _fix_open_call_jargon(conn) -> int:
 def apply_copy_findings(conn) -> list[str]:
     """Rewrite five problem pages in place, once.
 
-    Returns immediately when ``copy_shareable_findings_v3`` is already set.
+    Returns immediately when ``copy_shareable_findings_v4`` is already set.
     A missing target problem is skipped; the others still update. The marker
     is written after that pass so later startups do not re-run the migration.
     """
