@@ -2,12 +2,15 @@
 
 Fresh databases seed the updated catalog text. Existing databases still hold
 the previous wording, so this module rewrites matching rows once.
-``copy_plain_language_b1`` is checked first: if the marker exists, the
-migration returns immediately. Batch 1 covers problem ids 1–24.
+``copy_plain_language_b1v2`` is checked first: if the marker exists, the
+migration returns immediately. A database that only has the earlier
+``copy_plain_language_b1`` marker still receives this batch. Batch 1 covers
+problem ids 1–24.
 
 A problem title or description is rewritten only when the stored text still
 equals the seeded original. Notes are rewritten only when title, text, source
-URL, author, and type all match the seeded original. Captions, open questions,
+URL, author, and type all match the seeded original, or the batch-1 wording
+already stored by ``copy_plain_language_b1``. Captions, open questions,
 and demo posts follow the same exact-match rule. Demo comments are rewritten
 only when author, problem, and body all match the seeded comment. Copy-only
 rewrites leave ``updated_at`` unchanged. Curator-edited or curator-added
@@ -20,7 +23,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1"
+COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1v2"
+COPY_PLAIN_LANGUAGE_B1_KEY = "copy_plain_language_b1"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 
 
@@ -76,6 +80,16 @@ def _rewrite_problem(conn, item) -> int:
     return updated
 
 
+def _note_fingerprint_matches(note, expected, title_key, content_key, author_key) -> bool:
+    return (
+        (note["title"] or "") == (expected.get(title_key) or "")
+        and (note["content"] or "") == (expected.get(content_key) or "")
+        and (note["source_url"] or "") == (expected["source_url"] or "")
+        and (note["author"] or "") == (expected.get(author_key) or "")
+        and (note["note_type"] or "") == (expected["note_type"] or "")
+    )
+
+
 def _rewrite_notes(conn, problem_id, notes) -> int:
     updated = 0
     rows = conn.execute(
@@ -85,22 +99,29 @@ def _rewrite_notes(conn, problem_id, notes) -> int:
     ).fetchall()
     for expected in notes:
         for note in rows:
-            if (note["title"] or "") != (expected["old_title"] or ""):
-                continue
-            if (note["content"] or "") != (expected["old_content"] or ""):
-                continue
-            if (note["source_url"] or "") != (expected["source_url"] or ""):
-                continue
-            if (note["author"] or "") != (expected["old_author"] or ""):
-                continue
-            if (note["note_type"] or "") != (expected["note_type"] or ""):
+            matched_original = _note_fingerprint_matches(
+                note, expected, "old_title", "old_content", "old_author"
+            )
+            matched_previous = "prev_new_title" in expected and _note_fingerprint_matches(
+                note, expected, "prev_new_title", "prev_new_content", "prev_new_author"
+            )
+            if not matched_original and not matched_previous:
                 continue
             if (
-                expected["new_title"] == expected["old_title"]
+                (note["title"] or "") == (expected["new_title"] or "")
+                and (note["content"] or "") == (expected["new_content"] or "")
+                and (note["author"] or "") == (expected["new_author"] or "")
+            ):
+                break
+            if (
+                matched_original
+                and expected["new_title"] == expected["old_title"]
                 and expected["new_content"] == expected["old_content"]
                 and expected["new_author"] == expected["old_author"]
             ):
                 break
+            # Keep updated_at unchanged so related-problem order and homepage
+            # featured order stay the same after a copy-only rewrite.
             conn.execute(
                 "UPDATE research_notes SET title = ?, content = ?, author = ? "
                 "WHERE id = ?",
@@ -200,7 +221,7 @@ def _rewrite_comments(conn, comments) -> int:
 def apply_copy_plain_language(conn) -> list[str]:
     """Rewrite catalog copy in place, once.
 
-    Returns immediately when ``copy_plain_language_b1`` is already set.
+    Returns immediately when ``copy_plain_language_b1v2`` is already set.
     """
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:

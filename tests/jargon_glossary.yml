@@ -1159,6 +1159,30 @@ terms:
   kind: needs-explanation
   explanation: machines that split water with electricity
   why: Hydrogen equipment term; keep it and explain it on first use.
+- term: unbankable
+  kind: needs-explanation
+  explanation: too risky for banks to lend to
+  why: Finance term; keep it and explain it on first use.
+- term: bankable utility-scale adoption
+  kind: needs-explanation
+  explanation: proven enough for banks to finance large power-plant projects
+  why: Finance term on the solar bottleneck and preview card; keep it and explain it.
+- term: gigafactories
+  kind: needs-explanation
+  explanation: very large battery factories
+  why: Battery-manufacturing term; keep it and explain it on first use.
+- term: directional drilling
+  kind: needs-explanation
+  explanation: drilling that can turn and run sideways underground
+  why: Geothermal drilling term; keep it and explain it on first use.
+- term: plasma net energy
+  kind: needs-explanation
+  explanation: net energy from plasma, the superheated gas where fusion happens
+  why: Fusion term on the bottleneck and preview card; keep it and explain it.
+- term: neutron-resistant first-wall materials
+  kind: needs-explanation
+  explanation: materials for the reactor's inner wall that can withstand constant neutron bombardment
+  why: Fusion materials term on the bottleneck and preview card; keep it and explain it.
 - term: HTS
   kind: needs-expansion
   expansion: high-temperature superconducting (HTS)

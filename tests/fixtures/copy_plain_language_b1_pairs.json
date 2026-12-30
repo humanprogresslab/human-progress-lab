@@ -53,7 +53,7 @@
       "slug": "antimicrobial-resistance",
       "field": "note_content:1",
       "original": "A global non-profit partnership that funds preclinical and early clinical development of antibiotics, vaccines, and diagnostics against drug-resistant bacteria.",
-      "rewritten": "A global non-profit partnership that funds before human trials and early clinical development of antibiotics, vaccines, and diagnostics against drug-resistant bacteria."
+      "rewritten": "A global non-profit partnership that funds preclinical development, meaning work before human trials, and early clinical development of antibiotics, vaccines, and diagnostics against drug-resistant bacteria."
     },
     {
       "id": "antimicrobial-resistance:note_author:1",
@@ -81,7 +81,7 @@
       "slug": "antimicrobial-resistance",
       "field": "note_content:3",
       "original": "WHO's October 2, 2025 landscape analysis of in vitro diagnostics for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no multiplex platforms for intermediate (level II) labs to identify bloodstream infections directly from whole blood without culture, insufficient access to bacterial-vs-viral biomarker tests (such as CRP and procalcitonin), and limited simple point-of-care tools for primary and secondary care.",
-      "rewritten": "World Health Organization (WHO)'s October 2, 2025 landscape analysis of lab tests for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no tests that look for many infections at once for mid-level hospital labs to identify bloodstream infections directly from whole blood without culture, insufficient access to tests that tell bacterial infections from viral ones (such as C-reactive protein (CRP) and procalcitonin, a blood marker that can help tell bacterial infection from other illness), and limited simple at the clinic tools for primary and secondary care."
+      "rewritten": "World Health Organization (WHO)'s October 2, 2025 landscape analysis of lab tests for bacterial priority pathogens identifies persistent frontline gaps—especially in low- and middle-income countries—including no tests that look for many infections at once for mid-level hospital labs to identify bloodstream infections directly from whole blood without culture, insufficient access to tests that tell bacterial infections from viral ones (such as C-reactive protein (CRP) and procalcitonin, a blood marker that can help tell bacterial infection from other illness), and limited simple point-of-care tools, meaning tests done at the clinic, for primary and secondary care."
     },
     {
       "id": "antimicrobial-resistance:note_title:4",
@@ -207,7 +207,7 @@
       "slug": "long-duration-energy-storage",
       "field": "note_content:2",
       "original": "Merchant power markets reward short-duration arbitrage rather than infrequent multi-day backup, leaving first-of-a-kind LDES projects unbankable without long-term procurement or cap-and-floor revenue mechanisms.",
-      "rewritten": "Merchant power markets, where plants sell electricity at changing market prices, reward short-duration arbitrage, buying power when it is cheap and selling it a few hours later, rather than infrequent multi-day backup, leaving first-of-a-kind long-duration energy storage (LDES) projects, the first plants of a new design, unbankable without long-term procurement or cap-and-floor revenue mechanisms, which set a price floor and ceiling."
+      "rewritten": "Merchant power markets, where plants sell electricity at changing market prices, reward short-duration arbitrage, buying power when it is cheap and selling it a few hours later, rather than infrequent multi-day backup, leaving first-of-a-kind long-duration energy storage (LDES) projects, the first plants of a new design, unbankable, meaning too risky for banks to lend to, without long-term procurement or cap-and-floor revenue mechanisms, which set a price floor and ceiling."
     },
     {
       "id": "long-duration-energy-storage:note_title:3",
@@ -711,7 +711,7 @@
       "slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a",
       "field": "note_title:2",
       "original": "High real-world ungradable image rates (14–17% vs. 3.9% in trials), camera capex, and clinic workflow friction limit adoption.",
-      "rewritten": "High real-world photo too unclear to grade rates (14–17% vs. 3.9% in trials), camera purchase cost, and disruption to clinic routines limit adoption."
+      "rewritten": "High real-world ungradable image rates, meaning rates of photos too unclear to grade (14–17% vs. 3.9% in trials), camera purchase cost, and disruption to clinic routines limit adoption."
     },
     {
       "id": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a:note_content:2",
@@ -767,7 +767,7 @@
       "slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays",
       "field": "note_title:2",
       "original": "Deploying AI chest X-ray screening at scale requires local threshold calibration and confirmatory molecular testing in low-resource clinics.",
-      "rewritten": "Deploying artificial intelligence (AI) chest X-ray screening at scale requires local setting the cutoff for a positive result and confirmatory lab tests that detect a germ's genetic material in low-resource clinics."
+      "rewritten": "Deploying artificial intelligence (AI) chest X-ray screening at scale requires local threshold calibration, meaning setting the cutoff for a positive result at that clinic, and confirmatory lab tests that detect a germ's genetic material in low-resource clinics."
     },
     {
       "id": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays:note_content:2",
@@ -851,7 +851,7 @@
       "slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic",
       "field": "note_content:2",
       "original": "A 2025 BMC Pregnancy and Childbirth health-system study in LMICs found that even when AI simplifies scan acquisition, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of emergency obstetric referral capacity constrain clinical benefit.",
-      "rewritten": "A 2025 BioMed Central (BMC) Pregnancy and Childbirth health-system study in low- and middle-income countries found that even when artificial intelligence (AI) simplifies taking the scan, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of sending a pregnant woman onward for emergency birth care capacity constrain clinical benefit."
+      "rewritten": "A 2025 BioMed Central (BMC) Pregnancy and Childbirth health-system study in low- and middle-income countries found that even when artificial intelligence (AI) simplifies taking the scan, upfront probe costs, ongoing staff training, power/connectivity gaps, and lack of emergency obstetric referral capacity, meaning ultrasound in pregnancy and the ability to send a pregnant woman onward for emergency birth care, constrain clinical benefit."
     },
     {
       "id": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic:caption:0",
@@ -942,7 +942,7 @@
       "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
       "field": "note_content:1",
       "original": "Good Food Institute manufacturing analyses identify commercial-scale fermentation and downstream purification capacity as the central bottleneck preventing precision-fermented proteins from reaching mass-market food pricing.",
-      "rewritten": "Good Food Institute manufacturing analyses identify commercial-scale fermentation and separating and cleaning the finished protein capacity as the central bottleneck preventing precision-fermented proteins from reaching mass-market food pricing."
+      "rewritten": "Good Food Institute manufacturing analyses identify commercial-scale fermentation and downstream purification capacity, meaning the capacity to separate and clean the finished protein, as the central bottleneck preventing precision-fermented proteins from reaching mass-market food pricing."
     },
     {
       "id": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation:note_title:2",
@@ -1257,7 +1257,7 @@
       "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
       "field": "note_title:2",
       "original": "Beyond plasma net energy, fusion power plants still lack qualified neutron-resistant first-wall materials and a closed tritium breeding fuel cycle.",
-      "rewritten": "Beyond plasma net energy, fusion power plants still lack qualified neutron-resistant first-wall materials and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel."
+      "rewritten": "Beyond plasma net energy, meaning net energy from plasma, the superheated gas where fusion happens, fusion power plants still lack qualified neutron-resistant first-wall materials, meaning materials for the reactor's inner wall that can withstand constant neutron bombardment, and a closed tritium breeding fuel cycle, meaning the plant must make its own tritium fuel."
     },
     {
       "id": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity:note_content:2",
@@ -1302,6 +1302,13 @@
       "rewritten": "Raising solar panel efficiency with perovskite-silicon tandem cells, which stack a crystal layer on silicon"
     },
     {
+      "id": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells:note_title:1",
+      "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
+      "field": "note_title:1",
+      "original": "Proving 25-year outdoor durability and moisture/heat stability for the perovskite top cell remains the main hurdle to bankable utility-scale adoption.",
+      "rewritten": "Proving 25-year outdoor durability and moisture/heat stability for the perovskite top cell remains the main hurdle to bankable utility-scale adoption, meaning proven enough for banks to finance large power-plant projects."
+    },
+    {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:title",
       "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
       "field": "title",
@@ -1327,7 +1334,7 @@
       "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
       "field": "note_content:1",
       "original": "The IEA's February 2026 sodium-ion assessment notes that while manufacturing momentum is growing, depressed lithium prices and mature LFP gigafactories make it difficult for first-generation sodium-ion cells to win on cost per kWh outside niche cold-weather or stationary uses.",
-      "rewritten": "The International Energy Agency (IEA)'s February 2026 sodium-ion assessment notes that while manufacturing momentum is growing, depressed lithium prices and mature lithium iron phosphate (LFP) gigafactories make it difficult for first-generation sodium-ion cells to win on cost per kilowatt-hour (kWh) outside niche cold-weather or stationary uses."
+      "rewritten": "The International Energy Agency (IEA)'s February 2026 sodium-ion assessment notes that while manufacturing momentum is growing, depressed lithium prices and mature lithium iron phosphate (LFP) gigafactories, meaning very large battery factories, make it difficult for first-generation sodium-ion cells to win on cost per kilowatt-hour (kWh) outside niche cold-weather or stationary uses."
     },
     {
       "id": "reducing-dependence-on-lithium-with-sodium-ion-batteries:note_title:2",
@@ -1383,7 +1390,7 @@
       "slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems",
       "field": "note_content:2",
       "original": "NREL's 2025 Geothermal Drilling Cost Curves Update shows that slashing well-drilling costs and replicating rapid directional drilling across diverse geology are essential to scale EGS beyond initial Western U.S. sites.",
-      "rewritten": "National Renewable Energy Laboratory (NREL)'s 2025 Geothermal Drilling Cost Curves Update shows that slashing well-drilling costs and replicating rapid directional drilling across diverse geology are essential to scale engineered geothermal systems (EGS) beyond initial Western U.S. sites."
+      "rewritten": "National Renewable Energy Laboratory (NREL)'s 2025 Geothermal Drilling Cost Curves Update shows that slashing well-drilling costs and replicating rapid directional drilling, meaning drilling that can turn and run sideways underground, across diverse geology are essential to scale engineered geothermal systems (EGS) beyond initial Western U.S. sites."
     },
     {
       "id": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems:caption:0",
