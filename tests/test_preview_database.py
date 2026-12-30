@@ -138,6 +138,76 @@ def test_preview_boots_sqlite_catalog_and_writes(monkeypatch, tmp_path, caplog):
             opened.close()
 
 
+def test_preview_sqlite_seeds_and_migrates_open_roles(monkeypatch, tmp_path):
+    db_path = tmp_path / "preview-open-roles.db"
+    _preview_env(monkeypatch, db_path)
+    _forbid_postgres(monkeypatch)
+
+    class PreviewConfig(Config):
+        PRODUCTION = True
+        SECRET_KEY = "preview-test-secret"
+        SEED_SAMPLE_DATA = True
+        SEED_DEMO_USERS = False
+        CSRF_ENABLED = True
+        RATELIMIT_ENABLED = False
+        SESSION_COOKIE_SECURE = False
+        OPEN_ROLES_FETCH = False
+
+    app = create_app(PreviewConfig)
+    assert app.config["DATABASE"] == str(db_path)
+
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    try:
+        maps = conn.execute("SELECT COUNT(*) FROM problem_opportunity_sources").fetchone()[0]
+        seed_marker = conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'"
+        ).fetchone()
+        defaults_marker = conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'"
+        ).fetchone()
+        form_url = conn.execute(
+            "SELECT board_url FROM opportunity_sources WHERE token = 'formenergy'"
+        ).fetchone()[0]
+        conn.execute("DELETE FROM opportunity_sources WHERE token = 'helion'")
+        conn.execute(
+            "DELETE FROM problem_opportunity_sources WHERE source_id = "
+            "(SELECT id FROM opportunity_sources WHERE token = 'planetlabs')"
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    assert maps == 15
+    assert seed_marker is not None and seed_marker[0] == "done"
+    assert defaults_marker is not None and defaults_marker[0] == "done"
+    assert form_url == "https://formenergy.com/careers/open-jobs/"
+
+    with app.app_context():
+        init_db()
+        opened = connect(app.config["DATABASE"])
+        try:
+            opened.execute("SELECT 1").fetchone()
+        finally:
+            opened.close()
+
+    conn = sqlite3.connect(db_path)
+    try:
+        helion = conn.execute(
+            "SELECT id FROM opportunity_sources WHERE token = 'helion'"
+        ).fetchall()
+        planet_maps = conn.execute(
+            "SELECT m.id FROM problem_opportunity_sources m "
+            "JOIN opportunity_sources s ON s.id = m.source_id WHERE s.token = 'planetlabs'"
+        ).fetchall()
+        remaining = conn.execute("SELECT COUNT(*) FROM problem_opportunity_sources").fetchone()[0]
+    finally:
+        conn.close()
+    assert helion == []
+    assert planet_maps == []
+    assert remaining == 13
+
+
 def test_preview_cli_init_db_stays_on_sqlite(monkeypatch, tmp_path):
     db_path = tmp_path / "cli-preview.db"
     _preview_env(monkeypatch, db_path)
