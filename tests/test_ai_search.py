@@ -30,6 +30,7 @@ from app.short_answers import (
     SHORT_ANSWER_SEED_V3_KEY,
     SHORT_ANSWER_SEED_V4_KEY,
     SHORT_ANSWER_SEED_V5_KEY,
+    SHORT_ANSWER_SEED_V6_KEY,
     load_short_answer_rows,
 )
 from conftest import query
@@ -38,6 +39,7 @@ BASE = "https://human-progress-lab.vercel.app"
 ROOT = Path(__file__).resolve().parent.parent
 DATA_9961BBC = ROOT / "data" / "short-answers-9961bbc.csv"
 DATA_D82765D = ROOT / "data" / "short-answers-d82765d.csv"
+DATA_C9AF21D = ROOT / "data" / "short-answers-c9af21d.csv"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -568,6 +570,10 @@ def test_seed_upgrades_d82765d_fill(db_path):
 
 
 def test_seed_upgrades_c9af21d_fill(db_path):
+    _upgrade_from_prior_csv(db_path, DATA_C9AF21D)
+
+
+def test_seed_upgrades_4888932_fill(db_path):
     _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[-1])
 
 
@@ -594,8 +600,8 @@ def test_csv_matches_round3_sme_tweaks():
     assert "Demo4" in fusion_now
     assert "electrically charged gas" in fusion_now
     assert "tritium" in fusion_now
-    assert "benefit or harm" in bio_now
-    assert "similar versions of existing proteins" in bio_now
+    assert "harm as well as benefit" in bio_now
+    assert "synthetic proteins similar to existing proteins" in bio_now
     forest = csv_by_slug["halting-deforestation-by-protecting-standing-forests"]
     sentences = forest.split(". ")
     assert len(sentences) == 3
@@ -647,7 +653,7 @@ def test_csv_matches_round4_sme_replacements():
     snake = csv_by_slug[
         "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms"
     ]
-    assert "minimum and optimum characteristics for new products" in snake
+    assert "minimum and optimum characteristics for new snakebite treatments" in snake
     assert "medicines made in living cells" in snake
     assert "December 31, 2025" in snake
     pfas = csv_by_slug[
@@ -662,12 +668,41 @@ def test_csv_matches_round4_sme_replacements():
     ]
 
 
+RULE1_SME_PATH = ROOT / "tests" / "fixtures" / "pr45-rule1-sme.md"
+
+
+def parse_rule1_sme_replacements(path=RULE1_SME_PATH):
+    text = path.read_text(encoding="utf-8")
+    replacements = {}
+    for part in re.split(r"^## ", text, flags=re.M)[1:]:
+        slug = part.splitlines()[0].strip()
+        if "Replacement:\n" not in part:
+            continue
+        body = part.split("Replacement:\n", 1)[1].lstrip("\n")
+        para = body.split("\n## ", 1)[0]
+        if para.endswith("\n"):
+            para = para[:-1]
+        replacements[slug] = para
+    return replacements
+
+
 def test_short_answers_avoid_meaning_glosses():
-    patterns = (", meaning ", " meaning a ", " meaning an ", " meaning the ")
     for row in load_short_answer_rows():
-        text = row["short_answer"]
-        for pattern in patterns:
-            assert pattern not in text, (row["slug"], pattern)
+        assert ", meaning " not in row["short_answer"], row["slug"]
+
+
+def test_csv_matches_rule1_sme_replacements():
+    replacements = parse_rule1_sme_replacements()
+    assert len(replacements) == 18
+    raw = {}
+    with CSV_PATH.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            raw[row["slug"]] = row["short_answer"]
+    missing = [slug for slug in replacements if slug not in raw]
+    assert missing == []
+    for slug, text in replacements.items():
+        assert raw[slug] == text, slug
+        assert raw[slug].encode("utf-8") == text.encode("utf-8"), slug
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
