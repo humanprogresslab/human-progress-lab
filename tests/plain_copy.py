@@ -50,7 +50,8 @@ _PAGE_IMPROVEMENT_NOTE_TITLES = {
         "connecting-new-clean-power-and-storage-to-the-grid-faster",
         "Over 2,060 GW of generation and storage sit backlogged in U.S. interconnection queues due to slow transmission studies, upgrade costs, and speculative filings.",
     ): (
-        "IEA (2026): building new power grids can take 5–15 years; over 2,500 GW of projects worldwide are waiting to connect."
+        "International Energy Agency (2026): building new power grids can take "
+        "5–15 years; over 2,500 gigawatts of projects worldwide are waiting to connect."
     ),
 }
 

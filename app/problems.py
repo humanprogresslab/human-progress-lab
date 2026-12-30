@@ -98,6 +98,23 @@ def _safe_url_filter(value):
 _CAPTION_URL_RE = re.compile(r"https://[^\s<]+")
 
 
+@bp.app_template_filter("photo_alt")
+def _photo_alt_filter(value):
+    """Describe the photo only. Credit lines and URLs stay in the caption."""
+    text = (value or "").strip()
+    if not text:
+        return ""
+    cut = len(text)
+    for marker in (" Title:", " Author:", " License:", " Source:", " https://", " http://"):
+        index = text.find(marker)
+        if index != -1:
+            cut = min(cut, index)
+    described = text[:cut].strip()
+    if cut < len(text) and ". " in described:
+        described = described.split(". ", 1)[0].rstrip(".") + "."
+    return described
+
+
 @bp.app_template_filter("caption_html")
 def _caption_html_filter(value):
     """Escape a media caption and turn https URLs into links.

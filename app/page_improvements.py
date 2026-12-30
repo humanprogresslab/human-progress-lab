@@ -8,6 +8,8 @@ problem does not already have a note with the same source URL. The marker
 ``page_improvements_research_v1`` makes later startups a no-op.
 ``page_improvements_research_v2`` then applies the domain-review wording on
 databases that already stored the first improvement text.
+``page_improvements_research_v3`` then applies the QA wording on databases
+that already stored the domain-review text.
 
 Compatible with SQLite and PostgreSQL.
 """
@@ -15,6 +17,7 @@ from __future__ import annotations
 
 PAGE_IMPROVEMENTS_KEY = "page_improvements_research_v1"
 PAGE_IMPROVEMENTS_V2_KEY = "page_improvements_research_v2"
+PAGE_IMPROVEMENTS_V3_KEY = "page_improvements_research_v3"
 
 SLUGS = (
     "halting-deforestation-by-protecting-standing-forests",
@@ -29,26 +32,41 @@ ITEM1_TEXT = (
     "August 2024–July 2025 to 3,335 km² in August 2025–July 2026, the lowest "
     "level since Brazil's records began in 1988 (INPE, October 2026)."
 )
-ITEM1_PRELIMINARY = (
+ITEM1_PRELIMINARY_V2 = (
     "The 2025–2026 figure is INPE's preliminary estimate; the consolidated "
     "figure is due in the first half of 2027."
 )
-ITEM1_GLOSS = (
+ITEM1_PRELIMINARY = (
+    "The 2025–2026 figure is INPE's preliminary estimate; the final "
+    "figure is due in the first half of 2027."
+)
+ITEM1_GLOSS_V1 = (
     "INPE is Brazil's National Institute for Space Research (INPE)."
 )
+ITEM1_GLOSS = "Brazil's National Institute for Space Research (INPE)."
 ITEM1_NOTE_TITLE_V1 = ITEM1_TEXT
-ITEM1_NOTE_CONTENT_V1 = ITEM1_GLOSS + " Reported in October 2026."
+ITEM1_NOTE_TITLE_V2 = ITEM1_TEXT + " " + ITEM1_PRELIMINARY_V2
+ITEM1_NOTE_CONTENT_V1 = ITEM1_GLOSS_V1 + " Reported in October 2026."
+ITEM1_NOTE_CONTENT = ITEM1_GLOSS + " Reported in October 2026."
 ITEM1_SOURCE = (
     "https://www.gov.br/inpe/pt-br/assuntos/ultimas-noticias/"
     "brasil-alcanca-menores-taxas-de-desmatamento-da-serie-historica-na-amazonia-e-no-cerrado"
 )
 
-ITEM2_TEXT = (
+ITEM2_TEXT_V2 = (
     "In Ghana, Kenya, and Malawi, introducing the RTS,S malaria vaccine in "
     "2019 was associated with about one in eight deaths averted among young "
     "children eligible for three doses, excluding injury deaths, over a "
     "46-month evaluation (The Lancet, 2026; observational evaluation of a "
     "program with randomly assigned areas)."
+)
+ITEM2_TEXT = (
+    "In Ghana, Kenya, and Malawi, introducing the RTS,S malaria vaccine in "
+    "2019 was associated with about one in eight deaths averted among young "
+    "children eligible for three doses, excluding injury deaths, over a "
+    "46-month evaluation (The Lancet, 2026; an observational evaluation, "
+    "meaning researchers compared areas rather than running a controlled "
+    "experiment; the vaccine areas were randomly assigned at program level)."
 )
 ITEM2_DOI = "https://doi.org/10.1016/S0140-6736(26)00248-5"
 ITEM2_WHO = (
@@ -57,6 +75,11 @@ ITEM2_WHO = (
 )
 ITEM2_NOTE_TITLE = (
     "Lancet 2026 evaluation of the RTS,S malaria vaccine in Ghana, Kenya, and Malawi"
+)
+ITEM2_NOTE_CONTENT_V2 = (
+    ITEM2_TEXT_V2
+    + " The World Health Organization summarized the findings on 8 May 2026: "
+    + ITEM2_WHO
 )
 ITEM2_NOTE_CONTENT = (
     ITEM2_TEXT
@@ -126,6 +149,7 @@ ITEM4_CAPTION = (
     "Source: https://commons.wikimedia.org/wiki/File:Afgedankt_textiel_gekleurd_07.07.2014.jpg "
     "Modifications: none."
 )
+ITEM4_ALT = "Discarded clothing and other textiles, photographed 7 July 2014."
 
 ITEM5_TEXT = (
     "WHO said on July 25, 2026 that most drowning deaths among children under "
@@ -139,9 +163,13 @@ ITEM5_SOURCE = (
 ITEM5_NOTE_TITLE = (
     "Bangladesh: most drowning deaths among children under 5 occur within 20 metres of home"
 )
-ITEM5_NOTE_CONTENT = (
+ITEM5_NOTE_CONTENT_V2 = (
     ITEM5_TEXT
     + " WHO means the World Health Organization (WHO). This finding is specific to Bangladesh."
+)
+ITEM5_NOTE_CONTENT = (
+    ITEM5_TEXT
+    + " World Health Organization (WHO). This finding is specific to Bangladesh."
 )
 
 ITEM6_TEXT = (
@@ -151,12 +179,17 @@ ITEM6_TEXT = (
     "energy, large electricity-demand, and storage projects worldwide are "
     "stalled in grid connection queues."
 )
-ITEM6_GLOSS = (
+ITEM6_GLOSS_V2 = (
     "IEA means the International Energy Agency (IEA). GW means gigawatts (GW)."
 )
-ITEM6_BOTTLENECK = (
+ITEM6_GLOSS = "International Energy Agency (IEA). Gigawatts (GW)."
+ITEM6_BOTTLENECK_V2 = (
     "IEA (2026): building new power grids can take 5–15 years; over 2,500 GW "
     "of projects worldwide are waiting to connect."
+)
+ITEM6_BOTTLENECK = (
+    "International Energy Agency (2026): building new power grids can take "
+    "5–15 years; over 2,500 gigawatts of projects worldwide are waiting to connect."
 )
 ITEM6_SOURCE = "https://www.iea.org/reports/electricity-2026/grids"
 ITEM6_OLD_BOTTLENECK = (
@@ -164,14 +197,23 @@ ITEM6_OLD_BOTTLENECK = (
     "interconnection queues due to slow transmission studies, upgrade costs, "
     "and speculative filings."
 )
-ITEM6_BOTTLENECK_CONTENT = (
+ITEM6_BOTTLENECK_CONTENT_V2 = (
     "Berkeley Lab's Queued Up 2026 Edition documents multi-year wait times and "
     "low completion rates as grid operators struggle to process massive queues "
     "and allocate high-voltage network upgrade costs."
 )
-ITEM6_BOTTLENECK_SOURCE = (
+ITEM6_BOTTLENECK_CONTENT = (
+    "The International Energy Agency said in its 2026 Electricity report that "
+    "planning, permitting, and completing new grid infrastructure can take 5 to "
+    "15 years, compared with 1 to 5 years for new solar and wind projects. It "
+    "estimated that over 2,500 gigawatts of renewable energy, large "
+    "electricity-demand, and storage projects worldwide are stalled in grid "
+    "connection queues."
+)
+ITEM6_BOTTLENECK_SOURCE_V2 = (
     "https://emp.lbl.gov/publications/queued-2026-edition-characteristics"
 )
+ITEM6_BOTTLENECK_SOURCE = ITEM6_SOURCE
 ITEM6_US_NOTE_TITLE = (
     "Berkeley Lab Queued Up 2026: over 2,060 GW of generation and storage "
     "seeking grid connection at end of 2025"
@@ -246,7 +288,7 @@ NEW_NOTES = (
         "slug": "halting-deforestation-by-protecting-standing-forests",
         "title": ITEM1_TEXT + " " + ITEM1_PRELIMINARY,
         "note_type": "Research Note",
-        "content": ITEM1_GLOSS + " Reported in October 2026.",
+        "content": ITEM1_NOTE_CONTENT,
         "source_url": ITEM1_SOURCE,
         "author": "Brazil's National Institute for Space Research",
     },
@@ -290,17 +332,38 @@ NEW_NOTES = (
 NEW_NOTE_COUNT = len(NEW_NOTES)
 
 
-def v1_description(slug: str) -> str:
-    """Description stored by page_improvements_research_v1."""
+def _with_addition(slug: str, addition: str) -> str:
     old = OLD_DESCRIPTIONS[slug]
-    if slug == "halting-deforestation-by-protecting-standing-forests":
-        addition = ITEM1_TEXT + " " + ITEM1_GLOSS
-    else:
-        addition = DESCRIPTION_APPENDS[slug]
     if "\n\n" in old:
         first, rest = old.split("\n\n", 1)
         return first + " " + addition + "\n\n" + rest
     return old + " " + addition
+
+
+def v1_description(slug: str) -> str:
+    """Description stored by page_improvements_research_v1."""
+    if slug == "halting-deforestation-by-protecting-standing-forests":
+        addition = ITEM1_TEXT + " " + ITEM1_GLOSS_V1
+    elif slug == "eliminating-malaria-with-next-generation-vaccines-and-vector-control":
+        addition = ITEM2_TEXT_V2
+    elif slug == "connecting-new-clean-power-and-storage-to-the-grid-faster":
+        addition = ITEM6_TEXT + " " + ITEM6_GLOSS_V2
+    else:
+        addition = DESCRIPTION_APPENDS[slug]
+    return _with_addition(slug, addition)
+
+
+def v2_description(slug: str) -> str:
+    """Description stored by page_improvements_research_v2."""
+    if slug == "halting-deforestation-by-protecting-standing-forests":
+        addition = ITEM1_TEXT + " " + ITEM1_PRELIMINARY_V2 + " " + ITEM1_GLOSS_V1
+    elif slug == "eliminating-malaria-with-next-generation-vaccines-and-vector-control":
+        addition = ITEM2_TEXT_V2
+    elif slug == "connecting-new-clean-power-and-storage-to-the-grid-faster":
+        addition = ITEM6_TEXT + " " + ITEM6_GLOSS_V2
+    else:
+        addition = DESCRIPTION_APPENDS[slug]
+    return _with_addition(slug, addition)
 
 
 def new_description(slug: str) -> str:
@@ -348,6 +411,21 @@ def _append_description(conn, slug) -> int:
     cur = conn.execute(
         "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
         (new, slug, old),
+    )
+    return int(cur.rowcount or 0)
+
+
+def _replace_bottleneck(
+    conn, slug, old_title, old_content, old_source, new_title, new_content, new_source
+) -> int:
+    problem_id = _problem_id(conn, slug)
+    if problem_id is None:
+        return 0
+    cur = conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, source_url = ? "
+        "WHERE problem_id = ? AND note_type = 'Bottleneck' AND title = ? "
+        "AND content = ? AND source_url = ?",
+        (new_title, new_content, new_source, problem_id, old_title, old_content, old_source),
     )
     return int(cur.rowcount or 0)
 
@@ -422,7 +500,7 @@ def apply_page_improvements(conn) -> list[str]:
         return []
     actions = []
     if "schema_meta" in tables and _meta(conn, PAGE_IMPROVEMENTS_KEY) is not None:
-        return _apply_review_wording(conn)
+        return _apply_review_wording(conn) + _apply_qa_wording(conn)
     updated = 0
     for slug in DESCRIPTION_APPENDS:
         updated += _append_description(conn, slug)
@@ -434,19 +512,22 @@ def apply_page_improvements(conn) -> list[str]:
         ITEM3_BOTTLENECK_CONTENT,
         ITEM3_BOTTLENECK_SOURCE,
     )
-    updated += _rewrite_bottleneck(
-        conn,
-        "connecting-new-clean-power-and-storage-to-the-grid-faster",
-        ITEM6_OLD_BOTTLENECK,
-        ITEM6_BOTTLENECK,
-        ITEM6_BOTTLENECK_CONTENT,
-        ITEM6_BOTTLENECK_SOURCE,
-    )
     if "problem_media" in tables:
         updated += _swap_media(conn)
     inserted = 0
     for note in NEW_NOTES:
         inserted += _insert_note(conn, note)
+    # Insert the IEA note before the bottleneck takes the same source URL.
+    updated += _replace_bottleneck(
+        conn,
+        "connecting-new-clean-power-and-storage-to-the-grid-faster",
+        ITEM6_OLD_BOTTLENECK,
+        ITEM6_BOTTLENECK_CONTENT_V2,
+        ITEM6_BOTTLENECK_SOURCE_V2,
+        ITEM6_BOTTLENECK,
+        ITEM6_BOTTLENECK_CONTENT,
+        ITEM6_BOTTLENECK_SOURCE,
+    )
     if "schema_meta" in tables:
         _set_meta(conn, PAGE_IMPROVEMENTS_KEY, "done")
     if updated:
@@ -454,6 +535,7 @@ def apply_page_improvements(conn) -> list[str]:
     if inserted:
         actions.append(f"added {inserted} research page-improvement notes")
     actions += _apply_review_wording(conn)
+    actions += _apply_qa_wording(conn)
     return actions
 
 
@@ -466,7 +548,7 @@ def _apply_review_wording(conn) -> list[str]:
     updated = 0
     cur = conn.execute(
         "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
-        (new_description(slug), slug, v1_description(slug)),
+        (v2_description(slug), slug, v1_description(slug)),
     )
     updated += int(cur.rowcount or 0)
     problem_id = _problem_id(conn, slug)
@@ -476,7 +558,7 @@ def _apply_review_wording(conn) -> list[str]:
             "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
             "AND note_type = 'Research Note'",
             (
-                ITEM1_TEXT + " " + ITEM1_PRELIMINARY,
+                ITEM1_NOTE_TITLE_V2,
                 problem_id,
                 ITEM1_NOTE_TITLE_V1,
                 ITEM1_NOTE_CONTENT_V1,
@@ -494,6 +576,109 @@ def _apply_review_wording(conn) -> list[str]:
     )
     if "schema_meta" in tables:
         _set_meta(conn, PAGE_IMPROVEMENTS_V2_KEY, "done")
+    if updated:
+        return [f"revised research page improvements on {updated} rows"]
+    return []
+
+
+def _apply_qa_wording(conn) -> list[str]:
+    """Revise v2 improvement rows that still match the domain-review wording."""
+    tables = _tables(conn)
+    if "schema_meta" in tables and _meta(conn, PAGE_IMPROVEMENTS_V3_KEY) is not None:
+        return []
+    updated = 0
+    for slug in (
+        "halting-deforestation-by-protecting-standing-forests",
+        "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+        "connecting-new-clean-power-and-storage-to-the-grid-faster",
+    ):
+        cur = conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
+            (new_description(slug), slug, v2_description(slug)),
+        )
+        updated += int(cur.rowcount or 0)
+
+    deforestation_id = _problem_id(conn, "halting-deforestation-by-protecting-standing-forests")
+    if deforestation_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET title = ?, content = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
+            "AND note_type = 'Research Note'",
+            (
+                ITEM1_TEXT + " " + ITEM1_PRELIMINARY,
+                ITEM1_NOTE_CONTENT,
+                deforestation_id,
+                ITEM1_NOTE_TITLE_V2,
+                ITEM1_NOTE_CONTENT_V1,
+                ITEM1_SOURCE,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+
+    malaria_id = _problem_id(
+        conn, "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
+    )
+    if malaria_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET content = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
+            "AND note_type = 'Paper'",
+            (
+                ITEM2_NOTE_CONTENT,
+                malaria_id,
+                ITEM2_NOTE_TITLE,
+                ITEM2_NOTE_CONTENT_V2,
+                ITEM2_DOI,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+
+    drowning_id = _problem_id(
+        conn, "preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills"
+    )
+    if drowning_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET content = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
+            "AND note_type = 'Research Note'",
+            (
+                ITEM5_NOTE_CONTENT,
+                drowning_id,
+                ITEM5_NOTE_TITLE,
+                ITEM5_NOTE_CONTENT_V2,
+                ITEM5_SOURCE,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+
+    grid_id = _problem_id(conn, "connecting-new-clean-power-and-storage-to-the-grid-faster")
+    if grid_id is not None:
+        cur = conn.execute(
+            "UPDATE research_notes SET content = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ? AND source_url = ? "
+            "AND note_type = 'Research Note'",
+            (
+                ITEM6_GLOSS,
+                grid_id,
+                ITEM6_TEXT,
+                ITEM6_GLOSS_V2,
+                ITEM6_SOURCE,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+        updated += _replace_bottleneck(
+            conn,
+            "connecting-new-clean-power-and-storage-to-the-grid-faster",
+            ITEM6_BOTTLENECK_V2,
+            ITEM6_BOTTLENECK_CONTENT_V2,
+            ITEM6_BOTTLENECK_SOURCE_V2,
+            ITEM6_BOTTLENECK,
+            ITEM6_BOTTLENECK_CONTENT,
+            ITEM6_BOTTLENECK_SOURCE,
+        )
+
+    if "schema_meta" in tables:
+        _set_meta(conn, PAGE_IMPROVEMENTS_V3_KEY, "done")
     if updated:
         return [f"revised research page improvements on {updated} rows"]
     return []
@@ -537,11 +722,13 @@ def rewind_page_improvements(conn) -> None:
     grid_id = _problem_id(conn, "connecting-new-clean-power-and-storage-to-the-grid-faster")
     if grid_id is not None:
         conn.execute(
-            "UPDATE research_notes SET title = ? "
+            "UPDATE research_notes SET title = ?, content = ?, source_url = ? "
             "WHERE problem_id = ? AND note_type = 'Bottleneck' AND title = ? "
             "AND content = ? AND source_url = ?",
             (
                 ITEM6_OLD_BOTTLENECK,
+                ITEM6_BOTTLENECK_CONTENT_V2,
+                ITEM6_BOTTLENECK_SOURCE_V2,
                 grid_id,
                 ITEM6_BOTTLENECK,
                 ITEM6_BOTTLENECK_CONTENT,
@@ -568,3 +755,4 @@ def rewind_page_improvements(conn) -> None:
     if "schema_meta" in tables:
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_KEY,))
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V2_KEY,))
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V3_KEY,))

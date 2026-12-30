@@ -10,7 +10,7 @@
     <div class="kicker">Featured problem · {{ featured.domain }} · {{ featured.priority }} priority</div>
     <h2 class="feature-title"><a href="{{ url_for('main.problem_detail', problem_ref=featured.slug or featured.id) }}">{{ featured.title }}</a></h2>
     {% if featured.thumbnail_url %}
-      <img class="photo" src="{{ featured.thumbnail_url }}" alt="{{ featured.thumbnail_caption or featured.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <img class="photo" src="{{ featured.thumbnail_url }}" alt="{{ featured.thumbnail_caption|photo_alt or featured.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       {% if featured.thumbnail_caption and featured.thumbnail_caption|trim|lower != featured.title|trim|lower %}
         <div class="caption">{{ featured.thumbnail_caption }}</div>
       {% endif %}
@@ -95,7 +95,7 @@
       {% if p.thumbnail_url %}
       <div class="thumb">
         <a href="{{ url_for('main.problem_detail', problem_ref=p.slug or p.id) }}">
-          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption or p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption|photo_alt or p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         </a>
         {% if p.thumbnail_is_video %}<span class="badge-video"><span class="play"><i></i></span>Video</span>{% endif %}
       </div>
@@ -165,7 +165,7 @@
     <article class="card problem-card{% if p.thumbnail_url %} has-thumb{% else %} no-thumb{% endif %}">
       {% if p.thumbnail_url %}
         <div class="card-thumb{% if p.thumbnail_is_video %} is-video{% endif %}">
-          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption|trim if p.thumbnail_caption and p.thumbnail_caption|trim|lower != p.title|trim|lower else p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <img src="{{ p.thumbnail_url }}" alt="{{ p.thumbnail_caption|photo_alt if p.thumbnail_caption and p.thumbnail_caption|trim|lower != p.title|trim|lower else p.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           {% if p.thumbnail_is_video %}<span class="play-indicator" aria-hidden="true"></span><span class="sr-only">Has video</span>{% endif %}
         </div>
       {% else %}

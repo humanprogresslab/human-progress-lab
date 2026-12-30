@@ -75,7 +75,7 @@
         <figure class="media-item media-{{ item.kind }}" id="media-{{ item.id }}">
           {% if item.kind == 'image' and item.url %}
             <a class="media-image-link shot" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
-              <img src="{{ item.url }}" alt="{{ item.caption or problem.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <img src="{{ item.url }}" alt="{{ item.caption|photo_alt or problem.title }}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
             </a>
           {% elif item.kind == 'youtube' %}
             <div class="media-embed">

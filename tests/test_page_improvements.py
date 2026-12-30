@@ -9,6 +9,8 @@ from app.config import TestConfig
 from app.db import connect, init_db
 from app.page_improvements import (
     ITEM1_GLOSS,
+    ITEM1_NOTE_CONTENT,
+    ITEM1_NOTE_CONTENT_V1,
     ITEM1_PRELIMINARY,
     ITEM1_SOURCE,
     ITEM1_TEXT,
@@ -19,14 +21,18 @@ from app.page_improvements import (
     ITEM3_BOTTLENECK_CONTENT,
     ITEM3_SOURCE,
     ITEM3_TEXT,
+    ITEM4_ALT,
     ITEM4_CAPTION,
     ITEM4_FILE_PAGE,
     ITEM4_LICENSE_URL,
     ITEM4_NEW_URL,
     ITEM4_OLD_URL,
+    ITEM5_NOTE_CONTENT,
     ITEM5_SOURCE,
     ITEM5_TEXT,
     ITEM6_BOTTLENECK,
+    ITEM6_BOTTLENECK_CONTENT,
+    ITEM6_BOTTLENECK_SOURCE,
     ITEM6_GLOSS,
     ITEM6_SOURCE,
     ITEM6_TEXT,
@@ -35,6 +41,7 @@ from app.page_improvements import (
     OLD_DESCRIPTIONS,
     PAGE_IMPROVEMENTS_KEY,
     PAGE_IMPROVEMENTS_V2_KEY,
+    PAGE_IMPROVEMENTS_V3_KEY,
     SLUGS,
     new_description,
 )
@@ -63,6 +70,10 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V2_KEY,))[0][0]
         == "done"
     )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V3_KEY,))[0][0]
+        == "done"
+    )
     for slug in OLD_DESCRIPTIONS:
         row = _problem(db_path, slug)
         assert row["description"] == new_description(slug)
@@ -76,6 +87,9 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     assert ITEM1_PRELIMINARY in deforestation
     assert deforestation.index(ITEM1_TEXT) < deforestation.index(ITEM1_PRELIMINARY)
     assert ITEM1_GLOSS in deforestation
+    assert "final figure is due in the first half of 2027" in deforestation
+    assert "consolidated figure" not in deforestation
+    assert "INPE is Brazil's" not in deforestation
     assert "10.9 million hectares" in deforestation
     assert ITEM1_SOURCE in deforestation
     assert "two-bar" not in deforestation.lower()
@@ -85,7 +99,8 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     ).get_data(as_text=True))
     assert ITEM2_TEXT in malaria
     assert "associated with" in malaria
-    assert "observational" in malaria
+    assert "observational evaluation, meaning researchers compared areas" in malaria
+    assert "randomly assigned at program level" in malaria
     assert ITEM2_DOI in malaria
     assert ITEM2_WHO in malaria
     paper = query(
@@ -118,12 +133,16 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     assert f'href="{ITEM4_LICENSE_URL}"' in textile
     assert f'href="{ITEM4_FILE_PAGE}"' in textile
     assert "Modifications: none." in textile
+    assert f'alt="{ITEM4_ALT}"' in textile
+    assert 'alt="Discarded clothing and other textiles, photographed 7 July 2014. Illustrative' not in textile
     assert "scene7.com" not in textile
 
     drowning = html.unescape(client.get(
         "/problems/preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills"
     ).get_data(as_text=True))
     assert ITEM5_TEXT in drowning
+    assert ITEM5_NOTE_CONTENT in drowning
+    assert "WHO means the World Health Organization" not in drowning
     assert "specific to Bangladesh" in drowning
     assert "Many countries lack national programmes" in drowning
     assert "Teaching_children_to_float.jpg" in drowning
@@ -134,10 +153,25 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     ).get_data(as_text=True))
     assert ITEM6_TEXT in grid
     assert ITEM6_GLOSS in grid
+    assert "IEA means the International Energy Agency" not in grid
     assert ITEM6_BOTTLENECK in grid
+    assert ITEM6_BOTTLENECK_CONTENT in grid
+    assert "Berkeley Lab's Queued Up 2026 Edition documents" not in grid
     assert ITEM6_US_NOTE_TITLE in grid
     assert "2,060 GW" in grid
     assert ITEM6_SOURCE in grid
+    bottleneck = query(
+        db_path,
+        "SELECT n.title, n.content, n.source_url FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.note_type = 'Bottleneck' AND n.title = ?",
+        (
+            "connecting-new-clean-power-and-storage-to-the-grid-faster",
+            ITEM6_BOTTLENECK,
+        ),
+    )[0]
+    assert bottleneck["content"] == ITEM6_BOTTLENECK_CONTENT
+    assert bottleneck["source_url"] == ITEM6_BOTTLENECK_SOURCE
     assert "New data centres" not in grid
     assert "range chart" not in grid.lower()
 
@@ -271,8 +305,8 @@ def test_v1_database_receives_the_review_wording(db_path):
         (v1_description(slug), slug),
     )
     conn.execute(
-        "UPDATE research_notes SET title = ? WHERE source_url = ?",
-        (ITEM1_NOTE_TITLE_V1, ITEM1_SOURCE),
+        "UPDATE research_notes SET title = ?, content = ? WHERE source_url = ?",
+        (ITEM1_NOTE_TITLE_V1, ITEM1_NOTE_CONTENT_V1, ITEM1_SOURCE),
     )
     conn.execute(
         "UPDATE research_notes SET title = ? WHERE title = ?",
@@ -281,6 +315,10 @@ def test_v1_database_receives_the_review_wording(db_path):
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V2_KEY,),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V3_KEY,),
     )
     before = query(
         db_path,
@@ -302,7 +340,7 @@ def test_v1_database_receives_the_review_wording(db_path):
         (ITEM1_SOURCE,),
     )[0]
     assert note["title"] == ITEM1_TEXT + " " + ITEM1_PRELIMINARY
-    assert note["content"] == ITEM1_NOTE_CONTENT_V1
+    assert note["content"] == ITEM1_NOTE_CONTENT
     titles = {
         row["title"]
         for row in query(
@@ -314,6 +352,103 @@ def test_v1_database_receives_the_review_wording(db_path):
     }
     assert ITEM3_BOTTLENECK in titles
     assert ITEM3_BOTTLENECK_V1 not in titles
+
+
+def test_v2_database_receives_the_qa_wording(db_path):
+    _seeded(db_path)
+    from app.page_improvements import (
+        ITEM1_NOTE_TITLE_V2,
+        ITEM2_NOTE_CONTENT_V2,
+        ITEM2_NOTE_TITLE,
+        ITEM5_NOTE_CONTENT_V2,
+        ITEM5_NOTE_TITLE,
+        ITEM6_BOTTLENECK_CONTENT_V2,
+        ITEM6_BOTTLENECK_SOURCE_V2,
+        ITEM6_BOTTLENECK_V2,
+        ITEM6_GLOSS_V2,
+        v2_description,
+    )
+
+    conn = sqlite3.connect(db_path)
+    for slug in (
+        "halting-deforestation-by-protecting-standing-forests",
+        "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
+        "connecting-new-clean-power-and-storage-to-the-grid-faster",
+    ):
+        conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ?",
+            (v2_description(slug), slug),
+        )
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ? WHERE source_url = ?",
+        (ITEM1_NOTE_TITLE_V2, ITEM1_NOTE_CONTENT_V1, ITEM1_SOURCE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM2_NOTE_CONTENT_V2, ITEM2_NOTE_TITLE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM5_NOTE_CONTENT_V2, ITEM5_NOTE_TITLE),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ?",
+        (ITEM6_GLOSS_V2, ITEM6_TEXT),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, source_url = ? WHERE title = ?",
+        (
+            ITEM6_BOTTLENECK_V2,
+            ITEM6_BOTTLENECK_CONTENT_V2,
+            ITEM6_BOTTLENECK_SOURCE_V2,
+            ITEM6_BOTTLENECK,
+        ),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (PAGE_IMPROVEMENTS_V3_KEY,),
+    )
+    before = query(
+        db_path,
+        "SELECT updated_at FROM problems WHERE slug = ?",
+        ("halting-deforestation-by-protecting-standing-forests",),
+    )[0]["updated_at"]
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    with app.app_context():
+        init_db()
+
+    assert _problem(db_path, "halting-deforestation-by-protecting-standing-forests")[
+        "description"
+    ] == new_description("halting-deforestation-by-protecting-standing-forests")
+    assert _problem(db_path, "halting-deforestation-by-protecting-standing-forests")[
+        "updated_at"
+    ] == before
+    assert _problem(db_path, "eliminating-malaria-with-next-generation-vaccines-and-vector-control")[
+        "description"
+    ] == new_description("eliminating-malaria-with-next-generation-vaccines-and-vector-control")
+    note = query(
+        db_path,
+        "SELECT title, content FROM research_notes WHERE source_url = ?",
+        (ITEM1_SOURCE,),
+    )[0]
+    assert note["title"] == ITEM1_TEXT + " " + ITEM1_PRELIMINARY
+    assert note["content"] == ITEM1_NOTE_CONTENT
+    bottleneck = query(
+        db_path,
+        "SELECT title, content, source_url FROM research_notes WHERE title = ?",
+        (ITEM6_BOTTLENECK,),
+    )[0]
+    assert bottleneck["content"] == ITEM6_BOTTLENECK_CONTENT
+    assert bottleneck["source_url"] == ITEM6_BOTTLENECK_SOURCE
+    us_note = query(
+        db_path,
+        "SELECT title FROM research_notes WHERE title = ?",
+        (ITEM6_US_NOTE_TITLE,),
+    )
+    assert us_note
 
 
 def test_second_startup_is_a_noop(db_path):
