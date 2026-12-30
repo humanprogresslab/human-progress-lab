@@ -89,6 +89,8 @@ def parse_doi(value: str | None) -> str | None:
         raw = raw[15:]
     elif lowered.startswith("https://dx.doi.org/"):
         raw = raw[19:]
+    elif lowered.startswith("http://dx.doi.org/"):
+        raw = raw[18:]
     if DOI_RE.match(raw):
         return raw
     return None
@@ -100,7 +102,15 @@ def public_source_url(value: str | None) -> str | None:
     if not raw or len(raw) > SOURCE_URL_MAX:
         return None
     doi = parse_doi(raw)
-    if doi and not raw.lower().startswith(("http://", "https://")):
+    host = ""
+    try:
+        host = (urlsplit(raw).hostname or "").lower()
+    except ValueError:
+        host = ""
+    if doi and (
+        not raw.lower().startswith(("http://", "https://"))
+        or host in {"doi.org", "dx.doi.org"}
+    ):
         return f"https://doi.org/{doi}"
     try:
         parts = urlsplit(raw)
@@ -112,12 +122,26 @@ def public_source_url(value: str | None) -> str | None:
         return None
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw):
         return None
+    try:
+        raw.encode("utf-8")
+    except UnicodeEncodeError:
+        return None
     return raw
+
+
+def _reject_unsafe_text(value: str, field: str) -> None:
+    if "\x00" in value:
+        raise ValueError(f"{field} contains a NUL character")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError(f"{field} contains an unpaired surrogate") from exc
 
 
 def _plain_text(value, field: str, *, max_len: int, allow_empty: bool = False) -> str:
     if not isinstance(value, str):
         raise ValueError(f"{field} must be a string")
+    _reject_unsafe_text(value, field)
     text = value.strip()
     if not text and not allow_empty:
         raise ValueError(f"{field} is required")
@@ -143,16 +167,20 @@ def validate_finding(payload, filename: str) -> dict:
         raise ValueError("finding must contain exactly the documented fields")
     headline = _plain_text(payload.get("headline"), "headline", max_len=HEADLINE_MAX)
     context = _plain_text(payload.get("context"), "context", max_len=CONTEXT_MAX)
-    caveat = _plain_text(payload.get("caveat"), "caveat", max_len=CAVEAT_MAX, allow_empty=True)
+    caveat = _plain_text(payload.get("caveat"), "caveat", max_len=CAVEAT_MAX)
     source_name = _plain_text(payload.get("source_name"), "source_name", max_len=SOURCE_NAME_MAX)
     source_url = payload.get("source_url")
     if not isinstance(source_url, str):
         raise ValueError("source_url must be a string")
+    _reject_unsafe_text(source_url, "source_url")
     source_url = source_url.strip()
     if not public_source_url(source_url):
         raise ValueError("source_url must be an http(s) URL or a DOI")
     finding_date = payload.get("date")
-    if not isinstance(finding_date, str) or not DATE_RE.match(finding_date):
+    if not isinstance(finding_date, str):
+        raise ValueError("date must be YYYY-MM-DD")
+    _reject_unsafe_text(finding_date, "date")
+    if not DATE_RE.match(finding_date):
         raise ValueError("date must be YYYY-MM-DD")
     try:
         datetime.strptime(finding_date, "%Y-%m-%d")
@@ -163,6 +191,7 @@ def validate_finding(payload, filename: str) -> dict:
     slug = payload.get("problem_slug")
     if not isinstance(slug, str):
         raise ValueError("problem_slug must be a string")
+    _reject_unsafe_text(slug, "problem_slug")
     slug = slug.strip()
     if not slug or len(slug) > SLUG_MAX or not SLUG_RE.match(slug):
         raise ValueError("problem_slug must be a catalog slug")
@@ -181,59 +210,77 @@ def _row_matches(row, finding: dict) -> bool:
     return all(str(row[key] or "") == str(finding[key] or "") for key in FINDING_FIELDS)
 
 
+def _read_finding_file(path: Path) -> dict:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    return validate_finding(payload, path.name)
+
+
 def load_findings(conn, directory: str | Path | None = None) -> list[str]:
-    """Upsert valid finding files keyed by date. Invalid files are skipped."""
+    """Upsert valid finding files keyed by date. Files are the source of truth."""
     tables = _table_names(conn)
     if "findings" not in tables:
         return []
     root = Path(directory) if directory is not None else findings_dir()
-    if not root.is_dir():
-        return []
     logger = current_app.logger
     inserted = 0
     updated = 0
-    for path in sorted(root.glob("*.json")):
+    valid_dates: set[str] = set()
+    paths = sorted(root.glob("*.json")) if root.is_dir() else []
+    for path in paths:
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            finding = validate_finding(payload, path.name)
-        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            finding = _read_finding_file(path)
+        except Exception as exc:
             logger.warning("Skipping invalid finding file %s: %s", path.name, exc)
             continue
-        existing = conn.execute(
-            "SELECT headline, context, caveat, source_name, source_url, date, problem_slug "
-            "FROM findings WHERE date = ?",
-            (finding["date"],),
-        ).fetchone()
-        if existing is not None and _row_matches(existing, finding):
-            continue
-        now = utcnow()
-        conn.execute(
-            "INSERT INTO findings (date, headline, context, caveat, source_name, source_url, "
-            "problem_slug, loaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
-            "ON CONFLICT(date) DO UPDATE SET headline = excluded.headline, "
-            "context = excluded.context, caveat = excluded.caveat, "
-            "source_name = excluded.source_name, source_url = excluded.source_url, "
-            "problem_slug = excluded.problem_slug, loaded_at = excluded.loaded_at",
-            (
-                finding["date"],
-                finding["headline"],
-                finding["context"],
-                finding["caveat"],
-                finding["source_name"],
-                finding["source_url"],
-                finding["problem_slug"],
-                now,
-            ),
-        )
-        if existing is None:
-            inserted += 1
-        else:
-            updated += 1
+        valid_dates.add(finding["date"])
+        try:
+            existing = conn.execute(
+                "SELECT headline, context, caveat, source_name, source_url, date, problem_slug "
+                "FROM findings WHERE date = ?",
+                (finding["date"],),
+            ).fetchone()
+            if existing is not None and _row_matches(existing, finding):
+                continue
+            now = utcnow()
+            conn.execute(
+                "INSERT INTO findings (date, headline, context, caveat, source_name, source_url, "
+                "problem_slug, loaded_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(date) DO UPDATE SET headline = excluded.headline, "
+                "context = excluded.context, caveat = excluded.caveat, "
+                "source_name = excluded.source_name, source_url = excluded.source_url, "
+                "problem_slug = excluded.problem_slug, loaded_at = excluded.loaded_at",
+                (
+                    finding["date"],
+                    finding["headline"],
+                    finding["context"],
+                    finding["caveat"],
+                    finding["source_name"],
+                    finding["source_url"],
+                    finding["problem_slug"],
+                    now,
+                ),
+            )
+            if existing is None:
+                inserted += 1
+            else:
+                updated += 1
+        except Exception as exc:
+            logger.warning("Skipping invalid finding file %s: %s", path.name, exc)
+    removed = 0
+    existing_dates = [
+        row[0] for row in conn.execute("SELECT date FROM findings").fetchall()
+    ]
+    for finding_date in existing_dates:
+        if finding_date not in valid_dates:
+            conn.execute("DELETE FROM findings WHERE date = ?", (finding_date,))
+            removed += 1
     actions = []
     if inserted:
         actions.append(f"loaded {inserted} finding{'s' if inserted != 1 else ''}")
     if updated:
         actions.append(f"updated {updated} finding{'s' if updated != 1 else ''}")
+    if removed:
+        actions.append(f"removed {removed} finding{'s' if removed != 1 else ''}")
     return actions
 
 
@@ -354,6 +401,8 @@ def collect_finding_metrics(db) -> dict:
 def _finding_or_404(finding_date: str):
     if not DATE_RE.match(finding_date or ""):
         abort(404)
+    if finding_date > art_today().isoformat():
+        abort(404)
     db = get_db()
     row = db.execute(
         "SELECT date, headline, context, caveat, source_name, source_url, problem_slug "
@@ -388,6 +437,8 @@ def subscribe():
     if finding is None:
         return redirect(dest)
     if (request.form.get("contact_website") or "").strip():
+        return redirect(url_for("findings.thanks"), code=303)
+    if _is_bot_or_prefetch():
         return redirect(url_for("findings.thanks"), code=303)
     limited = enforce_rate_limit("finding_signup")
     if limited is not None:

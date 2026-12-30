@@ -15,7 +15,7 @@
   </p>
   <div class="opportunity-signup finding-signup">
     <h3>Get occasional updates</h3>
-    <p class="muted small">Get occasional updates from Human Progress Lab, including new findings like this one. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <p class="muted small">Human Progress Lab will send you new findings like this one from time to time. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
     <form method="post" action="{{ finding.signup_action }}" class="opportunity-signup-form finding-signup-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="suggest-honeypot" aria-hidden="true">

@@ -1213,6 +1213,8 @@ def subscribe_roles(problem_ref):
     dest = url_for("main.problem_detail", problem_ref=problem["slug"], _anchor="open-roles")
     if (request.form.get("contact_website") or "").strip():
         return redirect(url_for("open_roles.roles_thanks", problem_ref=problem["slug"]), code=303)
+    if _is_bot_or_prefetch():
+        return redirect(url_for("open_roles.roles_thanks", problem_ref=problem["slug"]), code=303)
     limited = enforce_rate_limit("open_roles")
     if limited is not None:
         return limited

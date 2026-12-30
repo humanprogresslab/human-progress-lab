@@ -411,6 +411,34 @@ def test_signup_validation_dedupe_csrf_and_rate_limit(db_path, freeze_rate_limit
     assert limited.status_code == 429
 
 
+def test_bot_and_prefetch_role_signups_are_ignored(db_path):
+    app = _app(db_path)
+    client = app.test_client()
+    _insert_role(db_path, "formenergy", "bot-1", "Senior Manufacturing Engineer", "https://jobs.ashbyhq.com/formenergy/bot-1")
+    for headers in (
+        {"User-Agent": "curl/8.0"},
+        {"User-Agent": "python-requests/2.32.0"},
+        {"User-Agent": BROWSER_UA, "Purpose": "prefetch"},
+        {"User-Agent": BROWSER_UA, "Sec-Purpose": "prefetch"},
+    ):
+        response = client.post(
+            f"/problems/{PILOT_SLUG}/roles/subscribe",
+            data={"email": "bot-roles@example.org"},
+            headers=headers,
+        )
+        assert response.status_code == 303
+    assert query(db_path, "SELECT COUNT(*) AS c FROM opportunity_subscriptions")[0]["c"] == 0
+    metrics = client.get("/api/metrics").get_json()["open_roles_pilot"]
+    assert metrics["signups"] == 0
+    ok = client.post(
+        f"/problems/{PILOT_SLUG}/roles/subscribe",
+        data={"email": "reader-roles@example.org"},
+        headers={"User-Agent": BROWSER_UA},
+    )
+    assert ok.status_code == 303
+    assert query(db_path, "SELECT COUNT(*) AS c FROM opportunity_subscriptions")[0]["c"] == 1
+
+
 def test_go_redirect_counts_click_and_rejects_open_redirect(db_path):
     app = _app(db_path)
     client = app.test_client()

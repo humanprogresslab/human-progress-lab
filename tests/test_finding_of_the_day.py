@@ -28,7 +28,7 @@ BASELINE_CSP = (
 )
 TODAY_HEADLINE = "Heat pumps cut home heating fuel use in a large field trial"
 EARLIER_HEADLINE = "A cheaper test found more hidden tuberculosis cases in clinics"
-SIGNUP_COPY = "Get occasional updates from Human Progress Lab, including new findings like this one."
+SIGNUP_COPY = "Human Progress Lab will send you new findings like this one from time to time."
 
 
 def _app(db_path, findings_dir=None, **overrides):
@@ -114,7 +114,7 @@ def test_loader_upserts_valid_files_and_skips_invalid(db_path, tmp_path, caplog)
     bad = {
         "headline": "x" * 121,
         "context": "One sentence.",
-        "caveat": "",
+        "caveat": "A caveat.",
         "source_name": "Example",
         "source_url": "https://example.org",
         "date": "2026-12-26",
@@ -171,7 +171,30 @@ def test_validate_finding_rejects_bad_payloads():
     except ValueError:
         pass
     assert public_source_url("10.1038/s41560-026-example") == "https://doi.org/10.1038/s41560-026-example"
+    assert public_source_url("http://doi.org/10.1038/s41560-026-example") == "https://doi.org/10.1038/s41560-026-example"
+    assert public_source_url("http://dx.doi.org/10.1038/s41560-026-example") == "https://doi.org/10.1038/s41560-026-example"
     assert public_source_url("javascript:alert(1)") is None
+    empty_caveat = dict(good)
+    empty_caveat["caveat"] = "   "
+    try:
+        validate_finding(empty_caveat, "2026-12-30.json")
+        raise AssertionError("expected empty caveat rejection")
+    except ValueError:
+        pass
+    nul = dict(good)
+    nul["headline"] = "Heat pumps\x00cut fuel use"
+    try:
+        validate_finding(nul, "2026-12-30.json")
+        raise AssertionError("expected NUL rejection")
+    except ValueError:
+        pass
+    surrogate = dict(good)
+    surrogate["context"] = "Broken \ud800 text."
+    try:
+        validate_finding(surrogate, "2026-12-30.json")
+        raise AssertionError("expected unpaired surrogate rejection")
+    except ValueError:
+        pass
 
 
 def test_art_today_uses_buenos_aires_calendar():
@@ -275,6 +298,7 @@ def test_signup_validation_dedupe_csrf_honeypot_and_rate_limit(db_path, freeze_r
     first = client.post(
         "/finding/subscribe",
         data={"csrf_token": token, "email": "Reader@Example.org"},
+        headers={"User-Agent": BROWSER_UA},
     )
     assert first.status_code == 303
     thanks = client.get(first.headers["Location"])
@@ -286,6 +310,7 @@ def test_signup_validation_dedupe_csrf_honeypot_and_rate_limit(db_path, freeze_r
     again = client.post(
         "/finding/subscribe",
         data={"csrf_token": token, "email": "reader@example.org"},
+        headers={"User-Agent": BROWSER_UA},
     )
     assert again.status_code == 303
     rows = query(db_path, "SELECT email, source FROM finding_subscriptions")
@@ -296,10 +321,12 @@ def test_signup_validation_dedupe_csrf_honeypot_and_rate_limit(db_path, freeze_r
         client.post(
             "/finding/subscribe",
             data={"csrf_token": token, "email": f"user{i}@example.org"},
+            headers={"User-Agent": BROWSER_UA},
         )
     limited = client.post(
         "/finding/subscribe",
         data={"csrf_token": token, "email": "late@example.org"},
+        headers={"User-Agent": BROWSER_UA},
     )
     assert limited.status_code == 429
 
@@ -328,7 +355,11 @@ def test_metrics_and_redirect_safety(db_path, monkeypatch):
     problem = _get(client, "/go/finding/2026-12-30/problem")
     assert problem.status_code == 302
     assert problem.headers["Location"].endswith("/problems/antimicrobial-resistance")
-    client.post("/finding/subscribe", data={"email": "metrics@example.org"})
+    client.post(
+        "/finding/subscribe",
+        data={"email": "metrics@example.org"},
+        headers={"User-Agent": BROWSER_UA},
+    )
     _get(client, "/go/finding/substack")
     payload = client.get("/api/metrics").get_json()
     finding = payload["finding_of_the_day"]
@@ -352,6 +383,136 @@ def test_metrics_and_redirect_safety(db_path, monkeypatch):
     assert blocked.status_code == 404
     unknown = _get(client, "/go/finding/1999-01-01")
     assert unknown.status_code == 404
+
+
+def test_future_finding_redirects_are_404_and_uncounted(db_path, monkeypatch):
+    app = _app(db_path)
+    client = app.test_client()
+    _insert_finding(db_path, date="2026-12-31", headline="A future finding that should stay hidden today")
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    source = _get(client, "/go/finding/2026-12-31")
+    problem = _get(client, "/go/finding/2026-12-31/problem")
+    assert source.status_code == 404
+    assert problem.status_code == 404
+    metrics = client.get("/api/metrics").get_json()["finding_of_the_day"]
+    assert metrics["source_clicks"] == 0
+    assert metrics["problem_clicks"] == 0
+
+
+def test_retraction_follows_finding_files(db_path, tmp_path, monkeypatch):
+    findings_dir = _copy_fixtures(tmp_path, "2026-12-28.json", "2026-12-30.json")
+    app = _app(db_path, findings_dir=findings_dir)
+    client = app.test_client()
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    html = _get(client, "/").get_data(as_text=True)
+    assert TODAY_HEADLINE in html
+
+    (findings_dir / "2026-12-30.json").unlink()
+    with app.app_context():
+        init_db()
+    html = _get(client, "/").get_data(as_text=True)
+    assert TODAY_HEADLINE not in html
+    assert EARLIER_HEADLINE in html
+    assert _get(client, "/go/finding/2026-12-30").status_code == 404
+
+    invalid = json.loads((FIXTURES / "2026-12-28.json").read_text())
+    invalid["headline"] = "x" * 121
+    (findings_dir / "2026-12-28.json").write_text(json.dumps(invalid), encoding="utf-8")
+    with app.app_context():
+        init_db()
+    html = _get(client, "/").get_data(as_text=True)
+    assert EARLIER_HEADLINE not in html
+    assert "Finding of the day" not in html
+    assert _get(client, "/go/finding/2026-12-28").status_code == 404
+
+    for path in findings_dir.glob("*.json"):
+        path.unlink()
+    with app.app_context():
+        init_db()
+    html = _get(client, "/").get_data(as_text=True)
+    assert "Finding of the day" not in html
+    assert SIGNUP_COPY not in html
+    assert query(db_path, "SELECT COUNT(*) AS c FROM findings")[0]["c"] == 0
+    assert _get(client, "/go/finding/2026-12-28").status_code == 404
+    assert _get(client, "/go/finding/2026-12-30/problem").status_code == 404
+
+
+def test_malformed_finding_files_do_not_crash_startup(db_path, tmp_path, caplog):
+    findings_dir = tmp_path / "crash-findings"
+    findings_dir.mkdir()
+    shutil.copy(FIXTURES / "2026-12-30.json", findings_dir / "2026-12-30.json")
+    (findings_dir / "2026-12-21.json").write_text("[" * 10000 + "]" * 10000, encoding="utf-8")
+    nul = json.loads((FIXTURES / "2026-12-28.json").read_text())
+    nul["date"] = "2026-12-22"
+    nul["headline"] = "Hidden\x00headline"
+    (findings_dir / "2026-12-22.json").write_text(json.dumps(nul), encoding="utf-8")
+    surrogate = json.loads((FIXTURES / "2026-12-28.json").read_text())
+    surrogate["date"] = "2026-12-23"
+    surrogate["context"] = "Broken \ud800 sentence."
+    (findings_dir / "2026-12-23.json").write_text(
+        json.dumps(surrogate, ensure_ascii=True), encoding="utf-8"
+    )
+    empty_caveat = json.loads((FIXTURES / "2026-12-28.json").read_text())
+    empty_caveat["date"] = "2026-12-24"
+    empty_caveat["caveat"] = "  "
+    (findings_dir / "2026-12-24.json").write_text(json.dumps(empty_caveat), encoding="utf-8")
+
+    with caplog.at_level("WARNING"):
+        app = _app(db_path, findings_dir=findings_dir)
+    rows = query(db_path, "SELECT date FROM findings ORDER BY date")
+    assert [row["date"] for row in rows] == ["2026-12-30"]
+    assert "Skipping invalid finding file 2026-12-21.json" in caplog.text
+    assert "Skipping invalid finding file 2026-12-22.json" in caplog.text
+    assert "Skipping invalid finding file 2026-12-23.json" in caplog.text
+    assert "Skipping invalid finding file 2026-12-24.json" in caplog.text
+    assert app.test_client().get("/health").status_code == 200
+
+
+def test_bot_and_prefetch_signups_are_ignored(db_path, monkeypatch):
+    app = _app(db_path)
+    client = app.test_client()
+    _insert_finding(db_path)
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    for headers in (
+        {"User-Agent": "curl/8.0"},
+        {"User-Agent": "python-requests/2.32.0"},
+        {"User-Agent": BROWSER_UA, "Purpose": "prefetch"},
+        {"User-Agent": BROWSER_UA, "Sec-Purpose": "prefetch"},
+        {"User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)"},
+    ):
+        response = client.post(
+            "/finding/subscribe",
+            data={"email": "bot@example.org"},
+            headers=headers,
+        )
+        assert response.status_code == 303
+    assert query(db_path, "SELECT COUNT(*) AS c FROM finding_subscriptions")[0]["c"] == 0
+    metrics = client.get("/api/metrics").get_json()["finding_of_the_day"]
+    assert metrics["signups"] == 0
+    ok = client.post(
+        "/finding/subscribe",
+        data={"email": "reader@example.org"},
+        headers={"User-Agent": BROWSER_UA},
+    )
+    assert ok.status_code == 303
+    assert query(db_path, "SELECT COUNT(*) AS c FROM finding_subscriptions")[0]["c"] == 1
+
+
+def test_privacy_mentions_finding_consent_version(db_path):
+    html = _app(db_path).test_client().get("/privacy").get_data(as_text=True)
+    assert "consent version" in html
+
+
+def test_no_findings_homepage_matches_main_spacing(db_path):
+    html = _app(db_path).test_client().get("/").get_data(as_text=True)
+    assert "Finding of the day" not in html
+    start = html.find("You’ll create a free account first")
+    assert start != -1
+    featured_close = html.find("</section>", start)
+    assert featured_close != -1
+    # Main leaves four blank lines between the featured section and the next block.
+    assert html[featured_close:].startswith("</section>\n\n\n\n\n")
+    assert not html[featured_close:].startswith("</section>\n\n\n\n\n\n")
 
 
 def test_csp_byte_identical_with_finding(db_path, monkeypatch):
