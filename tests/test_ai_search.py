@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_9961BBC = ROOT / "data" / "short-answers-9961bbc.csv"
 DATA_D82765D = ROOT / "data" / "short-answers-d82765d.csv"
 DATA_C9AF21D = ROOT / "data" / "short-answers-c9af21d.csv"
+DATA_4888932 = ROOT / "data" / "short-answers-4888932.csv"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -577,7 +578,49 @@ def test_seed_upgrades_c9af21d_fill(db_path):
 
 
 def test_seed_upgrades_4888932_fill(db_path):
+    _upgrade_from_prior_csv(db_path, DATA_4888932)
+
+
+def test_seed_upgrades_ad7c3be_fill(db_path):
     _upgrade_from_prior_csv(db_path, PRIOR_CSV_PATHS[-1])
+
+
+def test_seed_upgrades_ad7c3be_trailing_newline_fill(db_path):
+    import csv
+    import sqlite3
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    current = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    conn = sqlite3.connect(db_path)
+    with PRIOR_CSV_PATHS[-1].open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            conn.execute(
+                "UPDATE problems SET short_answer = ? WHERE slug = ?",
+                (row["short_answer"], row["slug"]),
+            )
+    conn.execute(
+        "UPDATE problems SET short_answer = ? WHERE slug = 'carbon-dioxide-removal-at-scale'",
+        ("Curator kept this carbon removal answer.",),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (SHORT_ANSWER_SEED_KEY,))
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import init_db
+
+        init_db()
+    stored = {
+        row["slug"]: row["short_answer"]
+        for row in query(db_path, "SELECT slug, short_answer FROM problems")
+    }
+    for slug, text in current.items():
+        if slug == "carbon-dioxide-removal-at-scale":
+            assert stored[slug] == "Curator kept this carbon removal answer."
+        else:
+            assert stored[slug] == text
+            assert stored[slug] == stored[slug].strip()
 
 
 ROUND3_PATH = ROOT / "tests" / "fixtures" / "pr45-round3-sme.md"
@@ -704,8 +747,19 @@ def test_csv_matches_rule1_sme_replacements():
     missing = [slug for slug in replacements if slug not in raw]
     assert missing == []
     for slug, text in replacements.items():
-        assert raw[slug] == text, slug
-        assert raw[slug].encode("utf-8") == text.encode("utf-8"), slug
+        assert raw[slug] == text.strip(), slug
+        assert raw[slug].encode("utf-8") == text.strip().encode("utf-8"), slug
+
+
+def test_short_answers_have_no_leading_or_trailing_whitespace():
+    with CSV_PATH.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 95
+    for row in rows:
+        text = row["short_answer"]
+        assert text == text.strip(), row["slug"]
+        assert not text[:1].isspace(), row["slug"]
+        assert not text[-1:].isspace(), row["slug"]
 
 
 def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
