@@ -7,8 +7,61 @@ lists: exclusions always win.
 from __future__ import annotations
 
 # Default exclusions for every mapping: general applications and typical
-# corporate support titles named in the pilot scope.
+# corporate support titles named in the pilot scope. Matching uses whole
+# words or full phrases, not raw substrings.
 DEFAULT_EXCLUDE_KEYWORDS = (
+    "general application",
+    "talent pool",
+    "talent community",
+    "don't see the job",
+    "future opportunities",
+    "sales",
+    "marketing",
+    "recruiter",
+    "talent acquisition",
+    "people operations",
+    "hr",
+    "administrative assistant",
+    "admin assistant",
+    "executive assistant",
+    "finance",
+    "legal",
+    "counsel",
+    "legal counsel",
+    "account executive",
+    "accounting",
+    "accountant",
+    "tax",
+    "purchasing operations",
+    "buyer",
+    "contract administrator",
+    "contract specialist",
+    "contracts manager",
+    "procurement",
+    "payroll",
+    "business development",
+)
+
+# Exact exclusion lists shipped at 8449a07 and 0ceacfc. Used only to upgrade
+# rows that still match those defaults.
+LEGACY_EXCLUDE_KEYWORDS_8449A07 = (
+    "general application",
+    "talent pool",
+    "talent community",
+    "don't see the job",
+    "future opportunities",
+    "sales",
+    "marketing",
+    "recruit",
+    "finance",
+    "legal",
+    "counsel",
+    "account executive",
+    "accounting",
+    "accountant",
+    "business development",
+)
+LEGACY_EXCLUDE_KEYWORDS_0CEACFC = (
     "general application",
     "talent pool",
     "talent community",
@@ -39,6 +92,8 @@ DEFAULT_EXCLUDE_KEYWORDS = (
     "payroll",
     "business development",
 )
+FORM_ENERGY_LEGACY_BOARD_URL = "https://jobs.ashbyhq.com/formenergy"
+FORM_ENERGY_BOARD_URL = "https://formenergy.com/careers/open-jobs/"
 
 PILOT_PAGES = (
     {
@@ -48,7 +103,7 @@ PILOT_PAGES = (
                 "organization": "Form Energy",
                 "adapter": "ashby",
                 "token": "formenergy",
-                "board_url": "https://formenergy.com/careers/open-jobs/",
+                "board_url": FORM_ENERGY_BOARD_URL,
                 "evidence_note": "Named in Existing work on this problem.",
             },
         ),
@@ -211,10 +266,17 @@ BOARD_URLS = {
 }
 
 
-def mapping_filters(org: dict) -> dict:
+def mapping_filters(org: dict, exclude_keywords=None) -> dict:
+    defaults = DEFAULT_EXCLUDE_KEYWORDS if exclude_keywords is None else exclude_keywords
     return {
         "include_keywords": list(org.get("include_keywords") or ()),
-        "exclude_keywords": list(org.get("exclude_keywords") or DEFAULT_EXCLUDE_KEYWORDS),
+        "exclude_keywords": list(org.get("exclude_keywords") or defaults),
         "include_departments": list(org.get("include_departments") or ()),
         "exclude_departments": list(org.get("exclude_departments") or ()),
     }
+
+
+def filters_json_for(org: dict, exclude_keywords=None) -> str:
+    import json
+
+    return json.dumps(mapping_filters(org, exclude_keywords), sort_keys=True)

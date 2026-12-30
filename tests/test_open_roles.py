@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -17,7 +18,15 @@ from app.open_roles import (
     posting_url_allowed,
     role_matches_filters,
 )
-from app.open_roles_seed import DEFAULT_EXCLUDE_KEYWORDS, PILOT_SLUGS
+from app.open_roles_seed import (
+    DEFAULT_EXCLUDE_KEYWORDS,
+    FORM_ENERGY_BOARD_URL,
+    FORM_ENERGY_LEGACY_BOARD_URL,
+    LEGACY_EXCLUDE_KEYWORDS_8449A07,
+    PILOT_PAGES,
+    PILOT_SLUGS,
+    filters_json_for,
+)
 from conftest import query
 
 FIXTURES = Path(__file__).with_name("fixtures") / "open_roles"
@@ -100,6 +109,8 @@ def test_schema_includes_opportunity_tables(db_path):
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "13"
     maps = query(db_path, "SELECT COUNT(*) AS c FROM problem_opportunity_sources WHERE enabled = 1")[0]["c"]
     assert maps == 15
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'")[0][0] == "done"
     slugs = {
         row["slug"]
         for row in query(
@@ -121,6 +132,7 @@ def test_migration_preserves_problem_updated_at(db_path):
     conn.execute("DROP TABLE IF EXISTS opportunities")
     conn.execute("DROP TABLE IF EXISTS problem_opportunity_sources")
     conn.execute("DROP TABLE IF EXISTS opportunity_sources")
+    conn.execute("DELETE FROM schema_meta WHERE key IN ('open_roles_seed_v1', 'open_roles_defaults_v2')")
     conn.execute("UPDATE schema_meta SET value = '11' WHERE key = 'schema_version'")
     conn.commit()
     conn.close()
@@ -491,6 +503,13 @@ def test_off_topic_titles_are_excluded():
         assert not role_matches_filters({"title": title, "department": ""}, focused), title
     assert role_matches_filters({"title": "Senior Manufacturing Engineer", "department": ""}, focused)
     assert role_matches_filters({"title": "Controls Engineer", "department": "Hardware"}, focused)
+    for title in (
+        "Contract Manufacturing Engineer",
+        "Manufacturing Engineer - Contract",
+        "Machinist - Contract",
+        "Senior Quality Engineer - Purchased Hardware",
+    ):
+        assert role_matches_filters({"title": title, "department": ""}, focused), title
 
 
 def test_cold_page_view_fills_cache(db_path, monkeypatch):
@@ -498,7 +517,7 @@ def test_cold_page_view_fills_cache(db_path, monkeypatch):
     client = app.test_client()
     payload = _load("ashby_jobs.json")
 
-    def fake_fetch(url, timeout=None):
+    def fake_fetch(url, timeout=None, deadline=None):
         assert "formenergy" in url
         return payload
 
@@ -521,8 +540,15 @@ def test_fetch_source_jobs_does_not_need_app_context(monkeypatch):
             status = 200
             headers = {"Content-Encoding": ""}
 
-            def read(self):
-                return json.dumps(payload).encode("utf-8")
+            def __init__(self):
+                self._payload = json.dumps(payload).encode("utf-8")
+
+            def read(self, size=-1):
+                if size is None or size < 0:
+                    data, self._payload = self._payload, b""
+                    return data
+                data, self._payload = self._payload[:size], self._payload[size:]
+                return data
 
             def __enter__(self):
                 return self
@@ -546,7 +572,7 @@ def test_link_health_404_hides_roles(db_path, monkeypatch):
     client = app.test_client()
     payload = _load("ashby_jobs.json")
 
-    def fake_fetch(url, timeout=None):
+    def fake_fetch(url, timeout=None, deadline=None):
         return payload
 
     def checker(url):
@@ -654,3 +680,109 @@ def test_go_role_rejects_filtered_and_stale_roles(db_path):
         follow_redirects=False,
     )
     assert stale.status_code in (302, 404)
+
+
+def test_deleted_source_and_mapping_stay_deleted(db_path):
+    app = _app(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("DELETE FROM opportunity_sources WHERE token = 'helion'")
+    conn.execute(
+        "DELETE FROM problem_opportunity_sources WHERE source_id = "
+        "(SELECT id FROM opportunity_sources WHERE token = 'planetlabs')"
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        init_db()
+    assert query(db_path, "SELECT id FROM opportunity_sources WHERE token = 'helion'") == []
+    planet_maps = query(
+        db_path,
+        "SELECT m.id FROM problem_opportunity_sources m "
+        "JOIN opportunity_sources s ON s.id = m.source_id WHERE s.token = 'planetlabs'",
+    )
+    assert planet_maps == []
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
+
+
+def test_8449a07_defaults_upgrade_preserves_curator_edit(db_path):
+    app = _app(db_path)
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("DELETE FROM schema_meta WHERE key IN ('open_roles_seed_v1', 'open_roles_defaults_v2')")
+    conn.execute(
+        "UPDATE opportunity_sources SET board_url = ? WHERE token = 'formenergy'",
+        (FORM_ENERGY_LEGACY_BOARD_URL,),
+    )
+    pages = {page["slug"]: page for page in PILOT_PAGES}
+    rows = conn.execute(
+        "SELECT m.id, p.slug, s.adapter, s.token FROM problem_opportunity_sources m "
+        "JOIN problems p ON p.id = m.problem_id "
+        "JOIN opportunity_sources s ON s.id = m.source_id"
+    ).fetchall()
+    for row in rows:
+        org = next(
+            item for item in pages[row["slug"]]["orgs"]
+            if item["adapter"] == row["adapter"] and item["token"] == row["token"]
+        )
+        conn.execute(
+            "UPDATE problem_opportunity_sources SET filters_json = ? WHERE id = ?",
+            (filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_8449A07), row["id"]),
+        )
+    conn.execute(
+        "UPDATE problem_opportunity_sources SET filters_json = ? "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'grailbio')",
+        ('{"exclude_keywords":["curator-kept-filter"]}',),
+    )
+    conn.execute(
+        "UPDATE opportunity_sources SET board_url = ? WHERE token = 'helion'",
+        ("https://jobs.ashbyhq.com/helion-curated",),
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        init_db()
+    form = query(db_path, "SELECT board_url FROM opportunity_sources WHERE token = 'formenergy'")[0]
+    helion = query(db_path, "SELECT board_url FROM opportunity_sources WHERE token = 'helion'")[0]
+    grail = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'grailbio')",
+    )[0]
+    planet = query(
+        db_path,
+        "SELECT filters_json FROM problem_opportunity_sources "
+        "WHERE source_id = (SELECT id FROM opportunity_sources WHERE token = 'planetlabs')",
+    )[0]
+    assert form["board_url"] == FORM_ENERGY_BOARD_URL
+    assert helion["board_url"] == "https://jobs.ashbyhq.com/helion-curated"
+    assert "curator-kept-filter" in grail["filters_json"]
+    assert "talent acquisition" in planet["filters_json"]
+    assert "contract administrator" in planet["filters_json"]
+    assert '"contract"' not in planet["filters_json"]
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_defaults_v2'")[0][0] == "done"
+
+
+def test_page_refresh_honors_overall_deadline(db_path, monkeypatch):
+    app = _app(db_path, OPEN_ROLES_FETCH=True, OPEN_ROLES_PAGE_BUDGET=0.4)
+
+    def slow_fetch(url, timeout=None, deadline=None):
+        wait = 1.2 if timeout is None else min(1.2, float(timeout))
+        if deadline is not None:
+            wait = min(wait, max(0.0, deadline - time.monotonic()))
+        time.sleep(wait)
+        if deadline is not None and time.monotonic() >= deadline - 0.01:
+            raise RuntimeError("fetch timed out")
+        if timeout is not None and wait >= 1.2:
+            raise RuntimeError("fetch timed out")
+        return _load("ashby_jobs.json")
+
+    monkeypatch.setattr("app.open_roles.fetch_json", slow_fetch)
+    monkeypatch.setattr("app.open_roles.http_status", lambda url, timeout=5.0: 200)
+    started = time.monotonic()
+    html = app.test_client().get(f"/problems/{FUSION_SLUG}").get_data(as_text=True)
+    elapsed = time.monotonic() - started
+    # Two boards sleep in parallel. A per-source 1.2s wait would miss this bound.
+    assert elapsed < 0.9
+    assert 'id="open-roles"' not in html

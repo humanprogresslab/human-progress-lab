@@ -5,8 +5,8 @@ import gzip
 import hmac
 import json
 import re
+import threading
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -14,14 +14,24 @@ from urllib.request import Request, urlopen
 
 import click
 from flask import (
-    Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for,
+    Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, url_for,
 )
 from flask.cli import with_appcontext
 
 from .auth import EMAIL_RE, normalize_email
 from .db import IntegrityError, get_db, utcnow
 from .metrics import BOT_UA_MARKERS, utc_day
-from .open_roles_seed import BOARD_URLS, PILOT_PAGES, PILOT_SLUGS, mapping_filters
+from .open_roles_seed import (
+    BOARD_URLS,
+    FORM_ENERGY_BOARD_URL,
+    FORM_ENERGY_LEGACY_BOARD_URL,
+    LEGACY_EXCLUDE_KEYWORDS_0CEACFC,
+    LEGACY_EXCLUDE_KEYWORDS_8449A07,
+    PILOT_PAGES,
+    PILOT_SLUGS,
+    filters_json_for,
+    mapping_filters,
+)
 from .rate_limit import enforce_rate_limit
 
 bp = Blueprint("open_roles", __name__)
@@ -37,7 +47,8 @@ PAGE_BUDGET_SECONDS = 2.5
 PAGE_FETCH_TIMEOUT = 1.8
 CRON_FETCH_TIMEOUT = 10.0
 CRON_RETRIES = 1
-WORD_BOUNDARY_KEYWORDS = {"hr", "tax"}
+OPEN_ROLES_SEED_KEY = "open_roles_seed_v1"
+OPEN_ROLES_DEFAULTS_V2_KEY = "open_roles_defaults_v2"
 FETCH_HOSTS = {
     "greenhouse": "boards-api.greenhouse.io",
     "lever": "api.lever.co",
@@ -131,19 +142,52 @@ def _timeout() -> float:
         return 3.0
 
 
-def fetch_json(url: str, timeout: float | None = None):
+def _remaining_seconds(deadline: float | None, timeout: float | None) -> float:
+    wait = 3.0 if timeout is None else float(timeout)
+    if deadline is None:
+        return wait
+    left = deadline - time.monotonic()
+    if left <= 0.05:
+        raise RuntimeError("fetch timed out")
+    return min(wait, left)
+
+
+def _read_response(resp, deadline: float | None) -> bytes:
+    chunks = []
+    while True:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise RuntimeError("fetch timed out")
+        reader = getattr(resp, "read", None)
+        if reader is None:
+            break
+        try:
+            chunk = reader(65536)
+        except TypeError:
+            chunk = reader()
+            if chunk:
+                chunks.append(chunk)
+            break
+        if not chunk:
+            break
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def fetch_json(url: str, timeout: float | None = None, deadline: float | None = None):
     """GET JSON from a fixed ATS host. Raises on HTTP, timeout, or bad JSON.
 
     ``timeout`` must be passed when calling from a worker thread. This function
-    never reads Flask's ``current_app``.
+    never reads Flask's ``current_app``. ``deadline`` is a monotonic clock value
+    shared by every source on the same page refresh.
     """
     parts = urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in set(FETCH_HOSTS.values()):
         raise ValueError("refusing to fetch a non-ATS URL")
+    wait = _remaining_seconds(deadline, timeout)
     req = Request(url, headers={"User-Agent": "HumanProgressLab/1.0", "Accept": "application/json"})
     try:
-        with urlopen(req, timeout=timeout if timeout is not None else 3.0) as resp:
-            raw = resp.read()
+        with urlopen(req, timeout=wait) as resp:
+            raw = _read_response(resp, deadline)
             encoding = (resp.headers.get("Content-Encoding") or "").lower()
             if encoding == "gzip":
                 raw = gzip.decompress(raw)
@@ -290,12 +334,8 @@ def fetch_source_jobs(
         wait = 3.0 if timeout is None else float(timeout)
 
         def getter(url):
-            remaining = wait
-            if deadline is not None:
-                remaining = min(wait, deadline - time.monotonic())
-                if remaining <= 0.05:
-                    raise RuntimeError("fetch timed out")
-            return fetch_json(url, timeout=remaining)
+            remaining = _remaining_seconds(deadline, wait)
+            return fetch_json(url, timeout=remaining, deadline=deadline)
     else:
         getter = fetcher
     if adapter == "greenhouse":
@@ -315,6 +355,8 @@ def fetch_source_jobs(
         skip = 0
         limit = 100
         while True:
+            if deadline is not None and time.monotonic() >= deadline - 0.05:
+                raise RuntimeError("fetch timed out")
             page = getter(fetch_url_for("lever", token, skip=skip, limit=limit))
             parsed = parse_lever(page)
             jobs.extend(parsed)
@@ -331,14 +373,17 @@ def fetch_source_jobs(
 
 def _keyword_hit(text: str, keywords) -> bool:
     haystack = (text or "").lower()
+    return any(str(keyword).lower() in haystack for keyword in keywords if str(keyword).strip())
+
+
+def _exclude_hit(text: str, keywords) -> bool:
+    """Match exclusion phrases and whole words, not raw substrings."""
+    haystack = (text or "").lower()
     for keyword in keywords:
         needle = str(keyword).lower().strip()
         if not needle:
             continue
-        if needle in WORD_BOUNDARY_KEYWORDS:
-            if re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack):
-                return True
-        elif needle in haystack:
+        if re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack):
             return True
     return False
 
@@ -350,7 +395,7 @@ def role_matches_filters(role: dict, filters: dict | None) -> bool:
     blob = f"{title} {department}"
     exclude_keywords = spec.get("exclude_keywords") or []
     exclude_departments = spec.get("exclude_departments") or []
-    if _keyword_hit(blob, exclude_keywords) or _keyword_hit(department, exclude_departments):
+    if _exclude_hit(blob, exclude_keywords) or _exclude_hit(department, exclude_departments):
         return False
     include_keywords = spec.get("include_keywords") or []
     include_departments = spec.get("include_departments") or []
@@ -369,17 +414,112 @@ def load_filters(raw) -> dict:
     return data if isinstance(data, dict) else {}
 
 
-def seed_open_roles_pilot(conn) -> list[str]:
-    """Insert curated sources and mappings when missing. Never overwrite curator edits."""
-    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")} if not _is_pg(conn) else None
-    if tables is None:
+def _table_set(conn) -> set[str]:
+    if _is_pg(conn):
         rows = conn.execute(
             "SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'public'"
         ).fetchall()
-        tables = {r[0] for r in rows}
+        return {r[0] for r in rows}
+    return {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+
+
+def _meta_value(conn, key: str):
+    if "schema_meta" not in _table_set(conn):
+        return None
+    row = conn.execute("SELECT value FROM schema_meta WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def _set_meta_value(conn, key: str, value: str = "done") -> None:
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+
+
+def _normalize_filters_json(raw) -> str:
+    return json.dumps(load_filters(raw), sort_keys=True)
+
+
+def upgrade_open_roles_defaults_v2(conn) -> list[str]:
+    """One-time upgrade of untouched 8449a07/0ceacfc defaults. Never touches curator edits."""
+    tables = _table_set(conn)
+    needed = {"schema_meta", "opportunity_sources", "problem_opportunity_sources", "problems"}
+    if not needed <= tables:
+        return []
+    if _meta_value(conn, OPEN_ROLES_DEFAULTS_V2_KEY) is not None:
+        return []
+    actions = []
+    source_count = conn.execute("SELECT COUNT(*) FROM opportunity_sources").fetchone()[0]
+    map_count = conn.execute("SELECT COUNT(*) FROM problem_opportunity_sources").fetchone()[0]
+    if (source_count or map_count) and _meta_value(conn, OPEN_ROLES_SEED_KEY) is None:
+        _set_meta_value(conn, OPEN_ROLES_SEED_KEY, "done")
+        actions.append("marked open roles seed complete")
+    updated_sources = 0
+    updated_maps = 0
+    form = conn.execute(
+        "SELECT id, board_url, organization, token FROM opportunity_sources "
+        "WHERE adapter = 'ashby' AND token = 'formenergy'"
+    ).fetchone()
+    if form is not None:
+        board = form["board_url"] if hasattr(form, "keys") else form[1]
+        organization = form["organization"] if hasattr(form, "keys") else form[2]
+        if board == FORM_ENERGY_LEGACY_BOARD_URL and organization == "Form Energy":
+            conn.execute(
+                "UPDATE opportunity_sources SET board_url = ? WHERE id = ?",
+                (FORM_ENERGY_BOARD_URL, form["id"] if hasattr(form, "keys") else form[0]),
+            )
+            updated_sources += 1
+    pages_by_slug = {page["slug"]: page for page in PILOT_PAGES}
+    rows = conn.execute(
+        "SELECT m.id, m.filters_json, m.evidence_note, p.slug, s.adapter, s.token "
+        "FROM problem_opportunity_sources m "
+        "JOIN problems p ON p.id = m.problem_id "
+        "JOIN opportunity_sources s ON s.id = m.source_id "
+        "WHERE m.opportunity_type = 'role'"
+    ).fetchall()
+    for row in rows:
+        slug = row["slug"] if hasattr(row, "keys") else row[3]
+        adapter = row["adapter"] if hasattr(row, "keys") else row[4]
+        token = row["token"] if hasattr(row, "keys") else row[5]
+        page = pages_by_slug.get(slug)
+        if page is None:
+            continue
+        org = next((item for item in page["orgs"] if item["adapter"] == adapter and item["token"] == token), None)
+        if org is None:
+            continue
+        current = _normalize_filters_json(row["filters_json"] if hasattr(row, "keys") else row[1])
+        legacy_8449 = _normalize_filters_json(filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_8449A07))
+        legacy_0cea = _normalize_filters_json(filters_json_for(org, LEGACY_EXCLUDE_KEYWORDS_0CEACFC))
+        if current not in {legacy_8449, legacy_0cea}:
+            continue
+        evidence = row["evidence_note"] if hasattr(row, "keys") else row[2]
+        default_evidence = org.get("evidence_note") or ""
+        if evidence != default_evidence:
+            continue
+        conn.execute(
+            "UPDATE problem_opportunity_sources SET filters_json = ? WHERE id = ?",
+            (filters_json_for(org), row["id"] if hasattr(row, "keys") else row[0]),
+        )
+        updated_maps += 1
+    _set_meta_value(conn, OPEN_ROLES_DEFAULTS_V2_KEY, "done")
+    if updated_sources:
+        actions.append(f"updated {updated_sources} opportunity source defaults")
+    if updated_maps:
+        actions.append(f"updated {updated_maps} problem opportunity mapping defaults")
+    return actions
+
+
+def seed_open_roles_pilot(conn) -> list[str]:
+    """Insert curated sources and mappings once. Later startups never re-insert defaults."""
+    tables = _table_set(conn)
     needed = {"problems", "opportunity_sources", "problem_opportunity_sources"}
     if not needed <= tables:
         return []
+    actions = upgrade_open_roles_defaults_v2(conn)
+    if _meta_value(conn, OPEN_ROLES_SEED_KEY) is not None:
+        return actions
     inserted_sources = 0
     inserted_maps = 0
     for page in PILOT_PAGES:
@@ -423,11 +563,16 @@ def seed_open_roles_pilot(conn) -> list[str]:
                     (problem_id, source_id, filters_json, org.get("evidence_note") or ""),
                 )
                 inserted_maps += 1
-    actions = []
     if inserted_sources:
         actions.append(f"seeded {inserted_sources} opportunity sources")
     if inserted_maps:
         actions.append(f"seeded {inserted_maps} problem opportunity mappings")
+    pilot_ready = all(
+        conn.execute("SELECT 1 FROM problems WHERE slug = ?", (slug,)).fetchone()
+        for slug in PILOT_SLUGS
+    )
+    if pilot_ready:
+        _set_meta_value(conn, OPEN_ROLES_SEED_KEY, "done")
     return actions
 
 
@@ -590,14 +735,17 @@ def _refresh_sources(
     fetcher=None,
     checker=None,
     check_links: bool = True,
+    deadline: float | None = None,
 ) -> None:
     todo = [_source_dict(row) for row in sources]
     if not todo:
         return
     logger = current_app.logger
-    deadline = time.monotonic() + max(0.2, float(budget))
-    reserve = 0.6 if budget < 30 else 0.0
-    fetch_deadline = deadline - reserve
+    if deadline is None:
+        deadline = time.monotonic() + max(0.2, float(budget))
+    # Keep a short slice of the page budget for snapshot writes and link checks.
+    reserve = 0.2 if budget < 30 else 0.0
+    fetch_deadline = min(deadline, deadline - reserve) if reserve else deadline
 
     def _run(source):
         jobs = _fetch_jobs_with_retry(
@@ -612,28 +760,35 @@ def _refresh_sources(
 
     results = {}
     errors = {}
-    pool = ThreadPoolExecutor(max_workers=min(8, len(todo)))
-    try:
-        futures = {pool.submit(_run, source): source for source in todo}
-        remaining = max(0.05, fetch_deadline - time.monotonic())
-        try:
-            for future in as_completed(futures, timeout=remaining):
-                source = futures[future]
-                try:
-                    _, jobs = future.result()
-                    results[source["id"]] = (source, jobs)
-                except Exception as exc:
-                    errors[source["id"]] = (source, exc)
-        except TimeoutError:
-            for future, source in futures.items():
-                if source["id"] not in results and source["id"] not in errors:
-                    errors[source["id"]] = (source, RuntimeError("fetch timed out"))
-                    future.cancel()
-    except Exception as exc:
-        for source in todo:
-            errors[source["id"]] = (source, exc)
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+    workers = []
+    for source in todo:
+        box = {}
+
+        def _worker(source=source, box=box):
+            try:
+                box["value"] = _run(source)
+            except Exception as exc:
+                box["error"] = exc
+
+        thread = threading.Thread(
+            target=_worker,
+            name=f"open-roles-{source['token']}",
+            daemon=True,
+        )
+        thread.start()
+        workers.append((source, thread, box))
+    for _source, thread, _box in workers:
+        remaining = fetch_deadline - time.monotonic()
+        if remaining > 0:
+            thread.join(remaining)
+    for source, thread, box in workers:
+        if thread.is_alive() or ("value" not in box and "error" not in box):
+            errors[source["id"]] = (source, RuntimeError("fetch timed out"))
+        elif "error" in box:
+            errors[source["id"]] = (source, box["error"])
+        else:
+            _source_id, jobs = box["value"]
+            results[source["id"]] = (source, jobs)
 
     now_s = _now().strftime("%Y-%m-%dT%H:%M:%SZ")
     stored = {}
@@ -649,31 +804,38 @@ def _refresh_sources(
         remaining = deadline - time.monotonic()
         if remaining >= 0.15 or budget >= 30:
             wait = timeout if budget >= 30 else min(0.7, max(0.15, remaining))
-            health_pool = ThreadPoolExecutor(max_workers=min(8, len(stored)))
-            try:
-                futures = {
-                    health_pool.submit(check_source_links, source, jobs, wait, checker): source_id
-                    for source_id, (source, jobs) in stored.items()
-                }
-                health_wait = wait + 0.2 if budget >= 30 else max(0.05, deadline - time.monotonic())
-                try:
-                    for future in as_completed(futures, timeout=health_wait):
-                        source_id = futures[future]
-                        try:
-                            ok = bool(future.result())
-                        except Exception:
-                            ok = True
-                        _mark_links(db, source_id, ok)
-                        if not ok:
-                            db.execute(
-                                "UPDATE opportunity_sources SET last_error = ? WHERE id = ?",
-                                ("unhealthy: board or posting returned 404", source_id),
-                            )
-                    db.commit()
-                except TimeoutError:
-                    db.commit()
-            finally:
-                health_pool.shutdown(wait=False, cancel_futures=True)
+            health_workers = []
+            for source_id, (source, jobs) in stored.items():
+                box = {}
+
+                def _health(source=source, jobs=jobs, box=box):
+                    try:
+                        box["ok"] = bool(check_source_links(source, jobs, wait, checker))
+                    except Exception:
+                        box["ok"] = True
+
+                thread = threading.Thread(
+                    target=_health,
+                    name=f"open-roles-health-{source_id}",
+                    daemon=True,
+                )
+                thread.start()
+                health_workers.append((source_id, thread, box))
+            for _source_id, thread, _box in health_workers:
+                health_left = deadline - time.monotonic()
+                if health_left > 0:
+                    thread.join(health_left)
+            for source_id, thread, box in health_workers:
+                if thread.is_alive() or "ok" not in box:
+                    continue
+                ok = bool(box["ok"])
+                _mark_links(db, source_id, ok)
+                if not ok:
+                    db.execute(
+                        "UPDATE opportunity_sources SET last_error = ? WHERE id = ?",
+                        ("unhealthy: board or posting returned 404", source_id),
+                    )
+            db.commit()
     for source_id, (source, exc) in errors.items():
         try:
             db.execute(
@@ -726,17 +888,29 @@ def refresh_sources_for_problem(db, problem_id: int, fetcher=None, checker=None)
         budget = float(current_app.config.get("OPEN_ROLES_PAGE_BUDGET", PAGE_BUDGET_SECONDS))
     except (TypeError, ValueError):
         budget = PAGE_BUDGET_SECONDS
-    timeout = min(PAGE_FETCH_TIMEOUT, max(0.5, budget - 0.8))
+    elapsed = 0.0
+    try:
+        started = g.get("request_started")
+        if started is not None:
+            elapsed = max(0.0, time.perf_counter() - float(started))
+    except RuntimeError:
+        elapsed = 0.0
+    # The page budget covers both sources together, including work already done
+    # on this request, so fusion cannot spend 2.5s on each board.
+    remaining_budget = max(0.2, float(budget) - elapsed - 0.22)
+    deadline = time.monotonic() + remaining_budget
+    timeout = min(PAGE_FETCH_TIMEOUT, max(0.4, remaining_budget))
     check_links = fetcher is None or checker is not None
     _refresh_sources(
         db,
         todo,
         timeout=timeout,
-        budget=budget,
+        budget=remaining_budget,
         retries=0,
         fetcher=fetcher,
         checker=checker,
         check_links=check_links,
+        deadline=deadline,
     )
 
 
