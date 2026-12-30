@@ -108,7 +108,6 @@ CHART_PAGES = (
         "chart_needles": (
             "Over 50 million",
             "Over 50 million connected",
-            "Fewer than 250 million remaining",
             "2030 target: 300 million",
         ),
         "caption_needles": ("The bar shows the reported minimum.",),
@@ -221,6 +220,14 @@ def test_electricity_strip_uses_the_reported_lower_bound(db_path):
     assert 'width="93"' in chart
     assert "Over 50 million" in chart
     assert "over 50 million" in html
+    visible = re.search(r'<div aria-hidden="true">(.*?)</div>\s*</div>\s*<figcaption>', chart, flags=re.S)
+    assert visible, chart
+    visible_html = visible.group(1)
+    assert "Connected" not in visible_html.replace("Over 50 million connected", "")
+    assert "Fewer than 250 million remaining" not in visible_html
+    assert "Over 50 million connected" in visible_html
+    assert "2030 target: 300 million" in visible_html
+    assert "Fewer than 250 million remained to reach that target." in chart
 
 
 def test_control_problem_page_has_no_finding_chart(db_path):
@@ -341,6 +348,21 @@ def test_whitespace_only_note_differences_keep_chart(db_path):
     assert "+28%" in html
 
 
+def test_moving_a_word_between_title_and_body_hides_chart(db_path):
+    app = _seeded(db_path)
+    note = _note_for(db_path, CARE_SLUG, CARE_ROBOT_DOI_URL)
+    words = (note["title"] or "").split()
+    assert len(words) > 1
+    moved = words[-1]
+    new_title = " ".join(words[:-1])
+    new_body = f"{moved} {note['content'] or ''}"
+    assert note_content_hash(note["title"], note["content"]) != note_content_hash(new_title, new_body)
+    _update_note(db_path, note["id"], title=new_title, content=new_body)
+    html, _response = _page(app.test_client(), CARE_SLUG)
+    assert "finding-chart" not in html
+    assert moved in html
+
+
 def test_chart_css_uses_field_atlas_tokens_and_html_labels():
     css = Path(__file__).resolve().parent.parent.joinpath("app", "static", "style.css").read_text()
     assert ".finding-chart-value" in css
@@ -348,4 +370,6 @@ def test_chart_css_uses_field_atlas_tokens_and_html_labels():
     assert ".fc-olive { fill: var(--olive); }" in css
     assert ".fc-terra { fill: var(--terra); }" in css
     assert ".fc-dot-on { fill: var(--terra); }" in css
+    assert ".finding-chart-zero-axis" in css
+    assert "margin: 0 0 4px;" in css
     assert "color-scheme: light" in css

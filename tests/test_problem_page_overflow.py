@@ -13,7 +13,7 @@ from app.config import TestConfig
 
 playwright_sync = pytest.importorskip("playwright.sync_api")
 
-WIDTHS = (390, 768, 1280)
+WIDTHS = (320, 360, 390, 768, 1280)
 FUSION_SLUG = "demonstrating-net-energy-fusion-power-for-clean-firm-electricity"
 # Same long-token cite URLs that stretch the 390px layout, plus a short-slug control.
 SAMPLE_SLUGS = (

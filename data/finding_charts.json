@@ -5,7 +5,7 @@
       "slug": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
       "source_url": "https://doi.org/10.1016/S0140-6736(26)00918-9",
       "kind": "paired_bars",
-      "note_hash": "50b5542ea15adbdd71aa74b3057e8ab9c5f0c2e39b5d0246f73cd9fb1f5e28f7",
+      "note_hash": "cb595dbe5b351e9fb6f453295b6f8dad9b751bdc157f65c18772c2e9422b0494",
       "required_phrases": [
         "no cervical cancer deaths",
         "23.1 deaths expected if the 2000–2014 death rate had continued"
@@ -36,7 +36,7 @@
       "slug": "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
       "source_url": "https://www.who.int/news/item/20-07-2026-road-deaths-fall-by-21--globally-but-stronger-action-is-needed-to-save-lives",
       "kind": "diverging_bars",
-      "note_hash": "bb54e7fc945157b7323b82f9f28b5f1cd9d8d5d68e7548ab2948e9a34503c844",
+      "note_hash": "e2b068c8a50c1e14dec6c17965f2b55a2c3f7597befdc4aa7285278036d27b1f",
       "required_phrases": [
         "deaths fell 36% in the WHO European Region",
         "rose 17% in the WHO African Region"
@@ -67,7 +67,7 @@
       "slug": "supporting-overstretched-elder-care-workers-with-care-robots",
       "source_url": "https://doi.org/10.3934/har.2026001",
       "kind": "paired_bars",
-      "note_hash": "108660824442cc9fa9eb1b8cbaec2d17167e7a16f2f92257eddd15d83066556d",
+      "note_hash": "1c6eb81634b6d626ba959bc61ac0a1df0532bf3896ed84bf2df33e4d219faac7",
       "required_phrases": [
         "28% more care workers",
         "39% more nurses"
@@ -98,7 +98,7 @@
       "slug": "restoring-heat-resilient-coral-reefs-at-scale-to-protect-coastal-communities",
       "source_url": "https://www.nesdis.noaa.gov/news/worlds-fourth-mass-coral-bleaching-event-likely-ended-2025",
       "kind": "dot_grid",
-      "note_hash": "04ccb3d78375df7f55a861a18f1931e7420afadbcd39de526141d58784df8dc0",
+      "note_hash": "f58670aa1ec19af68333e857015784308efad381821aae08daf861c56b295667",
       "required_phrases": [
         "84% of global coral reef area",
         "exposure to heat stress, not coral death"
@@ -118,7 +118,7 @@
       "slug": "bringing-affordable-electricity-to-people-without-power",
       "source_url": "https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa",
       "kind": "progress_strip",
-      "note_hash": "6fc802782ed6bd28d8e7e48a2aa316f27c02b0385d1c69ef45f06ffef5b66f78",
+      "note_hash": "d3d0a98a8d1e020e9f1f8417836e5e42446e3868d172f6aa14b06b26fc33ae7f",
       "required_phrases": [
         "over 50 million people",
         "300 million people by 2030"
@@ -129,7 +129,7 @@
       "row_left": "Connected",
       "row_right": "2030 target: 300 million",
       "footer_left": "Over 50 million connected",
-      "footer_right": "Fewer than 250 million remaining",
+      "footer_right": "2030 target: 300 million",
       "caption": "As of 2026: Mission 300 connections across 40 countries in Africa, reported in June 2026, against its 2030 target. The bar shows the reported minimum. This is not a measure of global electricity access.",
       "source_line": "Source: World Bank Group, Jun 2026",
       "alt": "As of June 2026, Mission 300 had connected over 50 million people in Africa to electricity, toward a target of 300 million people by 2030. Fewer than 250 million remained to reach that target."

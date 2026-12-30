@@ -2,9 +2,10 @@
 
 Chart specs live in ``data/finding_charts.json`` so curators can edit labels,
 captions, and values without changing templates. A chart renders only when the
-matching note is visible and its title plus body still hash to the stored
-SHA-256 of the note the chart was built from. Missing or invalid data yields
-no chart.
+matching note is visible and its title and body still hash to the stored
+SHA-256 of the note the chart was built from. Title and body are hashed
+separately so moving a word across that boundary hides the chart. Missing
+or invalid data yields no chart.
 """
 from __future__ import annotations
 
@@ -49,10 +50,21 @@ def load_chart_specs(path: Path | None = None) -> list[dict]:
     return [item for item in charts if isinstance(item, dict)]
 
 
+NOTE_HASH_SEPARATOR = "\n\x1f\n"
+
+
+def normalize_note_field(value) -> str:
+    """Strip and collapse internal whitespace runs in one note field."""
+    return " ".join((value or "").split())
+
+
 def normalize_note_text(title, content) -> str:
-    """Strip and collapse internal whitespace runs in title plus body."""
-    text = f"{title or ''} {content or ''}"
-    return " ".join(text.split())
+    """Normalize title and body separately, then join with a field separator."""
+    return (
+        f"{normalize_note_field(title)}"
+        f"{NOTE_HASH_SEPARATOR}"
+        f"{normalize_note_field(content)}"
+    )
 
 
 def note_content_hash(title, content) -> str:

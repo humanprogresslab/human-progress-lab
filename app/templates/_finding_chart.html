@@ -7,6 +7,40 @@
       {% endif %}
 
       {% if chart.kind in ['paired_bars', 'diverging_bars'] %}
+        {% if chart.id == 'cervical' %}
+        <div class="finding-chart-label">
+          <span class="finding-chart-value">{{ chart.rows[0].value_label }}</span>
+          <span class="finding-chart-name">{{ chart.rows[0].name }}</span>
+        </div>
+        <div class="finding-chart-paired-bars">
+          {% for row in chart.rows %}
+          {% if not loop.first %}
+          <div class="finding-chart-label">
+            <span class="finding-chart-value">{{ row.value_label }}</span>
+            <span class="finding-chart-name">{{ row.name }}</span>
+          </div>
+          {% endif %}
+          <svg class="finding-chart-bar" viewBox="0 0 560 24" preserveAspectRatio="xMidYMid meet" focusable="false">
+            {% if row.tone == 'terra' %}
+            <defs>
+              <pattern id="{{ chart.pattern_prefix }}-terra-{{ row.index }}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect class="fc-terra" width="6" height="6"></rect>
+                <path class="fc-terra-stripe" d="M0 0V6"></path>
+              </pattern>
+            </defs>
+            {% endif %}
+            {% if row.show_bar %}
+              {% if row.tone == 'terra' %}
+              <rect x="{{ row.x }}" y="1" width="{{ row.width }}" height="22" fill="url(#{{ chart.pattern_prefix }}-terra-{{ row.index }})" class="fc-terra-bar"></rect>
+              {% else %}
+              <rect x="{{ row.x }}" y="1" width="{{ row.width }}" height="22" class="fc-olive"></rect>
+              {% endif %}
+            {% endif %}
+          </svg>
+          {% endfor %}
+          <span class="finding-chart-zero-axis"></span>
+        </div>
+        {% else %}
         {% for row in chart.rows %}
         <div class="finding-chart-block">
           <div class="finding-chart-label">
@@ -37,6 +71,7 @@
           </svg>
         </div>
         {% endfor %}
+        {% endif %}
         {% if chart.kind == 'diverging_bars' %}
         <div class="finding-chart-axis">
           <span>Decrease</span>
@@ -57,10 +92,6 @@
         </div>
 
       {% elif chart.kind == 'progress_strip' %}
-        <div class="finding-chart-row finding-chart-split">
-          <span>{{ chart.row_left }}</span>
-          <span>{{ chart.row_right }}</span>
-        </div>
         <svg class="finding-chart-bar" viewBox="0 0 560 24" preserveAspectRatio="xMidYMid meet" focusable="false">
           <defs>
             <pattern id="{{ chart.pattern_prefix }}-rest" width="6" height="6" patternUnits="userSpaceOnUse">

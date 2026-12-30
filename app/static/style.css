@@ -657,6 +657,19 @@ form.inline { display: inline; margin: 0; }
   color: var(--ink);
 }
 .finding-chart-block + .finding-chart-block { margin-top: 12px; }
+.finding-chart-paired-bars {
+  position: relative;
+}
+.finding-chart-paired-bars .finding-chart-label { margin-top: 12px; }
+.finding-chart-zero-axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% * 1 / 560);
+  width: 1px;
+  background: var(--secondary);
+  pointer-events: none;
+}
 .finding-chart-label {
   display: flex;
   flex-wrap: wrap;
@@ -697,6 +710,7 @@ form.inline { display: inline; margin: 0; }
 .finding-chart-axis {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin: 6px 0 0;
 }
@@ -742,6 +756,12 @@ form.inline { display: inline; margin: 0; }
 @media (max-width: 480px) {
   .finding-chart-big,
   .finding-chart-value { font-size: 28px; }
-  .finding-chart-split { flex-direction: column; align-items: flex-start; }
-  .finding-chart-split span:last-child { text-align: left; }
+}
+@media (max-width: 479px) {
+  .finding-chart-big-label {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 4px;
+  }
 }
