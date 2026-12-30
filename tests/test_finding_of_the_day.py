@@ -47,6 +47,12 @@ def _copy_fixtures(tmp_path, *names):
     return dest
 
 
+def _empty_findings(tmp_path):
+    dest = tmp_path / "empty-findings"
+    dest.mkdir()
+    return dest
+
+
 def _get(client, path="/", ua=BROWSER_UA, **kwargs):
     headers = dict(kwargs.pop("headers", {}) or {})
     headers.setdefault("User-Agent", ua)
@@ -99,13 +105,40 @@ def test_committed_finding_files_are_valid():
         assert len(cleaned["headline"]) <= 120
 
 
-def test_repo_ships_without_finding_content():
-    json_files = list(COMMITTED.glob("*.json"))
-    assert json_files == []
+def test_repo_ships_finding_of_the_day():
+    path = COMMITTED / "2026-12-30.json"
+    assert path.is_file()
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    cleaned = validate_finding(payload, path.name)
+    assert cleaned["headline"].strip()
+    assert cleaned["caveat"].strip()
+    assert cleaned["date"] == "2026-12-30"
     readme = (COMMITTED / "README.md").read_text(encoding="utf-8")
     assert "YYYY-MM-DD.json" in readme
     assert "headline" in readme
     assert "problem_slug" in readme
+
+
+def test_committed_finding_loads_and_shows_on_homepage(db_path, monkeypatch):
+    payload = json.loads((COMMITTED / "2026-12-30.json").read_text(encoding="utf-8"))
+    app = _app(db_path)
+    client = app.test_client()
+    monkeypatch.setattr("app.findings.art_today", lambda when=None: date(2026, 12, 30))
+    html = _get(client, "/").get_data(as_text=True)
+    assert payload["headline"] in html
+    assert payload["caveat"] in html
+    assert payload["source_name"] in html
+    row = query(
+        db_path,
+        "SELECT headline, caveat, source_url, problem_slug FROM findings WHERE date = ?",
+        ("2026-12-30",),
+    )[0]
+    assert row["headline"] == payload["headline"]
+    assert row["caveat"] == payload["caveat"]
+    assert row["source_url"] == payload["source_url"]
+    assert query(
+        db_path, "SELECT slug FROM problems WHERE slug = ?", (payload["problem_slug"],)
+    )
 
 
 def test_loader_upserts_valid_files_and_skips_invalid(db_path, tmp_path, caplog):
@@ -203,8 +236,8 @@ def test_art_today_uses_buenos_aires_calendar():
     assert art_today(datetime(2026, 12, 31, 3, 0, tzinfo=timezone.utc)) == date(2026, 12, 31)
 
 
-def test_homepage_hides_block_when_no_findings(db_path):
-    client = _app(db_path).test_client()
+def test_homepage_hides_block_when_no_findings(db_path, tmp_path):
+    client = _app(db_path, findings_dir=_empty_findings(tmp_path)).test_client()
     html = _get(client, "/").get_data(as_text=True)
     assert "Finding of the day" not in html
     assert SIGNUP_COPY not in html
@@ -331,8 +364,8 @@ def test_signup_validation_dedupe_csrf_honeypot_and_rate_limit(db_path, freeze_r
     assert limited.status_code == 429
 
 
-def test_signup_hidden_and_rejected_when_no_finding(db_path):
-    client = _app(db_path).test_client()
+def test_signup_hidden_and_rejected_when_no_finding(db_path, tmp_path):
+    client = _app(db_path, findings_dir=_empty_findings(tmp_path)).test_client()
     html = client.get("/").get_data(as_text=True)
     assert SIGNUP_COPY not in html
     response = client.post("/finding/subscribe", data={"email": "reader@example.org"})
@@ -577,8 +610,8 @@ def test_privacy_mentions_finding_consent_version(db_path):
     assert "consent version" in html
 
 
-def test_no_findings_homepage_matches_main_spacing(db_path):
-    html = _app(db_path).test_client().get("/").get_data(as_text=True)
+def test_no_findings_homepage_matches_main_spacing(db_path, tmp_path):
+    html = _app(db_path, findings_dir=_empty_findings(tmp_path)).test_client().get("/").get_data(as_text=True)
     assert "Finding of the day" not in html
     start = html.find("You’ll create a free account first")
     assert start != -1

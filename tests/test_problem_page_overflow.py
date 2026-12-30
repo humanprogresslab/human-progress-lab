@@ -42,8 +42,16 @@ STUB_PNG = _stub_png()
 
 
 @pytest.fixture
-def live_app(db_path):
-    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+def live_app(db_path, tmp_path):
+    # Keep the long-URL finding fixture independent of committed finding files.
+    empty_findings = tmp_path / "empty-findings"
+    empty_findings.mkdir()
+    app = create_app(
+        TestConfig,
+        DATABASE=str(db_path),
+        SEED_SAMPLE_DATA=True,
+        FINDINGS_DIR=str(empty_findings),
+    )
     server = make_server("127.0.0.1", 0, app)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
