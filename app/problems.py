@@ -272,6 +272,11 @@ def about():
     return render_template("about.html")
 
 
+@bp.get("/privacy")
+def privacy():
+    return render_template("privacy.html")
+
+
 @bp.get("/")
 def index():
     db = get_db()

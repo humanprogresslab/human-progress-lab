@@ -87,8 +87,9 @@ def test_posthog_key_set_loads_self_hosted_sdk_and_extends_csp(db_path):
     assert b"identified_only" in init.data
     assert b"autocapture: false" in init.data
     assert b"disable_session_recording: true" in init.data
-    assert b"[data-event]" in init.data
-    assert b"suggest_correction_submitted" not in init.data
+    assert b"a[data-event], button[data-event]" in init.data
+    assert b"data-event-load" in init.data
+    assert b"send_instantly: true" in init.data
 
 
 def test_custom_posthog_host_is_reflected_in_csp_and_data_attribute(db_path):

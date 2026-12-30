@@ -1,11 +1,19 @@
 /* PostHog product analytics. Loaded only when the server rendered the init tag.
-   Reads the project token and host from data- attributes. No inline handlers. */
+   Reads the project token and host from data- attributes. No inline handlers.
+
+   Event hooks:
+   - data-event on <body>, or data-event-load on any element: fire once on load
+   - data-event on a link or button: fire on click
+   Body-level data-event is never treated as a click target. */
 (function () {
   "use strict";
 
-  var NAVIGATING_EVENTS = {
+  var INSTANT_EVENTS = {
+    signup_started: true,
     open_question_clicked: true,
     post_to_x_clicked: true,
+    matters_to_me_clicked: true,
+    suggest_correction_submitted: true,
   };
 
   function dntEnabled() {
@@ -28,9 +36,9 @@
     return props;
   }
 
-  function capture(name, props, navigating) {
+  function capture(name, props) {
     if (!window.posthog || typeof window.posthog.capture !== "function") return;
-    var options = navigating
+    var options = INSTANT_EVENTS[name]
       ? { transport: "sendBeacon", send_instantly: true }
       : undefined;
     window.posthog.capture(name, props || {}, options);
@@ -43,19 +51,24 @@
     return el.classList.contains("is-marked") ? "off" : "on";
   }
 
+  function clickableEventTarget(node) {
+    if (!node || !node.closest) return null;
+    return node.closest("a[data-event], button[data-event]");
+  }
+
   function bindCustomEvents() {
     document.addEventListener(
       "click",
       function (event) {
-        var el = event.target && event.target.closest ? event.target.closest("[data-event]") : null;
-        if (!el || el.tagName === "FORM") return;
+        var el = clickableEventTarget(event.target);
+        if (!el) return;
         var name = el.getAttribute("data-event");
         if (!name) return;
         var props = propsFrom(el);
         if (name === "matters_to_me_clicked") {
           props.state = mattersState(el);
         }
-        capture(name, props, !!NAVIGATING_EVENTS[name] || el.tagName === "A");
+        capture(name, props);
       },
       true
     );
@@ -67,20 +80,31 @@
         if (!form || !form.getAttribute) return;
         var name = form.getAttribute("data-event");
         if (!name) return;
-        capture(name, propsFrom(form), true);
+        capture(name, propsFrom(form));
       },
       true
     );
   }
 
+  function fireLoadEvent(el, name) {
+    if (!name) return;
+    var props = propsFrom(el);
+    if (name === "suggest_correction_submitted" && !props.source) {
+      props.source = "confirmation_page";
+    }
+    capture(name, props);
+  }
+
   function fireLoadEvents() {
+    var body = document.body;
+    if (body) {
+      fireLoadEvent(body, body.getAttribute("data-event"));
+    }
     document.querySelectorAll("[data-event-load]").forEach(function (el) {
-      var name = el.getAttribute("data-event-load");
-      if (!name) return;
-      capture(name, propsFrom(el), false);
+      fireLoadEvent(el, el.getAttribute("data-event-load"));
     });
     if (document.querySelector("[data-signup-form]")) {
-      capture("signup_started", {}, false);
+      capture("signup_started", {});
     }
   }
 

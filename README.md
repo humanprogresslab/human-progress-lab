@@ -25,6 +25,7 @@ community discussion about progress.
 - **Newsletter capture** in the footer (`email_subscribers`). Nothing is emailed yet. The footer can switch to a Substack link or embed via `SUBSTACK_URL` / `SUBSTACK_MODE`.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
 - **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only, including `signup_roles` (registered users by the role chosen at signup).
+- **Privacy page** at `/privacy`: describes optional PostHog analytics, what it counts, and how to contact the lab.
 - **DB-backed rate limiting** on login, signup, subscribe, and community writes.
 
 ### Who can change the catalog
@@ -194,6 +195,8 @@ Keep using `python run.py` and `pytest` locally with SQLite; no Postgres install
 | GET/POST | `/signup`, `/login` | accounts |
 | POST | `/logout` | log out |
 | POST | `/subscribe` | newsletter capture |
+| GET | `/about` | about page |
+| GET | `/privacy` | privacy page |
 | GET | `/health` | health check |
 | GET/POST | `/partner` | public partner / funder inquiry form |
 | GET | `/admin/inquiries` | curator review of partner inquiries |
@@ -209,7 +212,7 @@ When `POSTHOG_KEY` is set:
 - Pageviews and pageleave are captured. Autocapture is off. Session recording is off; if it is turned on later, `maskAllInputs` stays true.
 - Person profiles are `identified_only`. After login the browser identifies a hashed internal user id, never an email or display name.
 - Do Not Track is respected.
-- Custom events use `data-event` / `data-event-load` attributes in templates, including a generic `data-event="suggest_correction_submitted"` hook for the correction form.
+- Custom events use template data attributes. A `data-event` on `<body>`, or `data-event-load` on any element, fires once on page load. A `data-event` on a link or button fires on click. The correction confirmation page uses a body-level `data-event="suggest_correction_submitted"` hook.
 
 The CSP adds `connect-src` for `'self'`, `POSTHOG_HOST`, and the matching PostHog assets host. `script-src` stays `'self'` because the SDK is self-hosted. `unsafe-inline` and `unsafe-eval` are not added.
 
