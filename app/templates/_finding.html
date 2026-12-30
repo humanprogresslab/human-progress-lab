@@ -15,8 +15,8 @@
   </p>
   <div class="opportunity-signup finding-signup">
     <h3>Get occasional updates</h3>
-    <p class="muted small">Get new findings like this one from time to time. You'll finish subscribing on Substack. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
-    <form method="post" action="{{ finding.signup_action }}" class="opportunity-signup-form finding-signup-form">
+    <p class="muted small" id="finding-signup-copy">Get new findings like this one from time to time. You'll finish subscribing on Substack. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <form method="post" action="{{ finding.signup_action }}" class="opportunity-signup-form finding-signup-form" aria-labelledby="finding-signup-copy">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="suggest-honeypot" aria-hidden="true">
         <label for="finding-contact-website">Leave this field empty</label>
