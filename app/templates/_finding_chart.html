@@ -8,14 +8,14 @@
 
       {% if chart.kind in ['paired_bars', 'diverging_bars'] %}
         {% if chart.id == 'cervical' %}
-        <div class="finding-chart-label">
+        <div class="finding-chart-label finding-chart-label-inset">
           <span class="finding-chart-value">{{ chart.rows[0].value_label }}</span>
           <span class="finding-chart-name">{{ chart.rows[0].name }}</span>
         </div>
         <div class="finding-chart-paired-bars">
           {% for row in chart.rows %}
           {% if not loop.first %}
-          <div class="finding-chart-label">
+          <div class="finding-chart-label finding-chart-label-inset">
             <span class="finding-chart-value">{{ row.value_label }}</span>
             <span class="finding-chart-name">{{ row.name }}</span>
           </div>

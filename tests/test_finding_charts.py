@@ -107,7 +107,7 @@ CHART_PAGES = (
         "note_needles": ("over 50 million people", "300 million people by 2030"),
         "chart_needles": (
             "Over 50 million",
-            "Over 50 million connected",
+            "Connected",
             "2030 target: 300 million",
         ),
         "caption_needles": ("The bar shows the reported minimum.",),
@@ -223,9 +223,9 @@ def test_electricity_strip_uses_the_reported_lower_bound(db_path):
     visible = re.search(r'<div aria-hidden="true">(.*?)</div>\s*</div>\s*<figcaption>', chart, flags=re.S)
     assert visible, chart
     visible_html = visible.group(1)
-    assert "Connected" not in visible_html.replace("Over 50 million connected", "")
+    assert "Over 50 million connected" not in visible_html
     assert "Fewer than 250 million remaining" not in visible_html
-    assert "Over 50 million connected" in visible_html
+    assert ">Connected<" in visible_html
     assert "2030 target: 300 million" in visible_html
     assert "Fewer than 250 million remained to reach that target." in chart
 

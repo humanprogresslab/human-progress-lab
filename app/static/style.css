@@ -677,6 +677,7 @@ form.inline { display: inline; margin: 0; }
   gap: 8px;
   margin: 0 0 4px;
 }
+.finding-chart-label-inset { padding-left: 8px; }
 .finding-chart-value {
   font-family: var(--serif);
   font-size: 32px;
