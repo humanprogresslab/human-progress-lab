@@ -3,6 +3,7 @@
 {% block title %}Problems worth solving{% endblock %}
 {% block meta_description %}A field atlas of real human problems. See the bottlenecks, the breakthroughs, and where AI, science, and builders can help.{% endblock %}
 {% block canonical %}{{ seo.base }}/{% endblock %}
+{% block jsonld %}{% if json_ld %}<script type="application/ld+json">{{ json_ld }}</script>{% endif %}{% endblock %}
 {% block content %}
 {% if featured %}
 <section class="spread">

@@ -37,6 +37,7 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block jsonld %}{% endblock %}
 </head>
 <body{% block body_attrs %}{% endblock %}>
   {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}

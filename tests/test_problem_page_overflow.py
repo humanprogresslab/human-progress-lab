@@ -176,6 +176,8 @@ def test_problem_pages_have_no_horizontal_overflow(live_app):
                     for slug in SAMPLE_SLUGS:
                         page.goto(f"{base}/problems/{slug}", wait_until="domcontentloaded")
                         page.wait_for_selector("#cite")
+                        page.wait_for_selector(".last-updated")
+                        page.wait_for_selector(".short-answer")
                         page.evaluate("() => document.fonts.ready")
                         result = page.evaluate(OVERFLOW_JS)
                         problems = []
