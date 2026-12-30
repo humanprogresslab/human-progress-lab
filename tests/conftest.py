@@ -9,6 +9,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app import create_app  # noqa: E402
 from app.config import TestConfig  # noqa: E402
 
+# Mid-window Unix time so rate-limit loops cannot straddle a fixed-window edge.
+# 1_700_000_400 is 300s into login's 900s window and inside the other windows.
+RATE_LIMIT_FROZEN_NOW = 1_700_000_400
+
+
+@pytest.fixture
+def freeze_rate_limit_clock(monkeypatch):
+    """Pin the limiter clock for one test. monkeypatch restores time.time after.
+
+    Returns a mutable mapping so a test can advance ``clock["now"]`` past a
+    window boundary without leaking the freeze into later tests.
+    """
+    clock = {"now": float(RATE_LIMIT_FROZEN_NOW)}
+    monkeypatch.setattr("app.rate_limit.time.time", lambda: clock["now"])
+    return clock
+
 
 @pytest.fixture
 def db_path(tmp_path):
