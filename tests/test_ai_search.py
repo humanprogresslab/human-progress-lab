@@ -12,7 +12,21 @@ from markupsafe import escape
 from app import create_app
 from app.config import TestConfig
 from app.db import SCHEMA_VERSION
-from app.short_answers import CSV_PATH, SHORT_ANSWER_SEED_KEY, load_short_answer_rows
+from app.short_answer_assemble import (
+    ends_mid_entity,
+    first_usable_progress,
+    has_verb_like_token,
+    is_name_fragment,
+    split_sentences,
+    usable_progress_sentence,
+)
+from app.short_answers import (
+    CSV_PATH,
+    PREVIOUS_CSV_PATH,
+    SHORT_ANSWER_SEED_KEY,
+    SHORT_ANSWER_SEED_V1_KEY,
+    load_short_answer_rows,
+)
 from conftest import query
 
 BASE = "https://human-progress-lab.vercel.app"
@@ -80,8 +94,9 @@ def test_short_answer_csv_has_95_sourced_rows():
         ]
     for row in rows:
         assert row["short_answer"]
-        assert row["source_fields_used"].startswith("description")
-        assert "Bottleneck" in row["source_fields_used"]
+        if row["source_fields_used"] != "SME domain review replacement":
+            assert row["source_fields_used"].startswith("description")
+            assert "Bottleneck" in row["source_fields_used"]
         assert row["changed_vs_previous"] in {"yes", "no"}
 
 
@@ -155,6 +170,8 @@ def test_short_answers_match_live_catalog_text(db_path):
     for row in rows:
         problem = problems[row["slug"]]
         assert problem["short_answer"] == row["short_answer"]
+        if row["source_fields_used"] == "SME domain review replacement":
+            continue
         notes = query(
             db_path,
             "SELECT title, content FROM research_notes WHERE problem_id = ?",
@@ -347,3 +364,130 @@ def test_curator_can_edit_short_answer(db_path):
     assert saved == "Edited short answer for curator review."
     html = client.get("/problems/antimicrobial-resistance").data.decode()
     assert "Edited short answer for curator review." in html
+
+
+REVIEW_PATH = ROOT / "tests" / "fixtures" / "pr45-short-answers-domain-review.md"
+
+
+def parse_report_replacements(path=REVIEW_PATH):
+    replacements = {}
+    current_slug = None
+    lines = path.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines):
+        heading = re.match(r"^### (\S+) — (MUST-FIX|SHOULD-FIX)\s*$", lines[i])
+        if heading:
+            current_slug = heading.group(1)
+        if lines[i] == "Replacement:" and current_slug:
+            i += 1
+            chunks = []
+            while (
+                i < len(lines)
+                and lines[i].strip()
+                and not lines[i].startswith("### ")
+                and not lines[i].startswith("## ")
+            ):
+                chunks.append(lines[i])
+                i += 1
+            replacements[current_slug] = "\n".join(chunks).strip()
+            continue
+        i += 1
+    return replacements
+
+
+def test_csv_matches_domain_review_replacements():
+    replacements = parse_report_replacements()
+    assert replacements, "domain review report has no Replacement blocks"
+    csv_by_slug = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    missing = [slug for slug in replacements if slug not in csv_by_slug]
+    assert missing == []
+    for slug, text in replacements.items():
+        assert csv_by_slug[slug] == text, slug
+
+
+def test_short_answers_avoid_verbless_label_fragments_and_abbreviation_cuts():
+    for row in load_short_answer_rows():
+        for sentence in split_sentences(row["short_answer"]):
+            assert not ends_mid_entity(sentence), (row["slug"], sentence)
+            if is_name_fragment(sentence) and not has_verb_like_token(sentence):
+                raise AssertionError((row["slug"], sentence))
+
+
+def test_sentence_split_keeps_company_abbreviations():
+    text = (
+        "Reported in August 2026, Contemporary Amperex Technology Co. Ltd. "
+        "began commercial sodium-ion deliveries."
+    )
+    assert split_sentences(text) == [text]
+    assert split_sentences("See U.S. Food and Drug Administration (FDA) guidance.") == [
+        "See U.S. Food and Drug Administration (FDA) guidance."
+    ]
+    assert first_usable_progress(
+        "Reported in August 2026, Contemporary Amperex Technology Co."
+    ) == ""
+
+
+def test_generator_skips_verbless_progress_fragments():
+    fragments = [
+        "Afresh artificial intelligence (AI) platform, deployed in 12,500+ grocery departments as of April 2026.",
+        "Kairos Power: broke ground on its Hermes demonstration reactor.",
+        "Pano AI camera systems, based on artificial intelligence and used by western U.S. states and communities.",
+        "PlantVillage (Penn State): PlantVillage+ / Nuru apps used by small-scale farmers in Kenya and elsewhere in Africa.",
+        "2024 Chemistry of Materials critique by Cheetham and Seshadri.",
+        "Google DeepMind SL2T, sign-language-to-text, model, launched Aug 2026.",
+        "Research showing heat-health emergencies can be forecast at least a week ahead (Nature Medicine, 2025).",
+    ]
+    for fragment in fragments:
+        assert not usable_progress_sentence(fragment), fragment
+        assert first_usable_progress(fragment) == ""
+    kept = "On December 11, 2025, the FDA approved two new oral therapies."
+    assert usable_progress_sentence(kept)
+    assert first_usable_progress(kept) == kept
+    raised = (
+        "Form Energy raises $750M in a Series G funding round, a late private "
+        "funding round (Aug 2026), to scale 100-hour iron-air battery manufacturing."
+    )
+    assert usable_progress_sentence(raised)
+
+
+def test_v2_seed_updates_previous_fill_but_keeps_curator_edits(db_path):
+    import sqlite3
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    previous = {
+        row["slug"]: row["short_answer"]
+        for row in load_short_answer_rows(PREVIOUS_CSV_PATH)
+    }
+    current = {row["slug"]: row["short_answer"] for row in load_short_answer_rows()}
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET short_answer = ? WHERE slug = 'antimicrobial-resistance'",
+        (previous["antimicrobial-resistance"],),
+    )
+    conn.execute(
+        "UPDATE problems SET short_answer = ? WHERE slug = 'carbon-dioxide-removal-at-scale'",
+        ("Curator kept this carbon removal answer.",),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (SHORT_ANSWER_SEED_KEY,))
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, 'done')",
+        (SHORT_ANSWER_SEED_V1_KEY,),
+    )
+    conn.commit()
+    conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    with app.app_context():
+        from app.db import init_db
+
+        init_db()
+    updated = query(
+        db_path,
+        "SELECT short_answer FROM problems WHERE slug = 'antimicrobial-resistance'",
+    )[0][0]
+    kept = query(
+        db_path,
+        "SELECT short_answer FROM problems WHERE slug = 'carbon-dioxide-removal-at-scale'",
+    )[0][0]
+    assert updated == current["antimicrobial-resistance"]
+    assert kept == "Curator kept this carbon removal answer."
