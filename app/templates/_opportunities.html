@@ -23,9 +23,8 @@
   </ul>
   {% endif %}
   <div class="opportunity-signup">
-    <h3>Get occasional updates</h3>
-    <p class="muted small">Get occasional updates from Human Progress Lab, including new roles at organizations working on this problem. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
-    <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form">
+    <p class="muted small" id="roles-signup-copy">Sign up for occasional updates from Human Progress Lab, including new roles. You'll finish subscribing on Substack. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
+    <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form" aria-labelledby="roles-signup-copy">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="suggest-honeypot" aria-hidden="true">
         <label for="roles-contact-website">Leave this field empty</label>

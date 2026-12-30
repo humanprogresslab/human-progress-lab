@@ -28,7 +28,7 @@ BASELINE_CSP = (
 )
 TODAY_HEADLINE = "Heat pumps cut home heating fuel use in a large field trial"
 EARLIER_HEADLINE = "A cheaper test found more hidden tuberculosis cases in clinics"
-SIGNUP_COPY = "Human Progress Lab will send you new findings like this one from time to time."
+SIGNUP_COPY = "Get new findings like this one from time to time. You'll finish subscribing on Substack."
 
 
 def _app(db_path, findings_dir=None, **overrides):
@@ -236,6 +236,9 @@ def test_homepage_shows_today_or_falls_back(db_path, monkeypatch):
     assert 'rel="noopener noreferrer"' in html
     assert "Read more on Antimicrobial resistance" in html
     assert SIGNUP_COPY in html
+    assert 'id="finding-signup-copy"' in html
+    assert 'aria-labelledby="finding-signup-copy"' in html
+    assert 'id="finding-signup-copy">Get new findings like this one from time to time. You\'ll finish subscribing on Substack. See <a href="/privacy">Privacy</a>.</p>' in html
     assert "Sign up" in html
     assert "daily" not in html.lower()
     assert "weekly" not in html.lower()
