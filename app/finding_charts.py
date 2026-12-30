@@ -2,11 +2,13 @@
 
 Chart specs live in ``data/finding_charts.json`` so curators can edit labels,
 captions, and values without changing templates. A chart renders only when the
-matching note is visible and still contains the required finding phrases.
-Missing or invalid data yields no chart.
+matching note is visible and its title plus body still hash to the stored
+SHA-256 of the note the chart was built from. Missing or invalid data yields
+no chart.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -47,24 +49,22 @@ def load_chart_specs(path: Path | None = None) -> list[dict]:
     return [item for item in charts if isinstance(item, dict)]
 
 
-def _note_text(note) -> str:
-    title = note["title"] if note["title"] is not None else ""
-    content = note["content"] if note["content"] is not None else ""
-    return f"{title} {content}"
+def normalize_note_text(title, content) -> str:
+    """Strip and collapse internal whitespace runs in title plus body."""
+    text = f"{title or ''} {content or ''}"
+    return " ".join(text.split())
 
 
-def _phrases_present(note, phrases) -> bool:
-    if not phrases:
+def note_content_hash(title, content) -> str:
+    normalized = normalize_note_text(title, content)
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def _note_hash_matches(note, expected) -> bool:
+    if not isinstance(expected, str) or len(expected) != 64:
         return False
-    text = _note_text(note)
-    return all(isinstance(phrase, str) and phrase and phrase in text for phrase in phrases)
-
-
-def _needles_present(note, needles) -> bool:
-    if not needles:
-        return True
-    text = _note_text(note)
-    return all(isinstance(needle, str) and needle and needle in text for needle in needles)
+    actual = note_content_hash(note["title"], note["content"])
+    return actual == expected.lower()
 
 
 def _paired_rows(spec: dict, note) -> list[dict] | None:
@@ -81,8 +81,6 @@ def _paired_rows(spec: dict, note) -> list[dict] | None:
         name = row.get("name")
         tone = row.get("tone")
         if not isinstance(value, (int, float)) or not label or not name or tone not in ("olive", "terra"):
-            return None
-        if not _needles_present(note, row.get("note_needles") or []):
             return None
         width = 0 if value == 0 else _round(abs(value) / scale_max * BAR_PLOT_WIDTH)
         prepared.append({
@@ -112,8 +110,6 @@ def _diverging_rows(spec: dict, note) -> list[dict] | None:
         name = row.get("name")
         tone = row.get("tone")
         if not isinstance(value, (int, float)) or not label or not name or tone not in ("olive", "terra"):
-            return None
-        if not _needles_present(note, row.get("note_needles") or []):
             return None
         length = 0 if value == 0 else _round(abs(value) / scale_max * DIVERGING_HALF_WIDTH)
         if value < 0:
@@ -181,7 +177,7 @@ def prepare_chart(spec: dict, note, note_id) -> dict | None:
     alt = spec.get("alt")
     if not all(isinstance(item, str) and item for item in (kind, chart_id, source_url, caption, source_line, alt)):
         return None
-    if not _phrases_present(note, spec.get("required_phrases")):
+    if not _note_hash_matches(note, spec.get("note_hash")):
         return None
 
     chart = {

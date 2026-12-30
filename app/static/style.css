@@ -702,10 +702,14 @@ form.inline { display: inline; margin: 0; }
 }
 .finding-chart-split span:last-child { text-align: right; }
 .finding-chart-axis {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   font-size: 13px;
   color: var(--secondary);
 }
+.finding-chart-axis span:first-child { text-align: left; }
 .finding-chart-axis span:nth-child(2) { text-align: center; }
+.finding-chart-axis span:last-child { text-align: right; }
 .finding-chart figcaption {
   display: block;
   margin-top: 8px;

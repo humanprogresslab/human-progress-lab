@@ -21,7 +21,7 @@ from app.copy_findings import (
     ROAD_SLUG,
     WHO_ROAD_2026_URL,
 )
-from app.finding_charts import CHARTS_PATH, load_chart_specs
+from app.finding_charts import CHARTS_PATH, load_chart_specs, note_content_hash
 from conftest import query
 
 BASELINE_CSP = (
@@ -260,6 +260,85 @@ def test_missing_chart_data_renders_no_chart(db_path, monkeypatch, tmp_path):
     html, _response = _page(app.test_client(), CERVICAL_SLUG)
     assert "finding-chart" not in html
     assert "23.1 deaths expected if the 2000–2014 death rate had continued" in html
+
+
+def _update_note(db_path, note_id, *, title=None, content=None):
+    conn = sqlite3.connect(db_path)
+    try:
+        if title is not None:
+            conn.execute("UPDATE research_notes SET title = ? WHERE id = ?", (title, note_id))
+        if content is not None:
+            conn.execute("UPDATE research_notes SET content = ? WHERE id = ?", (content, note_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_stored_hashes_match_current_seeded_notes(db_path):
+    _seeded(db_path)
+    specs = {item["id"]: item for item in load_chart_specs()}
+    expected = {
+        "cervical": (CERVICAL_SLUG, LANCET_CERVICAL_DOI_URL),
+        "road": (ROAD_SLUG, WHO_ROAD_2026_URL),
+        "care": (CARE_SLUG, CARE_ROBOT_DOI_URL),
+        "coral": (CORAL_SLUG, NOAA_CORAL_URL),
+        "electricity": (ELECTRICITY_SLUG, MISSION_300_URL),
+    }
+    for chart_id, (slug, source_url) in expected.items():
+        note = _note_for(db_path, slug, source_url)
+        digest = note_content_hash(note["title"], note["content"])
+        assert specs[chart_id]["note_hash"] == digest
+
+
+def test_unchanged_notes_still_show_charts(db_path):
+    app = _seeded(db_path)
+    client = app.test_client()
+    for page_spec in CHART_PAGES:
+        html, _response = _page(client, page_spec["slug"])
+        assert "finding-chart" in html
+
+
+def test_body_only_edit_hides_chart(db_path):
+    app = _seeded(db_path)
+    note = _note_for(db_path, CARE_SLUG, CARE_ROBOT_DOI_URL)
+    edited = (note["content"] or "").replace("28% more care workers", "30% more care workers")
+    assert edited != note["content"]
+    _update_note(db_path, note["id"], content=edited)
+    html, _response = _page(app.test_client(), CARE_SLUG)
+    assert "finding-chart" not in html
+    assert "28% more care workers" in html
+
+
+def test_title_only_edit_hides_chart(db_path):
+    app = _seeded(db_path)
+    note = _note_for(db_path, ELECTRICITY_SLUG, MISSION_300_URL)
+    _update_note(db_path, note["id"], title="Mission 300 connection update")
+    html, _response = _page(app.test_client(), ELECTRICITY_SLUG)
+    assert "finding-chart" not in html
+    assert "over 50 million people" in html
+
+
+def test_hedge_removal_hides_chart(db_path):
+    app = _seeded(db_path)
+    note = _note_for(db_path, CARE_SLUG, CARE_ROBOT_DOI_URL)
+    edited = (note["content"] or "").replace("This is one study using 2017 data. ", "")
+    assert edited != note["content"]
+    _update_note(db_path, note["id"], content=edited)
+    html, _response = _page(app.test_client(), CARE_SLUG)
+    assert "finding-chart" not in html
+    assert "28% more care workers" in html
+    assert "39% more nurses" in html
+
+
+def test_whitespace_only_note_differences_keep_chart(db_path):
+    app = _seeded(db_path)
+    note = _note_for(db_path, CARE_SLUG, CARE_ROBOT_DOI_URL)
+    spaced_title = f"  {note['title'].replace(' ', '  ')}  "
+    spaced_body = "\n  " + (note["content"] or "").replace(". ", ".\n\n  ") + "  \n"
+    _update_note(db_path, note["id"], title=spaced_title, content=spaced_body)
+    html, _response = _page(app.test_client(), CARE_SLUG)
+    assert "finding-chart" in html
+    assert "+28%" in html
 
 
 def test_chart_css_uses_field_atlas_tokens_and_html_labels():
