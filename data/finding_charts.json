@@ -5,10 +5,10 @@
       "slug": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
       "source_url": "https://doi.org/10.1016/S0140-6736(26)00918-9",
       "kind": "paired_bars",
-      "note_hash": "cb595dbe5b351e9fb6f453295b6f8dad9b751bdc157f65c18772c2e9422b0494",
+      "note_hash": "5078800008f59f3924ff9e0827fa9b56d600441b5ef01de02db089b436421f03",
       "required_phrases": [
         "no cervical cancer deaths",
-        "23.1 deaths expected if the 2000–2014 death rate had continued"
+        "23.1 deaths expected without vaccination, based on past death rates"
       ],
       "scale_max": 30,
       "rows": [
@@ -27,9 +27,9 @@
           "note_needles": ["23.1"]
         }
       ],
-      "caption": "As of 2024: cumulative cervical cancer deaths in England among women aged 20–24 from 2020 to 2024. Expected deaths assume the 2000–2014 death rate continued. Observational study; it shows a link, not proof of cause.",
+      "caption": "As of 2024: cumulative cervical cancer deaths in England among women aged 20–24 from 2020 to 2024. Expected deaths are deaths expected without vaccination, based on past death rates. Observational study; it shows a link, not proof of cause.",
       "source_line": "Source: The Lancet, Jun 2026",
-      "alt": "In England, between 2020 and 2024, there were 0 cervical cancer deaths among women aged 20 to 24, compared with 23.1 deaths expected if the 2000 to 2014 death rate had continued."
+      "alt": "In England, between 2020 and 2024, there were 0 cervical cancer deaths among women aged 20 to 24, compared with 23.1 deaths expected without vaccination, based on past death rates."
     },
     {
       "id": "road",

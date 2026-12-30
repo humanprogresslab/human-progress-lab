@@ -355,8 +355,8 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
  {'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
   'title': 'Eliminating cervical cancer with HPV vaccination, screening, and early treatment',
   'description': 'England recorded zero cervical cancer deaths among women aged 20–24 '
-                 'from 2020 to 2024, compared with 23.1 deaths expected if the '
-                 '2000–2014 death rate had continued (The Lancet, 2026). '
+                 'from 2020 to 2024, compared with 23.1 deaths expected without '
+                 'vaccination, based on past death rates (The Lancet, 2026). '
                  'The World Health Organization (WHO) reported in November 2026 that '
                  'three in five women aged 30–49 have never been screened for cervical '
                  'cancer. There were around 604,000 new cases of cervical cancer and '
@@ -405,8 +405,8 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                       'content': 'A 2026 Lancet analysis of population data from '
                                  'England found no cervical cancer deaths among women '
                                  'aged 20–24 between 2020 and 2024, compared with 23.1 '
-                                 'deaths expected if the 2000–2014 death rate had '
-                                 'continued. Around '
+                                 'deaths expected without vaccination, based on past '
+                                 'death rates. Around '
                                  '88–90% of this group had been vaccinated at ages '
                                  '12–13. The authors describe this as an observational '
                                  'study, so it shows a link, not proof of cause.',

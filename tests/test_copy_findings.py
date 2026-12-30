@@ -30,8 +30,11 @@ from app.copy_findings import (
     CERVICAL_OLD_TITLE,
     CERVICAL_V1_OPENING,
     CERVICAL_V2_OPENING,
+    CERVICAL_V3_NOTE_CONTENT,
+    CERVICAL_V3_OPENING,
     CERVICAL_SLUG,
     COPY_FINDINGS_KEY,
+    COPY_FINDINGS_V3_KEY,
     CORAL_NEW_NOTE_CONTENT,
     CORAL_NEW_NOTE_TITLE,
     CORAL_NEW_AUTHOR,
@@ -326,8 +329,10 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
 
     cervical = _page(client, CERVICAL_SLUG)
     assert "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 to 2024" in cervical
-    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
-    assert "expected without vaccination" not in cervical
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in cervical
+    assert "2000–2014" not in cervical
+    assert "2000-2014" not in cervical
+    assert "2000 to 2014" not in cervical
     assert "highest rates of new cases and deaths" in cervical
     assert "highest numbers of new cases and deaths" not in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
@@ -346,6 +351,8 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     meta = cervical.split('name="description" content="', 1)[1].split('"', 1)[0]
     assert "cervical cancer" in meta.lower()
     assert meta.startswith("England recorded zero cervical cancer deaths among women aged 20–24")
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in meta
+    assert "2000–2014" not in meta
     assert meta.endswith(".")
     road_card = html_lib.unescape(client.get("/", query_string={"q": "road traffic deaths"}).get_data(as_text=True))
     cervical_card = html_lib.unescape(
@@ -357,6 +364,10 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     twitter = cervical.split('name="twitter:description" content="', 1)[1].split('"', 1)[0]
     assert "cervical cancer" in og.lower()
     assert "cervical cancer" in twitter.lower()
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in og
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in twitter
+    assert "2000–2014" not in og
+    assert "2000–2014" not in twitter
 
     coral = _page(client, CORAL_SLUG)
     assert "84% of the world's coral reef area" in coral or "84% of the world" in coral
@@ -434,8 +445,10 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
         assert title not in care
     cervical = _page(client, CERVICAL_SLUG)
     assert "England recorded zero cervical cancer deaths" in cervical
-    assert "compared with 23.1 deaths expected if the 2000–2014 death rate had continued" in cervical
-    assert "expected without vaccination" not in cervical
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in cervical
+    assert "2000–2014" not in cervical
+    assert "2000-2014" not in cervical
+    assert "2000 to 2014" not in cervical
     assert "highest rates of new cases and deaths" in cervical
     assert CERVICAL_NEW_TITLE in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
@@ -450,7 +463,10 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     upgraded_visible = URL_RE.sub(" ", upgraded)
     for term in JARGON_BANS_EXACT:
         assert term not in upgraded_visible
-    assert "expected without vaccination" not in upgraded
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in upgraded
+    assert "2000–2014" not in upgraded
+    assert "2000-2014" not in upgraded
+    assert "2000 to 2014" not in upgraded
     assert ROAD_OLD_TITLE in upgraded
     assert CERVICAL_NEW_TITLE in upgraded
 
@@ -701,6 +717,48 @@ def test_copy_findings_upgrades_v1_cervical_opening_without_duplicating(db_path)
     meta = page.split('name="description" content="', 1)[1].split('"', 1)[0]
     assert meta.startswith("England recorded zero cervical cancer deaths")
     assert "cervical cancer" in meta.lower()
+
+
+def test_copy_findings_v4_rewrites_production_cervical_baseline_wording(db_path):
+    _seeded(db_path)
+    conn = sqlite3.connect(db_path)
+    description = conn.execute(
+        "SELECT description FROM problems WHERE slug = ?", (CERVICAL_SLUG,)
+    ).fetchone()[0]
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (description.replace(CERVICAL_NEW_OPENING, CERVICAL_V3_OPENING, 1), CERVICAL_SLUG),
+    )
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE title = ? AND problem_id = "
+        "(SELECT id FROM problems WHERE slug = ?)",
+        (CERVICAL_V3_NOTE_CONTENT, CERVICAL_NOTE_TITLE, CERVICAL_SLUG),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))
+    conn.execute(
+        "INSERT INTO schema_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (COPY_FINDINGS_V3_KEY, "done"),
+    )
+    conn.commit()
+    conn.close()
+
+    client = _seeded(db_path).test_client()
+    page = _page(client, CERVICAL_SLUG)
+    stored = _description(db_path, CERVICAL_SLUG)
+    assert stored.startswith(CERVICAL_NEW_OPENING)
+    assert CERVICAL_V3_OPENING not in stored
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in page
+    assert "2000–2014" not in page
+    assert "2000-2014" not in page
+    assert "2000 to 2014" not in page
+    assert "finding-chart" in page
+    assert "Expected deaths are deaths expected without vaccination, based on past death rates." in page
+    meta = page.split('name="description" content="', 1)[1].split('"', 1)[0]
+    og = page.split('property="og:description" content="', 1)[1].split('"', 1)[0]
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in meta
+    assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in og
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"
 
 
 def test_copy_findings_replaces_original_seeded_care_bodies(db_path):
