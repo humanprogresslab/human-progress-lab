@@ -106,7 +106,7 @@ def _photo_alt_filter(value):
     if not text:
         return ""
     cut = len(text)
-    for marker in (" Title:", " Author:", " License:", " Source:", " https://", " http://"):
+    for marker in (" Title:", " Author:", " License:", " Source:", " Photo:", " https://", " http://"):
         index = text.find(marker)
         if index != -1:
             cut = min(cut, index)
@@ -125,6 +125,33 @@ def _caption_html_filter(value):
     raw HTML from the stored caption.
     """
     text = value or ""
+    from .mustfix_copy import (
+        TEXTILE_AUTHOR_URL,
+        TEXTILE_FILE_PAGE,
+        TEXTILE_LICENSE_URL,
+        TEXTILE_NEW_CAPTION,
+    )
+
+    if text == TEXTILE_NEW_CAPTION:
+        def _credit_link(url, label):
+            safe = safe_external_url(url)
+            if not safe:
+                return escape(label)
+            return Markup(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
+            ).format(safe, label)
+
+        return (
+            Markup(
+                "Discarded clothing and other textiles (2014). Illustrative image, "
+                "not a recycling plant. Photo: "
+            )
+            + _credit_link(TEXTILE_AUTHOR_URL, "Ellen Sillekens")
+            + Markup(", ")
+            + _credit_link(TEXTILE_LICENSE_URL, "CC BY-SA 4.0")
+            + Markup(", via ")
+            + _credit_link(TEXTILE_FILE_PAGE, "Wikimedia Commons")
+        )
     parts = []
     last = 0
     for match in _CAPTION_URL_RE.finditer(text):

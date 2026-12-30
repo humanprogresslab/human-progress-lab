@@ -21,8 +21,6 @@ from app.page_improvements import (
     ITEM3_BOTTLENECK_CONTENT,
     ITEM3_SOURCE,
     ITEM3_TEXT,
-    ITEM4_ALT,
-    ITEM4_CAPTION,
     ITEM4_FILE_PAGE,
     ITEM4_LICENSE_URL,
     ITEM4_NEW_URL,
@@ -79,11 +77,15 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V4_KEY,))[0][0]
         == "done"
     )
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_SLUG
+
     for slug in OLD_DESCRIPTIONS:
         row = _problem(db_path, slug)
-        assert row["description"] == new_description(slug)
-        for paragraph in OLD_DESCRIPTIONS[slug].split("\n\n"):
-            assert paragraph in row["description"]
+        expected = MALARIA_NEW_DESCRIPTION if slug == MALARIA_SLUG else new_description(slug)
+        assert row["description"] == expected
+        if slug != MALARIA_SLUG:
+            for paragraph in OLD_DESCRIPTIONS[slug].split("\n\n"):
+                assert paragraph in row["description"]
 
     deforestation = html.unescape(client.get(
         "/problems/halting-deforestation-by-protecting-standing-forests"
@@ -103,6 +105,13 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     malaria = html.unescape(client.get(
         "/problems/eliminating-malaria-with-next-generation-vaccines-and-vector-control"
     ).get_data(as_text=True))
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_STUDY_PARENTHETICAL
+
+    malaria_row = _problem(
+        db_path, "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
+    )
+    assert malaria_row["description"] == MALARIA_NEW_DESCRIPTION
+    assert MALARIA_STUDY_PARENTHETICAL in malaria_row["description"]
     assert ITEM2_TEXT in malaria
     assert "associated with" in malaria
     assert (
@@ -138,18 +147,31 @@ def test_fresh_seed_ships_text_notes_and_attributed_image(db_path):
     assert ITEM3_BOTTLENECK_CONTENT in textile
     assert "binding purchase commitments" in textile
     assert ITEM3_SOURCE in textile
+    from app.mustfix_copy import (
+        TEXTILE_AUTHOR_URL,
+        TEXTILE_NEW_CAPTION,
+    )
+
     assert ITEM4_NEW_URL in textile
     assert ITEM4_OLD_URL not in textile
-    assert "Ellen Sillekens" in textile
-    assert "Afgedankt textiel gekleurd 07.07.2014" in textile
-    assert "Creative Commons Attribution-ShareAlike 4.0 International" in textile
-    assert "CC BY-SA 4.0" in textile
-    assert f'href="{ITEM4_LICENSE_URL}"' in textile
-    assert f'href="{ITEM4_FILE_PAGE}"' in textile
-    assert "Modifications: none." in textile
-    assert f'alt="{ITEM4_ALT}"' in textile
-    assert 'alt="Discarded clothing and other textiles, photographed 7 July 2014. Illustrative' not in textile
+    fig = textile.find('class="media-caption"')
+    caption_start = textile.find("Discarded clothing and other textiles (2014).", fig)
+    caption_html = textile[caption_start:caption_start + 700]
+    caption_visible = html.unescape(
+        __import__("re").sub(r"<[^>]+>", "", caption_html.split("</figcaption>")[0])
+    )
+    assert TEXTILE_NEW_CAPTION in caption_visible
+    assert f'href="{TEXTILE_AUTHOR_URL}"' in caption_html
+    assert ">Ellen Sillekens</a>" in caption_html
+    assert f'href="{ITEM4_LICENSE_URL}"' in caption_html
+    assert ">CC BY-SA 4.0</a>" in caption_html
+    assert f'href="{ITEM4_FILE_PAGE}"' in caption_html
+    assert ">Wikimedia Commons</a>" in caption_html
+    assert "https://creativecommons.org/licenses/by-sa/4.0" not in caption_visible
+    assert "https://commons.wikimedia.org/wiki/File:" not in caption_visible
+    assert 'alt="Discarded clothing and other textiles (2014)."' in textile
     assert "scene7.com" not in textile
+    assert "Modifications: none." not in textile
 
     drowning = html.unescape(client.get(
         "/problems/preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills"
@@ -434,6 +456,9 @@ def test_v2_database_receives_the_qa_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V4_KEY,),
     )
+    from app.mustfix_copy import MUSTFIX_COPY_KEY
+
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_KEY,))
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",
@@ -452,9 +477,11 @@ def test_v2_database_receives_the_qa_wording(db_path):
     assert _problem(db_path, "halting-deforestation-by-protecting-standing-forests")[
         "updated_at"
     ] == before
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION
+
     assert _problem(db_path, "eliminating-malaria-with-next-generation-vaccines-and-vector-control")[
         "description"
-    ] == new_description("eliminating-malaria-with-next-generation-vaccines-and-vector-control")
+    ] == MALARIA_NEW_DESCRIPTION
     note = query(
         db_path,
         "SELECT title, content FROM research_notes WHERE source_url = ?",
@@ -519,6 +546,9 @@ def test_v3_database_receives_the_sentence_wording(db_path):
         "DELETE FROM schema_meta WHERE key = ?",
         (PAGE_IMPROVEMENTS_V4_KEY,),
     )
+    from app.mustfix_copy import MUSTFIX_COPY_KEY
+
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_KEY,))
     before = query(
         db_path,
         "SELECT updated_at FROM problems WHERE slug = ?",
@@ -531,14 +561,15 @@ def test_v3_database_receives_the_sentence_wording(db_path):
     with app.app_context():
         init_db()
 
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_STUDY_PARENTHETICAL
+
     malaria = _problem(
         db_path, "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
     )
-    assert malaria["description"] == new_description(
-        "eliminating-malaria-with-next-generation-vaccines-and-vector-control"
-    )
+    assert malaria["description"] == MALARIA_NEW_DESCRIPTION
     assert malaria["updated_at"] == before
-    assert "cluster-randomised implementation programme" in malaria["description"]
+    assert MALARIA_STUDY_PARENTHETICAL in malaria["description"]
+    assert "cluster-randomised implementation programme" not in malaria["description"]
     assert "compared areas rather than running a controlled experiment" not in malaria["description"]
     assert "randomly assigned at program level" not in malaria["description"]
     paper = query(

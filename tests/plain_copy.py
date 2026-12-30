@@ -35,7 +35,11 @@ def shown_problem_description(slug: str, description: str) -> str:
         elif item.get("improved_description") == description:
             description = item["improved_new_description"]
     if OLD_DESCRIPTIONS.get(slug) == description or PRE_B3_DESCRIPTIONS.get(slug) == description:
-        return new_description(slug)
+        description = new_description(slug)
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_OLD_DESCRIPTION, MALARIA_SLUG
+
+    if slug == MALARIA_SLUG and description in {MALARIA_OLD_DESCRIPTION, new_description(slug)}:
+        return MALARIA_NEW_DESCRIPTION
     return description
 
 
@@ -74,6 +78,10 @@ def shown_note_title(slug: str, title: str) -> str:
         for note in item["notes"]:
             if note["old_title"] == title:
                 title = note["new_title"]
+    from app.mustfix_copy import AMR_NEW_TITLE, AMR_OLD_TITLE, AMR_SLUG
+
+    if slug == AMR_SLUG and title == AMR_OLD_TITLE:
+        return AMR_NEW_TITLE
     return title
 
 
@@ -92,6 +100,11 @@ def shown_note_content(slug: str, title: str, content: str) -> str:
             if note["old_title"] == title and (note["old_content"] or "") == (content or ""):
                 title = note["new_title"]
                 content = note["new_content"] or ""
+    from app.mustfix_copy import AMR_NEW_CONTENT, AMR_OLD_CONTENT, AMR_OLD_TITLE, AMR_SLUG
+
+    if slug == AMR_SLUG and title in {AMR_OLD_TITLE, shown_note_title(slug, title)}:
+        if (content or "") == AMR_OLD_CONTENT:
+            return AMR_NEW_CONTENT
     return content
 
 
@@ -99,6 +112,9 @@ def rewind_plain_language(db_path) -> None:
     """Restore exact plain-language rows to the pre-rewrite catalog wording."""
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
+    from app.mustfix_copy import rewind_mustfix_copy
+
+    rewind_mustfix_copy(conn)
     for item in reversed(_ALL_REWRITES):
         row = conn.execute(
             "SELECT id, title, description FROM problems WHERE slug = ?",
