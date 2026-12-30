@@ -143,5 +143,73 @@
       {% if page < pages %}<a class="btn btn-small" href="{{ url_for('submissions.review_queue', status=status, page=page+1) }}">Next →</a>{% endif %}
     </nav>
   {% endif %}
+
+  <section class="review-corrections" id="note-corrections" aria-labelledby="corrections-heading">
+    <h2 id="corrections-heading">Note corrections</h2>
+    <p class="lede">Public correction suggestions for catalog notes. Reviewing a correction never changes the catalog automatically.</p>
+    <nav class="type-filters" aria-label="Filter corrections by review status">
+      {% for s in correction_statuses %}
+        <a class="chip {% if correction_status == s %}active{% endif %}" href="{{ url_for('submissions.review_queue', status=status, correction_status=s) }}" {% if correction_status == s %}aria-current="page"{% endif %}>{{ s|capitalize }} <span class="chip-count">{{ correction_counts[s] }}</span></a>
+      {% endfor %}
+    </nav>
+    <div class="review-list">
+      {% for c in corrections %}
+      <article class="card review-card" id="correction-{{ c.id }}">
+        <div class="review-meta">
+          <span class="badge">{{ c.status|capitalize }}</span>
+          <span class="muted small">#{{ c.id }} · {{ c.created_at|datetime }}</span>
+        </div>
+        <h3 class="review-title">{{ c.note_title }}</h3>
+        <p class="small">
+          {% if c.problem_slug %}
+            <a href="{{ url_for('main.problem_detail', problem_ref=c.problem_slug) }}">{{ c.problem_title }}</a>
+          {% else %}
+            {{ c.problem_title }}
+          {% endif %}
+          {% if c.note_id %} · note {{ c.note_id }}{% endif %}
+        </p>
+        <p class="review-label">What should change?</p>
+        <div class="review-text">{{ c.what_should_change }}</div>
+        {% if c.source_url %}
+          <p class="review-label">Source</p>
+          <p>{% if c.source_url|safe_url %}<a href="{{ c.source_url|safe_url }}" target="_blank" rel="noopener noreferrer nofollow ugc">{{ c.source_url }}</a>{% else %}{{ c.source_url }}{% endif %}</p>
+        {% endif %}
+        <p class="review-contact small">
+          <span class="muted">Submitted by</span>
+          {{ c.submitter_email or 'Anonymous' }}
+        </p>
+        {% if c.status == 'pending' %}
+          <form method="post" action="{{ url_for('corrections.review_correction', correction_id=c.id) }}" class="stack review-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label><span>Private review note <span class="muted small">(optional)</span></span>
+              <input name="review_note" maxlength="1000" placeholder="Only visible to curators">
+            </label>
+            <div class="review-primary-actions">
+              <button class="btn btn-primary" type="submit" name="action" value="reviewed">Mark reviewed</button>
+              <button class="btn btn-secondary review-reject" type="submit" name="action" value="reject" formnovalidate>Reject</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="review-result">
+            {% if c.review_note %}<p class="review-text"><span class="muted">Private note:</span> {{ c.review_note }}</p>{% endif %}
+            <p class="muted small">Reviewed {{ c.reviewed_at|datetime }}{% if c.reviewer_handle %} by @{{ c.reviewer_handle }}{% endif %}. The catalog note was not changed automatically.</p>
+          </div>
+        {% endif %}
+      </article>
+      {% else %}
+        <div class="card empty">
+          <h3>{% if correction_status == 'pending' %}No corrections waiting for review{% else %}No {{ correction_status }} corrections{% endif %}</h3>
+          <p>Correction suggestions from problem pages will appear here.</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% if correction_pages > 1 %}
+      <nav class="review-pagination" aria-label="Correction queue pages">
+        {% if correction_page > 1 %}<a class="btn btn-small" href="{{ url_for('submissions.review_queue', status=status, correction_status=correction_status, correction_page=correction_page-1) }}">← Previous</a>{% endif %}
+        <span class="muted small">Page {{ correction_page }} of {{ correction_pages }}</span>
+        {% if correction_page < correction_pages %}<a class="btn btn-small" href="{{ url_for('submissions.review_queue', status=status, correction_status=correction_status, correction_page=correction_page+1) }}">Next →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
 </div>
 {% endblock %}

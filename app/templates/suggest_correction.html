@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Suggest a correction to this note{% endblock %}
+{% block meta_description %}Suggest a correction to this note. No account is needed, and every correction is reviewed before anything on the catalog changes.{% endblock %}
+{% block content %}
+<div class="suggest-page correction-page">
+  <div class="split">
+    <div>
+      <div class="kicker">Contribute to the catalog</div>
+      <h1>Suggest a correction to this note</h1>
+      <p class="lede">Spot an error in this note? Tell us what should change. You don't need an account.</p>
+      <div class="points">
+        <div class="point"><h3>What helps a reviewer</h3><p>The specific fact, citation, or link that is wrong, and what the note should say instead.</p></div>
+        <div class="point"><h3>What happens next</h3><p>Our curators review every correction. Nothing on the problem page changes unless a curator updates the note.</p></div>
+      </div>
+    </div>
+    <section class="suggest-card" aria-label="Correction form">
+      {% if errors %}
+        <div class="suggest-errors" role="alert">
+          <strong>Please check your correction</strong>
+          <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('corrections.suggest_correction', problem=problem.slug or problem.id, note=note.id) }}" class="stack suggest-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="submission_key" value="{{ submission_key }}">
+        <input type="hidden" name="problem" value="{{ problem.slug or problem.id }}">
+        <input type="hidden" name="note" value="{{ note.id }}">
+        <div class="suggest-field">
+          <label for="correction-problem"><span>Problem</span></label>
+          <input id="correction-problem" name="problem_title" value="{{ problem.title }}" readonly>
+        </div>
+        <div class="suggest-field">
+          <label for="correction-note"><span>Note</span></label>
+          <textarea id="correction-note" name="note_title" rows="3" readonly>{{ note.title }}</textarea>
+        </div>
+        <div class="suggest-field">
+          <label for="correction-change"><span>What should change? <span class="req">*</span></span></label>
+          <p class="suggest-hint" id="correction-change-hint">Describe the correction. A source URL is optional and helps a reviewer check the change.</p>
+          <textarea id="correction-change" name="what_should_change" rows="6" required maxlength="{{ max_change }}" aria-describedby="correction-change-hint">{{ form.get('what_should_change', '') }}</textarea>
+        </div>
+        <div class="suggest-field">
+          <label for="correction-source"><span>Source URL <span class="muted">(optional)</span></span></label>
+          <input id="correction-source" name="source_url" type="url" maxlength="2000" value="{{ form.get('source_url', '') }}" placeholder="https://…" inputmode="url" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="suggest-field">
+          <label for="correction-email"><span>Email <span class="muted">(optional)</span></span></label>
+          <p class="suggest-hint" id="correction-email-hint">Only reviewers can see your email. It won't be published.</p>
+          <input id="correction-email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ form.get('email', '') }}" aria-describedby="correction-email-hint">
+        </div>
+        <div class="suggest-honeypot" aria-hidden="true">
+          <label for="correction-contact-website">Leave this field empty</label>
+          <input id="correction-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="suggest-submit formfoot">
+          <a class="back" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='note-' ~ note.id) }}">Back to the note</a>
+          <button class="btn btn-primary submit" type="submit">Submit for review</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

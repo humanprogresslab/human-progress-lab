@@ -111,8 +111,9 @@ def create_app(config_object=Config, **overrides):
     from .open_calls import bp as open_calls_bp
     from .submissions import bp as submissions_bp
     from .inquiries import bp as inquiries_bp
+    from .corrections import bp as corrections_bp
     from . import metrics
-    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp):
+    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp, corrections_bp):
         app.register_blueprint(blueprint)
     metrics.init_app(app)
 
