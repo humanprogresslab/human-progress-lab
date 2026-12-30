@@ -201,7 +201,7 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
     by_slug = {row["slug"]: row["id"] for row in rows}
     missing = [slug for slug in cleaned if slug not in by_slug]
     assert missing == []
-    assert [by_slug[slug] for slug in cleaned] == list(range(1, 25))
+    assert [by_slug[slug] for slug in cleaned] == list(range(1, 49))
 
     banned = [item["term"] for item in glossary["terms"] if item["kind"] == "banned"]
     expansions = [

@@ -172,7 +172,7 @@
       "slug": "long-duration-energy-storage",
       "field": "note_content:0",
       "original": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electrochemical, chemical) and deployment pathways.",
-      "rewritten": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electrochemical, meaning batteries and other storage that use a chemical reaction to store and release electricity, and chemical) and deployment pathways."
+      "rewritten": "Industry council tracking long-duration energy storage technologies (thermal, mechanical, electrochemical, meaning batteries and other storage that use electricity to drive a chemical change to store and release electricity, and chemical) and deployment pathways."
     },
     {
       "id": "long-duration-energy-storage:note_author:0",

@@ -53,7 +53,14 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     assert row["title"] == SAMPLE["new_title"]
     assert row["description"] == SAMPLE["new_description"]
     later = query(db_path, "SELECT title FROM problems WHERE id = 26")[0]
-    assert later["title"] == "Destroying PFAS 'forever chemicals' in water and waste"
+    assert later["title"] == "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
+    untouched = query(db_path, "SELECT title FROM problems WHERE id = 49")[0]
+    assert untouched["title"] == "Making speech technology work for low-resource languages"
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2_KEY
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))[0][0]
+        == "done"
+    )
 
 
 def test_plain_language_upgrade_rewrites_exact_originals_only(db_path):
@@ -438,6 +445,60 @@ def test_b1v2_marker_upgrade_rewrites_fusion_title_and_keeps_timestamps(db_path)
     assert row["content"] == previous["new_content"]
     assert row["author"] == previous["new_author"]
     assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_batch2_marker_upgrade_rewrites_later_pages_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2_KEY
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    sample = next(item for item in rewrites_b2["problems"] if item["old_title"] != item["new_title"])
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT title, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    untouched_before = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 49")[0]
+    batch1_before = query(
+        db_path,
+        "SELECT title FROM problems WHERE slug = ?",
+        (SAMPLE["slug"],),
+    )[0]["title"]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (sample["old_title"], sample["old_description"], sample["slug"]),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, description, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert row["description"] == sample["new_description"]
+    assert row["updated_at"] == before["updated_at"]
+    untouched = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 49")[0]
+    assert untouched["title"] == "Making speech technology work for low-resource languages"
+    assert untouched["updated_at"] == untouched_before["updated_at"]
+    assert (
+        query(db_path, "SELECT title FROM problems WHERE slug = ?", (SAMPLE["slug"],))[0]["title"]
+        == batch1_before
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))[0][0]
+        == "done"
+    )
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
         == "done"

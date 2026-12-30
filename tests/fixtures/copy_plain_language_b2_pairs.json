@@ -1,0 +1,982 @@
+{
+  "batch": 2,
+  "normalization": "Spelled-out cardinals are converted to digits before comparison, so three in five matches 3 in 5. USD and $ amounts are compared by currency amount. Parenthetical acronyms stay visible when matching author-year citations.",
+  "allowlist": [
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:description",
+      "reason": "Spelling out 3-NOP repeats the 3 already present in 3-NOP."
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:note_content:1",
+      "reason": "Spelling out K-12 states 12th grade, the grade already encoded in K-12."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:description",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "description",
+      "original": "Water utilities lose large volumes of treated water through leaks in aging pipes, worsening scarcity; city residents and utilities in water-stressed regions would benefit from recovering that water. In-pipe sensors and acoustic analytics locate hidden leaks so utilities can repair them and reduce losses. Progress means utilities routinely finding and fixing leaks quickly, with measurable reductions in water lost.",
+      "rewritten": "Water utilities lose large volumes of treated water through leaks in aging pipes, worsening scarcity; city residents and utilities in water-stressed regions would benefit from recovering that water. In-pipe sensors and acoustic analytics, meaning listening for leak sounds, locate hidden leaks so utilities can repair them and reduce losses. Progress means utilities routinely finding and fixing leaks quickly, with measurable reductions in water lost."
+    },
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:note_title:0",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "note_title:0",
+      "original": "Aganova Nautilus in-pipe leak detection, including a 2025-2035 program with Sabesp and Amazon/AWS in São Paulo targeting about 210 million liters of annual savings",
+      "rewritten": "Aganova Nautilus in-pipe leak detection, including a 2025-2035 program with Sabesp and Amazon/Amazon Web Services (AWS) in São Paulo targeting about 210 million liters of annual savings"
+    },
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:note_title:1",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "note_title:1",
+      "original": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction; U.S. utilities lose about 17% to leaks.",
+      "rewritten": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction, meaning cutting treated water lost before it is billed; U.S. utilities lose about 17% to leaks."
+    },
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:note_content:1",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "note_content:1",
+      "original": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
+      "rewritten": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water, meaning treated water lost before it is billed, in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor."
+    },
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:call_hint:0",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "call_hint:0",
+      "original": "Gather non-revenue water figures and evidence on leak detection programs.",
+      "rewritten": "Gather non-revenue water figures, meaning treated water lost before it is billed, and evidence on leak detection programs."
+    },
+    {
+      "id": "finding-and-fixing-hidden-leaks-in-urban-water-networks:call_title:1",
+      "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+      "field": "call_title:1",
+      "original": "Which acoustic, satellite, or AI leak detection methods work best?",
+      "rewritten": "Which acoustic, satellite, or artificial intelligence (AI) leak detection methods work best?"
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:title",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "title",
+      "original": "Destroying PFAS 'forever chemicals' in water and waste",
+      "rewritten": "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:description",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "description",
+      "original": "PFAS persist in drinking water, biosolids, and industrial waste, and conventional treatment only concentrates them for disposal elsewhere; communities near contaminated water and waste sites would benefit from permanent destruction. Destruction technologies such as supercritical water oxidation break PFAS down, but are only now moving into municipal projects. Progress means PFAS destroyed safely and affordably at full scale rather than moved or stored.",
+      "rewritten": "PFAS persist in drinking water, biosolids, meaning treated sewage sludge, and industrial waste, and conventional treatment only concentrates them for disposal elsewhere; communities near contaminated water and waste sites would benefit from permanent destruction. Destruction technologies such as supercritical water oxidation, meaning breaking chemicals down with extremely hot, high-pressure water, break PFAS down, but are only now moving into municipal projects. Progress means PFAS destroyed safely and affordably at full scale rather than moved or stored."
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:note_title:0",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "note_title:0",
+      "original": "374Water AirSCWO: delivered a system to OC San and completed a campaign in St. Cloud, Minnesota in 2026",
+      "rewritten": "374Water AirSCWO, a supercritical water oxidation system: delivered a system to OC San, Orange County's sanitation agency, and completed a campaign in St. Cloud, Minnesota in 2026"
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:note_title:2",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "note_title:2",
+      "original": "Destruction technologies like supercritical water oxidation face high energy, pressure, and corrosion costs and require pre-concentration for dilute water.",
+      "rewritten": "Destruction technologies like supercritical water oxidation, meaning hot high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration for dilute water."
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:note_content:2",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "note_content:2",
+      "original": "EPA's 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization without toxic byproducts remain active challenges.",
+      "rewritten": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges."
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:caption:0",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "caption:0",
+      "original": "Destroying PFAS 'forever chemicals' in water and waste",
+      "rewritten": "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:caption:1",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "caption:1",
+      "original": "Destroying PFAS 'forever chemicals' in water and waste",
+      "rewritten": "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
+    },
+    {
+      "id": "destroying-pfas-forever-chemicals-in-water-and-waste:call_hint:0",
+      "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+      "field": "call_hint:0",
+      "original": "Compare supercritical water oxidation, electrochemical, plasma, and thermal methods on destruction efficiency and byproducts.",
+      "rewritten": "Compare supercritical water oxidation, electrochemical methods that use electricity to drive a chemical change, plasma, meaning superheated gas, and thermal methods on destruction efficiency and byproducts."
+    },
+    {
+      "id": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment:note_title:0",
+      "slug": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",
+      "field": "note_title:0",
+      "original": "Arsiron Nilogon, a rural arsenic-removal technology from Assam, India, evaluated for effectiveness and sustainability in RSC Sustainability (2025)",
+      "rewritten": "Arsiron Nilogon, a rural arsenic-removal technology from Assam, India, evaluated for effectiveness and sustainability in Royal Society of Chemistry (RSC) Sustainability (2025)"
+    },
+    {
+      "id": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment:note_content:1",
+      "slug": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",
+      "field": "note_content:1",
+      "original": "Field evaluations and scoping reviews of rural arsenic filters in Bangladesh and South Asia (Frontiers in Environmental Science; EarthArXiv 2026) show that lab removal capacity rarely translates into sustained use once filter media saturate or community maintenance lapses.",
+      "rewritten": "Field evaluations and scoping reviews of rural arsenic filters in Bangladesh and South Asia (Frontiers in Environmental Science; EarthArXiv 2026) show that lab removal capacity rarely translates into sustained use once filter media, the material inside the filter, saturate or community maintenance lapses."
+    },
+    {
+      "id": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment:call_hint:0",
+      "slug": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",
+      "field": "call_hint:0",
+      "original": "Compare filters, adsorption, and safe well switching on performance, maintenance, and sustained use.",
+      "rewritten": "Compare filters, adsorption, meaning sticking contaminants onto a material, and safe well switching on performance, maintenance, and sustained use."
+    },
+    {
+      "id": "recycling-treated-wastewater-into-safe-drinking-water:note_title:0",
+      "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+      "field": "note_title:0",
+      "original": "Singapore PUB NEWater supplies about 40% of Singapore's water demand",
+      "rewritten": "Singapore PUB, the national water agency: NEWater, its recycled drinking water, supplies about 40% of Singapore's water demand"
+    },
+    {
+      "id": "recycling-treated-wastewater-into-safe-drinking-water:note_title:2",
+      "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+      "field": "note_title:2",
+      "original": "Public skepticism, fragmented state permitting rules, and high advanced-treatment energy costs slow direct potable reuse.",
+      "rewritten": "Public skepticism, fragmented state permitting rules, and high advanced-treatment energy costs slow direct potable reuse, meaning sending treated wastewater straight into the drinking-water supply."
+    },
+    {
+      "id": "recycling-treated-wastewater-into-safe-drinking-water:note_content:2",
+      "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+      "field": "note_content:2",
+      "original": "A 2024 Journal of Responsible Innovation study on direct potable reuse highlights that while multi-barrier membrane and UV treatment meets drinking-water standards, securing durable public trust and navigating bespoke state regulatory approvals remain decisive hurdles.",
+      "rewritten": "A 2024 Journal of Responsible Innovation study on direct potable reuse highlights that while multi-barrier membrane and ultraviolet (UV) treatment meets drinking-water standards, securing durable public trust and navigating bespoke, meaning separately written, state regulatory approvals remain decisive hurdles."
+    },
+    {
+      "id": "recycling-treated-wastewater-into-safe-drinking-water:call_hint:1",
+      "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+      "field": "call_hint:1",
+      "original": "Compare costs and energy use with desalination and imported water.",
+      "rewritten": "Compare costs and energy use with desalination, meaning removing salt from sea water, and imported water."
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:title",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "title",
+      "original": "Giving rain-fed smallholder farmers affordable irrigation",
+      "rewritten": "Giving rain-fed, meaning rainfall-dependent, small-scale farmers affordable irrigation"
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:description",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "description",
+      "original": "Most smallholder farmers in places like Kenya rely entirely on rainfall, leaving harvests and incomes exposed to drought; smallholder families would benefit from reliable water for crops. Solar-powered irrigation pumps sold through pay-as-you-go financing can make irrigation affordable off-grid, but irrigation potential remains largely untapped. Progress means many more rain-fed smallholders irrigating affordably, with more stable yields and incomes.",
+      "rewritten": "Most small-scale farmers in places like Kenya rely entirely on rainfall, leaving harvests and incomes exposed to drought; small-scale farm families would benefit from reliable water for crops. Solar-powered irrigation pumps sold through pay-as-you-go financing, meaning paying in small amounts over time, can make irrigation affordable as a stand-alone option, away from the power grid, but irrigation potential remains largely untapped. Progress means many more rain-fed, meaning rainfall-dependent, small-scale farmers irrigating affordably, with more stable yields and incomes."
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:note_title:0",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "note_title:0",
+      "original": "SunCulture pay-as-you-go solar irrigation pumps in Kenya, supported by Shell Foundation and UK FCDO",
+      "rewritten": "SunCulture pay-as-you-go solar irrigation pumps in Kenya, supported by Shell Foundation and United Kingdom (UK) Foreign, Commonwealth and Development Office (FCDO)"
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:note_title:2",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "note_title:2",
+      "original": "Upfront pump financing gaps and unregulated groundwater depletion constrain sustainable smallholder solar irrigation.",
+      "rewritten": "Upfront pump financing gaps and unregulated groundwater depletion constrain sustainable small-scale farmer solar irrigation."
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:note_content:2",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "note_content:2",
+      "original": "A 2024 Energy Strategy Reviews synthesis and a Science policy analysis warn that high upfront credit costs lock out poorer farmers in sub-Saharan Africa, while zero-marginal-cost solar pumping risks over-extracting aquifers without groundwater governance.",
+      "rewritten": "A 2024 Energy Strategy Reviews synthesis and a Science policy analysis warn that high upfront credit costs lock out poorer farmers in sub-Saharan Africa, while zero-marginal-cost solar pumping, meaning each extra hour of pumping costs almost nothing, risks over-extracting aquifers, underground water stores, without groundwater governance."
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:caption:0",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "caption:0",
+      "original": "Giving rain-fed smallholder farmers affordable irrigation",
+      "rewritten": "Giving rain-fed, meaning rainfall-dependent, small-scale farmers affordable irrigation"
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:caption:1",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "caption:1",
+      "original": "Giving rain-fed smallholder farmers affordable irrigation",
+      "rewritten": "Giving rain-fed, meaning rainfall-dependent, small-scale farmers affordable irrigation"
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:call_title:0",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "call_title:0",
+      "original": "Which affordable irrigation options raise smallholder incomes most?",
+      "rewritten": "Which affordable irrigation options raise small-scale farmer incomes most?"
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:call_hint:0",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "call_hint:0",
+      "original": "Compare treadle, solar, and drip irrigation on cost, yield gains, and payback.",
+      "rewritten": "Compare treadle, meaning foot-powered, solar, and drip irrigation on cost, yield gains, and payback."
+    },
+    {
+      "id": "giving-rain-fed-smallholder-farmers-affordable-irrigation:call_title:1",
+      "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+      "field": "call_title:1",
+      "original": "What stops smallholders from adopting irrigation they could afford?",
+      "rewritten": "What stops small-scale farmers from adopting irrigation they could afford?"
+    },
+    {
+      "id": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed:title",
+      "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+      "field": "title",
+      "original": "Detecting methane super-emitters from space so leaks can be fixed",
+      "rewritten": "Detecting methane super-emitters, sites releasing very large amounts, from space so leaks can be fixed"
+    },
+    {
+      "id": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed:description",
+      "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+      "field": "description",
+      "original": "Methane is a potent greenhouse gas, and a small number of large leaks account for much of oil, gas, and waste emissions; communities and the climate would benefit from finding and fixing them quickly. Satellite imaging spectrometers pinpoint large methane plumes so operators and regulators can act, and some detections have already led to repairs. Progress means super-emitters detected and fixed routinely worldwide, with measurable cuts in methane emissions.",
+      "rewritten": "Methane is a potent greenhouse gas, and a small number of large leaks account for much of oil, gas, and waste emissions; communities and the climate would benefit from finding and fixing them quickly. Satellite imaging spectrometers, cameras that identify gases by the light they absorb, pinpoint large methane plumes so operators and regulators can act, and some detections have already led to repairs. Progress means super-emitters detected and fixed routinely worldwide, with measurable cuts in methane emissions."
+    },
+    {
+      "id": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed:note_title:3",
+      "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+      "field": "note_title:3",
+      "original": "Satellite detections rarely trigger repairs: globally, only about 12% of UN MARS methane leak alerts received an operator or government response in 2025.",
+      "rewritten": "Satellite detections rarely trigger repairs: globally, only about 12% of United Nations (UN) Methane Alert and Response System (MARS) alerts received an operator or government response in 2025."
+    },
+    {
+      "id": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed:note_content:3",
+      "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+      "field": "note_content:3",
+      "original": "An IEA May 2026 review of UNEP's Methane Alert and Response System found that while satellite coverage is growing rapidly, closing the governance and operator-accountability loop from alert to verified repair is the decisive gap.",
+      "rewritten": "An International Energy Agency (IEA) May 2026 review of the United Nations Environment Programme (UNEP)'s Methane Alert and Response System found that while satellite coverage is growing rapidly, closing the governance and operator-accountability loop from alert to verified repair is the decisive gap."
+    },
+    {
+      "id": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed:caption:0",
+      "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+      "field": "caption:0",
+      "original": "Detecting methane super-emitters from space so leaks can be fixed",
+      "rewritten": "Detecting methane super-emitters, sites releasing very large amounts, from space so leaks can be fixed"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:title",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "title",
+      "original": "Giving communities earlier warnings of floods and extreme weather with AI forecasts",
+      "rewritten": "Giving communities earlier warnings of floods and extreme weather with artificial intelligence (AI) forecasts"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:description",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "description",
+      "original": "Floods and extreme weather kill people and destroy livelihoods, especially where forecasting capacity is limited; communities in vulnerable and data-poor regions would benefit most from earlier warnings. AI weather and flood models produce faster, often more accurate forecasts and already cover hundreds of millions of people. Progress means timely, actionable warnings reaching every at-risk community and fewer lives and livelihoods lost.",
+      "rewritten": "Floods and extreme weather kill people and destroy livelihoods, especially where forecasting capacity is limited; communities in vulnerable and data-poor regions would benefit most from earlier warnings. Artificial intelligence (AI) weather and flood models produce faster, often more accurate forecasts and already cover hundreds of millions of people. Progress means timely, actionable warnings reaching every at-risk community and fewer lives and livelihoods lost."
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:note_title:0",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "note_title:0",
+      "original": "ECMWF AI Forecasting System (AIFS), operational since 2025",
+      "rewritten": "European Centre for Medium-Range Weather Forecasts (ECMWF) Artificial Intelligence Forecasting System (AIFS), operational since 2025"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:note_title:1",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "note_title:1",
+      "original": "Google Flood Hub, with AI river-flood forecasts up to 7 days ahead covering 700M+ people in 100+ countries",
+      "rewritten": "Google Flood Hub, with artificial intelligence (AI) river-flood forecasts up to 7 days ahead covering 700M+ people in 100+ countries"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:note_title:2",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "note_title:2",
+      "original": "Last-mile alert delivery, local language gaps, and weak emergency response plans limit lives saved by better AI forecasts.",
+      "rewritten": "Last-mile alert delivery, meaning getting the warning to the people at risk, local language gaps, and weak emergency response plans limit lives saved by better artificial intelligence (AI) forecasts."
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:note_content:2",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "note_content:2",
+      "original": "A 2025 iScience review of AI early warning systems and a Nature Communications analysis show that improved meteorological skill fails to protect vulnerable residents unless alerts reach people via trusted channels linked to pre-funded local evacuation actions.",
+      "rewritten": "A 2025 iScience review of artificial intelligence (AI) early warning systems and a Nature Communications analysis show that improved meteorological skill, meaning weather-forecast accuracy, fails to protect vulnerable residents unless alerts reach people via trusted channels linked to pre-funded local evacuation actions."
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:caption:0",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "caption:0",
+      "original": "Giving communities earlier warnings of floods and extreme weather with AI forecasts",
+      "rewritten": "Giving communities earlier warnings of floods and extreme weather with artificial intelligence (AI) forecasts"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:call_title:0",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "call_title:0",
+      "original": "Do AI weather forecasts improve flood warnings where data is sparse?",
+      "rewritten": "Do artificial intelligence (AI) weather forecasts improve flood warnings where data is sparse?"
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:call_hint:0",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "call_hint:0",
+      "original": "Compare AI and physics-based forecasts on extreme events, especially in regions with few gauges.",
+      "rewritten": "Compare artificial intelligence (AI) and physics-based forecasts on extreme events, especially in regions with few gauges."
+    },
+    {
+      "id": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca:call_hint:1",
+      "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+      "field": "call_hint:1",
+      "original": "Trace last-mile alert delivery, trust, and evacuation capacity in recent flood disasters.",
+      "rewritten": "Trace last-mile alert delivery, meaning getting the warning to the people at risk, trust, and evacuation capacity in recent flood disasters."
+    },
+    {
+      "id": "detecting-wildfires-early-enough-to-stop-them-from-spreading:description",
+      "slug": "detecting-wildfires-early-enough-to-stop-them-from-spreading",
+      "field": "description",
+      "original": "Wildfires are growing in size and cost, and early detection is critical for fast response; people living in fire-prone regions would benefit from faster detection and response. Networks of cameras monitored by AI can spot smoke early and alert human analysts, and are being adopted across fire-prone regions. Progress means ignitions detected within minutes across high-risk areas and fewer fires growing into disasters.",
+      "rewritten": "Wildfires are growing in size and cost, and early detection is critical for fast response; people living in fire-prone regions would benefit from faster detection and response. Networks of cameras monitored by artificial intelligence (AI) can spot smoke early and alert human analysts, and are being adopted across fire-prone regions. Progress means ignitions detected within minutes across high-risk areas and fewer fires growing into disasters."
+    },
+    {
+      "id": "detecting-wildfires-early-enough-to-stop-them-from-spreading:note_title:0",
+      "slug": "detecting-wildfires-early-enough-to-stop-them-from-spreading",
+      "field": "note_title:0",
+      "original": "ALERTCalifornia camera network (UC San Diego)",
+      "rewritten": "ALERTCalifornia camera network (University of California (UC) San Diego)"
+    },
+    {
+      "id": "detecting-wildfires-early-enough-to-stop-them-from-spreading:note_title:1",
+      "slug": "detecting-wildfires-early-enough-to-stop-them-from-spreading",
+      "field": "note_title:1",
+      "original": "Pano AI camera systems used by western U.S. states and communities",
+      "rewritten": "Pano artificial intelligence (AI) camera systems used by western U.S. states and communities"
+    },
+    {
+      "id": "detecting-wildfires-early-enough-to-stop-them-from-spreading:note_content:2",
+      "slug": "detecting-wildfires-early-enough-to-stop-them-from-spreading",
+      "field": "note_content:2",
+      "original": "A 2025 ASME Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, latency, and false-positive tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+      "rewritten": "A 2025 American Society of Mechanical Engineers (ASME) Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity."
+    },
+    {
+      "id": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes:note_title:0",
+      "slug": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes",
+      "field": "note_title:0",
+      "original": "WMO/WHO heat-health guidance and the Early Warnings for All initiative",
+      "rewritten": "World Meteorological Organization (WMO)/World Health Organization (WHO) heat-health guidance and the Early Warnings for All initiative"
+    },
+    {
+      "id": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes:note_title:2",
+      "slug": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes",
+      "field": "note_title:2",
+      "original": "Extreme heat remains siloed outside disaster agencies, and local physiological and climate differences hinder actionable warning thresholds.",
+      "rewritten": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds."
+    },
+    {
+      "id": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes:note_content:2",
+      "slug": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes",
+      "field": "note_content:2",
+      "original": "A July 2024 PLOS Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization differences make locally actionable warning thresholds difficult to define.",
+      "rewritten": "A July 2024 Public Library of Science (PLOS) Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define."
+    },
+    {
+      "id": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes:call_hint:0",
+      "slug": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes",
+      "field": "call_hint:0",
+      "original": "Find evaluations of heat action plans and alert systems with mortality outcomes.",
+      "rewritten": "Find evaluations of heat action plans and alert systems with mortality outcomes, meaning death outcomes."
+    },
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:title",
+      "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+      "field": "title",
+      "original": "Cutting methane emissions from cattle with feed additives",
+      "rewritten": "Cutting methane emissions from cattle with feed additives, ingredients mixed into feed"
+    },
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:description",
+      "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+      "field": "description",
+      "original": "Cattle release large amounts of methane, a major source of agricultural greenhouse gas emissions; farmers, the dairy and beef sectors, and the climate would benefit from practical ways to cut it. Feed additives such as 3-NOP reduce methane from cattle, and adoption is growing, but cost, delivery in grazing systems and farmer incentives limit wider use. Progress means methane-reducing practices adopted widely across cattle farming, including grazing systems, with verified emission cuts.",
+      "rewritten": "Cattle release large amounts of methane, a major source of agricultural greenhouse gas emissions; farmers, the dairy and beef sectors, and the climate would benefit from practical ways to cut it. Feed additives such as 3-nitrooxypropanol (3-NOP) reduce methane from cattle, and adoption is growing, but cost, delivery in grazing systems and farmer incentives limit wider use. Progress means methane-reducing practices adopted widely across cattle farming, including grazing systems, with verified emission cuts."
+    },
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:note_title:0",
+      "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+      "field": "note_title:0",
+      "original": "dsm-firmenich Bovaer (3-NOP): reported over 1 million metric tons of CO₂e avoided since 2022, with EFSA reconfirming safety in Dec 2026",
+      "rewritten": "dsm-firmenich Bovaer (3-NOP): reported over 1 million metric tons of carbon dioxide equivalent (CO₂e) avoided since 2022, with European Food Safety Authority (EFSA) reconfirming safety in Dec 2026"
+    },
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:note_content:2",
+      "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+      "field": "note_content:2",
+      "original": "A December 2024 PNAS study (Meo-Filho et al.) showed that pelleted Asparagopsis taxiformis reduced enteric methane in grazing beef cattle by an average of 37.7% without harming animal performance, while noting that most earlier studies relied on daily supplementation under controlled conditions and that broader scalability and economic implications still require further study.",
+      "rewritten": "A December 2024 Proceedings of the National Academy of Sciences (PNAS) study (Meo-Filho et al.) showed that pelleted Asparagopsis taxiformis reduced enteric methane, meaning methane from the gut, in grazing beef cattle by an average of 37.7% without harming animal performance, while noting that most earlier studies relied on daily supplementation under controlled conditions and that broader scalability and economic implications still require further study."
+    },
+    {
+      "id": "cutting-methane-emissions-from-cattle-with-feed-additives:call_hint:2",
+      "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+      "field": "call_hint:2",
+      "original": "Name companies and research groups working on pasture delivery (boluses, supplements) not yet in our notes.",
+      "rewritten": "Name companies and research groups working on pasture delivery (boluses, meaning large capsules the animal swallows, and supplements) not yet in our notes."
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:description",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "description",
+      "original": "Cement and concrete production is one of the largest industrial sources of CO₂ emissions, and demand for construction materials keeps growing; builders, cities, and the climate would benefit from low-carbon alternatives. Electrochemical and alternative-rock processes, plus clinker substitutes such as calcined clay, aim to cut cement's carbon footprint, but commercial plants have faced delays and funding setbacks. Progress means low-carbon cement produced at commercial scale at competitive cost and used widely in construction.",
+      "rewritten": "Cement and concrete production is one of the largest industrial sources of carbon dioxide (CO₂) emissions, and demand for construction materials keeps growing; builders, cities, and the climate would benefit from low-carbon alternatives. Electrochemical processes that use electricity to drive a chemical change, and alternative-rock processes, plus clinker substitutes, meaning replacements for the baked cement ingredient, such as calcined clay, meaning clay heated to make a cement ingredient, aim to cut cement's carbon footprint, but commercial plants have faced delays and funding setbacks. Progress means low-carbon cement produced at commercial scale at competitive cost and used widely in construction."
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_title:0",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_title:0",
+      "original": "Sublime Systems paused its Holyoke plant after losing an $87M DOE grant",
+      "rewritten": "Sublime Systems paused its Holyoke plant after losing an $87M Department of Energy (DOE) grant"
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_title:1",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_title:1",
+      "original": "Brimstone had its $189M DOE award reinstated in Dec 2026 for a phased scale-up",
+      "rewritten": "Brimstone had its $189M Department of Energy (DOE) award reinstated in Dec 2026 for a phased scale-up"
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_title:2",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_title:2",
+      "original": "DOE-backed calcined clay project at Roanoke Cement",
+      "rewritten": "Department of Energy (DOE)-backed calcined clay project at Roanoke Cement"
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_title:3",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_title:3",
+      "original": "Prescriptive building codes, liability aversion, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
+      "rewritten": "Prescriptive building codes, meaning rules that specify exact materials, liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements."
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:note_content:3",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "note_content:3",
+      "original": "RMI's December 2026 concrete accelerator findings highlight that even where performance-based ASTM standards exist, engineers, DOTs, and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement.",
+      "rewritten": "December 2026 findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement."
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:call_hint:0",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "call_hint:0",
+      "original": "Compare prices for limestone calcined clay, supplementary cementitious materials, and carbon-captured cement.",
+      "rewritten": "Compare prices for limestone calcined clay, supplementary cementitious materials, meaning other materials that help bind concrete, and carbon-captured cement."
+    },
+    {
+      "id": "producing-low-carbon-cement-and-concrete-at-commercial-scale:call_hint:1",
+      "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+      "field": "call_hint:1",
+      "original": "Explain prescriptive versus performance-based standards and where codes slow adoption.",
+      "rewritten": "Explain prescriptive, meaning exact-material, versus performance-based standards and where codes slow adoption."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:title",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "title",
+      "original": "Recycling hard-to-recycle PET plastics with engineered enzymes",
+      "rewritten": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins"
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:description",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "description",
+      "original": "Most plastic waste is landfilled, incinerated or downcycled, and food-grade recycling is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. Engineered enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling operating at industrial scale and turning more plastic waste into new, high-quality material.",
+      "rewritten": "Most plastic waste is landfilled, incinerated or downcycled, meaning turned into lower-quality products, and food-grade recycling, meaning recycling clean enough for food packaging, is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. Engineered enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling, meaning recycling that uses enzymes, operating at industrial scale and turning more plastic waste into new, high-quality material."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:note_title:0",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "note_title:0",
+      "original": "Carbios enzymatic PET biorecycling: as of Sep 2026 its Longlaville, France plant was still securing financing before construction resumes",
+      "rewritten": "Carbios enzymatic polyethylene terephthalate (PET) biorecycling, meaning recycling that uses enzymes: as of Sep 2026 its Longlaville, France plant was still securing financing before construction resumes"
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:note_title:1",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "note_title:1",
+      "original": "Pretreatment energy, enzyme, and caustic costs, and cheap virgin PET make commercial enzymatic recycling hard to finance.",
+      "rewritten": "Pretreatment energy, enzyme, and caustic, meaning harsh alkaline chemical, costs, and cheap virgin, meaning newly made, PET make commercial enzymatic recycling hard to finance."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:note_content:1",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "note_content:1",
+      "original": "A May 2025 Nature Chemical Engineering paper on enzymatic PET recycling highlights that feedstock sorting, thermal/mechanical pretreatment, pH neutralization, and competition with low-cost fossil virgin resin remain major barriers to plant economics.",
+      "rewritten": "A May 2025 Nature Chemical Engineering paper on enzymatic polyethylene terephthalate (PET) recycling highlights that feedstock, meaning raw material, sorting, thermal/mechanical pretreatment, pH neutralization, meaning bringing acidity back to neutral, and competition with low-cost fossil virgin resin remain major barriers to plant economics."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:note_content:2",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "note_content:2",
+      "original": "On November 26, 2026, Carbios announced new financing milestones for its flagship Longlaville, France enzymatic PET recycling plant while discontinuing its collaboration with China's Wankai amid a volatile economic environment—illustrating the capital challenges of first-of-a-kind bio-recycling plants.",
+      "rewritten": "On November 26, 2026, Carbios announced new financing milestones for its flagship Longlaville, France enzymatic polyethylene terephthalate (PET) recycling plant while discontinuing its collaboration with China's Wankai amid a volatile economic environment—illustrating the capital challenges of first-of-a-kind bio-recycling plants, the first plants of a new design."
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:caption:0",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "caption:0",
+      "original": "Recycling hard-to-recycle PET plastics with engineered enzymes",
+      "rewritten": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins"
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:call_title:0",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "call_title:0",
+      "original": "Can enzymatic PET recycling compete with virgin plastic on cost?",
+      "rewritten": "Can enzymatic polyethylene terephthalate (PET) recycling compete with virgin plastic on cost?"
+    },
+    {
+      "id": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes:call_hint:0",
+      "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+      "field": "call_hint:0",
+      "original": "Compare enzyme recycling costs and yields with virgin PET and mechanical recycling.",
+      "rewritten": "Compare enzyme recycling costs and yields with virgin polyethylene terephthalate (PET) and mechanical recycling."
+    },
+    {
+      "id": "recovering-critical-battery-minerals-through-large-scale-battery-recycling:description",
+      "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+      "field": "description",
+      "original": "Lithium, cobalt, nickel, and copper are costly to mine and come from concentrated supply chains, while used batteries hold large amounts of these materials; manufacturers, consumers, and communities affected by mining would benefit from recovering them. Recycling already recovers critical minerals at significant scale in some regions. Progress means most end-of-life batteries collected and recycled worldwide, supplying a growing share of critical minerals.",
+      "rewritten": "Lithium, cobalt, nickel, and copper are costly to mine and come from concentrated supply chains, while used batteries hold large amounts of these materials; manufacturers, consumers, and communities affected by mining would benefit from recovering them. Recycling already recovers critical minerals at significant scale in some regions. Progress means most end-of-life batteries, meaning batteries at the end of their useful life, collected and recycled worldwide, supplying a growing share of critical minerals."
+    },
+    {
+      "id": "recovering-critical-battery-minerals-through-large-scale-battery-recycling:note_title:2",
+      "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+      "field": "note_title:2",
+      "original": "Sparse end-of-life EV battery volumes, hazardous transport costs, and low-value LFP chemistries squeeze recycler margins.",
+      "rewritten": "Sparse end-of-life electric vehicle (EV) battery volumes, hazardous transport costs, and low-value lithium iron phosphate (LFP) chemistries, meaning battery chemical designs, squeeze recycler margins."
+    },
+    {
+      "id": "recovering-critical-battery-minerals-through-large-scale-battery-recycling:note_content:2",
+      "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+      "field": "note_content:2",
+      "original": "The IEA's Recycling of Critical Minerals report notes that manufacturing scrap still provides two-thirds of recycling feedstock, while fragmented collection logistics, hazmat shipping rules, and the rise of lower-metal-value LFP batteries challenge recycling economics.",
+      "rewritten": "The International Energy Agency (IEA)'s Recycling of Critical Minerals report notes that manufacturing scrap still provides two-thirds of recycling feedstock, meaning raw material, while fragmented collection logistics, hazmat, meaning hazardous-materials, shipping rules, and the rise of lower-metal-value lithium iron phosphate (LFP) batteries challenge recycling economics."
+    },
+    {
+      "id": "recovering-critical-battery-minerals-through-large-scale-battery-recycling:call_hint:0",
+      "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+      "field": "call_hint:0",
+      "original": "Compare recovery rates and economics of hydrometallurgical and direct recycling.",
+      "rewritten": "Compare recovery rates and economics of hydrometallurgical recycling, meaning recovery in liquid chemical baths, and direct recycling, meaning reusing battery material without fully breaking it down."
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:title",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "title",
+      "original": "Discovering useful new materials faster with AI and autonomous labs",
+      "rewritten": "Discovering useful new materials faster with artificial intelligence (AI) and autonomous labs"
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:description",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "description",
+      "original": "Finding new materials for batteries, catalysts, and carbon capture traditionally takes years of trial and error; researchers, industry, and the climate would benefit from faster discovery of better materials. Deep learning predicts millions of candidate materials and self-driving labs try to synthesize them, though experts debate how many AI-predicted compounds are truly new and stable. Progress means AI-discovered materials that are verified in the lab and go on to real-world use.",
+      "rewritten": "Finding new materials for batteries, catalysts, and carbon capture, meaning trapping carbon dioxide, traditionally takes years of trial and error; researchers, industry, and the climate would benefit from faster discovery of better materials. Deep learning, meaning artificial intelligence that learns patterns from large data sets, predicts millions of candidate materials and self-driving labs, meaning labs where robots run experiments, try to synthesize them, though experts debate how many artificial intelligence (AI)-predicted compounds are truly new and stable. Progress means AI-discovered materials that are verified in the lab and go on to real-world use."
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:note_title:0",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "note_title:0",
+      "original": "Google DeepMind GNoME",
+      "rewritten": "Google DeepMind GNoME, Graph Networks for Materials Exploration"
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:note_title:3",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "note_title:3",
+      "original": "AI predicts millions of candidate structures, but experimental synthesis, characterization accuracy, and scale-up lag far behind.",
+      "rewritten": "Artificial intelligence (AI) predicts millions of candidate structures, but experimental synthesis, characterization accuracy, meaning how well their properties are measured, and scale-up lag far behind."
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:note_content:3",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "note_content:3",
+      "original": "A 2026 Nature Synthesis analysis on closing the synthesis gap—echoing follow-up scrutiny of autonomous-lab phase identification—shows that predicting thermodynamically stable crystals is far easier than finding reliable synthesis recipes and scaling them industrially.",
+      "rewritten": "A 2026 Nature Synthesis analysis on closing the synthesis gap—echoing follow-up scrutiny of autonomous-lab phase identification, meaning telling which crystal form is present—shows that predicting thermodynamically stable crystals, meaning crystals that are stable in energy terms, is far easier than finding reliable synthesis recipes and scaling them industrially."
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:caption:1",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "caption:1",
+      "original": "Berkeley Lab: Robots and AI hunt for new materials at A-Lab",
+      "rewritten": "Berkeley Lab: Robots and artificial intelligence (AI) hunt for new materials at A-Lab"
+    },
+    {
+      "id": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs:call_title:0",
+      "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+      "field": "call_title:0",
+      "original": "Have AI-predicted materials been synthesized and shown useful properties?",
+      "rewritten": "Have artificial intelligence (AI)-predicted materials been synthesized and shown useful properties?"
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:title",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "title",
+      "original": "Making steel without coal using green hydrogen",
+      "rewritten": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:description",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "description",
+      "original": "Steelmaking is one of the largest industrial sources of CO₂ because coal is used to reduce iron ore; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction replaces coal and emits mostly water, but first-of-a-kind plants face high costs and delays. Progress means green steel produced commercially at competitive cost and making up a growing share of global steel.",
+      "rewritten": "Steelmaking is one of the largest industrial sources of carbon dioxide (CO₂) because coal is used to reduce iron ore, meaning to pull oxygen out of it; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction, meaning using hydrogen to pull oxygen out of iron ore, replaces coal and emits mostly water, but first-of-a-kind plants, the first plants of a new design, face high costs and delays. Progress means green steel, meaning steel made with little or no coal, produced commercially at competitive cost and making up a growing share of global steel."
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:note_title:1",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "note_title:1",
+      "original": "SSAB/HYBRIT fossil-free steel",
+      "rewritten": "SSAB steel company/Hydrogen Breakthrough Ironmaking Technology (HYBRIT) fossil-free steel"
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:note_title:2",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "note_title:2",
+      "original": "High green hydrogen and clean electricity costs create a steep green premium over coal blast furnaces without durable offtake or carbon pricing.",
+      "rewritten": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning advance purchases, or carbon pricing."
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:note_content:2",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "note_content:2",
+      "original": "IEA's Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial H2-DRI plants face severe cost competitiveness and clean-power supply hurdles.",
+      "rewritten": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles."
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:caption:0",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "caption:0",
+      "original": "Making steel without coal using green hydrogen",
+      "rewritten": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
+    },
+    {
+      "id": "making-steel-without-coal-using-green-hydrogen:caption:1",
+      "slug": "making-steel-without-coal-using-green-hydrogen",
+      "field": "caption:1",
+      "original": "Making steel without coal using green hydrogen",
+      "rewritten": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:title",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "title",
+      "original": "Producing nitrogen fertilizer with low-carbon ammonia",
+      "rewritten": "Producing nitrogen fertilizer with low-carbon ammonia, meaning ammonia made with lower emissions"
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:description",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "description",
+      "original": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen could decarbonize fertilizer, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely.",
+      "rewritten": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen, meaning hydrogen made with clean electricity, could decarbonize fertilizer, meaning cut its carbon emissions, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely."
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:note_title:1",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "note_title:1",
+      "original": "UNIDO green ammonia for low-carbon fertilizer report (2026)",
+      "rewritten": "United Nations Industrial Development Organization (UNIDO) green ammonia for low-carbon fertilizer report (2026)"
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:note_title:2",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "note_title:2",
+      "original": "High renewable electricity and electrolyzer costs keep green ammonia far pricier than natural-gas fertilizer without mandates.",
+      "rewritten": "High renewable electricity and electrolyzer, meaning machines that split water with electricity, costs keep green ammonia far pricier than natural-gas fertilizer without mandates."
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:note_content:2",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "note_content:2",
+      "original": "The IEA's Breakthrough Agenda Report 2025 on fertilisers finds that near-zero-emission ammonia remains uncompetitive against conventional Haber-Bosch plants at current electrolyzer capex and clean power prices, limiting firm long-term offtake.",
+      "rewritten": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on fertilisers finds that near-zero-emission ammonia remains uncompetitive against conventional Haber-Bosch plants, which use the usual industrial ammonia process, at current electrolyzer capex, meaning up-front equipment cost, and clean power prices, limiting firm long-term offtake, meaning advance purchase."
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:caption:0",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "caption:0",
+      "original": "Producing nitrogen fertilizer with low-carbon ammonia",
+      "rewritten": "Producing nitrogen fertilizer with low-carbon ammonia, meaning ammonia made with lower emissions"
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:call_hint:0",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "call_hint:0",
+      "original": "Compare green and blue ammonia costs with fossil ammonia and the effect on fertilizer prices.",
+      "rewritten": "Compare green and blue ammonia costs, where blue means made from fossil fuel with carbon capture, with fossil ammonia and the effect on fertilizer prices."
+    },
+    {
+      "id": "producing-nitrogen-fertilizer-with-low-carbon-ammonia:call_hint:1",
+      "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+      "field": "call_hint:1",
+      "original": "Map projects, capacities, and offtake agreements.",
+      "rewritten": "Map projects, capacities, and offtake agreements, meaning advance purchase agreements."
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:title",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "title",
+      "original": "Removing weeds without herbicides or hand labor using AI laser-weeding robots",
+      "rewritten": "Removing weeds without herbicides or hand labor using artificial intelligence (AI) laser-weeding robots"
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:description",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "description",
+      "original": "Weed control relies on herbicides or scarce, costly hand labor; farmers, farm workers, and surrounding ecosystems would benefit from effective weeding with fewer chemicals. AI vision identifies crops and weeds and lasers kill weeds with high accuracy, and the machines are used by growers in several regions, though they are expensive for smaller farms. Progress means chemical-free weeding that is affordable and accessible to farms of all sizes.",
+      "rewritten": "Weed control relies on herbicides or scarce, costly hand labor; farmers, farm workers, and surrounding ecosystems would benefit from effective weeding with fewer chemicals. Artificial intelligence (AI) vision identifies crops and weeds and lasers kill weeds with high accuracy, and the machines are used by growers in several regions, though they are expensive for smaller farms. Progress means chemical-free weeding that is affordable and accessible to farms of all sizes."
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:note_content:1",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "note_content:1",
+      "original": "A June 2025 Pest Management Science field comparison of deep-learning laser weeding against herbicides notes that unit capital costs starting around $500,000, alongside power demands and throughput limits across dense weed canopies, prevent adoption on smaller or lower-margin row-crop farms.",
+      "rewritten": "A June 2025 Pest Management Science field comparison of deep-learning, meaning artificial intelligence that learns from large data sets, laser weeding against herbicides notes that unit capital costs starting around $500,000, alongside power demands and throughput limits across dense weed canopies, meaning leaf cover, prevent adoption on smaller or lower-margin row-crop farms."
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:caption:0",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "caption:0",
+      "original": "Removing weeds without herbicides or hand labor using AI laser-weeding robots",
+      "rewritten": "Removing weeds without herbicides or hand labor using artificial intelligence (AI) laser-weeding robots"
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:caption:1",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "caption:1",
+      "original": "Removing weeds without herbicides or hand labor using AI laser-weeding robots",
+      "rewritten": "Removing weeds without herbicides or hand labor using artificial intelligence (AI) laser-weeding robots"
+    },
+    {
+      "id": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots:call_title:1",
+      "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+      "field": "call_title:1",
+      "original": "Can smallholder or lower-income farms access weeding robots?",
+      "rewritten": "Can small-scale or lower-income farms access weeding robots?"
+    },
+    {
+      "id": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages:description",
+      "slug": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages",
+      "field": "description",
+      "original": "Crops like strawberries are still picked by hand, and growers face labor shortages and rising costs; farmers, farm workers and consumers would benefit from reliable, affordable harvesting. AI and computer-vision harvesting robots can identify and pick delicate fruit, but commercial deployment is still limited. Progress means harvesting robots that reliably match or beat hand picking in commercial fields and are widely adopted.",
+      "rewritten": "Crops like strawberries are still picked by hand, and growers face labor shortages and rising costs; farmers, farm workers and consumers would benefit from reliable, affordable harvesting. Artificial intelligence (AI) and computer-vision, meaning camera-based, harvesting robots can identify and pick delicate fruit, but commercial deployment is still limited. Progress means harvesting robots that reliably match or beat hand picking in commercial fields and are widely adopted."
+    },
+    {
+      "id": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages:note_title:1",
+      "slug": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages",
+      "field": "note_title:1",
+      "original": "Foliage occlusion, bruising risk, and short annual harvest windows make it hard for expensive picking robots to beat manual labor economics.",
+      "rewritten": "Foliage occlusion, meaning leaves blocking the view, bruising risk, and short annual harvest windows make it hard for expensive picking robots to beat manual labor economics."
+    },
+    {
+      "id": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages:note_content:1",
+      "slug": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages",
+      "field": "note_content:1",
+      "original": "Agricultural economics modeling (2025) shows that robotic fruit harvesters must overcome low seasonal utilization and high capital costs while matching human pick rates and gentleness in dense, variable canopies.",
+      "rewritten": "Agricultural economics modeling (2025) shows that robotic fruit harvesters must overcome low seasonal utilization and high capital costs while matching human pick rates and gentleness in dense, variable canopies, meaning leaf cover."
+    },
+    {
+      "id": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons:title",
+      "slug": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons",
+      "field": "title",
+      "original": "Restoring mobility for people with paralysis using wearable robotic exoskeletons",
+      "rewritten": "Restoring mobility for people with paralysis using wearable robotic exoskeletons, frames that help a person stand and walk"
+    },
+    {
+      "id": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons:note_content:2",
+      "slug": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons",
+      "field": "note_content:2",
+      "original": "An October 2025 Korean Journal of Neurotrauma review of robotic rehabilitation for spinal cord injury identifies steep out-of-pocket costs, inconsistent payer reimbursement, device weight/donning effort, and clinical staffing demands as the main barriers beyond specialized rehab centers.",
+      "rewritten": "An October 2025 Korean Journal of Neurotrauma review of robotic rehabilitation for spinal cord injury identifies steep out-of-pocket costs, inconsistent payer reimbursement, meaning insurance payment, device weight and donning effort, meaning the effort of putting the device on, and clinical staffing demands as the main barriers beyond specialized rehab centers."
+    },
+    {
+      "id": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons:caption:0",
+      "slug": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons",
+      "field": "caption:0",
+      "original": "Restoring mobility for people with paralysis using wearable robotic exoskeletons",
+      "rewritten": "Restoring mobility for people with paralysis using wearable robotic exoskeletons, frames that help a person stand and walk"
+    },
+    {
+      "id": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons:caption:1",
+      "slug": "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons",
+      "field": "caption:1",
+      "original": "Restoring mobility for people with paralysis using wearable robotic exoskeletons",
+      "rewritten": "Restoring mobility for people with paralysis using wearable robotic exoskeletons, frames that help a person stand and walk"
+    },
+    {
+      "id": "searching-collapsed-buildings-for-disaster-survivors-with-robots:note_title:1",
+      "slug": "searching-collapsed-buildings-for-disaster-survivors-with-robots",
+      "field": "note_title:1",
+      "original": "Severe radio-signal attenuation and spatial variability inside collapsed buildings disrupt emergency-responder communications, with implications for rescue robots.",
+      "rewritten": "Severe radio-signal attenuation, meaning weakening, and spatial variability, meaning changes from place to place, inside collapsed buildings disrupt emergency-responder communications, with implications for rescue robots."
+    },
+    {
+      "id": "searching-collapsed-buildings-for-disaster-survivors-with-robots:note_content:1",
+      "slug": "searching-collapsed-buildings-for-disaster-survivors-with-robots",
+      "field": "note_content:1",
+      "original": "NIST Technical Note 1542, which studied radio communications for emergency responders, measured radio propagation before, during, and after a large building implosion. It documents severe radio-signal attenuation and high spatial field-strength variability with small position changes inside collapsed structures, complicating reliable wireless communications for emergency responders, with implications for wireless rescue robots.",
+      "rewritten": "National Institute of Standards and Technology (NIST) Technical Note 1542, which studied radio communications for emergency responders, measured radio propagation, meaning how radio signals travel, before, during, and after a large building implosion. It documents severe radio-signal attenuation and high spatial field-strength, meaning signal-strength, variability with small position changes inside collapsed structures, complicating reliable wireless communications for emergency responders, with implications for wireless rescue robots."
+    },
+    {
+      "id": "supporting-overstretched-elder-care-workers-with-care-robots:note_content:1",
+      "slug": "supporting-overstretched-elder-care-workers-with-care-robots",
+      "field": "note_content:1",
+      "original": "A March 2025 International Journal of Social Robotics study and a 2024 peer-reviewed geriatric-care review found that care robots often add setup, charging, and supervision tasks to already stretched staff unless facilities redesign workflows and fund dedicated support.",
+      "rewritten": "A March 2025 International Journal of Social Robotics study and a 2024 peer-reviewed review of care for older people found that care robots often add setup, charging, and supervision tasks to already stretched staff unless facilities redesign workflows and fund dedicated support."
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:title",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "title",
+      "original": "Giving every student an effective personal AI tutor",
+      "rewritten": "Giving every student an effective personal artificial intelligence (AI) tutor"
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:description",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "description",
+      "original": "One-on-one tutoring is highly effective but too expensive to give to every student; students who lack access to individual support would benefit most. Generative AI tutors could offer personalized coaching at scale, but a large two-year trial found modest gains, largely because students engaged with the tutor infrequently. Progress means AI tutoring that students actually use and that produces learning gains comparable to human tutoring.",
+      "rewritten": "One-on-one tutoring is highly effective but too expensive to give to every student; students who lack access to individual support would benefit most. Generative artificial intelligence (AI) tutors, meaning tutors that create text and other content, could offer personalized coaching at scale, but a large two-year trial found modest gains, largely because students engaged with the tutor infrequently. Progress means AI tutoring that students actually use and that produces learning gains comparable to human tutoring."
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:note_title:0",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "note_title:0",
+      "original": "Khan Academy Khanmigo: two-year randomized trial in 18 Tennessee middle schools (NBER, Aug 2026) found gains of about 0.06-0.08 SD per school year, similar to practice without AI",
+      "rewritten": "Khan Academy Khanmigo: two-year randomized trial, meaning a trial that randomly assigns people, in 18 Tennessee middle schools (National Bureau of Economic Research (NBER), Aug 2026) found gains of about 0.06-0.08 standard deviations (SD) per school year, similar to practice without artificial intelligence (AI)"
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:note_title:1",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "note_title:1",
+      "original": "School trials show modest math gains resembling Khan Academy practice without AI, because most students rarely engage the AI tutor in dialogue.",
+      "rewritten": "School trials show modest math gains resembling Khan Academy practice without artificial intelligence (AI), because most students rarely engage the AI tutor in dialogue."
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:note_content:1",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "note_content:1",
+      "original": "An August 2026 NBER two-year cluster randomized trial of Khanmigo across 18 Tennessee middle schools (Oreopoulos & Low, Working Paper 35620) found math gains of ~0.06–0.08 SD per school year (0.14 SD for full-year active participation), which the authors explicitly report 'resemble those from Khan Academy practice without AI assistance.' Engagement was the binding constraint: the median student messaged Khanmigo on only one-third of practice days and in just 17% of exercise sessions where they made a mistake.",
+      "rewritten": "An August 2026 National Bureau of Economic Research (NBER) two-year cluster randomized trial, which randomly assigns groups rather than individual people, of Khanmigo across 18 Tennessee middle schools (Oreopoulos & Low, Working Paper 35620) found math gains of ~0.06–0.08 standard deviations (SD) per school year (0.14 SD for full-year active participation), which the authors explicitly report 'resemble those from Khan Academy practice without artificial intelligence (AI) assistance.' Engagement was the binding constraint: the median student messaged Khanmigo on only one-third of practice days and in just 17% of exercise sessions where they made a mistake."
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:caption:0",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "caption:0",
+      "original": "Giving every student an effective personal AI tutor",
+      "rewritten": "Giving every student an effective personal artificial intelligence (AI) tutor"
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:call_title:0",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "call_title:0",
+      "original": "Do AI tutors improve learning, or just help students finish tasks?",
+      "rewritten": "Do artificial intelligence (AI) tutors improve learning, or just help students finish tasks?"
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:call_hint:0",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "call_hint:0",
+      "original": "Look for randomized or classroom studies comparing AI tutors with and without guardrails that make students think.",
+      "rewritten": "Look for randomized or classroom studies comparing artificial intelligence (AI) tutors with and without guardrails that make students think."
+    },
+    {
+      "id": "giving-every-student-an-effective-personal-ai-tutor:call_title:1",
+      "slug": "giving-every-student-an-effective-personal-ai-tutor",
+      "field": "call_title:1",
+      "original": "What would an AI tutor cost per student in low-resource schools?",
+      "rewritten": "What would an artificial intelligence (AI) tutor cost per student in low-resource schools?"
+    },
+    {
+      "id": "making-phones-and-learning-tools-accessible-to-sign-language-users:description",
+      "slug": "making-phones-and-learning-tools-accessible-to-sign-language-users",
+      "field": "description",
+      "original": "An estimated 70 million Deaf and hard-of-hearing people use sign languages, yet phones and digital tools have long required typing or interpreters; Deaf and hard-of-hearing people would benefit from using their own languages with technology. AI sign-language-to-text models now let users sign to their devices, though current products support only American Sign Language to English. Progress means accurate sign-language input and translation across many sign languages and devices.",
+      "rewritten": "An estimated 70 million Deaf and hard-of-hearing people use sign languages, yet phones and digital tools have long required typing or interpreters; Deaf and hard-of-hearing people would benefit from using their own languages with technology. Artificial intelligence (AI) sign-language-to-text models now let users sign to their devices, though current products support only American Sign Language to English. Progress means accurate sign-language input and translation across many sign languages and devices."
+    },
+    {
+      "id": "making-phones-and-learning-tools-accessible-to-sign-language-users:note_title:0",
+      "slug": "making-phones-and-learning-tools-accessible-to-sign-language-users",
+      "field": "note_title:0",
+      "original": "Google DeepMind SL2T model, launched Aug 2026 in Gboard and Live Transcribe on Pixel 11 for ASL to English",
+      "rewritten": "Google DeepMind SL2T, sign-language-to-text, model, launched Aug 2026 in Gboard and Live Transcribe on Pixel 11 for American Sign Language (ASL) to English"
+    },
+    {
+      "id": "making-phones-and-learning-tools-accessible-to-sign-language-users:note_title:1",
+      "slug": "making-phones-and-learning-tools-accessible-to-sign-language-users",
+      "field": "note_title:1",
+      "original": "Scarce continuous sign-language datasets and poor tracking of facial/non-manual grammar keep AI sign translation unreliable.",
+      "rewritten": "Scarce continuous sign-language datasets and poor tracking of facial and non-manual grammar, meaning grammar shown without the hands, keep artificial intelligence (AI) sign translation unreliable."
+    },
+    {
+      "id": "making-phones-and-learning-tools-accessible-to-sign-language-users:note_content:1",
+      "slug": "making-phones-and-learning-tools-accessible-to-sign-language-users",
+      "field": "note_content:1",
+      "original": "Research presented at the LREC 2026 Sign Language Workshop (ACL Anthology) highlights that most vision models miss non-manual grammatical signals—facial expressions, head tilt, and torso movement—and lack large, diverse continuous signing corpora across regional sign languages.",
+      "rewritten": "Research presented at the Language Resources and Evaluation Conference (LREC) 2026 Sign Language Workshop (Association for Computational Linguistics (ACL) Anthology) highlights that most vision models miss non-manual grammatical signals—facial expressions, head tilt, and torso movement—and lack large, diverse continuous signing corpora, meaning collections of recordings, across regional sign languages."
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:title",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "title",
+      "original": "Reducing teacher workload with AI lesson-planning assistants",
+      "rewritten": "Reducing teacher workload with artificial intelligence (AI) lesson-planning assistants"
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:description",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "description",
+      "original": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition; teachers and their students would benefit from less time lost to preparation. AI assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved.",
+      "rewritten": "Teachers spend many hours preparing lessons and materials, contributing to burnout and attrition; teachers and their students would benefit from less time lost to preparation. Artificial intelligence (AI) assistants that generate curriculum-aligned lesson plans can save time, and a randomized trial, meaning a trial that randomly assigns people, found workload reductions without lowering resource quality. Progress means teachers widely saving meaningful time while lesson quality and student learning are maintained or improved."
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:note_title:0",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "note_title:0",
+      "original": "Oak National Academy Aila: NFER randomized trial with 464 teachers found lesson preparation time fell to 76% of the comparison group, saving about 49 minutes per week",
+      "rewritten": "Oak National Academy Aila: National Foundation for Educational Research (NFER) randomized trial, meaning a trial that randomly assigns people, with 464 teachers found lesson preparation time fell to 76% of the comparison group, saving about 49 minutes per week"
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:note_title:1",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "note_title:1",
+      "original": "Teachers spend significant time fact-checking AI outputs and aligning generic plans to local curricula and student needs.",
+      "rewritten": "Teachers spend significant time fact-checking artificial intelligence (AI) outputs and aligning generic plans to local curricula and student needs."
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:note_content:1",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "note_content:1",
+      "original": "RAND's K-12 AI survey and a 2026 Frontiers in Education systematic review find that while LLMs draft materials quickly, quality-assurance review, hallucinations, local standards alignment, and lack of district training blunt net time savings.",
+      "rewritten": "A kindergarten through 12th grade (K-12) artificial intelligence (AI) survey by RAND Corporation (RAND) and a 2026 Frontiers in Education systematic review find that while large language models (LLMs) draft materials quickly, quality-assurance review, hallucinations, meaning false statements presented as facts, local standards alignment, and lack of district training blunt net time savings."
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:call_title:0",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "call_title:0",
+      "original": "How many hours do AI planning tools actually save teachers?",
+      "rewritten": "How many hours do artificial intelligence (AI) planning tools actually save teachers?"
+    },
+    {
+      "id": "reducing-teacher-workload-with-ai-lesson-planning-assistants:call_hint:0",
+      "slug": "reducing-teacher-workload-with-ai-lesson-planning-assistants",
+      "field": "call_hint:0",
+      "original": "Find usage data or studies measuring time saved and the quality of AI-generated lesson plans.",
+      "rewritten": "Find usage data or studies measuring time saved and the quality of artificial intelligence (AI)-generated lesson plans."
+    }
+  ]
+}
