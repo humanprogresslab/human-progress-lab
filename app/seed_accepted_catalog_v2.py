@@ -353,24 +353,27 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                         'beside rows of previously planted seedlings. Photo: '
                         'Samyuctha, CC BY-SA 4.0, via Wikimedia Commons.'}]},
  {'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
-  'title': 'Eliminating cervical cancer through HPV vaccination, screening, and '
-           'treatment of precancer',
+  'title': 'Eliminating cervical cancer through human papillomavirus (HPV) vaccination, '
+           'screening, and treatment of early cell changes that can become cancer',
   'description': 'England recorded zero cervical cancer deaths among women aged 20–24 '
-                 'from 2020 to 2024, against 23.1 expected (The Lancet, 2026). WHO '
-                 'reported in November 2026 that three in five women aged 30–49 have '
-                 'never been screened for cervical cancer. There were around 604,000 '
-                 'new cases of cervical cancer and around 280,000 deaths from the '
-                 'disease in 2024. Almost all cases are caused '
+                 'from 2020 to 2024, against 23.1 deaths expected from historical '
+                 'rates, the number expected without vaccination (The Lancet, 2026). '
+                 'The World Health Organization (WHO) reported in November 2026 that '
+                 'three in five women aged 30–49 have never been screened for cervical '
+                 'cancer. There were around 604,000 new cases of cervical cancer and '
+                 'around 280,000 deaths from the disease in 2024. Almost all cases are caused '
                  'by persistent infection with cancer-causing types of human '
                  'papillomavirus (HPV). The disease is largely preventable, but the '
-                 'highest incidence and mortality are in low- and middle-income '
+                 'highest numbers of new cases and deaths are in low- and middle-income '
                  'countries, where access to vaccination, screening, and treatment is '
                  'limited.',
-  'existing_work': "WHO's global strategy targets vaccinating 90% of girls by age 15, "
+  'existing_work': "The World Health Organization (WHO) global strategy targets "
+                   'vaccinating 90% of girls by age 15, '
                    'screening 70% of women by ages 35 and 45, and treating 90% of '
-                   'women with precancer or invasive cancer. Countries including '
-                   'Brazil, El Salvador, and Sierra Leone are expanding HPV-based '
-                   'screening.',
+                   'women with early cell changes that can become cancer, or with '
+                   'invasive cancer. Countries including '
+                   'Brazil, El Salvador, and Sierra Leone are expanding screening '
+                   'based on human papillomavirus (HPV) tests.',
   'domain': 'Health',
   'status': 'Open',
   'priority': 'High',
@@ -380,16 +383,18 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                    'https://doi.org/10.1016/S0140-6736(26)00918-9',
                    'https://www.who.int/news/item/17-11-2026-countries-expand-cervical-cancer-screening-and-treatment--bringing-elimination-closer',
                    'https://europepmc.org/article/PMC/PMC12911285'],
-  'research_notes': [{'title': 'WHO sets 90–70–90 targets for eliminating cervical '
-                               'cancer',
+  'research_notes': [{'title': 'The World Health Organization (WHO) sets 90–70–90 targets '
+                               'for eliminating cervical cancer',
                       'note_type': 'Existing Work',
-                      'content': 'WHO defines elimination of cervical cancer as a '
-                                 'public health problem as reducing incidence to 4 or '
-                                 'fewer new cases per 100,000 women per year. Its 2030 '
-                                 'targets are 90% of girls vaccinated against HPV by '
+                      'content': 'The World Health Organization (WHO) defines elimination '
+                                 'of cervical cancer as a public health problem as '
+                                 'reducing new cases to 4 or fewer per 100,000 women '
+                                 'per year. Its 2030 targets are 90% of girls vaccinated '
+                                 'against human papillomavirus (HPV) by '
                                  'age 15, 70% of women screened with a '
                                  'high-performance test, and 90% of women with '
-                                 'precancer or invasive cancer treated. Self-collected '
+                                 'early cell changes that can become cancer, or with '
+                                 'invasive cancer, treated. Self-collected '
                                  'samples for HPV testing are as reliable as samples '
                                  'collected by health-care providers.',
                       'source_url': 'https://www.who.int/news-room/fact-sheets/detail/cervical-cancer',
@@ -400,21 +405,25 @@ NEW_PROBLEMS = [{'slug': 'reducing-preterm-newborn-deaths-with-immediate-kangaro
                       'content': 'A 2026 Lancet analysis of population data from '
                                  'England found no cervical cancer deaths among women '
                                  'aged 20–24 between 2020 and 2024, compared with 23.1 '
-                                 'expected deaths based on historical rates. Around '
+                                 'deaths expected from historical rates, the number '
+                                 'expected without vaccination. Around '
                                  '88–90% of this group had been vaccinated at ages '
                                  '12–13. The authors describe this as an observational '
                                  'study, so it shows a link, not proof of cause.',
                       'source_url': 'https://doi.org/10.1016/S0140-6736(26)00918-9',
                       'author': 'Sasieni P, Falcaro M (The Lancet)'},
-                     {'title': 'WHO reports expanding cervical cancer screening while '
-                               'three in five women aged 30–49 remain unscreened',
+                     {'title': 'The World Health Organization (WHO) reports expanding '
+                               'cervical cancer screening while three in five women '
+                               'aged 30–49 remain unscreened',
                       'note_type': 'Research Note',
-                      'content': 'In November 2026, WHO reported that three in five '
+                      'content': 'In November 2026, the World Health Organization (WHO) '
+                                 'reported that three in five '
                                  'women aged 30–49 have never been screened for '
                                  'cervical cancer. Only 2% of women in low- and '
                                  'middle-income countries had been screened with an '
                                  'HPV test in the preceding five years, compared with '
-                                 '32% in high-income countries. WHO urged countries to '
+                                 '32% in high-income countries. The World Health '
+                                 'Organization urged countries to '
                                  'reach unscreened women and ensure timely treatment '
                                  'after a positive result.',
                       'source_url': 'https://www.who.int/news/item/17-11-2026-countries-expand-cervical-cancer-screening-and-treatment--bringing-elimination-closer',
@@ -1320,8 +1329,9 @@ GRANTS = [{'funder': 'U.S. Environmental Protection Agency — Science to Achiev
                 'are estimates; the full notice is expected on January 21, 2027.',
   'catalog_ref': 'batch-005',
   'slug': 'eliminating-cervical-cancer-through-hpv-vaccination-and-screening',
-  'problem_title': 'Eliminating cervical cancer through HPV vaccination, screening, '
-                   'and treatment of precancer',
+  'problem_title': 'Eliminating cervical cancer through human papillomavirus (HPV) '
+                   'vaccination, screening, and treatment of early cell changes that '
+                   'can become cancer',
   'domain': 'Health'},
  {'funder': "Africa Enterprise Challenge Fund (AECF), for Liberia's Rural and "
             'Renewable Energy Agency',

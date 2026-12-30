@@ -2,17 +2,17 @@
 
 Fresh databases seed the updated catalog text. Existing production databases
 still hold the previous wording, so this module rewrites matching rows once.
-``copy_shareable_findings_v1`` is checked first: if the marker exists, the
+``copy_shareable_findings_v2`` is checked first: if the marker exists, the
 migration returns immediately and does not run again on startup.
 
 Each of the five problems is handled on its own. A missing problem is skipped
 and the others still update. The marker is written after that pass.
 
-Care-robot notes are replaced or deleted only when the title and text exactly
-equal the original seeded values. Content review cleared those duplicate
-bodies to an empty string, so an exact original title with that cleared empty
-body is treated as the same original note. Edited notes and curator-added
-notes are left untouched.
+Notes are replaced, rewritten, or deleted only when the title, text, source
+URL, author, and type all equal the original seeded values. Content review
+cleared the duplicate care-robot bodies to an empty string, so an otherwise
+exact original care-robot note with that cleared empty body is treated as the
+same original note. Edited notes and curator-added notes are left untouched.
 
 When an exact original note is deleted, corrections that pointed at it are
 repointed to the replacement note so ``note_id`` is not left NULL. If no
@@ -22,7 +22,8 @@ Compatible with SQLite and PostgreSQL.
 """
 from __future__ import annotations
 
-COPY_FINDINGS_KEY = "copy_shareable_findings_v1"
+COPY_FINDINGS_KEY = "copy_shareable_findings_v2"
+COPY_FINDINGS_V1_KEY = "copy_shareable_findings_v1"
 
 ROAD_SLUG = (
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits"
@@ -76,10 +77,102 @@ ROAD_V1_EXISTING = (
     "and a 21% fall in the global road death rate from 2011 to 2025, plus the "
     "SaveLIVES technical package"
 )
-ROAD_NEW_EXISTING = (
+ROAD_V2_EXISTING = (
     "WHO road-safety reporting, including that road crashes killed 1.16 million "
     "people in 2025 (WHO, July 2026) and that the global road death rate fell 21% "
     "from 2011 to 2025, plus WHO's Save LIVES package of proven road-safety measures"
+)
+ROAD_OLD_TOOLS = (
+    "AI-powered road-safety assessment platforms such as iRAP's AiRAP combine "
+    "street-level imagery, computer vision, LIDAR, and telematics to star-rate "
+    "road corridors rapidly and pinpoint high-return engineering fixes like "
+    "pedestrian crossings, medians, and safe speeds."
+)
+ROAD_NEW_TOOLS = (
+    "Road-safety tools from the International Road Assessment Programme (iRAP) "
+    "use artificial intelligence, cameras, and sensors to rate how safe roads "
+    "are and to pinpoint fixes such as pedestrian crossings, medians, and safe speeds."
+)
+ROAD_OLD_PROGRESS = (
+    "Progress means national and city road agencies routinely embedding automated "
+    "safety audits and proven low-cost road retrofits into every road investment cycle."
+)
+ROAD_NEW_PROGRESS = (
+    "Progress means national and city road agencies routinely checking road safety "
+    "and fixing dangerous roads in every road investment cycle."
+)
+ROAD_OLD_EXISTING_TOOLS = (
+    "iRAP & AiRAP (AI-accelerated road star-rating using computer vision, LIDAR, "
+    "and telematics across >100 countries)"
+)
+ROAD_NEW_EXISTING_TOOLS = (
+    "The International Road Assessment Programme (iRAP) uses artificial intelligence, "
+    "cameras, and sensors to rate how safe roads are in more than 100 countries"
+)
+ROAD_NEW_EXISTING = (
+    ROAD_NEW_EXISTING_TOOLS + "; " + ROAD_V2_EXISTING
+)
+ROAD_OLD_TITLE = (
+    "Cutting road traffic deaths in low- and middle-income countries with AI road-safety audits"
+)
+ROAD_NEW_TITLE = (
+    "Cutting road traffic deaths in low- and middle-income countries with artificial "
+    "intelligence (AI) road-safety audits"
+)
+ROAD_OLD_CAPTION = (
+    "Illustration of a city street accompanying iRAP's coverage of the WHO "
+    "Global Status Report on Road Safety."
+)
+ROAD_NEW_CAPTION = (
+    "Illustration of a city street accompanying the International Road Assessment "
+    "Programme's coverage of the World Health Organization Global Status Report on Road Safety."
+)
+ROAD_NOTE_REWRITES = (
+    {
+        "title": "iRAP scales AI-accelerated road safety assessments (AiRAP) across global networks",
+        "content": (
+            "iRAP's AiRAP initiative applies computer vision, machine learning, LIDAR, "
+            "and telematics to automate road-attribute coding and Star Ratings; iRAP "
+            "tools have supported assessments across more than 1.3 million km of roads "
+            "in over 100 countries."
+        ),
+        "source_url": "https://irap.org/airap/",
+        "author": "International Road Assessment Programme (iRAP)",
+        "note_type": "Organization",
+        "new_title": (
+            "The International Road Assessment Programme uses cameras and sensors to "
+            "rate road safety across global networks"
+        ),
+        "new_content": (
+            "The International Road Assessment Programme (iRAP) uses artificial "
+            "intelligence, cameras, and sensors to record road features and rate how "
+            "safe roads are. Its tools have supported assessments across more than "
+            "1.3 million km of roads in over 100 countries."
+        ),
+        "new_author": "International Road Assessment Programme (iRAP)",
+    },
+    {
+        "title": "iRAP analysis links road infrastructure upgrades and speed management to fatality reductions",
+        "content": (
+            "iRAP highlights that proven low-cost engineering interventions—such as "
+            "sidewalks, safe crossings, traffic calming, and roadside barriers—"
+            "consistently deliver high benefit-to-cost ratios when guided by Star Rating data."
+        ),
+        "source_url": "https://irap.org/global-status-report-underlines-need-for-investment-in-safe-roads-and-speeds/",
+        "author": "iRAP",
+        "note_type": "Research Note",
+        "new_title": (
+            "Road Assessment Programme analysis links safer road design and speed "
+            "management to fewer deaths"
+        ),
+        "new_content": (
+            "The International Road Assessment Programme (iRAP) highlights that proven "
+            "low-cost engineering interventions—such as sidewalks, safe crossings, "
+            "traffic calming, and roadside barriers—consistently deliver high "
+            "benefit-to-cost ratios when guided by road-safety ratings."
+        ),
+        "new_author": "International Road Assessment Programme (iRAP)",
+    },
 )
 ROAD_OLD_NOTE_TITLE = (
     "WHO Global Status Report on Road Safety documents 1.19M annual deaths and slow progress"
@@ -89,6 +182,9 @@ ROAD_OLD_NOTE_CONTENT = (
     "fatalities declined 5% between 2010 and 2021 to 1.19 million deaths per year, "
     "leaving the world far behind the UN target to halve road deaths by 2030."
 )
+ROAD_OLD_NOTE_SOURCE = "https://www.who.int/publications/i/item/9789240086517"
+ROAD_OLD_NOTE_AUTHOR = "World Health Organization (WHO)"
+ROAD_OLD_NOTE_TYPE = "Research Note"
 ROAD_2026_NOTE_TITLE = (
     "WHO reports a 21% decline in the global road traffic death rate between "
     "2011 and 2025"
@@ -98,6 +194,9 @@ CARE_OLD_NOTES = (
     {
         "title": "Care robots in Japanese nursing homes",
         "content": "Care robots in Japanese nursing homes.",
+        "source_url": STANFORD_CARE_URL,
+        "author": "Human Progress Lab",
+        "note_type": "Existing Work",
     },
     {
         "title": (
@@ -108,6 +207,9 @@ CARE_OLD_NOTES = (
             "Stanford-led study (2026) found robot adoption raised care worker "
             "employment by 28% and eased retention problems."
         ),
+        "source_url": STANFORD_CARE_URL,
+        "author": "Human Progress Lab",
+        "note_type": "Existing Work",
     },
 )
 CARE_OLD_TITLES = tuple(note["title"] for note in CARE_OLD_NOTES)
@@ -144,12 +246,51 @@ CERVICAL_V1_OPENING = (
     "30–49 have never been screened for cervical cancer. There were around 604,000 "
     "new cases of cervical cancer and around 280,000 deaths from the disease in 2024."
 )
-CERVICAL_NEW_OPENING = (
+CERVICAL_V2_OPENING = (
     "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
     "to 2024, against 23.1 expected (The Lancet, 2026). WHO reported in November "
     "2026 that three in five women aged 30–49 have never been screened for cervical "
     "cancer. There were around 604,000 new cases of cervical cancer and around "
     "280,000 deaths from the disease in 2024."
+)
+CERVICAL_NEW_OPENING = (
+    "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 "
+    "to 2024, against 23.1 deaths expected from historical rates, the number "
+    "expected without vaccination (The Lancet, 2026). The World Health Organization "
+    "(WHO) reported in November 2026 that three in five women aged 30–49 have never "
+    "been screened for cervical cancer. There were around 604,000 new cases of "
+    "cervical cancer and around 280,000 deaths from the disease in 2024."
+)
+CERVICAL_OLD_TITLE = (
+    "Eliminating cervical cancer through HPV vaccination, screening, and "
+    "treatment of precancer"
+)
+CERVICAL_NEW_TITLE = (
+    "Eliminating cervical cancer through human papillomavirus (HPV) vaccination, "
+    "screening, and treatment of early cell changes that can become cancer"
+)
+CERVICAL_OLD_BURDEN = (
+    "The disease is largely preventable, but the highest incidence and mortality "
+    "are in low- and middle-income countries, where access to vaccination, "
+    "screening, and treatment is limited."
+)
+CERVICAL_NEW_BURDEN = (
+    "The disease is largely preventable, but the highest numbers of new cases and "
+    "deaths are in low- and middle-income countries, where access to vaccination, "
+    "screening, and treatment is limited."
+)
+CERVICAL_OLD_EXISTING = (
+    "WHO's global strategy targets vaccinating 90% of girls by age 15, screening "
+    "70% of women by ages 35 and 45, and treating 90% of women with precancer or "
+    "invasive cancer. Countries including Brazil, El Salvador, and Sierra Leone "
+    "are expanding HPV-based screening."
+)
+CERVICAL_NEW_EXISTING = (
+    "The World Health Organization (WHO) global strategy targets vaccinating 90% "
+    "of girls by age 15, screening 70% of women by ages 35 and 45, and treating "
+    "90% of women with early cell changes that can become cancer, or with invasive "
+    "cancer. Countries including Brazil, El Salvador, and Sierra Leone are expanding "
+    "screening based on human papillomavirus (HPV) tests."
 )
 CERVICAL_NOTE_TITLE = (
     "HPV vaccination in England was followed by a sharp fall in cervical cancer "
@@ -162,12 +303,78 @@ CERVICAL_OLD_NOTE_CONTENT = (
     "been vaccinated at ages 12–13. The authors describe the findings as "
     "observational."
 )
-CERVICAL_NEW_NOTE_CONTENT = (
+CERVICAL_V2_NOTE_CONTENT = (
     "A 2026 Lancet analysis of population data from England found no cervical cancer "
     "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
     "expected deaths based on historical rates. Around 88–90% of this group had "
     "been vaccinated at ages 12–13. The authors describe this as an observational "
     "study, so it shows a link, not proof of cause."
+)
+CERVICAL_NEW_NOTE_CONTENT = (
+    "A 2026 Lancet analysis of population data from England found no cervical cancer "
+    "deaths among women aged 20–24 between 2020 and 2024, compared with 23.1 "
+    "deaths expected from historical rates, the number expected without vaccination. "
+    "Around 88–90% of this group had been vaccinated at ages 12–13. The authors "
+    "describe this as an observational study, so it shows a link, not proof of cause."
+)
+CERVICAL_NOTE_REWRITES = (
+    {
+        "title": "WHO sets 90–70–90 targets for eliminating cervical cancer",
+        "content": (
+            "WHO defines elimination of cervical cancer as a public health problem as "
+            "reducing incidence to 4 or fewer new cases per 100,000 women per year. "
+            "Its 2030 targets are 90% of girls vaccinated against HPV by age 15, 70% "
+            "of women screened with a high-performance test, and 90% of women with "
+            "precancer or invasive cancer treated. Self-collected samples for HPV "
+            "testing are as reliable as samples collected by health-care providers."
+        ),
+        "source_url": "https://www.who.int/news-room/fact-sheets/detail/cervical-cancer",
+        "author": "World Health Organization",
+        "note_type": "Existing Work",
+        "new_title": (
+            "The World Health Organization (WHO) sets 90–70–90 targets for eliminating "
+            "cervical cancer"
+        ),
+        "new_content": (
+            "The World Health Organization (WHO) defines elimination of cervical cancer "
+            "as a public health problem as reducing new cases to 4 or fewer per 100,000 "
+            "women per year. Its 2030 targets are 90% of girls vaccinated against human "
+            "papillomavirus (HPV) by age 15, 70% of women screened with a high-performance "
+            "test, and 90% of women with early cell changes that can become cancer, or "
+            "with invasive cancer, treated. Self-collected samples for HPV testing are "
+            "as reliable as samples collected by health-care providers."
+        ),
+        "new_author": "World Health Organization",
+    },
+    {
+        "title": (
+            "WHO reports expanding cervical cancer screening while three in five women "
+            "aged 30–49 remain unscreened"
+        ),
+        "content": (
+            "In November 2026, WHO reported that three in five women aged 30–49 have "
+            "never been screened for cervical cancer. Only 2% of women in low- and "
+            "middle-income countries had been screened with an HPV test in the preceding "
+            "five years, compared with 32% in high-income countries. WHO urged countries "
+            "to reach unscreened women and ensure timely treatment after a positive result."
+        ),
+        "source_url": WHO_CERVICAL_SCREENING_URL,
+        "author": "World Health Organization",
+        "note_type": "Research Note",
+        "new_title": (
+            "The World Health Organization (WHO) reports expanding cervical cancer "
+            "screening while three in five women aged 30–49 remain unscreened"
+        ),
+        "new_content": (
+            "In November 2026, the World Health Organization (WHO) reported that three "
+            "in five women aged 30–49 have never been screened for cervical cancer. "
+            "Only 2% of women in low- and middle-income countries had been screened "
+            "with an HPV test in the preceding five years, compared with 32% in "
+            "high-income countries. The World Health Organization urged countries to "
+            "reach unscreened women and ensure timely treatment after a positive result."
+        ),
+        "new_author": "World Health Organization",
+    },
 )
 
 CORAL_OLD_SENTENCE = (
@@ -188,6 +395,30 @@ CORAL_NEW_SENTENCE = (
     "stress. Mass bleaching was documented in at least 83 countries and "
     "territories. That 84% figure measures exposure to heat stress, not coral death."
 )
+CORAL_OLD_PROGRESS = (
+    "Progress means scalable land- and ocean-based coral propagation, selective "
+    "breeding for thermal tolerance, and automated outplanting that can restore "
+    "kilometer-scale reef ecosystems at viable cost alongside emissions reductions."
+)
+CORAL_NEW_PROGRESS = (
+    "Progress means growing new coral at scale on land and in the ocean, breeding "
+    "coral that can handle hotter water, and using machines to plant it on reefs, "
+    "so restoration can rebuild large reef areas at a workable cost alongside "
+    "emissions reductions."
+)
+CORAL_OLD_EXISTING = (
+    "NOAA Coral Reef Watch; Australian Institute of Marine Science (AIMS) Reef "
+    "Restoration and Adaptation Program (RRAP) & Pilot Deployments Program; Coral "
+    "Vita land-based microfragmentation farms"
+)
+CORAL_NEW_EXISTING = (
+    "US National Oceanic and Atmospheric Administration (NOAA) Coral Reef Watch; "
+    "Australian Institute of Marine Science (AIMS) Reef Restoration and Adaptation "
+    "Program and its pilot deployments; Coral Vita land-based farms that grow "
+    "small pieces of coral"
+)
+CORAL_OLD_AUTHOR = "NOAA NESDIS"
+CORAL_NEW_AUTHOR = "US National Oceanic and Atmospheric Administration (NOAA)"
 # Kept for tests that restore the live pre-fix clause.
 CORAL_OLD_CLAUSE = (
     "subjected 84% of the world's coral reef area across at least 83 countries and "
@@ -226,6 +457,99 @@ CORAL_NEW_NOTE_CONTENT = (
     "Indian Oceans faced bleaching-level heat stress. Mass bleaching was documented "
     "in at least 83 countries and territories. The 84% figure measures exposure to "
     "heat stress, not coral death."
+)
+CORAL_RRAP_URL = "https://www.aims.gov.au/research/reef-recovery/RRAP"
+CORAL_VITA_URL = (
+    "https://www.globenewswire.com/news-release/2025/07/24/3121012/0/en/"
+    "coral-vita-raises-8-million-in-series-a-funding-to-scale-global-coral-reef-restoration.html"
+)
+CORAL_BOTTLENECK_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC9545251/"
+CORAL_NOTE_REWRITES = (
+    {
+        "title": "Australia's RRAP transitions from R&D into Pilot Deployments Program in 2026",
+        "content": (
+            "The Reef Restoration and Adaptation Program (RRAP), led with the "
+            "Australian Institute of Marine Science (AIMS), concluded its "
+            "foundational R&D phase in 2026—including assisted evolution work "
+            "on selectively bred coral hosts and heat-tolerant algal "
+            "symbionts—and moved into the Reef Trust-funded Pilot Deployments "
+            "Program."
+        ),
+        "source_url": CORAL_RRAP_URL,
+        "author": "Australian Institute of Marine Science (AIMS)",
+        "note_type": "Organization",
+        "new_title": (
+            "Australia's Reef Restoration and Adaptation Program moves from "
+            "research into pilot deployments in 2026"
+        ),
+        "new_content": (
+            "The Reef Restoration and Adaptation Program (RRAP), led with the "
+            "Australian Institute of Marine Science (AIMS), concluded its "
+            "foundational R&D phase in 2026—including assisted evolution work "
+            "on selectively bred coral hosts and heat-tolerant algal "
+            "symbionts—and moved into the Reef Trust-funded Pilot Deployments "
+            "Program."
+        ),
+        "new_author": "Australian Institute of Marine Science (AIMS)",
+    },
+    {
+        "title": "Coral Vita raises $8M+ Series A to scale land-based resilient coral farming",
+        "content": (
+            "In July 2025, Freeport, Bahamas-based Coral Vita raised over $8 "
+            "million in Series A funding led by Builders Vision to expand "
+            "commercial land-based coral farms using microfragmentation and "
+            "assisted evolution techniques that accelerate coral growth and "
+            "heat resilience."
+        ),
+        "source_url": CORAL_VITA_URL,
+        "author": "Coral Vita / GlobeNewswire",
+        "note_type": "Existing Work",
+        "new_title": "Coral Vita raises $8M+ Series A to scale land-based resilient coral farming",
+        "new_content": (
+            "In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 "
+            "million in Series A funding led by Builders Vision to expand "
+            "commercial land-based coral farms that grow small pieces of "
+            "coral and breed coral that can better handle heat."
+        ),
+        "new_author": "Coral Vita / GlobeNewswire",
+        "also_content": (
+            "In July 2025, Coral Vita, based in Freeport, Bahamas, raised over $8 "
+            "million in Series A funding led by Builders Vision to expand "
+            "commercial land-based coral farms using microfragmentation and "
+            "assisted evolution techniques that accelerate coral growth and "
+            "heat resilience."
+        ),
+    },
+    {
+        "title": (
+            "Recurring marine heatwaves kill outplanted corals faster than "
+            "manual nurseries can scale, and most projects omit heat "
+            "resilience."
+        ),
+        "content": (
+            "A Global Change Biology roadmap on coral restoration resilience "
+            "(Shaver et al., 2022) warns that while restoration efforts are "
+            "proliferating, most programs still do not integrate climate "
+            "resilience into coral and site selection—leaving labor-intensive "
+            "outplants vulnerable to recurring mass bleaching events."
+        ),
+        "source_url": CORAL_BOTTLENECK_URL,
+        "author": "Human Progress Lab",
+        "note_type": "Bottleneck",
+        "new_title": (
+            "Recurring marine heatwaves kill newly planted corals faster than "
+            "manual nurseries can scale, and most projects omit heat "
+            "resilience."
+        ),
+        "new_content": (
+            "A Global Change Biology roadmap on coral restoration resilience "
+            "(Shaver et al., 2022) warns that while restoration efforts are "
+            "proliferating, most programs still do not integrate climate "
+            "resilience into coral and site selection, leaving newly planted "
+            "corals vulnerable to recurring mass bleaching events."
+        ),
+        "new_author": "Human Progress Lab",
+    },
 )
 
 ELECTRICITY_OLD_EXISTING = (
@@ -351,6 +675,71 @@ def _note_by_title(conn, problem_id, title: str):
     ).fetchone()
 
 
+def _notes_for_problem(conn, problem_id):
+    return conn.execute(
+        "SELECT id, title, content, source_url, author, note_type FROM research_notes "
+        "WHERE problem_id = ? ORDER BY id",
+        (problem_id,),
+    ).fetchall()
+
+
+def _note_fingerprint_matches(note, expected, *, allow_empty_content=False) -> bool:
+    """True only when title, text, source, author, and type match the original."""
+    if (note["title"] or "") != expected["title"]:
+        return False
+    body = note["content"] or ""
+    if body != expected["content"] and not (allow_empty_content and body == ""):
+        return False
+    if (note["source_url"] or "") != expected["source_url"]:
+        return False
+    if (note["author"] or "") != expected["author"]:
+        return False
+    if (note["note_type"] or "") != expected["note_type"]:
+        return False
+    return True
+
+
+def _rewrite_matching_note(conn, problem_id, expected, now: str) -> int:
+    updated = 0
+    allowed_bodies = {expected["content"]}
+    if expected.get("also_content"):
+        allowed_bodies.add(expected["also_content"])
+    for note in _notes_for_problem(conn, problem_id):
+        candidate = dict(expected)
+        body = note["content"] or ""
+        if body in allowed_bodies:
+            candidate["content"] = body
+        if not _note_fingerprint_matches(note, candidate):
+            continue
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ?, author = ?, updated_at = ? "
+            "WHERE id = ?",
+            (
+                expected["new_title"],
+                expected["new_content"],
+                expected.get("new_author", note["author"]),
+                now,
+                note["id"],
+            ),
+        )
+        updated += 1
+    return updated
+
+
+def _replace_title(conn, slug: str, old: str, new: str, now: str) -> int:
+    row = conn.execute(
+        "SELECT id, title FROM problems WHERE slug = ?",
+        (slug,),
+    ).fetchone()
+    if row is None or (row["title"] or "") != old:
+        return 0
+    conn.execute(
+        "UPDATE problems SET title = ?, updated_at = ? WHERE id = ?",
+        (new, now, row["id"]),
+    )
+    return 1
+
+
 def _update_note(conn, note_id, *, title, content, source_url, author, note_type, now) -> None:
     conn.execute(
         "UPDATE research_notes SET title = ?, content = ?, source_url = ?, author = ?, "
@@ -386,52 +775,67 @@ def _delete_note(conn, note_id, *, replacement_id=None, replacement_title: str |
     return True
 
 
-def _care_original_content_matches(title: str, content: str) -> bool:
-    """True when title and text are the original seed, or the cleared duplicate body."""
-    body = content or ""
-    for original in CARE_OLD_NOTES:
-        if title != original["title"]:
-            continue
-        # Seeded body duplicated the title; content review later stored "".
-        if body in ("", original["content"]):
-            return True
-    return False
-
-
 def _care_old_notes(conn, problem_id):
-    """Return care-robot notes whose title and text are the original seeded values.
+    """Return care-robot notes that still match the original seeded fingerprint.
 
-    A note matches only when its title equals one of the two original titles and
-    its text equals that note's original seeded body. Content review cleared
-    those duplicate bodies to "", so an exact original title with empty text is
-    treated as the same original note. Any edited text, or a curator-added note
-    with a different title, is left out.
+    A note matches only when title, text, source URL, author, and type equal the
+    original seed. Content review cleared those duplicate bodies to "", so an
+    otherwise exact original note with empty text is treated as the same note.
+    A curator note that reuses an original title, or that changes source, author,
+    type, or text, is left out.
     """
-    rows = conn.execute(
-        "SELECT id, title, content, source_url FROM research_notes WHERE problem_id = ? "
-        "ORDER BY id",
-        (problem_id,),
-    ).fetchall()
     matched = []
-    for row in rows:
-        if _care_original_content_matches(row["title"] or "", row["content"] or ""):
-            matched.append(row)
+    for row in _notes_for_problem(conn, problem_id):
+        for original in CARE_OLD_NOTES:
+            if _note_fingerprint_matches(row, original, allow_empty_content=True):
+                matched.append(row)
+                break
     return matched
 
 
 def _fix_road(conn, now: str) -> int:
     updated = 0
+    updated += _replace_title(conn, ROAD_SLUG, ROAD_OLD_TITLE, ROAD_NEW_TITLE, now)
     updated += _replace_any_in_description(
         conn, ROAD_SLUG, (ROAD_V1_OPENING, ROAD_OLD_OPENING), ROAD_NEW_OPENING, now
     )
+    updated += _replace_in_description(conn, ROAD_SLUG, ROAD_OLD_TOOLS, ROAD_NEW_TOOLS, now)
+    updated += _replace_in_description(conn, ROAD_SLUG, ROAD_OLD_PROGRESS, ROAD_NEW_PROGRESS, now)
+    updated += _replace_in_description(
+        conn, ROAD_SLUG, ROAD_OLD_EXISTING_TOOLS, ROAD_NEW_EXISTING_TOOLS, now
+    )
     updated += _replace_any_in_description(
-        conn, ROAD_SLUG, (ROAD_V1_EXISTING, ROAD_OLD_EXISTING), ROAD_NEW_EXISTING, now
+        conn, ROAD_SLUG, (ROAD_V2_EXISTING, ROAD_V1_EXISTING, ROAD_OLD_EXISTING), ROAD_V2_EXISTING, now
     )
     row = _problem_row(conn, ROAD_SLUG)
     if row is None:
         return updated
-    note = _note_by_title(conn, row["id"], ROAD_OLD_NOTE_TITLE)
-    if note is None or (note["content"] or "") != ROAD_OLD_NOTE_CONTENT:
+    for expected in ROAD_NOTE_REWRITES:
+        changed = _rewrite_matching_note(conn, row["id"], expected, now)
+        if changed:
+            _touch_problem(conn, row["id"], now)
+            updated += changed
+    if "problem_media" in _tables(conn):
+        caption = conn.execute(
+            "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND caption = ?",
+            (ROAD_NEW_CAPTION, row["id"], ROAD_OLD_CAPTION),
+        )
+        if caption.rowcount:
+            _touch_problem(conn, row["id"], now)
+            updated += 1
+    expected_old = {
+        "title": ROAD_OLD_NOTE_TITLE,
+        "content": ROAD_OLD_NOTE_CONTENT,
+        "source_url": ROAD_OLD_NOTE_SOURCE,
+        "author": ROAD_OLD_NOTE_AUTHOR,
+        "note_type": ROAD_OLD_NOTE_TYPE,
+    }
+    note = None
+    for candidate in _notes_for_problem(conn, row["id"]):
+        if _note_fingerprint_matches(candidate, expected_old):
+            note = candidate
+            break
+    if note is None:
         return updated
     replacement = _note_by_title(conn, row["id"], ROAD_2026_NOTE_TITLE)
     replacement_id = replacement["id"] if replacement is not None else None
@@ -487,7 +891,14 @@ def _fix_care(conn, now: str) -> int:
                 updated += 1
         if updated:
             _touch_problem(conn, problem_id, now)
-    if existing_new is not None and (existing_new["content"] or "") == CARE_V1_NOTE_CONTENT:
+    v1_note = {
+        "title": CARE_NEW_NOTE["title"],
+        "content": CARE_V1_NOTE_CONTENT,
+        "source_url": CARE_NEW_NOTE["source_url"],
+        "author": CARE_NEW_NOTE["author"],
+        "note_type": CARE_NEW_NOTE["note_type"],
+    }
+    if existing_new is not None and _note_fingerprint_matches(existing_new, v1_note):
         conn.execute(
             "UPDATE research_notes SET content = ?, updated_at = ? WHERE id = ?",
             (CARE_NEW_NOTE["content"], now, existing_new["id"]),
@@ -499,31 +910,48 @@ def _fix_care(conn, now: str) -> int:
 
 def _fix_cervical(conn, now: str) -> int:
     updated = 0
+    updated += _replace_title(conn, CERVICAL_SLUG, CERVICAL_OLD_TITLE, CERVICAL_NEW_TITLE, now)
     updated += _replace_any_in_description(
         conn,
         CERVICAL_SLUG,
-        (CERVICAL_V1_OPENING, CERVICAL_OLD_OPENING),
+        (CERVICAL_V2_OPENING, CERVICAL_V1_OPENING, CERVICAL_OLD_OPENING),
         CERVICAL_NEW_OPENING,
         now,
+    )
+    updated += _replace_in_description(
+        conn, CERVICAL_SLUG, CERVICAL_OLD_BURDEN, CERVICAL_NEW_BURDEN, now
+    )
+    updated += _replace_in_description(
+        conn, CERVICAL_SLUG, CERVICAL_OLD_EXISTING, CERVICAL_NEW_EXISTING, now
     )
     row = _problem_row(conn, CERVICAL_SLUG)
     if row is None:
         return updated
+    for expected in CERVICAL_NOTE_REWRITES:
+        changed = _rewrite_matching_note(conn, row["id"], expected, now)
+        if changed:
+            _touch_problem(conn, row["id"], now)
+            updated += changed
     note = _note_by_title(conn, row["id"], CERVICAL_NOTE_TITLE)
     if note is None:
         return updated
     content = note["content"] or ""
     source = note["source_url"] or ""
-    if content != CERVICAL_OLD_NOTE_CONTENT:
+    author = note["author"] or ""
+    note_type = note["note_type"] or ""
+    if author != "Sasieni P, Falcaro M (The Lancet)" or note_type != "Paper":
+        return updated
+    if content not in (CERVICAL_OLD_NOTE_CONTENT, CERVICAL_V2_NOTE_CONTENT):
+        return updated
+    if source not in (LANCET_CERVICAL_DOI_URL, LANCET_CERVICAL_EUROPEPMC_URL):
         return updated
     new_source = LANCET_CERVICAL_DOI_URL if source == LANCET_CERVICAL_EUROPEPMC_URL else source
-    if source == LANCET_CERVICAL_DOI_URL or source == LANCET_CERVICAL_EUROPEPMC_URL or not source:
-        conn.execute(
-            "UPDATE research_notes SET content = ?, source_url = ?, updated_at = ? WHERE id = ?",
-            (CERVICAL_NEW_NOTE_CONTENT, new_source or LANCET_CERVICAL_DOI_URL, now, note["id"]),
-        )
-        _touch_problem(conn, row["id"], now)
-        updated += 1
+    conn.execute(
+        "UPDATE research_notes SET content = ?, source_url = ?, updated_at = ? WHERE id = ?",
+        (CERVICAL_NEW_NOTE_CONTENT, new_source, now, note["id"]),
+    )
+    _touch_problem(conn, row["id"], now)
+    updated += 1
     return updated
 
 
@@ -536,32 +964,55 @@ def _fix_coral(conn, now: str) -> int:
         CORAL_NEW_SENTENCE,
         now,
     )
+    updated += _replace_in_description(
+        conn, CORAL_SLUG, CORAL_OLD_PROGRESS, CORAL_NEW_PROGRESS, now
+    )
+    updated += _replace_in_description(
+        conn, CORAL_SLUG, CORAL_OLD_EXISTING, CORAL_NEW_EXISTING, now
+    )
     row = _problem_row(conn, CORAL_SLUG)
     if row is None:
         return updated
     note = _note_by_title(conn, row["id"], CORAL_OLD_NOTE_TITLE)
-    if note is not None and (note["content"] or "") == CORAL_OLD_NOTE_CONTENT:
+    if (
+        note is not None
+        and (note["content"] or "") == CORAL_OLD_NOTE_CONTENT
+        and (note["source_url"] or "") == NOAA_CORAL_URL
+        and (note["author"] or "") == CORAL_OLD_AUTHOR
+        and (note["note_type"] or "") == "Research Note"
+    ):
         _update_note(
             conn,
             note["id"],
             title=CORAL_NEW_NOTE_TITLE,
             content=CORAL_NEW_NOTE_CONTENT,
-            source_url=note["source_url"] or NOAA_CORAL_URL,
-            author=note["author"],
+            source_url=NOAA_CORAL_URL,
+            author=CORAL_NEW_AUTHOR,
             note_type=note["note_type"],
             now=now,
         )
         _touch_problem(conn, row["id"], now)
         updated += 1
-        return updated
-    note = _note_by_title(conn, row["id"], CORAL_V1_NOTE_TITLE)
-    if note is not None and (note["content"] or "") == CORAL_V1_NOTE_CONTENT:
-        conn.execute(
-            "UPDATE research_notes SET content = ?, updated_at = ? WHERE id = ?",
-            (CORAL_NEW_NOTE_CONTENT, now, note["id"]),
-        )
-        _touch_problem(conn, row["id"], now)
-        updated += 1
+    else:
+        note = _note_by_title(conn, row["id"], CORAL_V1_NOTE_TITLE)
+        if (
+            note is not None
+            and (note["content"] or "") in (CORAL_V1_NOTE_CONTENT, CORAL_NEW_NOTE_CONTENT)
+            and (note["author"] or "") == CORAL_OLD_AUTHOR
+            and (note["note_type"] or "") == "Research Note"
+            and (note["source_url"] or "") == NOAA_CORAL_URL
+        ):
+            conn.execute(
+                "UPDATE research_notes SET content = ?, author = ?, updated_at = ? WHERE id = ?",
+                (CORAL_NEW_NOTE_CONTENT, CORAL_NEW_AUTHOR, now, note["id"]),
+            )
+            _touch_problem(conn, row["id"], now)
+            updated += 1
+    for expected in CORAL_NOTE_REWRITES:
+        changed = _rewrite_matching_note(conn, row["id"], expected, now)
+        if changed:
+            _touch_problem(conn, row["id"], now)
+            updated += changed
     return updated
 
 
@@ -581,7 +1032,12 @@ def _fix_electricity(conn, now: str) -> int:
     if note is None:
         return updated
     content = note["content"] or ""
-    if content in (ELECTRICITY_OLD_NOTE_CONTENT, ELECTRICITY_V1_NOTE_CONTENT):
+    if (
+        content in (ELECTRICITY_OLD_NOTE_CONTENT, ELECTRICITY_V1_NOTE_CONTENT)
+        and (note["source_url"] or "") == MISSION_300_URL
+        and (note["author"] or "") == "World Bank Group"
+        and (note["note_type"] or "") == "Existing Work"
+    ):
         conn.execute(
             "UPDATE research_notes SET content = ?, updated_at = ? WHERE id = ?",
             (ELECTRICITY_NEW_NOTE_CONTENT, now, note["id"]),
@@ -591,10 +1047,52 @@ def _fix_electricity(conn, now: str) -> int:
     return updated
 
 
+OPEN_CALL_REWRITES = (
+    (
+        "Which road-safety audit or iRAP programs are missing from our map?",
+        "Which road-safety audit or International Road Assessment Programme (iRAP) programs are missing from our map?",
+        None,
+        None,
+    ),
+    (
+        "Which reef restoration programs are missing from our map?",
+        None,
+        "Name groups breeding or outplanting heat-tolerant corals, with sources.",
+        "Name groups breeding heat-tolerant corals or planting them on reefs, with sources.",
+    ),
+    (
+        "Which HPV vaccination or cervical screening programs are missing from our map?",
+        "Which human papillomavirus (HPV) vaccination or cervical screening programs are missing from our map?",
+        "Name country programs expanding vaccination, screening, or precancer treatment, with sources.",
+        "Name country programs expanding vaccination, screening, or treatment of early cell changes that can become cancer, with sources.",
+    ),
+)
+
+
+def _fix_open_call_jargon(conn) -> int:
+    if "open_calls" not in _tables(conn):
+        return 0
+    updated = 0
+    for old_title, new_title, old_hint, new_hint in OPEN_CALL_REWRITES:
+        if new_title:
+            cur = conn.execute(
+                "UPDATE open_calls SET title = ? WHERE title = ?",
+                (new_title, old_title),
+            )
+            updated += cur.rowcount or 0
+        if old_hint and new_hint:
+            cur = conn.execute(
+                "UPDATE open_calls SET brief_hint = ? WHERE title = ? AND brief_hint = ?",
+                (new_hint, new_title or old_title, old_hint),
+            )
+            updated += cur.rowcount or 0
+    return updated
+
+
 def apply_copy_findings(conn) -> list[str]:
     """Rewrite five problem pages in place, once.
 
-    Returns immediately when ``copy_shareable_findings_v1`` is already set.
+    Returns immediately when ``copy_shareable_findings_v2`` is already set.
     A missing target problem is skipped; the others still update. The marker
     is written after that pass so later startups do not re-run the migration.
     """
@@ -611,6 +1109,7 @@ def apply_copy_findings(conn) -> list[str]:
     updated += _fix_cervical(conn, now)
     updated += _fix_coral(conn, now)
     updated += _fix_electricity(conn, now)
+    updated += _fix_open_call_jargon(conn)
     if "schema_meta" in tables:
         _set_meta(conn, COPY_FINDINGS_KEY, "done")
     if not updated:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html as html_lib
 import os
+import re
 import sqlite3
 
 import pytest
@@ -15,18 +16,33 @@ from app.copy_findings import (
     CARE_OLD_TITLES,
     CARE_ROBOT_DOI_URL,
     CARE_SLUG,
+    CERVICAL_NEW_BURDEN,
+    CERVICAL_NEW_EXISTING,
     CERVICAL_NEW_OPENING,
+    CERVICAL_NEW_TITLE,
+    CERVICAL_NOTE_REWRITES,
     CERVICAL_NOTE_TITLE,
+    CERVICAL_OLD_BURDEN,
+    CERVICAL_OLD_EXISTING,
     CERVICAL_OLD_NOTE_CONTENT,
     CERVICAL_OLD_OPENING,
+    CERVICAL_OLD_TITLE,
     CERVICAL_V1_OPENING,
+    CERVICAL_V2_OPENING,
     CERVICAL_SLUG,
     COPY_FINDINGS_KEY,
     CORAL_NEW_NOTE_CONTENT,
     CORAL_NEW_NOTE_TITLE,
+    CORAL_NEW_AUTHOR,
+    CORAL_NEW_EXISTING,
+    CORAL_NOTE_REWRITES,
+    CORAL_NEW_PROGRESS,
     CORAL_NEW_SENTENCE,
+    CORAL_OLD_AUTHOR,
+    CORAL_OLD_EXISTING,
     CORAL_OLD_NOTE_CONTENT,
     CORAL_OLD_NOTE_TITLE,
+    CORAL_OLD_PROGRESS,
     CORAL_OLD_SENTENCE,
     CORAL_SLUG,
     ELECTRICITY_NEW_EXISTING,
@@ -41,7 +57,20 @@ from app.copy_findings import (
     ROAD_2026_NOTE_TITLE,
     ROAD_NEW_EXISTING,
     ROAD_NEW_OPENING,
+    ROAD_NEW_PROGRESS,
+    ROAD_NEW_CAPTION,
+    ROAD_NEW_TITLE,
+    ROAD_NEW_TOOLS,
+    ROAD_NOTE_REWRITES,
+    ROAD_OLD_CAPTION,
     ROAD_OLD_EXISTING,
+    ROAD_OLD_EXISTING_TOOLS,
+    ROAD_OLD_NOTE_AUTHOR,
+    ROAD_OLD_NOTE_SOURCE,
+    ROAD_OLD_NOTE_TYPE,
+    ROAD_OLD_PROGRESS,
+    ROAD_OLD_TITLE,
+    ROAD_OLD_TOOLS,
     ROAD_OLD_NOTE_CONTENT,
     ROAD_OLD_NOTE_TITLE,
     ROAD_OLD_OPENING,
@@ -70,7 +99,7 @@ def _page(client, slug):
 def _notes(db_path, slug):
     return query(
         db_path,
-        "SELECT n.title, n.content, n.source_url, n.note_type FROM research_notes n "
+        "SELECT n.title, n.content, n.source_url, n.author, n.note_type FROM research_notes n "
         "JOIN problems p ON p.id = n.problem_id WHERE p.slug = ? ORDER BY n.id",
         (slug,),
     )
@@ -87,11 +116,14 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
 
     road = conn.execute("SELECT id, description FROM problems WHERE slug = ?", (ROAD_SLUG,)).fetchone()
     conn.execute(
-        "UPDATE problems SET description = ? WHERE id = ?",
+        "UPDATE problems SET title = ?, description = ? WHERE id = ?",
         (
+            ROAD_OLD_TITLE,
             road["description"]
             .replace(ROAD_NEW_OPENING, ROAD_OLD_OPENING, 1)
-            .replace(ROAD_NEW_EXISTING, ROAD_OLD_EXISTING, 1),
+            .replace(ROAD_NEW_TOOLS, ROAD_OLD_TOOLS, 1)
+            .replace(ROAD_NEW_PROGRESS, ROAD_OLD_PROGRESS, 1)
+            .replace(ROAD_NEW_EXISTING, ROAD_OLD_EXISTING_TOOLS + "; " + ROAD_OLD_EXISTING, 1),
             road["id"],
         ),
     )
@@ -104,6 +136,22 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
             ROAD_OLD_NOTE_CONTENT,
             "https://www.who.int/publications/i/item/9789240086517",
         ),
+    )
+    for rewrite in ROAD_NOTE_REWRITES:
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ?, author = ? "
+            "WHERE problem_id = ? AND title = ?",
+            (
+                rewrite["title"],
+                rewrite["content"],
+                rewrite["author"],
+                road["id"],
+                rewrite["new_title"],
+            ),
+        )
+    conn.execute(
+        "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND caption = ?",
+        (ROAD_OLD_CAPTION, road["id"], ROAD_NEW_CAPTION),
     )
 
     care = conn.execute("SELECT id FROM problems WHERE slug = ?", (CARE_SLUG,)).fetchone()
@@ -124,22 +172,81 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
         "SELECT id, description FROM problems WHERE slug = ?", (CERVICAL_SLUG,)
     ).fetchone()
     conn.execute(
-        "UPDATE problems SET description = ? WHERE id = ?",
-        (cervical["description"].replace(CERVICAL_NEW_OPENING, CERVICAL_OLD_OPENING, 1), cervical["id"]),
+        "UPDATE problems SET title = ?, description = ? WHERE id = ?",
+        (
+            CERVICAL_OLD_TITLE,
+            cervical["description"]
+            .replace(CERVICAL_NEW_OPENING, CERVICAL_OLD_OPENING, 1)
+            .replace(CERVICAL_NEW_BURDEN, CERVICAL_OLD_BURDEN, 1)
+            .replace(CERVICAL_NEW_EXISTING, CERVICAL_OLD_EXISTING, 1),
+            cervical["id"],
+        ),
     )
     conn.execute(
         "UPDATE research_notes SET source_url = ?, content = ? WHERE problem_id = ? AND title = ?",
         (LANCET_CERVICAL_EUROPEPMC_URL, CERVICAL_OLD_NOTE_CONTENT, cervical["id"], CERVICAL_NOTE_TITLE),
     )
+    for rewrite in CERVICAL_NOTE_REWRITES:
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ?, author = ? "
+            "WHERE problem_id = ? AND title = ?",
+            (
+                rewrite["title"],
+                rewrite["content"],
+                rewrite["author"],
+                cervical["id"],
+                rewrite["new_title"],
+            ),
+        )
 
     coral = conn.execute("SELECT id, description FROM problems WHERE slug = ?", (CORAL_SLUG,)).fetchone()
     conn.execute(
         "UPDATE problems SET description = ? WHERE id = ?",
-        (coral["description"].replace(CORAL_NEW_SENTENCE, CORAL_OLD_SENTENCE, 1), coral["id"]),
+        (
+            coral["description"]
+            .replace(CORAL_NEW_SENTENCE, CORAL_OLD_SENTENCE, 1)
+            .replace(CORAL_NEW_PROGRESS, CORAL_OLD_PROGRESS, 1)
+            .replace(CORAL_NEW_EXISTING, CORAL_OLD_EXISTING, 1),
+            coral["id"],
+        ),
     )
     conn.execute(
-        "UPDATE research_notes SET title = ?, content = ? WHERE problem_id = ? AND title = ?",
-        (CORAL_OLD_NOTE_TITLE, CORAL_OLD_NOTE_CONTENT, coral["id"], CORAL_NEW_NOTE_TITLE),
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE problem_id = ? AND title = ?",
+        (CORAL_OLD_NOTE_TITLE, CORAL_OLD_NOTE_CONTENT, CORAL_OLD_AUTHOR, coral["id"], CORAL_NEW_NOTE_TITLE),
+    )
+    for rewrite in CORAL_NOTE_REWRITES:
+        conn.execute(
+            "UPDATE research_notes SET title = ?, content = ?, author = ? "
+            "WHERE problem_id = ? AND title = ?",
+            (
+                rewrite["title"],
+                rewrite["content"],
+                rewrite["author"],
+                coral["id"],
+                rewrite["new_title"],
+            ),
+        )
+    conn.execute(
+        "UPDATE open_calls SET title = ? WHERE title = ?",
+        (
+            "Which road-safety audit or iRAP programs are missing from our map?",
+            "Which road-safety audit or International Road Assessment Programme (iRAP) programs are missing from our map?",
+        ),
+    )
+    conn.execute(
+        "UPDATE open_calls SET brief_hint = ? WHERE brief_hint = ?",
+        (
+            "Name groups breeding or outplanting heat-tolerant corals, with sources.",
+            "Name groups breeding heat-tolerant corals or planting them on reefs, with sources.",
+        ),
+    )
+    conn.execute(
+        "UPDATE open_calls SET title = ?, brief_hint = ? WHERE title = ?",
+        (
+            "Which HPV vaccination or cervical screening programs are missing from our map?",
+            "Name country programs expanding vaccination, screening, or precancer treatment, with sources.",
+            "Which human papillomavirus (HPV) vaccination or cervical screening programs are missing from our map?",
+        ),
     )
 
     electricity = conn.execute(
@@ -173,6 +280,9 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "World Health Organization (WHO) reported in July 2026" in road
     assert "global road death rate fell 21% from 2011 to 2025" in road
     assert "Save LIVES package of proven road-safety measures" in road
+    assert "International Road Assessment Programme (iRAP)" in road
+    assert "cameras, and sensors to rate how safe roads are" in road
+    assert "fixing dangerous roads" in road
     assert "1.19" not in road
     assert "~1.19M/yr" not in road
     assert WHO_ROAD_2026_URL in road
@@ -198,9 +308,11 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
 
     cervical = _page(client, CERVICAL_SLUG)
     assert "England recorded zero cervical cancer deaths among women aged 20–24 from 2020 to 2024" in cervical
-    assert "against 23.1 expected (The Lancet, 2026)" in cervical
+    assert "23.1 deaths expected from historical rates, the number expected without vaccination" in cervical
+    assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "observational study, so it shows a link, not proof of cause" in cervical
     assert "three in five women aged 30–49 have never been screened" in cervical
+    assert CERVICAL_NEW_TITLE in cervical
     assert LANCET_CERVICAL_DOI_URL in cervical
     overview = cervical.split('class="overview description"', 1)[1].split("</p>", 1)[0]
     assert overview.find("England recorded zero cervical cancer deaths") < overview.find("three in five women")
@@ -232,6 +344,9 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "84%" in coral_lead
     assert "heat stress" in coral_lead
     assert "coral death" in coral_lead
+    assert "growing new coral" in coral
+    assert "breeding coral that can handle hotter water" in coral
+    assert "using machines to plant it on reefs" in coral
 
     electricity = _page(client, ELECTRICITY_SLUG)
     assert "50 million people" in electricity
@@ -291,8 +406,15 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     for title in CARE_OLD_TITLES:
         assert title not in care
     assert "England recorded zero cervical cancer deaths" in _page(client, CERVICAL_SLUG)
+    assert "The World Health Organization (WHO) reported in November 2026" in _page(client, CERVICAL_SLUG)
     assert "exposure to heat stress, not coral death" in _page(client, CORAL_SLUG)
+    assert "US National Oceanic and Atmospheric Administration (NOAA)" in _page(client, CORAL_SLUG)
     assert "not a measure of global electricity access" in _page(client, ELECTRICITY_SLUG)
+    upgraded = " ".join(_page(client, slug) for slug in TARGET_SLUGS)
+    assert "LIDAR" not in upgraded
+    assert "precancer" not in upgraded.lower()
+    assert "NESDIS" not in upgraded
+    assert "outplant" not in upgraded.lower()
 
     assert _description(db_path, CONTROL_SLUG) == control_before
     other_after = [
@@ -548,6 +670,90 @@ def test_copy_findings_replaces_original_seeded_care_bodies(db_path):
         assert title not in titles
 
 
+def test_copy_findings_leaves_care_and_road_notes_that_are_not_exact_originals(db_path):
+    _seeded(db_path)
+    _restore_pre_fix_copy(db_path, care_content="seeded")
+    conn = sqlite3.connect(db_path)
+    care_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (CARE_SLUG,)).fetchone()[0]
+    road_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (ROAD_SLUG,)).fetchone()[0]
+    empty_title = CARE_OLD_TITLES[0]
+    conn.execute(
+        "INSERT INTO research_notes (problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
+        "VALUES (?, ?, 'Existing Work', '', 'https://example.com/curator-care-empty', 'Curator', "
+        "'2026-12-30T00:00:00Z', '2026-12-30T00:00:00Z')",
+        (care_id, empty_title),
+    )
+    edited_title = CARE_OLD_TITLES[1]
+    original_body = next(note["content"] for note in CARE_OLD_NOTES if note["title"] == edited_title)
+    conn.execute(
+        "UPDATE research_notes SET content = ?, source_url = ?, author = ? WHERE problem_id = ? AND title = ?",
+        (original_body, "https://example.com/curator-care-source", "Curator", care_id, edited_title),
+    )
+    conn.execute(
+        "UPDATE research_notes SET source_url = ?, author = ? WHERE problem_id = ? AND title = ?",
+        ("https://example.com/curator-road-source", "Curator", road_id, ROAD_OLD_NOTE_TITLE),
+    )
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    care_notes = _notes(db_path, CARE_SLUG)
+    empty = next(n for n in care_notes if n["title"] == empty_title and n["author"] == "Curator")
+    assert empty["content"] == ""
+    assert empty["source_url"] == "https://example.com/curator-care-empty"
+    edited = next(n for n in care_notes if n["title"] == edited_title)
+    assert edited["source_url"] == "https://example.com/curator-care-source"
+    assert edited["author"] == "Curator"
+    assert edited["note_type"] == "Existing Work"
+    assert CARE_NEW_NOTE["title"] in {n["title"] for n in care_notes}
+    road_notes = _notes(db_path, ROAD_SLUG)
+    road_note = next(n for n in road_notes if n["title"] == ROAD_OLD_NOTE_TITLE)
+    assert road_note["content"] == ROAD_OLD_NOTE_CONTENT
+    assert road_note["source_url"] == "https://example.com/curator-road-source"
+    assert road_note["author"] == "Curator"
+
+
+JARGON_BANS = (
+    "telematics",
+    "star-rat",
+    "outplant",
+    "thermal tolerance",
+    "propagation",
+    "retrofit",
+    "precancer",
+    "incidence and mortality",
+    "non-regular",
+)
+JARGON_BANS_EXACT = ("AiRAP", "LIDAR", "NESDIS")
+ACRONYM_EXPANSIONS = {
+    "WHO": "World Health Organization (WHO)",
+    "NOAA": "National Oceanic and Atmospheric Administration (NOAA)",
+    "iRAP": "International Road Assessment Programme (iRAP)",
+}
+
+
+def test_five_pages_spell_out_acronyms_and_avoid_unexplained_jargon(db_path):
+    client = _seeded(db_path).test_client()
+    for slug in TARGET_SLUGS:
+        page = _page(client, slug)
+        lowered = page.lower()
+        for term in JARGON_BANS:
+            assert term not in lowered, f"{slug} still contains {term!r}"
+        for term in JARGON_BANS_EXACT:
+            assert term not in page, f"{slug} still contains {term!r}"
+        if "concessional" in lowered:
+            assert "better-than-market" in lowered, f"{slug} uses concessional without explanation"
+        if re.search(r"\biRAP\b", page):
+            assert "International Road Assessment Programme (iRAP)" in page
+        for acronym, expansion in ACRONYM_EXPANSIONS.items():
+            match = re.search(rf"\b{acronym}\b", page)
+            if match is None:
+                continue
+            expansion_at = page.find(expansion)
+            assert expansion_at != -1, f"{slug} uses {acronym} without expansion"
+            assert expansion_at <= match.start(), f"{slug} uses {acronym} before {expansion}"
+
+
 def _postgres_url() -> str | None:
     return (
         os.environ.get("HPL_TEST_POSTGRES_URL")
@@ -596,11 +802,14 @@ def test_postgres_copy_findings_upgrade_is_idempotent():
     try:
         road = conn.execute("SELECT id, description FROM problems WHERE slug = ?", (ROAD_SLUG,)).fetchone()
         conn.execute(
-            "UPDATE problems SET description = ? WHERE id = ?",
+            "UPDATE problems SET title = ?, description = ? WHERE id = ?",
             (
+                ROAD_OLD_TITLE,
                 road["description"]
                 .replace(ROAD_NEW_OPENING, ROAD_OLD_OPENING, 1)
-                .replace(ROAD_NEW_EXISTING, ROAD_OLD_EXISTING, 1),
+                .replace(ROAD_NEW_TOOLS, ROAD_OLD_TOOLS, 1)
+                .replace(ROAD_NEW_PROGRESS, ROAD_OLD_PROGRESS, 1)
+                .replace(ROAD_NEW_EXISTING, ROAD_OLD_EXISTING_TOOLS + "; " + ROAD_OLD_EXISTING, 1),
                 road["id"],
             ),
         )
