@@ -1666,6 +1666,10 @@ def seed_researcher_existing_work(conn) -> list[str]:
     target problems exist, so an empty unseeded database does not skip later.
     """
     from .seed_researcher_notes import (
+        HOUSING_SLUG,
+        PLESS_NOTE_CONTENT,
+        PLESS_NOTE_CONTENT_V1,
+        PLESS_NOTE_TITLE,
         RESEARCHER_EXISTING_WORK_NOTES,
         RESEARCHER_NOTES_SEED_KEY,
     )
@@ -1673,10 +1677,22 @@ def seed_researcher_existing_work(conn) -> list[str]:
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:
         return []
-    if _meta(conn, RESEARCHER_NOTES_SEED_KEY) is not None:
-        return []
     if not _catalog_ready_for_updates(conn):
         return []
+
+    actions: list[str] = []
+    housing_id = _problem_id_for_slug(conn, HOUSING_SLUG)
+    if housing_id is not None:
+        updated = conn.execute(
+            "UPDATE research_notes SET content = ?, updated_at = ? "
+            "WHERE problem_id = ? AND title = ? AND content = ?",
+            (PLESS_NOTE_CONTENT, utcnow(), housing_id, PLESS_NOTE_TITLE, PLESS_NOTE_CONTENT_V1),
+        )
+        if updated.rowcount:
+            actions.append("updated the ACEEE modular housing note summary")
+
+    if _meta(conn, RESEARCHER_NOTES_SEED_KEY) is not None:
+        return actions
 
     now = utcnow()
     notes_inserted = 0
@@ -1703,8 +1719,8 @@ def seed_researcher_existing_work(conn) -> list[str]:
     if found_slugs == expected:
         _set_meta(conn, RESEARCHER_NOTES_SEED_KEY, "done")
     if notes_inserted:
-        return [f"seeded {notes_inserted} researcher existing-work notes"]
-    return []
+        actions.append(f"seeded {notes_inserted} researcher existing-work notes")
+    return actions
 
 
 def seed_community(conn) -> list[str]:

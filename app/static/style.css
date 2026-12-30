@@ -485,6 +485,7 @@ textarea { resize: vertical; min-height: 92px; }
 }
 .review-corrections { margin-top: 36px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .review-corrections .review-primary-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.review-form input[name="review_note"] { min-height: 44px; }
 .suggest-form, .partner-page form.stack { border-top: 2px solid var(--ink); padding-top: 16px; }
 fieldset { border: 0; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); min-width: 0; }
 legend { font-family: var(--sans); font-size: 13.5px; font-weight: 600; padding: 0; }

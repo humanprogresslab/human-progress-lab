@@ -99,6 +99,10 @@ def test_verified_researcher_notes_are_seeded_with_exact_citation_fields(seeded,
     assert housing["content"] == PLESS_NOTE_CONTENT
     assert "2026" in housing["content"]
     assert "ACEEE" in housing["content"]
+    assert "20%" in housing["content"]
+    assert "per square foot" in housing["content"]
+    assert "$818/ft²" in housing["content"]
+    assert "$678/ft²" in housing["content"]
     assert amr["note_type"] == "Existing Work"
     assert amr["author"] == OUTTERSON_NOTE_AUTHORS
     assert amr["source_url"] == OUTTERSON_NOTE_URL
@@ -140,6 +144,39 @@ def test_researcher_note_seeding_is_idempotent(seeded, db_path):
     assert len(RESEARCHER_EXISTING_WORK_NOTES) == 2
 
 
+def test_outdated_housing_summary_is_rewritten_without_touching_curator_edits(seeded, db_path):
+    from app.seed_researcher_notes import PLESS_NOTE_CONTENT_V1
+
+    app = seeded[0]
+    housing = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
+    conn_note_id = housing["id"]
+    import sqlite3
+
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE id = ?",
+        (PLESS_NOTE_CONTENT_V1, conn_note_id),
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        init_db()
+    refreshed = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
+    assert refreshed["content"] == PLESS_NOTE_CONTENT
+
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET content = ? WHERE id = ?",
+        ("Curator kept a custom housing summary.", conn_note_id),
+    )
+    conn.commit()
+    conn.close()
+    with app.app_context():
+        assert init_db() == "no changes"
+    kept = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
+    assert kept["content"] == "Curator kept a custom housing summary."
+
+
 def test_suggest_correction_link_renders_on_every_existing_work_note(seeded, db_path):
     client = seeded[1]
     for slug in (HOUSING_SLUG, AMR_SLUG):
@@ -171,6 +208,9 @@ def test_correction_form_is_prefilled_and_readonly(seeded, db_path):
     assert 'name="contact_website"' in html
     assert "Building affordable housing faster and at lower cost" in html
     assert PLESS_NOTE_TITLE in html
+    assert "Suggest a correction to this note" in html
+    assert "existing-work note" not in html.lower()
+    assert "Our curators review every correction." in html
     assert re.search(r'id="correction-problem"[^>]*readonly', html)
     assert re.search(r'id="correction-note"[^>]*readonly', html)
     assert 'name="what_should_change"' in html
@@ -200,7 +240,9 @@ def test_signed_out_correction_is_pending_and_not_public(seeded, db_path):
     thanks_html = thanks.get_data(as_text=True)
     assert thanks.status_code == 200
     assert 'data-event="suggest_correction_submitted"' in thanks_html
-    assert "review" in thanks_html.lower()
+    assert "Thanks — a curator will review your suggestion." in thanks_html
+    again = client.get("/suggest-correction/thanks").get_data(as_text=True)
+    assert 'data-event="suggest_correction_submitted"' not in again
     public = client.get(f"/problems/{AMR_SLUG}").get_data(as_text=True)
     assert "The year in this note should be checked against the paper." not in public
     assert "corrector@example.org" not in public
@@ -324,6 +366,35 @@ def test_correction_spam_protection_csrf_honeypot_and_rate_limit(seeded, db_path
     assert limited.status_code == 429
     assert int(limited.headers["Retry-After"]) > 0
     assert query(db_path, "SELECT COUNT(*) AS c FROM note_correction_submissions")[0]["c"] == 5
+
+
+def test_thanks_page_emits_analytics_only_after_successful_submit(seeded, db_path):
+    client = seeded[1]
+    direct = client.get("/suggest-correction/thanks")
+    assert direct.status_code == 200
+    assert 'data-event="suggest_correction_submitted"' not in direct.get_data(as_text=True)
+
+    note = _note(db_path, HOUSING_SLUG, PLESS_NOTE_TITLE)
+    posted = client.post(
+        "/suggest-correction",
+        data=_correction_payload(HOUSING_SLUG, note["id"]),
+    )
+    assert posted.status_code == 303
+    thanks = client.get("/suggest-correction/thanks")
+    assert thanks.status_code == 200
+    assert 'data-event="suggest_correction_submitted"' in thanks.get_data(as_text=True)
+    reload_page = client.get("/suggest-correction/thanks")
+    assert 'data-event="suggest_correction_submitted"' not in reload_page.get_data(as_text=True)
+
+    honeypot = client.post(
+        "/suggest-correction",
+        data=_correction_payload(
+            HOUSING_SLUG, note["id"], contact_website="https://spam.example"
+        ),
+    )
+    assert honeypot.status_code == 303
+    spam_thanks = client.get("/suggest-correction/thanks")
+    assert 'data-event="suggest_correction_submitted"' not in spam_thanks.get_data(as_text=True)
 
 
 @pytest.mark.parametrize("overrides", [

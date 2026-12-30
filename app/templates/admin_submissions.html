@@ -146,7 +146,7 @@
 
   <section class="review-corrections" id="note-corrections" aria-labelledby="corrections-heading">
     <h2 id="corrections-heading">Note corrections</h2>
-    <p class="lede">Public correction suggestions for existing-work notes. Reviewing a correction never changes the catalog automatically.</p>
+    <p class="lede">Public correction suggestions for catalog notes. Reviewing a correction never changes the catalog automatically.</p>
     <nav class="type-filters" aria-label="Filter corrections by review status">
       {% for s in correction_statuses %}
         <a class="chip {% if correction_status == s %}active{% endif %}" href="{{ url_for('submissions.review_queue', status=status, correction_status=s) }}" {% if correction_status == s %}aria-current="page"{% endif %}>{{ s|capitalize }} <span class="chip-count">{{ correction_counts[s] }}</span></a>

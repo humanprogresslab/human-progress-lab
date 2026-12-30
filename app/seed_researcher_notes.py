@@ -25,12 +25,20 @@ PLESS_NOTE_URL = (
     "affordable-and-scalable-modular-multifamily-housing-a-case-study-on-cost-"
     "construction-time-savings-and-waste-reduction-in-california/"
 )
-PLESS_NOTE_CONTENT = (
+PLESS_NOTE_CONTENT_V1 = (
     "Marzullo, Pless, Cindrick, Taylor, Caton, Patel, and Hess, in the 2026 "
     "ACEEE Summer Study on Energy Efficiency in Buildings, compare a 195-unit "
     "stick-built project with a 66-unit modular project in Los Angeles. They "
     "find that modular construction reduced project timelines by 48% and "
     "materials waste by an average of 46%."
+)
+PLESS_NOTE_CONTENT = (
+    "Marzullo, Pless, Cindrick, Taylor, Caton, Patel, and Hess, in the 2026 "
+    "ACEEE Summer Study on Energy Efficiency in Buildings, compare a 195-unit "
+    "stick-built project with a 66-unit modular project built by the same Los "
+    "Angeles developer. The modular project took 48% less time and generated "
+    "an average of 46% less materials waste than the conventional project, but "
+    "cost about 20% more per square foot (about $818/ft² versus $678/ft²)."
 )
 
 OUTTERSON_NOTE_TITLE = (

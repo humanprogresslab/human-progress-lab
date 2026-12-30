@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Suggest a correction{% endblock %}
-{% block meta_description %}Suggest a correction to an existing-work note. No account is needed, and every correction is reviewed before anything on the catalog changes.{% endblock %}
+{% block title %}Suggest a correction to this note{% endblock %}
+{% block meta_description %}Suggest a correction to this note. No account is needed, and every correction is reviewed before anything on the catalog changes.{% endblock %}
 {% block content %}
 <div class="suggest-page correction-page">
   <div class="split">
     <div>
       <div class="kicker">Contribute to the catalog</div>
-      <h1>Suggest a correction</h1>
-      <p class="lede">Spot an error in an existing-work note? Tell us what should change. You don't need an account.</p>
+      <h1>Suggest a correction to this note</h1>
+      <p class="lede">Spot an error in this note? Tell us what should change. You don't need an account.</p>
       <div class="points">
         <div class="point"><h3>What helps a reviewer</h3><p>The specific fact, citation, or link that is wrong, and what the note should say instead.</p></div>
-        <div class="point"><h3>What happens next</h3><p>Our editors review every correction. Nothing on the problem page changes unless a curator updates the note.</p></div>
+        <div class="point"><h3>What happens next</h3><p>Our curators review every correction. Nothing on the problem page changes unless a curator updates the note.</p></div>
       </div>
     </div>
     <section class="suggest-card" aria-label="Correction form">
@@ -30,7 +30,7 @@
           <input id="correction-problem" name="problem_title" value="{{ problem.title }}" readonly>
         </div>
         <div class="suggest-field">
-          <label for="correction-note"><span>Existing work note</span></label>
+          <label for="correction-note"><span>Note</span></label>
           <textarea id="correction-note" name="note_title" rows="3" readonly>{{ note.title }}</textarea>
         </div>
         <div class="suggest-field">

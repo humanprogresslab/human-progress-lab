@@ -6,7 +6,7 @@ import secrets
 
 from flask import (
     Blueprint, abort, flash, g, make_response, redirect,
-    render_template, request, url_for,
+    render_template, request, session, url_for,
 )
 
 from .auth import EMAIL_RE
@@ -30,6 +30,15 @@ MAX_CHANGE = 4000
 PAGE_SIZE = 20
 KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
 NOTE_ID_RE = re.compile(r"^[1-9][0-9]{0,9}$")
+THANKS_FLAG = "suggest_correction_submitted"
+
+
+def _mark_successful_submit():
+    session[THANKS_FLAG] = True
+
+
+def _consume_successful_submit() -> bool:
+    return bool(session.pop(THANKS_FLAG, None))
 
 
 def _text(form, field: str) -> str:
@@ -169,12 +178,14 @@ def suggest_correction():
         ).fetchone():
             return redirect(url_for("corrections.thanks"), code=303)
         raise
+    _mark_successful_submit()
     return redirect(url_for("corrections.thanks"), code=303)
 
 
 @bp.get("/suggest-correction/thanks")
 def thanks():
-    return render_template("suggest_correction_thanks.html")
+    submitted = _consume_successful_submit()
+    return render_template("suggest_correction_thanks.html", submitted=submitted)
 
 
 def correction_counts(db):
