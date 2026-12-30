@@ -38,10 +38,10 @@ from flask import current_app, g
 from .config import (
     guard_preview_database_target,
     is_postgres_url,
-    is_vercel_preview,
     normalize_database_url,
     preview_database_url_from_env,
     redact_database_url,
+    uses_isolated_vercel_database,
 )
 
 SCHEMA_VERSION = 11
@@ -821,7 +821,7 @@ def connect_sqlite(path: str) -> sqlite3.Connection:
 
 
 def connect_postgres(url: str) -> PgConnection:
-    if is_vercel_preview():
+    if uses_isolated_vercel_database():
         allowed = preview_database_url_from_env()
         normalized = normalize_database_url(url) or url
         if not allowed or normalized != allowed:
