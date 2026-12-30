@@ -29,6 +29,7 @@ COPY_PLAIN_LANGUAGE_KEY = "copy_plain_language_b1v3"
 COPY_PLAIN_LANGUAGE_B1_KEY = "copy_plain_language_b1"
 COPY_PLAIN_LANGUAGE_B1V2_KEY = "copy_plain_language_b1v2"
 COPY_PLAIN_LANGUAGE_B2_KEY = "copy_plain_language_b2"
+COPY_PLAIN_LANGUAGE_B2V2_KEY = "copy_plain_language_b2v2"
 _REWRITES_PATH = Path(__file__).with_name("copy_plain_language_rewrites.json")
 _REWRITES_B2_PATH = Path(__file__).with_name("copy_plain_language_rewrites_b2.json")
 _B1_ELECTROCHEMICAL_OLD = (
@@ -85,9 +86,21 @@ def _rewrite_problem(conn, item) -> int:
     new_description = description
     if title == item["old_title"] and item["new_title"] != item["old_title"]:
         new_title = item["new_title"]
+    elif (
+        item.get("prev_new_title")
+        and title == item["prev_new_title"]
+        and item["new_title"] != item["prev_new_title"]
+    ):
+        new_title = item["new_title"]
     if (
         description == item["old_description"]
         and item["new_description"] != item["old_description"]
+    ):
+        new_description = item["new_description"]
+    elif (
+        item.get("prev_new_description")
+        and description == item["prev_new_description"]
+        and item["new_description"] != item["prev_new_description"]
     ):
         new_description = item["new_description"]
     if new_title != title or new_description != description:
@@ -174,13 +187,19 @@ def _rewrite_media(conn, problem_id, media) -> int:
         return 0
     updated = 0
     for item in media:
-        if item["old_caption"] == item["new_caption"]:
+        if item["old_caption"] == item["new_caption"] and item.get("prev_new_caption") in (None, item["new_caption"]):
             continue
         cur = conn.execute(
             "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
             (item["new_caption"], problem_id, item["url"], item["old_caption"]),
         )
         updated += cur.rowcount or 0
+        if item.get("prev_new_caption") and item["prev_new_caption"] != item["new_caption"]:
+            cur = conn.execute(
+                "UPDATE problem_media SET caption = ? WHERE problem_id = ? AND url = ? AND caption = ?",
+                (item["new_caption"], problem_id, item["url"], item["prev_new_caption"]),
+            )
+            updated += cur.rowcount or 0
     return updated
 
 
@@ -189,7 +208,12 @@ def _rewrite_calls(conn, problem_id, calls) -> int:
         return 0
     updated = 0
     for item in calls:
-        if item["old_title"] == item["new_title"] and item["old_hint"] == item["new_hint"]:
+        if (
+            item["old_title"] == item["new_title"]
+            and item["old_hint"] == item["new_hint"]
+            and item.get("prev_new_hint") in (None, item["new_hint"])
+            and item.get("prev_new_title") in (None, item["new_title"])
+        ):
             continue
         cur = conn.execute(
             "UPDATE open_calls SET title = ?, brief_hint = ? "
@@ -203,6 +227,21 @@ def _rewrite_calls(conn, problem_id, calls) -> int:
             ),
         )
         updated += cur.rowcount or 0
+        prev_title = item.get("prev_new_title") or item["new_title"]
+        prev_hint = item.get("prev_new_hint") or item["new_hint"]
+        if prev_title != item["new_title"] or prev_hint != item["new_hint"]:
+            cur = conn.execute(
+                "UPDATE open_calls SET title = ?, brief_hint = ? "
+                "WHERE problem_id = ? AND title = ? AND brief_hint = ?",
+                (
+                    item["new_title"],
+                    item["new_hint"],
+                    problem_id,
+                    prev_title,
+                    prev_hint,
+                ),
+            )
+            updated += cur.rowcount or 0
     return updated
 
 
@@ -305,4 +344,10 @@ def apply_copy_plain_language(conn) -> list[str]:
             _set_meta(conn, COPY_PLAIN_LANGUAGE_B2_KEY, "done")
         if updated:
             actions.append(f"rewrote batch 2 plain-language catalog copy on {updated} rows")
+    if "schema_meta" not in tables or _meta(conn, COPY_PLAIN_LANGUAGE_B2V2_KEY) is None:
+        updated = _apply_payload(conn, _load_rewrites_b2())
+        if "schema_meta" in tables:
+            _set_meta(conn, COPY_PLAIN_LANGUAGE_B2V2_KEY, "done")
+        if updated:
+            actions.append(f"revised batch 2 plain-language catalog copy on {updated} rows")
     return actions

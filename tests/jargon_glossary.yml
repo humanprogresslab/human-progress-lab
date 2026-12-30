@@ -1202,7 +1202,8 @@ terms:
 - term: plasma
   kind: needs-explanation
   explanation: superheated gas
-  why: Fusion term; define plasma as superheated gas on first use, including the bottleneck and preview card.
+  alt_explanation: electrically charged gas
+  why: Fusion plasma is superheated gas. PFAS treatment plasma is an electrically charged gas, including cold plasma. Accept either explanation on first use.
 - term: neutron-resistant first-wall materials
   kind: needs-explanation
   explanation: inner-wall materials that withstand neutrons

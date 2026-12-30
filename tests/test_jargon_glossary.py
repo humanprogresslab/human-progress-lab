@@ -227,7 +227,10 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
                     f"{slug}: {item['term']} appears before {item['expansion']!r}"
                 )
         for item in explanations:
-            if not _first_use_explained(text, item["term"], item["explanation"]):
+            accepted = [item["explanation"]]
+            if item.get("alt_explanation"):
+                accepted.append(item["alt_explanation"])
+            if not any(_first_use_explained(text, item["term"], explanation) for explanation in accepted):
                 failures.append(
                     f"{slug}: {item['term']} appears before explanation {item['explanation']!r}"
                 )
@@ -245,4 +248,13 @@ def _first_use_explained(text: str, term: str, explanation: str) -> bool:
     if match is None:
         return True
     window = text[match.start() : match.end() + max(len(explanation), 8) + 160]
-    return explanation.lower() in window.lower()
+    if explanation.lower() in window.lower():
+        return True
+    return False
+
+
+def _plasma_explanations(item: dict) -> list[str]:
+    explanations = [item.get("explanation") or ""]
+    if item.get("alt_explanation"):
+        explanations.append(item["alt_explanation"])
+    return [value for value in explanations if value]

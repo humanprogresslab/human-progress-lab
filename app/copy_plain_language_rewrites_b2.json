@@ -50,9 +50,12 @@
           "source_url": "https://documents1.worldbank.org/curated/en/539681593009432732/pdf/Guidance-Note.pdf",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction, meaning cutting treated water lost before it is billed; U.S. utilities lose about 17% to leaks.",
-          "new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water, meaning treated water lost before it is billed, in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
-          "new_author": "Human Progress Lab"
+          "new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction (cutting the share of supplied water that is never billed, including losses from leaks, theft, and metering errors); U.S. utilities lose about 17% to leaks.",
+          "new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water (supplied water that is never billed, including water lost to leaks, theft, and metering errors, and water supplied free of charge) in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "In Vietnam, lack of financing and poor construction and repair quality stall non-revenue water reduction, meaning cutting treated water lost before it is billed; U.S. utilities lose about 17% to leaks.",
+          "prev_new_content": "U.S. water utilities lose roughly 17% of delivered water to leaks (Environmental Research Letters, 2022). A World Bank guidance note on non-revenue water, meaning treated water lost before it is billed, in Vietnam says the main issue preventing utilities there from implementing reduction projects is lack of financial resources, and that utilities generally consider the quality of construction and repair work to be poor.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -72,7 +75,8 @@
           "old_title": "How much treated water do cities lose to leaks, and how much is found in time?",
           "new_title": "How much treated water do cities lose to leaks, and how much is found in time?",
           "old_hint": "Gather non-revenue water figures and evidence on leak detection programs.",
-          "new_hint": "Gather non-revenue water figures, meaning treated water lost before it is billed, and evidence on leak detection programs."
+          "new_hint": "Gather non-revenue water figures (supplied water that is never billed, including water lost to leaks, theft, and metering errors, and water supplied free of charge) and evidence on leak detection programs.",
+          "prev_new_hint": "Gather non-revenue water figures, meaning treated water lost before it is billed, and evidence on leak detection programs."
         },
         {
           "old_title": "Which acoustic, satellite, or AI leak detection methods work best?",
@@ -116,9 +120,12 @@
           "source_url": "https://www.epa.gov/system/files/documents/2026-04/2026-interim-guidance-on-pfas-destruction-and-disposal.pdf/",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Destruction technologies like supercritical water oxidation, meaning hot high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration for dilute water.",
+          "new_title": "Supercritical water oxidation, meaning oxidation with hot high-pressure water, faces high energy, pressure, and corrosion costs and requires pre-concentration for dilute water.",
           "new_content": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Destruction technologies like supercritical water oxidation, meaning hot high-pressure water, face high energy, pressure, and corrosion costs and require pre-concentration for dilute water.",
+          "prev_new_content": "The Environmental Protection Agency (EPA)'s 2026 Interim Guidance on PFAS Destruction notes that while emerging destruction methods show promise on concentrated waste streams, scaling them economically and verifying complete mineralization, meaning fully breaking the chemicals down into simpler substances, without toxic byproducts remain active challenges.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -138,7 +145,8 @@
           "old_title": "Which PFAS destruction methods actually break down the chemicals, and at what cost?",
           "new_title": "Which PFAS destruction methods actually break down the chemicals, and at what cost?",
           "old_hint": "Compare supercritical water oxidation, electrochemical, plasma, and thermal methods on destruction efficiency and byproducts.",
-          "new_hint": "Compare supercritical water oxidation, electrochemical methods that use electricity to drive a chemical change, plasma, meaning superheated gas, and thermal methods on destruction efficiency and byproducts."
+          "new_hint": "Compare supercritical water oxidation, electrochemical methods that use electricity to drive a chemical change, plasma, meaning an electrically charged gas, and thermal methods on destruction efficiency and byproducts.",
+          "prev_new_hint": "Compare supercritical water oxidation, electrochemical methods that use electricity to drive a chemical change, plasma, meaning superheated gas, and thermal methods on destruction efficiency and byproducts."
         },
         {
           "old_title": "What do new PFAS drinking-water limits require of utilities?",
@@ -162,9 +170,12 @@
           "source_url": "https://pubs.rsc.org/su/article/3/6/2669/913258/Effectiveness-user-acceptability-and",
           "old_author": "Human Progress Lab",
           "note_type": "Existing Work",
-          "new_title": "Arsiron Nilogon, a rural arsenic-removal technology from Assam, India, evaluated for effectiveness and sustainability in Royal Society of Chemistry (RSC) Sustainability (2025)",
+          "new_title": "Arsiron Nilogon, a rural arsenic-removal technology from Assam, India, evaluated for effectiveness and sustainability in RSC Sustainability (2025), a journal of the Royal Society of Chemistry",
           "new_content": "",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Arsiron Nilogon, a rural arsenic-removal technology from Assam, India, evaluated for effectiveness and sustainability in Royal Society of Chemistry (RSC) Sustainability (2025)",
+          "prev_new_content": "",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "Filter clogging, media replacement costs, and lack of local maintenance cause high abandonment rates in rural arsenic systems.",
@@ -213,9 +224,12 @@
           "source_url": "https://www.vox.com/future-perfect/513783/wastewater-recycling-toilet-tap-drinking-water-singapore",
           "old_author": "Human Progress Lab",
           "note_type": "Existing Work",
-          "new_title": "Singapore PUB, the national water agency: NEWater, its recycled drinking water, supplies about 40% of Singapore's water demand",
+          "new_title": "Singapore PUB, the national water agency: NEWater, its highly purified recycled water, supplies about 40% of Singapore's water demand",
           "new_content": "",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Singapore PUB, the national water agency: NEWater, its recycled drinking water, supplies about 40% of Singapore's water demand",
+          "prev_new_content": "",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "Potable reuse projects in Southern California, such as those in Orange County",
@@ -488,9 +502,12 @@
           "source_url": "https://apnews.com/article/ai-wildfire-detection-cameras-194656fe63ea89dbc4661eaf8b79f6bb",
           "old_author": "Human Progress Lab",
           "note_type": "Existing Work",
-          "new_title": "Pano artificial intelligence (AI) camera systems used by western U.S. states and communities",
+          "new_title": "Pano AI camera systems, based on artificial intelligence and used by western U.S. states and communities",
           "new_content": "",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Pano artificial intelligence (AI) camera systems used by western U.S. states and communities",
+          "prev_new_content": "",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
@@ -499,8 +516,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
-          "new_content": "A 2025 American Society of Mechanical Engineers (ASME) Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
-          "new_author": "Human Progress Lab"
+          "new_content": "A 2025 review of wildfire detection technologies by the American Society of Mechanical Engineers (ASME) in the ASME Open Journal of Engineering notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+          "new_author": "Human Progress Lab",
+          "prev_new_content": "A 2025 American Society of Mechanical Engineers (ASME) Open Journal of Engineering review of wildfire detection technologies notes that camera and satellite systems still face occlusion, meaning blocked views, latency, meaning delay, and false-positive, meaning false-alarm, tradeoffs—and early alerts cannot stop ignitions without rapid initial-attack suppression capacity.",
+          "prev_new_title": "False alarms from dust/fog, remote connectivity dead zones, and stretched firefighting crews blunt early wildfire detection.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -565,8 +585,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds.",
-          "new_content": "A July 2024 Public Library of Science (PLOS) Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
-          "new_author": "Human Progress Lab"
+          "new_content": "A July 2024 analysis by the Public Library of Science (PLOS) in PLOS Climate identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
+          "new_author": "Human Progress Lab",
+          "prev_new_content": "A July 2024 Public Library of Science (PLOS) Climate analysis identifies two structural barriers to global heat early warning systems: extreme heat has historically been siloed within the health sector rather than disaster risk reduction or meteorological agencies, and regional climate, physiological, cultural, and acclimatization, meaning getting used to the heat, differences make locally actionable warning thresholds difficult to define.",
+          "prev_new_title": "Extreme heat remains siloed, meaning kept separate, outside disaster agencies, and local physiological, meaning bodily, and climate differences hinder actionable warning thresholds.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -712,9 +735,12 @@
           "source_url": "https://rmi.org/resources/innovative-cement-and-concrete/",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "Prescriptive building codes, meaning rules that specify exact materials, liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
+          "new_title": "Prescriptive building codes (rules that specify exact materials, designs, or methods), liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
           "new_content": "December 2026 findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "Prescriptive building codes, meaning rules that specify exact materials, liability aversion, meaning fear of legal responsibility, and fragmented project specifications block commercial adoption of novel low-carbon cements.",
+          "prev_new_content": "December 2026 findings from RMI, a nonprofit energy research group, highlight that even where performance-based ASTM International (ASTM) standards exist, engineers, Departments of Transportation (DOTs), and contractors lack long-term field performance data and aligned procurement incentives to switch from Portland cement, the usual cement.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -740,7 +766,8 @@
           "old_title": "Do building codes and standards allow low-carbon cement blends?",
           "new_title": "Do building codes and standards allow low-carbon cement blends?",
           "old_hint": "Explain prescriptive versus performance-based standards and where codes slow adoption.",
-          "new_hint": "Explain prescriptive, meaning exact-material, versus performance-based standards and where codes slow adoption."
+          "new_hint": "Explain prescriptive (specifying exact materials, designs, or methods) versus performance-based standards and where codes slow adoption.",
+          "prev_new_hint": "Explain prescriptive, meaning exact-material, versus performance-based standards and where codes slow adoption."
         }
       ],
       "threads": []
@@ -748,7 +775,7 @@
     {
       "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
       "old_title": "Recycling hard-to-recycle PET plastics with engineered enzymes",
-      "new_title": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins",
+      "new_title": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins that drive chemical reactions",
       "old_description": "Most plastic waste is landfilled, incinerated or downcycled, and food-grade recycling is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. Engineered enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling operating at industrial scale and turning more plastic waste into new, high-quality material.",
       "new_description": "Most plastic waste is landfilled, incinerated or downcycled, meaning turned into lower-quality products, and food-grade recycling, meaning recycling clean enough for food packaging, is limited; communities, brands, and ecosystems would benefit from plastics that can be recycled repeatedly. Engineered enzymes can break PET down into its building blocks so it can be remade into new plastic, but the first industrial plants are still being financed. Progress means enzymatic recycling, meaning recycling that uses enzymes, operating at industrial scale and turning more plastic waste into new, high-quality material.",
       "notes": [
@@ -787,7 +814,8 @@
         {
           "url": "/static/media/pet-bottle-bales.jpg",
           "old_caption": "Recycling hard-to-recycle PET plastics with engineered enzymes",
-          "new_caption": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins"
+          "new_caption": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins that drive chemical reactions",
+          "prev_new_caption": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins"
         }
       ],
       "calls": [
@@ -804,7 +832,8 @@
           "new_hint": "Map plants, capacities, and announced projects, noting delays or closures."
         }
       ],
-      "threads": []
+      "threads": [],
+      "prev_new_title": "Recycling hard-to-recycle polyethylene terephthalate (PET) plastics with engineered enzymes, meaning lab-designed proteins"
     },
     {
       "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
@@ -951,9 +980,9 @@
     {
       "slug": "making-steel-without-coal-using-green-hydrogen",
       "old_title": "Making steel without coal using green hydrogen",
-      "new_title": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity",
+      "new_title": "Making steel without coal using green hydrogen, meaning hydrogen made by splitting water with renewable electricity",
       "old_description": "Steelmaking is one of the largest industrial sources of CO₂ because coal is used to reduce iron ore; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction replaces coal and emits mostly water, but first-of-a-kind plants face high costs and delays. Progress means green steel produced commercially at competitive cost and making up a growing share of global steel.",
-      "new_description": "Steelmaking is one of the largest industrial sources of carbon dioxide (CO₂) because coal is used to reduce iron ore, meaning to pull oxygen out of it; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction, meaning using hydrogen to pull oxygen out of iron ore, replaces coal and emits mostly water, but first-of-a-kind plants, the first plants of a new design, face high costs and delays. Progress means green steel, meaning steel made with little or no coal, produced commercially at competitive cost and making up a growing share of global steel.",
+      "new_description": "Steelmaking is one of the largest industrial sources of carbon dioxide (CO₂) because coal is used to reduce iron ore, meaning to pull oxygen out of it; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction, meaning using hydrogen to pull oxygen out of iron ore, replaces coal and emits mostly water, but first-of-a-kind plants, the first plants of a new design, face high costs and delays. Progress means green steel, meaning steel made with very low greenhouse gas emissions, produced commercially at competitive cost and making up a growing share of global steel.",
       "notes": [
         {
           "old_title": "Stegra's large-scale green steel plant in Boden, Sweden, with production slipped toward 2027",
@@ -981,9 +1010,12 @@
           "source_url": "https://www.iea.org/reports/breakthrough-agenda-report-2025/steel",
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
-          "new_title": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning advance purchases, or carbon pricing.",
+          "new_title": "High costs for green hydrogen and clean electricity create a steep green premium, meaning extra cost, without durable offtake, meaning a buyer's commitment to purchase future output, or carbon pricing.",
           "new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles.",
-          "new_author": "Human Progress Lab"
+          "new_author": "Human Progress Lab",
+          "prev_new_title": "High green hydrogen and clean electricity costs create a steep green premium, meaning extra cost, over coal blast furnaces without durable offtake, meaning advance purchases, or carbon pricing.",
+          "prev_new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on Steel notes that blast furnaces still produce ~70% of global steel and commercial hydrogen direct reduction of iron (H2-DRI) plants face severe cost competitiveness and clean-power supply hurdles.",
+          "prev_new_author": "Human Progress Lab"
         },
         {
           "old_title": "Stegra closes €1.4 billion financing round led by Wallenberg Investments consortium for Boden green steel plant (June 2026)",
@@ -1000,12 +1032,14 @@
         {
           "url": "/static/media/steel-mill-interior.jpg",
           "old_caption": "Making steel without coal using green hydrogen",
-          "new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
+          "new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made by splitting water with renewable electricity",
+          "prev_new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
         },
         {
           "url": "https://www.youtube.com/watch?v=twTczghAYUg",
           "old_caption": "Making steel without coal using green hydrogen",
-          "new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
+          "new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made by splitting water with renewable electricity",
+          "prev_new_caption": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity"
         }
       ],
       "calls": [
@@ -1022,14 +1056,16 @@
           "new_hint": "Track announced plants, final investment decisions, and delays."
         }
       ],
-      "threads": []
+      "threads": [],
+      "prev_new_title": "Making steel without coal using green hydrogen, meaning hydrogen made with clean electricity",
+      "prev_new_description": "Steelmaking is one of the largest industrial sources of carbon dioxide (CO₂) because coal is used to reduce iron ore, meaning to pull oxygen out of it; construction, manufacturing, and the climate would benefit from near-zero-emission steel. Hydrogen-based direct reduction, meaning using hydrogen to pull oxygen out of iron ore, replaces coal and emits mostly water, but first-of-a-kind plants, the first plants of a new design, face high costs and delays. Progress means green steel, meaning steel made with little or no coal, produced commercially at competitive cost and making up a growing share of global steel."
     },
     {
       "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
       "old_title": "Producing nitrogen fertilizer with low-carbon ammonia",
       "new_title": "Producing nitrogen fertilizer with low-carbon ammonia, meaning ammonia made with lower emissions",
       "old_description": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen could decarbonize fertilizer, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely.",
-      "new_description": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen, meaning hydrogen made with clean electricity, could decarbonize fertilizer, meaning cut its carbon emissions, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely.",
+      "new_description": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen, meaning hydrogen made by splitting water with renewable electricity, could decarbonize fertilizer, meaning cut its carbon emissions, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely.",
       "notes": [
         {
           "old_title": "Agora Industry Global Green Fertiliser Tracker (2026)",
@@ -1058,8 +1094,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "High renewable electricity and electrolyzer, meaning machines that split water with electricity, costs keep green ammonia far pricier than natural-gas fertilizer without mandates.",
-          "new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on fertilisers finds that near-zero-emission ammonia remains uncompetitive against conventional Haber-Bosch plants, which use the usual industrial ammonia process, at current electrolyzer capex, meaning up-front equipment cost, and clean power prices, limiting firm long-term offtake, meaning advance purchase.",
-          "new_author": "Human Progress Lab"
+          "new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on fertilisers finds that near-zero-emission ammonia remains uncompetitive against conventional Haber-Bosch plants, which use the usual industrial ammonia process, at current electrolyzer capex, meaning up-front equipment cost, and clean power prices, limiting firm long-term offtake, meaning commitments by buyers to purchase future output.",
+          "new_author": "Human Progress Lab",
+          "prev_new_content": "The International Energy Agency (IEA)'s Breakthrough Agenda Report 2025 on fertilisers finds that near-zero-emission ammonia remains uncompetitive against conventional Haber-Bosch plants, which use the usual industrial ammonia process, at current electrolyzer capex, meaning up-front equipment cost, and clean power prices, limiting firm long-term offtake, meaning advance purchase.",
+          "prev_new_title": "High renewable electricity and electrolyzer, meaning machines that split water with electricity, costs keep green ammonia far pricier than natural-gas fertilizer without mandates.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [
@@ -1080,10 +1119,12 @@
           "old_title": "Which low-carbon ammonia projects are operating or under construction?",
           "new_title": "Which low-carbon ammonia projects are operating or under construction?",
           "old_hint": "Map projects, capacities, and offtake agreements.",
-          "new_hint": "Map projects, capacities, and offtake agreements, meaning advance purchase agreements."
+          "new_hint": "Map projects, capacities, and offtake agreements, meaning commitments by buyers to purchase future output.",
+          "prev_new_hint": "Map projects, capacities, and offtake agreements, meaning advance purchase agreements."
         }
       ],
-      "threads": []
+      "threads": [],
+      "prev_new_description": "Synthetic nitrogen fertilizer feeds much of the world, but making its ammonia from fossil fuels is a major source of emissions and exposes farmers to gas price shocks; farmers, food systems and the climate would benefit from cleaner production. Renewable ammonia made with green hydrogen, meaning hydrogen made with clean electricity, could decarbonize fertilizer, meaning cut its carbon emissions, but projects are few and cost more than conventional production. Progress means low-carbon fertilizer produced at scale and affordable enough for farmers to use widely."
     },
     {
       "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
@@ -1394,8 +1435,11 @@
           "old_author": "Human Progress Lab",
           "note_type": "Bottleneck",
           "new_title": "School trials show modest math gains resembling Khan Academy practice without artificial intelligence (AI), because most students rarely engage the AI tutor in dialogue.",
-          "new_content": "An August 2026 National Bureau of Economic Research (NBER) two-year cluster randomized trial, which randomly assigns groups rather than individual people, of Khanmigo across 18 Tennessee middle schools (Oreopoulos & Low, Working Paper 35620) found math gains of ~0.06–0.08 standard deviations (SD) per school year (0.14 SD for full-year active participation), which the authors explicitly report 'resemble those from Khan Academy practice without artificial intelligence (AI) assistance.' Engagement was the binding constraint: the median student messaged Khanmigo on only one-third of practice days and in just 17% of exercise sessions where they made a mistake.",
-          "new_author": "Human Progress Lab"
+          "new_content": "An August 2026 National Bureau of Economic Research (NBER) two-year cluster randomized trial, which randomly assigns groups rather than individual people, of Khanmigo across 18 Tennessee middle schools (Oreopoulos & Low, Working Paper 35620) found math gains of ~0.06–0.08 standard deviations (SD) per school year (0.14 SD for full-year active participation), which the authors explicitly report 'resemble those from Khan Academy practice without AI assistance.' Engagement was the binding constraint: the median student messaged Khanmigo on only one-third of practice days and in just 17% of exercise sessions where they made a mistake.",
+          "new_author": "Human Progress Lab",
+          "prev_new_content": "An August 2026 National Bureau of Economic Research (NBER) two-year cluster randomized trial, which randomly assigns groups rather than individual people, of Khanmigo across 18 Tennessee middle schools (Oreopoulos & Low, Working Paper 35620) found math gains of ~0.06–0.08 standard deviations (SD) per school year (0.14 SD for full-year active participation), which the authors explicitly report 'resemble those from Khan Academy practice without artificial intelligence (AI) assistance.' Engagement was the binding constraint: the median student messaged Khanmigo on only one-third of practice days and in just 17% of exercise sessions where they made a mistake.",
+          "prev_new_title": "School trials show modest math gains resembling Khan Academy practice without artificial intelligence (AI), because most students rarely engage the AI tutor in dialogue.",
+          "prev_new_author": "Human Progress Lab"
         }
       ],
       "media": [

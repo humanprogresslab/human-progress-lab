@@ -172,8 +172,11 @@ def new_term_failures(pairs: list[dict], rewrites: dict, glossary: list[dict], w
             if not introduced and not needs_explanation:
                 continue
             if needs_explanation:
-                explanation = (item.get("explanation") or "").lower()
-                if explanation and explanation in context.lower():
+                accepted = [
+                    (item.get("explanation") or "").lower(),
+                    (item.get("alt_explanation") or "").lower(),
+                ]
+                if any(explanation and explanation in context.lower() for explanation in accepted):
                     continue
             elif _explained(term, rewritten, item, glossary) or _explained(term, context, item, glossary):
                 continue

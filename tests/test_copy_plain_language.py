@@ -56,9 +56,13 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     assert later["title"] == "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
     untouched = query(db_path, "SELECT title FROM problems WHERE id = 49")[0]
     assert untouched["title"] == "Making speech technology work for low-resource languages"
-    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2_KEY
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2_KEY, COPY_PLAIN_LANGUAGE_B2V2_KEY
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2_KEY,))[0][0]
+        == "done"
+    )
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))[0][0]
         == "done"
     )
 
@@ -501,5 +505,102 @@ def test_batch2_marker_upgrade_rewrites_later_pages_and_keeps_timestamps(db_path
     )
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
+        == "done"
+    )
+
+
+def test_batch2_domain_review_keeps_names_and_quotes_verbatim(db_path):
+    _seeded(db_path)
+    wildfire = query(
+        db_path,
+        "SELECT n.title, n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("detecting-wildfires-early-enough-to-stop-them-from-spreading",),
+    )
+    wildfire_text = " ".join(f"{row['title']} {row['content']}" for row in wildfire)
+    assert "Pano AI camera systems" in wildfire_text
+    assert "Pano artificial intelligence" not in wildfire_text
+    assert "ASME Open Journal of Engineering" in wildfire_text
+    arsenic = query(
+        db_path,
+        "SELECT n.title FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",),
+    )
+    assert any("RSC Sustainability" in row["title"] for row in arsenic)
+    assert not any("Royal Society of Chemistry (RSC) Sustainability" in row["title"] for row in arsenic)
+    heat = query(
+        db_path,
+        "SELECT n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("warning-vulnerable-people-about-dangerous-heat-before-it-strikes",),
+    )
+    assert any("PLOS Climate" in (row["content"] or "") for row in heat)
+    assert not any("Public Library of Science (PLOS) Climate" in (row["content"] or "") for row in heat)
+    tutor = query(
+        db_path,
+        "SELECT n.content FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ?",
+        ("giving-every-student-an-effective-personal-ai-tutor",),
+    )
+    quote = "resemble those from Khan Academy practice without AI assistance."
+    assert any(quote in (row["content"] or "") for row in tutor)
+    assert not any(
+        "without artificial intelligence (AI) assistance" in (row["content"] or "")
+        for row in tutor
+    )
+
+
+def test_batch2_review_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B2V2_KEY
+
+    rewrites_b2 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b2.json").read_text()
+    )
+    sample = next(
+        note
+        for item in rewrites_b2["problems"]
+        for note in item["notes"]
+        if note.get("prev_new_title") and note["prev_new_title"] != note["new_title"]
+    )
+    slug = next(item["slug"] for item in rewrites_b2["problems"] if sample in item["notes"])
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT n.id, n.updated_at FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ? AND n.content = ?",
+        (slug, sample["new_title"], sample["new_content"]),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE research_notes SET title = ?, content = ?, author = ? WHERE id = ?",
+        (
+            sample["prev_new_title"],
+            sample["prev_new_content"],
+            sample["prev_new_author"],
+            before["id"],
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, content, author, updated_at FROM research_notes WHERE id = ?",
+        (before["id"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert row["content"] == sample["new_content"]
+    assert row["author"] == sample["new_author"]
+    assert row["updated_at"] == before["updated_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B2V2_KEY,))[0][0]
         == "done"
     )
