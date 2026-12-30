@@ -103,6 +103,14 @@
     </div>
   </header>
 
+  {% if preview_build|default(false) %}
+  <div class="intro-banner" role="status">
+    <div class="container">
+      <p>Preview build: test data</p>
+    </div>
+  </div>
+  {% endif %}
+
   {% set inner_intro_endpoints = [
     'main.problem_detail',
     'open_calls.open_calls_index',

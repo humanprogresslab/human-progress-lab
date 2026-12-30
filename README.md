@@ -141,6 +141,7 @@ flask --app wsgi init-db
 | `DATABASE_PATH` | `instance/hpl.db` | SQLite file used when no Postgres URL is set. |
 | `DATABASE_URL` | unset | Neon / PostgreSQL URL. When set, Postgres is used instead of SQLite. `postgres://` is normalized to `postgresql://`. |
 | `POSTGRES_URL` | unset | Fallback Postgres URL used when `DATABASE_URL` is empty. |
+| `PREVIEW_DATABASE_URL` | unset | Optional dedicated database for Vercel preview. Preview never falls back to `DATABASE_URL` or `POSTGRES_URL`; without this variable it uses ephemeral SQLite at `/tmp/hpl-preview.db`. |
 | `HPL_SEED_SAMPLE_DATA` | `1` | Seed sample problems and notes into an empty database. |
 | `HPL_SEED_DEMO_USERS` | on in dev, off in production | Seed demo accounts that share the password `hpl-demo-password`. |
 | `HPL_ADMIN_HANDLES` | empty | Curator handles, comma-separated. |
@@ -170,7 +171,7 @@ Vercel runs the Flask app as a Python serverless function. The project filesyste
    - `METRICS_TOKEN` — optional, gates `/api/metrics`
    - `POSTHOG_KEY` — optional; leave unset until the PostHog project exists
    - `POSTHOG_HOST` — optional, defaults to `https://us.i.posthog.com`
-4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`.
+4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`. Preview deployments (`VERCEL_ENV=preview`) ignore `DATABASE_URL` / `POSTGRES_URL` and boot on ephemeral SQLite so they cannot migrate or write the production Neon database.
 
 `postgres://` URLs from hosted providers are accepted. Schema creation and sample seeding take a Postgres advisory lock so concurrent cold starts stay safe.
 
