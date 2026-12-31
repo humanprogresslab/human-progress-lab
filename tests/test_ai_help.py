@@ -1,6 +1,7 @@
 """Where AI can help: problem-page sections, index, nav, and header spacing."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -53,8 +54,28 @@ def test_display_cuts_are_whole_research_sentences():
         for item in section["already_working"]:
             assert item["evidence_label"] != "Early idea"
         if slug.endswith("ai-road-safety-audits"):
-            assert section["early_ideas"]
-            assert section["early_ideas"][0]["evidence_label"] == "Early idea"
+            assert section["early_ideas"] == []
+            assert any("AiRAP" in task["title"] for task in section["builder_tasks"])
+
+
+def test_research_files_match_the_revised_hashes():
+    expected = {
+        "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json":
+            "dab3c6fdb8f0edcf3a6e26ab87d29243d7ef98ee7478da476afbf297b2afc75d",
+        "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json":
+            "cdc389db6a6b1a00b5c5fa9670bf694b996acbff5ba66eab5266d11513b71066",
+        "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json":
+            "bdce7be1e5d3b5befcd461158e066c6d34e97de94fdf6b790ea5b2b7743720a9",
+        "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
+            "4cba03d11a8f15ffec052de58ef3c5d03b5043ff560ebba54c88b391a2ce360e",
+        "screening-for-dementia-early-and-cheaply.json":
+            "55d05f7565f207773d9cdbb5d59daaf0ae838729edcd37b525f0ab0e1f6a5c16",
+        "ledger.yml":
+            "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
+    }
+    for name, digest in expected.items():
+        data = (DATA / name).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == digest, name
 
 
 def test_ledger_is_kept_with_the_data():
@@ -90,7 +111,7 @@ def test_section_renders_on_the_four_existing_pages(db_path):
         assert bottleneck_at < ai_at < questions_at
 
 
-def test_road_safety_early_idea_is_under_open_for_builders(db_path):
+def test_road_safety_airap_pilot_is_a_builder_task(db_path):
     client = _seeded(db_path).test_client()
     html = client.get(
         "/problems/cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits"
@@ -98,9 +119,10 @@ def test_road_safety_early_idea_is_under_open_for_builders(db_path):
     working = html.split('id="ai-working"', 1)[1].split('id="ai-builders"', 1)[0]
     builders = html.split('id="ai-builders"', 1)[1].split('id="ai-limits"', 1)[0]
     assert "Early idea" not in working
-    assert "Early idea" in builders
-    assert "Early ideas" in builders
+    assert "AiRAP" not in working
     assert "AiRAP" in builders
+    assert 'id="ai-task-road-data-capture"' in builders
+    assert "3 tasks" in builders
 
 
 def test_other_pages_show_no_section_and_no_empty_state(db_path):

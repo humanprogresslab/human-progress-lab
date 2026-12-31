@@ -17,7 +17,7 @@
     {
       "who": "Zhao and colleagues, in community settings in China",
       "what": "Tested a voice recognition-based digital cognitive screener that uses conversational AI to assess and score spoken answers.",
-      "result": "Among 11,186 participants, 97.5% completed the screener, which took 5.9 minutes on average. In the validation phase with 328 participants, it separated people with dementia well. It was less accurate for mild cognitive impairment, the mild problems with memory or thinking that can come before dementia. This was a study, not routine care.",
+      "result": "Among 11,186 participants, 97.5% completed the screener in 5.9 minutes on average. In the 328-participant validation study, it separated people with dementia well but was less accurate for mild cognitive impairment, the mild memory or thinking problems that can come before dementia.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "dem-zhao"

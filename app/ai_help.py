@@ -38,8 +38,8 @@ DISPLAY_CUTS = {
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
         "results": [
             [
-                "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye.",
-                "The HPV test found 90.4%.",
+                "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye and 90.4% for the HPV test.",
+                "AVE wrongly flagged more women than looking by eye, and this was a study rather than routine program use.",
             ],
             [
                 "Among 1,832 HPV-positive participants, both the HPV group and the AI reading strongly predicted precancer.",
@@ -86,7 +86,7 @@ DISPLAY_CUTS = {
         "results": [
             [
                 "In April 2026, Afresh said its platform was live in more than 12,500 departments across 40 US states.",
-                "It reported results including up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and said it had helped prevent more than 200 million pounds of food waste.",
+                "It reported up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and over 200 million pounds of food waste prevented, though these are the company's own figures.",
             ],
             [
                 "ReFED says AI-driven demand forecasting in retail has reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
@@ -111,12 +111,8 @@ DISPLAY_CUTS = {
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": {
         "results": [
             [
-                "iRAP says AiRAP is being piloted in a number of research and innovation projects globally, including projects on road safety data collection in low- and middle-income countries.",
-                "The page does not report results from these pilots.",
-            ],
-            [
-                "The screening helped guide the choice of Vinh Long and An Giang as focus provinces.",
-                "Drawing on student reports and iRAP school-zone star ratings, local authorities developed infrastructure improvement plans for 18 schools.",
+                "The screening helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools.",
+                "The December 2026 report does not say the improvements were built or that deaths fell.",
             ],
         ],
         "limits": [
@@ -126,6 +122,7 @@ DISPLAY_CUTS = {
             "AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
         ],
         "skills": [
+            ["Computer vision"],
             ["Computer vision"],
             ["Data analysis"],
         ],
@@ -137,8 +134,8 @@ DISPLAY_CUTS = {
                 "Clinics using the machine learning tool alone had 10.3%, which was not higher than usual care.",
             ],
             [
-                "Among 11,186 participants, 97.5% completed the screener, which took 5.9 minutes on average.",
-                "In the validation phase with 328 participants, it separated people with dementia well.",
+                "Among 11,186 participants, 97.5% completed the screener in 5.9 minutes on average.",
+                "In the 328-participant validation study, it separated people with dementia well but was less accurate for mild cognitive impairment, the mild memory or thinking problems that can come before dementia.",
             ],
             [
                 "In this retrospective multicentre study, the model separated healthy people from people with dementia with balanced accuracy of 0.927 at the first hospital, 0.805 at the second and 0.920 at the third.",
@@ -172,6 +169,7 @@ TASK_IDS = {
         "grocery-store-inventory",
     ],
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": [
+        "road-data-capture",
         "road-image-labels",
         "road-ranked-fixes",
     ],

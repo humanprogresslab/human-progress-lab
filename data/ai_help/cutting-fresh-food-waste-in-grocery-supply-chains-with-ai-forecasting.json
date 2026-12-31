@@ -7,7 +7,7 @@
     {
       "who": "Afresh, a US grocery AI company",
       "what": "Runs an AI platform that recommends how much fresh food stores and distribution centres should order.",
-      "result": "In April 2026, Afresh said its platform was live in more than 12,500 departments across 40 US states. It reported results including up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and said it had helped prevent more than 200 million pounds of food waste. These are the company's own figures.",
+      "result": "In April 2026, Afresh said its platform was live in more than 12,500 departments across 40 US states. It reported up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and over 200 million pounds of food waste prevented, though these are the company's own figures.",
       "evidence_label": "In use today",
       "source_ids": [
         "groc-afresh"

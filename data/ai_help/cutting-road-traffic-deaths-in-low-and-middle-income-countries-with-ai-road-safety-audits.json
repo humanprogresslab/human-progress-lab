@@ -5,18 +5,9 @@
   "last_reviewed": "2026-12-31",
   "already_working": [
     {
-      "who": "International Road Assessment Programme (iRAP)",
-      "what": "Runs AiRAP, an initiative to capture road safety data automatically, including with artificial intelligence and machine learning.",
-      "result": "iRAP says AiRAP is being piloted in a number of research and innovation projects globally, including projects on road safety data collection in low- and middle-income countries. The page does not report results from these pilots.",
-      "evidence_label": "Early idea",
-      "source_ids": [
-        "road-airap"
-      ]
-    },
-    {
       "who": "iRAP, with Anditi, university partners and AIP Foundation, in the AI&Me program in Vietnam",
       "what": "Used a nationwide screening that combined AI, satellite imagery and 360-degree street view analysis to identify high-risk provinces and school zones.",
-      "result": "The screening helped guide the choice of Vinh Long and An Giang as focus provinces. Drawing on student reports and iRAP school-zone star ratings, local authorities developed infrastructure improvement plans for 18 schools. The December 2026 report does not say the improvements were built or that deaths fell.",
+      "result": "The screening helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools. The December 2026 report does not say the improvements were built or that deaths fell.",
       "evidence_label": "In use today",
       "source_ids": [
         "road-aime"
@@ -26,6 +17,7 @@
   "already_working_summary": "AI is being used to collect road safety data and to find risky roads and school zones. In Vietnam, an AI-assisted screening helped choose focus provinces, and local authorities later drew up improvement plans for 18 schools. The sources found do not report that AI assessments led to fewer deaths.",
   "open_for_builders": {
     "tasks": [
+      "Build and report results for automated road safety data capture in low- and middle-income countries, advancing early pilots such as iRAP's AiRAP initiative whose pilot outcomes have not yet been published.",
       "Train and test models that label road safety features, such as missing crossings, sidewalks or roadside hazards, from street-level images in low- and middle-income countries, and publish accuracy by country.",
       "Build open tools that turn road safety ratings into a ranked list of fixes for locally funded roads, which audits rarely cover today."
     ],

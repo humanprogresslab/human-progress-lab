@@ -7,7 +7,7 @@
     {
       "who": "African AVE Collaborative, led by the Clinton Health Access Initiative and Global Health Labs",
       "what": "Tested automated visual evaluation (AVE), an AI tool that reads photos of the cervix, in government health facilities in Malawi, Rwanda, Senegal, Zambia and Zimbabwe, from March 2022 to January 2023.",
-      "result": "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye. The HPV test found 90.4%. AVE also wrongly flagged more women than looking by eye. This was a study, not routine program use.",
+      "result": "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye and 90.4% for the HPV test. AVE wrongly flagged more women than looking by eye, and this was a study rather than routine program use.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-ave-africa"
