@@ -152,6 +152,11 @@ def resolve_problem(raw: str | None) -> str:
     return PROBLEM_ALIASES.get(key, "cervical")
 
 
+def known_problem(raw: str | None) -> str | None:
+    key = (raw or "").strip().lower()
+    return PROBLEM_ALIASES.get(key)
+
+
 def resolve_view(raw: str | None) -> str:
     view = (raw or "gap").strip().lower()
     return view if view in VIEWS else "gap"

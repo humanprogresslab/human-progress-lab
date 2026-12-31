@@ -125,7 +125,8 @@ def test_country_panel_table_and_share_flow(db_path):
     assert "Working on this in Nigeria? Add your work" in html
     assert "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening" in html
     assert "#new-thread" in html
-    assert "You’ll see what to include first. Sign in only when you submit." in html
+    assert "You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in html
+    assert "publishes under your display name" not in html
     assert 'id="share-dialog"' in html
     assert "Download image" in html
     assert "Copy link" in html
@@ -158,6 +159,13 @@ def test_share_cards_are_bw_pngs(db_path):
     assert gap_image.size == (1200, 675)
     missing = client.get("/map/card/cervical-cancer/ESH.png")
     assert missing.status_code == 404
+    unknown_gap = client.get("/map/card/not-a-problem.png")
+    unknown_country = client.get("/map/card/not-a-problem/NGA.png")
+    assert unknown_gap.status_code == 404
+    assert unknown_country.status_code == 404
+    fallback = client.get("/map", query_string={"problem": "not-a-problem"})
+    assert fallback.status_code == 200
+    assert "Cervical cancer" in fallback.get_data(as_text=True)
 
 
 def test_entry_links_and_no_runtime_fetches(db_path):
@@ -183,6 +191,64 @@ def test_entry_links_and_no_runtime_fetches(db_path):
     assert "https://ghoapi" not in page
     assert "api.worldbank.org" not in page
     assert "cdn.who.int" not in page
+
+
+def test_map_share_metadata_versions_cards_and_keeps_problem_canonical(db_path):
+    client = _seeded(db_path).test_client()
+    cervical = client.get("/map").get_data(as_text=True)
+    assert 'rel="canonical" href="http://localhost/map"' in cervical or 'rel="canonical" href="https://human-progress-lab.com/map"' in cervical
+    assert 'property="og:url"' in cervical
+    og_image = cervical.split('property="og:image" content="', 1)[1].split('"', 1)[0]
+    twitter_image = cervical.split('name="twitter:image" content="', 1)[1].split('"', 1)[0]
+    assert og_image == twitter_image
+    assert "/map/card/cervical-cancer.png?v=" in og_image
+    version = og_image.rsplit("?v=", 1)[1]
+    assert len(version) == 20
+    tb = client.get("/map", query_string={"problem": "tuberculosis"}).get_data(as_text=True)
+    water = client.get("/map", query_string={"problem": "safe-water"}).get_data(as_text=True)
+    assert "problem=tuberculosis" in tb.split('rel="canonical"', 1)[1].split(">", 1)[0]
+    assert "problem=safe-water" in water.split('rel="canonical"', 1)[1].split(">", 1)[0]
+    assert "problem=tuberculosis" in tb.split('property="og:url"', 1)[1].split(">", 1)[0]
+    assert "problem=safe-water" in water.split('property="og:url"', 1)[1].split(">", 1)[0]
+    nigeria = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"}).get_data(as_text=True)
+    assert "You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in nigeria
+    assert "publishes under your display name" not in nigeria
+
+
+TERM_EXPLANATIONS = {
+    "cervical-cancer": (
+        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
+        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
+        "Adjusted for differences in age, so countries with older or younger populations can be compared fairly.",
+        "The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.",
+    ),
+    "tuberculosis": (
+        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
+        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
+        "The estimated number of new and returning TB cases in a year, per 100,000 people.",
+        "The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.",
+    ),
+    "safe-water": (
+        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
+        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
+        "Water from a protected source at home that is there when needed and free from feces and harmful chemicals.",
+    ),
+}
+
+
+def test_map_term_explanations_appear_once_per_problem(db_path):
+    client = _seeded(db_path).test_client()
+    for problem, sentences in TERM_EXPLANATIONS.items():
+        html = client.get("/map", query_string={"problem": problem}).get_data(as_text=True)
+        for sentence in sentences:
+            assert html.count(sentence) == 1, (problem, sentence)
+        with_country = client.get(
+            "/map", query_string={"problem": problem, "country": "NGA"}
+        ).get_data(as_text=True)
+        for sentence in sentences:
+            assert with_country.count(sentence) == 1, (problem, "NGA", sentence)
+    tb = client.get("/map", query_string={"problem": "tuberculosis"}).get_data(as_text=True)
+    assert "Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain." in tb
 
 
 def test_map_country_prefill_on_problem_page(db_path):

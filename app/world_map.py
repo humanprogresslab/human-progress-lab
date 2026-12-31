@@ -1,6 +1,8 @@
 """Where the gap is: world map pilot pages and share cards."""
 from __future__ import annotations
 
+import hashlib
+
 from flask import Blueprint, Response, abort, render_template, request, url_for
 from markupsafe import Markup, escape
 
@@ -12,6 +14,7 @@ from .map_data import (
     format_burden,
     format_coverage,
     gap_countries,
+    known_problem,
     legend_labels,
     problem_rows,
     resolve_problem,
@@ -132,12 +135,20 @@ def map_page():
         ),
     )
     z_b, z_c = zambia_example()
-    share_image = absolute_url(
-        url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=selected)
-        if selected_row and selected_row["has_any"]
-        else url_for("world_map.gap_card", problem=PROBLEM_PARAM[problem])
-    )
-    canonical = absolute_url(url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], country=selected) if selected else url_for("world_map.map_page"))
+    if selected_row and selected_row["has_any"]:
+        card_png = render_country_card(problem, selected)
+        card_path = url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=selected)
+    else:
+        card_png = render_gap_card(problem)
+        card_path = url_for("world_map.gap_card", problem=PROBLEM_PARAM[problem])
+    version = hashlib.sha256(card_png).hexdigest()[:20]
+    share_image = absolute_url(card_path + ("&" if "?" in card_path else "?") + "v=" + version)
+    canonical_kw = {}
+    if problem != "cervical" or selected:
+        canonical_kw["problem"] = PROBLEM_PARAM[problem]
+    if selected:
+        canonical_kw["country"] = selected
+    canonical = absolute_url(url_for("world_map.map_page", **canonical_kw) if canonical_kw else url_for("world_map.map_page"))
     return render_template(
         "map.html",
         problem=problem,
@@ -165,7 +176,9 @@ def map_page():
 
 @bp.get("/map/card/<problem>/<iso3>.png")
 def country_card(problem, iso3):
-    key = resolve_problem(problem)
+    key = known_problem(problem)
+    if key is None:
+        abort(404)
     png = render_country_card(key, iso3.upper())
     if not png:
         abort(404)
@@ -177,7 +190,9 @@ def country_card(problem, iso3):
 
 @bp.get("/map/card/<problem>.png")
 def gap_card(problem):
-    key = resolve_problem(problem)
+    key = known_problem(problem)
+    if key is None:
+        abort(404)
     png = render_gap_card(key)
     response = Response(png, mimetype="image/png")
     response.headers["Cache-Control"] = "public, max-age=86400"

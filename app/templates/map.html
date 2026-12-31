@@ -21,6 +21,8 @@
   <div class="guide">
     <h2>How to read this map</h2>
     <p>The map opens on <b>The gap</b>: countries with both high burden and low coverage, marked with a dark hatch and outline. Switch to <b>Burden</b> or <b>Coverage</b> to see each measure on its own, where darker always means a bigger problem. Tap a country to see both of its numbers and their sources.</p>
+    <p class="term-def">How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.</p>
+    <p class="term-def">How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.</p>
   </div>
 </section>
 
@@ -114,7 +116,7 @@
         {% endif %}
         <div class="contribute">
           <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ selected.name }}? Add your work →</a>
-          <p>You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it and credits you.</p>
+          <p>You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it.</p>
         </div>
       </div>
     </div>
@@ -151,7 +153,9 @@
   <div>
     {% if problem == 'cervical' %}
     <p>Deaths: World Health Organization. Global Health Estimates 2023. WHO derived these cancer death estimates partly from GLOBOCAN, published by the International Agency for Research on Cancer (IARC).</p>
+    <p>Adjusted for differences in age, so countries with older or younger populations can be compared fairly.</p>
     <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. HPV, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
+    <p>The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.</p>
     <p>We show WHO values as published. The map classes and gap rule are Human Progress Lab analysis.</p>
     <p>All WHO data accessed 31 December 2026. We acknowledge the countries that provided the underlying data. WHO does not endorse this map or its analysis.</p>
     {% else %}
@@ -165,6 +169,13 @@
       We calculate the number of people without safely managed water from population and coverage.
       {% endif %}
       Gap status and map classes are Human Progress Lab analysis. Data accessed 31 December 2026.</p>
+    {% if problem == 'tb' %}
+    <p>The estimated number of new and returning TB cases in a year, per 100,000 people.</p>
+    <p>The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.</p>
+    <p>Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain.</p>
+    {% else %}
+    <p>Water from a protected source at home that is there when needed and free from feces and harmful chemicals.</p>
+    {% endif %}
     {% endif %}
   </div>
 </div>

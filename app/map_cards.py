@@ -137,7 +137,15 @@ def render_country_card(problem: str, iso3: str) -> bytes | None:
         "Not in the gap" if row["complete"] else "Not enough data to assess the gap"
     )
     sw = 25
-    draw.rectangle((52, 196, 52 + sw, 196 + 19), fill=INK if row["gap"] else OTHER, outline=INK)
+    if row["gap"]:
+        swatch = Image.new("RGB", (sw, 19), PAPER)
+        sd = ImageDraw.Draw(swatch)
+        for x in range(-19, sw + 19, 4):
+            sd.line([(x, 19), (x + 19, 0)], fill=INK, width=1)
+        image.paste(swatch, (52, 196))
+        draw.rectangle((52, 196, 52 + sw, 196 + 19), outline=INK)
+    else:
+        draw.rectangle((52, 196, 52 + sw, 196 + 19), fill=OTHER, outline=INK)
     draw.text((86, 212), status, font=_font(20, 700, "sans"), fill=INK, anchor="ls")
     draw.text((86 + _font(20, 700, "sans").getlength(status) + 12, 212),
               "Human Progress Lab analysis", font=_font(20, 500, "sans"), fill=SECONDARY, anchor="ls")
