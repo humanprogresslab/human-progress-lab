@@ -226,11 +226,11 @@
 <section class="table-sec" id="table">
   <div class="table-head">
     <h2>View as table</h2>
-    <span class="muted">All countries, sorted by burden.</span>
+    <span class="muted">{{ table_sort_note }}</span>
   </div>
   <p class="table-units">{{ table_units_line }}</p>
   <p class="analysis-label">“In the gap” is Human Progress Lab analysis.</p>
-  <table class="data-table">
+  <table class="data-table" id="country-table">
     <thead>
       <tr>
         <th scope="col"><button type="button" class="sort-btn" data-sort="name">Country</button></th>
@@ -250,7 +250,7 @@
       {% endfor %}
     </tbody>
   </table>
-  <ol class="country-list">
+  <ol class="country-list" id="country-list">
     {% for row in table %}
     <li class="country-row">
       <div class="cr-top">
@@ -264,6 +264,13 @@
     </li>
     {% endfor %}
   </ol>
+  <p class="table-expand-wrap">
+    <button type="button" class="table-expand" id="table-expand" hidden
+            aria-expanded="false" aria-controls="country-table country-list"
+            data-total="{{ table|length }}" data-preview="{{ table_preview }}">
+      Show all countries ({{ table|length }})
+    </button>
+  </p>
   <p class="table-more"><span class="src">{{ meta.foot_src }}</span></p>
 </section>
 

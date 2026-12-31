@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import html as html_lib
 import io
 import json
 from pathlib import Path
@@ -30,6 +31,8 @@ from app.map_data import (
     gap_countries,
     problem_rows,
 )
+from app.map_geo import fitted_map_size
+from app.world_map import sorted_table_rows
 from conftest import query
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -303,7 +306,7 @@ def test_map_term_explanations_appear_once_per_problem(db_path):
     water = client.get("/map", query_string={"problem": "safe-water", "country": "NGA"}).get_data(as_text=True)
     assert "million people, 2024. Safely managed drinking water: water from a protected source at home, there when needed, and free from feces and harmful chemicals." in water
     table = client.get("/map").get_data(as_text=True)
-    assert "All countries, sorted by burden." in table
+    assert "Gap countries first, sorted by burden." in table
     assert "Deaths are age-standardized (adjusted for differences in age between countries)." in table
     assert "“In the gap” is Human Progress Lab analysis." in table
     assert "Human Progress Lab analysis</span>" not in table.split("<table", 1)[1].split("</table>", 1)[0]
@@ -403,3 +406,57 @@ def test_map_country_prefill_on_problem_page(db_path):
     assert "Working on this in Nigeria" in html
     assert 'name="country" value="Nigeria"' in html
     assert "Create an account so your note is credited to you." in html
+
+
+def _table_names(html):
+    body = html.split('id="country-table"', 1)[1].split("</table>", 1)[0]
+    names = []
+    for chunk in body.split("<tr>")[2:]:
+        cell = chunk.split("<th scope=\"row\">", 1)[1].split("</th>", 1)[0]
+        raw = cell.split(">", 1)[-1].split("<", 1)[0] if "<a " in cell else cell
+        names.append(html_lib.unescape(raw))
+    return names
+
+
+def test_map_table_sorts_by_view_and_keeps_every_country_in_html(db_path):
+    client = _seeded(db_path).test_client()
+    rows = problem_rows("cervical")
+    total = len(rows)
+    gap = client.get("/map").get_data(as_text=True)
+    burden = client.get("/map", query_string={"view": "burden"}).get_data(as_text=True)
+    coverage = client.get("/map", query_string={"view": "coverage"}).get_data(as_text=True)
+    assert f"Show all countries ({total})" in gap
+    assert 'aria-expanded="false"' in gap
+    assert 'aria-controls="country-table country-list"' in gap
+    assert gap.count('class="country-row"') == total
+    assert gap.split('id="country-table"', 1)[1].split("</tbody>", 1)[0].count("<tr>") == total + 1
+    assert "Gap countries first, sorted by burden." in gap
+    assert "Sorted by burden, highest first." in burden
+    assert "Sorted by coverage, lowest first." in coverage
+
+    gap_names = _table_names(gap)
+    expected_gap = [row["name"] for row in sorted_table_rows(rows, "gap")]
+    assert gap_names == expected_gap
+    assert all(row["gap"] for row in sorted_table_rows(rows, "gap")[:10])
+    burdens = [row["v"]["burden"] for row in sorted_table_rows(rows, "gap") if row["gap"]]
+    assert burdens == sorted(burdens, reverse=True)
+
+    burden_vals = [row["v"]["burden"] for row in sorted_table_rows(rows, "burden") if row["v"]["burden"] is not None]
+    assert burden_vals == sorted(burden_vals, reverse=True)
+    coverage_vals = [row["v"]["coverage"] for row in sorted_table_rows(rows, "coverage") if row["v"]["coverage"] is not None]
+    assert coverage_vals == sorted(coverage_vals)
+    assert _table_names(coverage)[0] == sorted_table_rows(rows, "coverage")[0]["name"]
+
+    runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
+    assert "aria-expanded" in runtime
+    assert "Show fewer" in runtime
+    assert "is-collapsed" in runtime
+
+
+def test_map_svg_fits_the_projection_without_a_fixed_width():
+    width, height = fitted_map_size(1000, 2)
+    assert width == 1000
+    assert 430 < height < 460
+    css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    assert ".map svg { width: 100%; height: auto;" in css
+    assert "grid-template-columns: minmax(0, 1fr) 380px" in css

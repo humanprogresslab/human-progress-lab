@@ -122,6 +122,17 @@ def _bounds(shapes):
     return min_x, min_y, max_x, max_y
 
 
+def fitted_map_size(width=1000, pad=2):
+    """Canvas size that fits the Equal Earth landmass with only `pad` around it."""
+    shapes = country_shapes()
+    min_x, min_y, max_x, max_y = _bounds(shapes)
+    span_x = max(max_x - min_x, 1e-9)
+    span_y = max(max_y - min_y, 1e-9)
+    scale = max(width - 2 * pad, 1e-9) / span_x
+    height = span_y * scale + 2 * pad
+    return width, height
+
+
 def _fit(shapes, width, height, pad=6):
     min_x, min_y, max_x, max_y = _bounds(shapes)
     span_x = max(max_x - min_x, 1e-9)

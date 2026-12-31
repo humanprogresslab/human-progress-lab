@@ -108,7 +108,45 @@
           return Number(bv) - Number(av);
         });
         rows.forEach(function (row) { tbody.appendChild(row); });
+        syncCountryList(rows);
       });
     });
+  }
+
+  function syncCountryList(rows) {
+    var list = document.getElementById("country-list");
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.children);
+    var byName = {};
+    items.forEach(function (item) {
+      var name = item.querySelector(".cr-name");
+      if (name) byName[name.textContent.trim()] = item;
+    });
+    rows.forEach(function (row) {
+      var item = byName[row.cells[0].textContent.trim()];
+      if (item) list.appendChild(item);
+    });
+  }
+
+  var tableSec = document.querySelector(".table-sec");
+  var expandBtn = document.getElementById("table-expand");
+  if (tableSec && expandBtn) {
+    var preview = Number(expandBtn.getAttribute("data-preview") || "10");
+    var total = Number(expandBtn.getAttribute("data-total") || "0");
+    var expanded = false;
+    function renderExpand() {
+      tableSec.classList.toggle("is-collapsed", !expanded);
+      expandBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      expandBtn.textContent = expanded ? "Show fewer" : "Show all countries (" + total + ")";
+    }
+    if (total > preview) {
+      expandBtn.hidden = false;
+      expandBtn.removeAttribute("hidden");
+      renderExpand();
+      expandBtn.addEventListener("click", function () {
+        expanded = !expanded;
+        renderExpand();
+      });
+    }
   }
 })();

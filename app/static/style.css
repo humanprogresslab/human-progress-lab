@@ -965,9 +965,10 @@ form.inline { display: inline; margin: 0; }
 .chips .chip:hover, .segs .seg:hover { text-decoration: none; }
 .seg { white-space: nowrap; }
 .map-explain { font-size: 16px; margin: 8px 0 12px; }
-.map-wrap { position: relative; }
-.map-wrap.has-panel { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
-.map svg { width: 100%; height: auto; display: block; background: transparent; }
+.map-wrap { position: relative; min-width: 0; }
+.map-wrap.has-panel { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.map { width: 100%; min-width: 0; }
+.map svg { width: 100%; height: auto; max-width: 100%; display: block; background: transparent; }
 .map svg a { outline: none; }
 .map svg path { cursor: pointer; }
 .map svg a:focus-visible path, .map svg path:focus-visible { outline: 2px solid var(--terra); outline-offset: 1px; }
@@ -1030,6 +1031,11 @@ form.inline { display: inline; margin: 0; }
 .sort-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .country-list { display: none; }
 .table-units { font-family: var(--sans); font-size: 14px; line-height: 1.45; color: #161614; margin: 6px 0 2px; max-width: 72ch; }
+.table-expand-wrap { margin: 14px 0 0; }
+.table-expand { font-family: var(--sans); font-size: 15px; min-height: 44px; padding: 8px 14px; border: 1px solid #161614; background: #F8F5EE; color: #161614; cursor: pointer; }
+.table-expand:focus-visible { outline: 3px solid #9E3F24; outline-offset: 2px; }
+.table-sec.is-collapsed .data-table tbody tr:nth-child(n+11),
+.table-sec.is-collapsed .country-list .country-row:nth-child(n+11) { display: none; }
 .share-dialog { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: min(720px, calc(100% - 24px)); padding: 18px; }
 .share-dialog::backdrop { background: rgba(22, 22, 20, 0.45); }
 .share-dialog-close { position: absolute; top: 8px; right: 8px; }
@@ -1044,7 +1050,7 @@ form.inline { display: inline; margin: 0; }
 .share-url-fallback { display: grid; gap: 6px; font-family: var(--sans); font-size: 13px; }
 .share-url-fallback[hidden] { display: none; }
 @media (min-width: 721px) {
-  .map-wrap.has-panel { grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; }
+  .map-wrap.has-panel { grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
   .map-wrap.has-panel .panel { padding: 18px 20px; }
 }
 @media (max-width: 720px) {

@@ -28,7 +28,7 @@ from .map_data import (
     resolve_view,
     zambia_example,
 )
-from .map_geo import graticule_path, projected_countries
+from .map_geo import fitted_map_size, graticule_path, projected_countries
 from .seo import absolute_url
 
 bp = Blueprint("world_map", __name__)
@@ -41,7 +41,13 @@ ND_FILL = "#EEEBE4"
 ND_LINE = "#8C867A"
 
 
-def _svg(problem, view, selected=None, width=1000, height=520, id_prefix="map"):
+MAP_PAD = 2
+
+
+def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map"):
+    if height is None:
+        width, height = fitted_map_size(width, MAP_PAD)
+        height = round(height, 2)
     rows = {row["atlas_name"]: row for row in problem_rows(problem)}
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
@@ -52,10 +58,10 @@ def _svg(problem, view, selected=None, width=1000, height=520, id_prefix="map"):
         f'<pattern id="{id_prefix}gap" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="7" height="7" fill="{RAMPS[4]}"/><line x1="0" y1="0" x2="0" y2="7" stroke="{PAPER}" stroke-width="1.1" stroke-opacity="0.55"/></pattern>',
         "</defs>",
-        f'<path d="{graticule_path(width, height)}" fill="none" stroke="#E6E0D3" stroke-width="0.6"/>',
+        f'<path d="{graticule_path(width, height, pad=MAP_PAD)}" fill="none" stroke="#E6E0D3" stroke-width="0.6"/>',
     ]
     selected_overlay = ""
-    for item in projected_countries(width, height):
+    for item in projected_countries(width, height, pad=MAP_PAD):
         row = rows.get(item["name"])
         fill, stroke, sw = f"url(#{id_prefix}nd)", PAPER, 0.6
         if row:
@@ -155,6 +161,41 @@ def list_coverage_text(problem, raw):
     return f"{formatted} with safe water"
 
 
+def sorted_table_rows(rows, view):
+    def burden_desc(row):
+        burden = row["v"]["burden"]
+        return (burden is None, -(burden or 0), row["name"])
+
+    if view == "coverage":
+        return sorted(
+            rows,
+            key=lambda row: (
+                row["v"]["coverage"] is None,
+                row["v"]["coverage"] if row["v"]["coverage"] is not None else 0,
+                row["name"],
+            ),
+        )
+    if view == "gap":
+        return sorted(
+            rows,
+            key=lambda row: (
+                0 if row["gap"] else 1,
+                row["v"]["burden"] is None,
+                -(row["v"]["burden"] or 0),
+                row["name"],
+            ),
+        )
+    return sorted(rows, key=burden_desc)
+
+
+def table_sort_note(view):
+    if view == "coverage":
+        return "Sorted by coverage, lowest first."
+    if view == "gap":
+        return "Gap countries first, sorted by burden."
+    return "Sorted by burden, highest first."
+
+
 def table_units_line(problem):
     if problem == "cervical":
         return "Deaths are age-standardized (adjusted for differences in age between countries)."
@@ -207,14 +248,7 @@ def map_page():
     rows = problem_rows(problem)
     selected_row = next((row for row in rows if row["iso3"] == selected), None) if selected else None
     meta = PROBLEMS[problem]
-    table = sorted(
-        rows,
-        key=lambda row: (
-            row["v"]["burden"] is None,
-            -(row["v"]["burden"] or 0),
-            row["name"],
-        ),
-    )
+    table = sorted_table_rows(rows, view)
     z_b, z_c = zambia_example()
     if selected_row and selected_row["has_any"]:
         card_path = url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=selected)
@@ -257,6 +291,8 @@ def map_page():
         list_burden_text=list_burden_text,
         list_coverage_text=list_coverage_text,
         table_units_line=table_units_line(problem),
+        table_sort_note=table_sort_note(view),
+        table_preview=10,
         hpv_in_panel=bool(problem == "cervical" and selected_row and selected_row["has_any"]),
     )
 
