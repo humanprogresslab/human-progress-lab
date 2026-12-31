@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Where the gap is · Map{% endblock %}
-{% block meta_description %}See where cervical cancer, tuberculosis, and safe drinking water are most severe and where services reach the fewest people.{% endblock %}
+{% block meta_description %}{{ share_post }}{% endblock %}
 {% block canonical %}{{ canonical }}{% endblock %}
 {% block og_image %}{{ share_image }}{% endblock %}
 {% block og_image_dimensions %}<meta property="og:image:type" content="image/png">
@@ -100,7 +100,7 @@
     <div class="panel-body">
       {% if not selected.has_any %}
         <p class="nodata-msg"><span class="sw nd"></span>No data reported for {{ prose_name(selected.name) }}.</p>
-        <p class="p-note">The sources we use have no figure for this country. It is shown with a hatch, not as a low value.</p>
+        <p class="p-note">The sources we use have no figure for this country. It is shown with a dotted fill, not as a low value.</p>
       {% else %}
         <dl class="stats">
           <div class="stat">
@@ -122,7 +122,7 @@
           <p class="analysis-label">Human Progress Lab analysis of {{ meta.analysis_of }}</p>
         </div>
         {% else %}
-        <p class="p-note">One figure is missing, so this country is hatched as no data in The gap view.</p>
+        <p class="p-note">One figure is missing, so this country is shown with a dotted fill as no data in The gap view.</p>
         {% endif %}
         {% if problem == 'cervical' %}
         <div class="hpv">
@@ -145,8 +145,9 @@
                 data-share-url="{{ selected_payload.share_url }}"
                 data-download="{{ selected_payload.download_name }}"
                 data-country="{{ prose_name(selected.name) }}"
-                data-problem="{{ meta.name }}">
-          Share {{ prose_name(selected.name) }}’s numbers
+                data-problem="{{ meta.name }}"
+                data-post-text="{{ share_post }}">
+          Share the numbers for {{ prose_name(selected.name) }}
         </button>
         {% endif %}
         <a class="plink problem-link" href="{{ url_for('main.problem_detail', problem_ref=meta.slug) }}">{{ meta.link_label }}</a>

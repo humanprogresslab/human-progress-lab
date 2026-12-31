@@ -31,6 +31,7 @@ from .map_data import (
 )
 from .map_geo import fitted_map_size, graticule_path, projected_countries
 from .seo import absolute_url
+from .share import TWEET_TEXT_LIMIT
 
 bp = Blueprint("world_map", __name__)
 
@@ -54,8 +55,8 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'role="group" aria-label="World map of {escape(PROBLEMS[problem]["name"])}">',
         "<defs>",
-        f'<pattern id="{id_prefix}nd" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-        f'<rect width="6" height="6" fill="{ND_FILL}"/><line x1="0" y1="0" x2="0" y2="6" stroke="{ND_LINE}" stroke-width="1.3"/></pattern>',
+        f'<pattern id="{id_prefix}nd" width="6" height="6" patternUnits="userSpaceOnUse">'
+        f'<rect width="6" height="6" fill="{ND_FILL}"/><circle cx="3" cy="3" r="0.9" fill="{ND_LINE}"/></pattern>',
         f'<pattern id="{id_prefix}gap" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="7" height="7" fill="{RAMPS[4]}"/><line x1="0" y1="0" x2="0" y2="7" stroke="{PAPER}" stroke-width="1.1" stroke-opacity="0.55"/></pattern>',
         "</defs>",
@@ -214,6 +215,69 @@ def table_units_line(problem):
     )
 
 
+SHARE_MAP_SUFFIX = " See the Human Progress Lab map:"
+
+
+def _capitalize_sentence(text: str) -> str:
+    text = (text or "").strip()
+    if not text:
+        return text
+    return text[0].upper() + text[1:]
+
+
+def _fit_share_text(text: str) -> str:
+    if len(text) <= TWEET_TEXT_LIMIT:
+        return text
+    budget = TWEET_TEXT_LIMIT - len(SHARE_MAP_SUFFIX)
+    body = text[: -len(SHARE_MAP_SUFFIX)] if text.endswith(SHARE_MAP_SUFFIX) else text
+    clipped = body[: max(0, budget - 1)].rsplit(" ", 1)[0].rstrip(".,;:")
+    return _capitalize_sentence(clipped) + "." + SHARE_MAP_SUFFIX
+
+
+def country_share_text(problem, row) -> str:
+    meta = PROBLEMS[problem]
+    place = prose_name(row["name"])
+    burden = format_burden(problem, row["v"]["burden"])
+    coverage = format_coverage(problem, row["v"]["coverage"])
+    clauses = []
+    if problem == "cervical":
+        if burden is not None:
+            clauses.append(f"cervical cancer kills {burden} per 100,000 women")
+        if coverage is not None:
+            clauses.append(f"{coverage} of women aged 30–49 were screened")
+    elif problem == "tb":
+        if burden is not None:
+            clauses.append(f"tuberculosis incidence is {burden} per 100,000 people")
+        if coverage is not None:
+            clauses.append(f"{coverage} of estimated cases were detected")
+    else:
+        if burden is not None:
+            clauses.append(f"{burden} people lack safely managed drinking water")
+        if coverage is not None:
+            clauses.append(f"{coverage} have safely managed drinking water")
+    if len(clauses) == 2:
+        body = f"In {place}, {clauses[0]} and {clauses[1]}"
+    elif clauses:
+        body = f"In {place}, {clauses[0]}"
+    else:
+        body = f"In {place}, the published figures are incomplete"
+    sentence = _capitalize_sentence(f"{body}, per {meta['analysis_of']}.")
+    return _fit_share_text(sentence + SHARE_MAP_SUFFIX)
+
+
+def overview_share_text(problem) -> str:
+    meta = PROBLEMS[problem]
+    count = len(gap_countries(problem))
+    definition = meta["gap_definition"]
+    prefix = "A country is in the gap with "
+    rule = definition[len(prefix):].rstrip(".") if definition.startswith(prefix) else definition.rstrip(".")
+    noun = "country is" if count == 1 else "countries are"
+    sentence = _capitalize_sentence(
+        f"{count} {noun} in the gap for {meta['name'].lower()}: {rule}, per {meta['analysis_of']}."
+    )
+    return _fit_share_text(sentence + SHARE_MAP_SUFFIX)
+
+
 def _panel_payload(problem, row):
     meta = PROBLEMS[problem]
     values = row["v"]
@@ -264,6 +328,10 @@ def map_page():
         card_path = url_for("world_map.gap_card", problem=PROBLEM_PARAM[problem])
         version = gap_card_version(problem)
     share_image = absolute_url(card_path + ("&" if "?" in card_path else "?") + "v=" + version)
+    if selected_row and selected_row["has_any"]:
+        share_post = country_share_text(problem, selected_row)
+    else:
+        share_post = overview_share_text(problem)
     canonical_kw = {}
     if problem != "cervical" or selected:
         canonical_kw["problem"] = PROBLEM_PARAM[problem]
@@ -287,6 +355,7 @@ def map_page():
         zambia_coverage=z_c,
         gap_count=len(gap_countries(problem)),
         share_image=share_image,
+        share_post=share_post,
         canonical=canonical,
         card_width=WIDTH,
         card_height=HEIGHT,

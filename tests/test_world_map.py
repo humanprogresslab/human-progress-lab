@@ -137,7 +137,7 @@ def test_country_panel_table_and_share_flow(db_path):
     assert "22.5" in html
     assert "13%" in html
     assert "60%" in html
-    assert "Share Nigeria" in html
+    assert "Share the numbers for Nigeria" in html
     assert "See the problem page" in html
     assert "Working on this in Nigeria? Add your work" in html
     assert "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening" in html
@@ -550,7 +550,9 @@ def test_panel_and_share_copy_use_prose_country_names(db_path):
     usa = client.get("/map", query_string={"country": "USA"}).get_data(as_text=True)
     assert ">United States</h2>" in usa
     assert "Working on this in the United States? Add your work" in usa
-    assert "Share the United States" in usa
+    assert "Share the numbers for the United States" in usa
+    assert "United States’s" not in usa
+    assert "United States's" not in usa
     assert "United States of America" not in usa
     uk = client.get("/map", query_string={"country": "GBR"}).get_data(as_text=True)
     assert "Working on this in the United Kingdom? Add your work" in uk
@@ -564,6 +566,156 @@ def test_panel_and_share_copy_use_prose_country_names(db_path):
     assert ">United States</a>" in table_html
     assert "United States of America" not in table_html
     assert ">Czech Republic</a>" in table_html
+
+
+def test_share_cards_do_not_repeat_a_source_line(monkeypatch):
+    from PIL import ImageDraw
+
+    from app.map_cards import _country_card_bundle, _draw_country_card, _draw_gap_card, _gap_card_bundle
+
+    drawn = []
+    original = ImageDraw.ImageDraw.text
+
+    def record(self, xy, text, *args, **kwargs):
+        drawn.append(text)
+        return original(self, xy, text, *args, **kwargs)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", record)
+    render_gap_card.cache_clear()
+    _gap_card_bundle.cache_clear()
+    _country_card_bundle.cache_clear()
+
+    def drawn_text():
+        return " ".join(text for text in drawn if isinstance(text, str))
+
+    from app.map_cards import card_source_lines
+    from app.map_data import PROBLEMS
+
+    for problem in ("cervical", "tb", "water"):
+        sources = card_source_lines(PROBLEMS[problem])
+        drawn.clear()
+        png, _layout = _draw_gap_card(problem)
+        assert png
+        blob = drawn_text()
+        for source in sources:
+            assert blob.count(source) == 1, (problem, source, blob.count(source))
+        for row in problem_rows(problem):
+            if not row["iso3"] or not row["has_any"]:
+                continue
+            drawn.clear()
+            png, _layout = _draw_country_card(problem, row["iso3"])
+            assert png
+            blob = drawn_text()
+            expected = []
+            if row["v"]["burden"] is not None:
+                expected.append(PROBLEMS[problem]["src_b"])
+            if row["v"]["coverage"] is not None:
+                expected.append(PROBLEMS[problem]["src_c"])
+            distinct = []
+            for source in expected:
+                if source not in distinct:
+                    distinct.append(source)
+            for source in distinct:
+                assert blob.count(source) == 1, (problem, row["iso3"], source, blob.count(source))
+
+
+def test_share_copy_and_posts_use_card_numbers(db_path):
+    from app.map_data import prose_name
+    from app.share import TWEET_TEXT_LIMIT
+    from app.world_map import country_share_text, overview_share_text
+
+    client = _seeded(db_path).test_client()
+    usa_row = next(row for row in problem_rows("cervical") if row["iso3"] == "USA")
+    nga_row = next(row for row in problem_rows("cervical") if row["iso3"] == "NGA")
+    usa_text = country_share_text("cervical", usa_row)
+    nga_text = country_share_text("cervical", nga_row)
+    overview_text = overview_share_text("cervical")
+
+    assert usa_text.startswith("In the United States, cervical cancer kills ")
+    assert format_burden("cervical", usa_row["v"]["burden"]) in usa_text
+    assert format_coverage("cervical", usa_row["v"]["coverage"]) in usa_text
+    assert "per 100,000 women" in usa_text
+    assert "women aged 30–49 were screened" in usa_text
+    assert usa_text.endswith("See the Human Progress Lab map:")
+    assert usa_text[0].isupper()
+
+    assert nga_text.startswith("In Nigeria, cervical cancer kills ")
+    assert format_burden("cervical", nga_row["v"]["burden"]) in nga_text
+    assert format_coverage("cervical", nga_row["v"]["coverage"]) in nga_text
+
+    assert not overview_text[0].islower()
+    assert "countries are in the gap for cervical cancer" in overview_text
+    assert "13 or more deaths per 100,000 women" in overview_text
+    assert overview_text.endswith("See the Human Progress Lab map:")
+
+    usa = client.get("/map", query_string={"country": "USA"}).get_data(as_text=True)
+    assert "Share the numbers for the United States" in usa
+    assert 'data-post-text="' in usa
+    assert usa_text in usa
+    assert "United States’s" not in usa
+
+    nga = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"}).get_data(as_text=True)
+    assert "Share the numbers for Nigeria" in nga
+    assert nga_text in nga
+
+    overview = client.get("/map").get_data(as_text=True)
+    assert overview_text in overview
+
+    for problem in ("cervical", "tb", "water"):
+        text = overview_share_text(problem)
+        assert not text[0].islower()
+        assert len(text) <= TWEET_TEXT_LIMIT
+        assert text.endswith("See the Human Progress Lab map:")
+        for row in problem_rows(problem):
+            if not row["has_any"]:
+                continue
+            post = country_share_text(problem, row)
+            assert post[0].isupper()
+            assert post.startswith("In ")
+            assert prose_name(row["name"]) in post
+            assert "’s numbers" not in post
+            assert len(post) <= TWEET_TEXT_LIMIT
+            burden = format_burden(problem, row["v"]["burden"])
+            coverage = format_coverage(problem, row["v"]["coverage"])
+            if burden is not None:
+                assert burden in post
+            if coverage is not None:
+                assert coverage in post
+
+    css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    assert ".map-panel h2:focus, .map-panel h2:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }" in css
+
+
+def test_overview_card_key_swatches_align_with_label_rows():
+    from app.map_cards import KEY_LABEL_X
+
+    for problem in ("cervical", "tb", "water"):
+        render_gap_card.cache_clear()
+        from app.map_cards import _gap_card_bundle
+
+        _gap_card_bundle.cache_clear()
+        layout = gap_card_layout(problem)
+        rows = layout["key"]
+        assert [row["label_text"] for row in rows] == [
+            "In the gap",
+            "Other countries with data",
+            "No data",
+        ]
+        gaps = []
+        for row in rows:
+            swatch = row["swatch"]
+            label = row["label"]
+            swatch_mid = (swatch[1] + swatch[3]) / 2
+            label_mid = (label[1] + label[3]) / 2
+            assert abs(swatch_mid - label_mid) <= 2, (problem, row["label_text"], swatch, label)
+            assert label[0] >= swatch[2]
+            gaps.append(label[0] - swatch[2])
+            for detail in row["detail"]:
+                assert detail[0] >= KEY_LABEL_X - 1
+                assert detail[0] >= swatch[2]
+                assert detail[1] >= label[3] - 1
+        assert max(gaps) - min(gaps) <= 1
+        assert rows[-1]["swatch"][3] < layout["footer_y"]
 
 
 def test_map_svg_fits_the_projection_without_a_fixed_width():

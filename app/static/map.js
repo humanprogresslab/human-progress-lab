@@ -39,14 +39,14 @@
       preview.alt = country + " share card";
       download.href = card;
       download.setAttribute("download", filename);
-      var text = country + " on the Human Progress Lab map: " + problem + ".";
+      var text = openBtn.getAttribute("data-post-text") || "";
       shareX.href = "https://x.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(shareUrl);
       copyBtn.setAttribute("data-url", shareUrl);
       status.textContent = "";
       fallback.hidden = true;
       fallback.setAttribute("hidden", "hidden");
       var title = document.getElementById("share-dialog-title");
-      if (title) title.textContent = "Share " + country + "’s numbers";
+      if (title) title.textContent = "Share the numbers for " + country;
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "open");
       var close = dialog.querySelector("button");

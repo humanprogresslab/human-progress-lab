@@ -19,8 +19,18 @@ from .map_geo import projected_countries
 from .og_cards import SANS_FONT_PATH, SERIF_FONT_PATH, _font
 
 WIDTH, HEIGHT = 1200, 675
-CARD_DESIGN_VERSION = "5"
+CARD_DESIGN_VERSION = "7"
 CARD_ENDORSEMENT = "WHO does not endorse this analysis."
+
+
+def card_source_lines(meta) -> list[str]:
+    lines = []
+    for line in (meta.get("src_b"), meta.get("src_c")):
+        if line and line not in lines:
+            lines.append(line)
+    return lines
+
+
 INK = "#111111"
 PAPER = "#FFFFFF"
 SECONDARY = "#3D3D3D"
@@ -88,7 +98,7 @@ def _mask_polygon(size, rings):
     return mask
 
 
-def _paint_country(image, rings, fill, hatch_line=None):
+def _paint_country(image, rings, fill, hatch_line=None, dots=False):
     from PIL import Image, ImageDraw
 
     if not rings:
@@ -103,6 +113,60 @@ def _paint_country(image, rings, fill, hatch_line=None):
         for x in range(-HEIGHT, WIDTH + HEIGHT, step):
             hd.line([(x, HEIGHT), (x + HEIGHT, 0)], fill=hatch_line, width=1)
         image.paste(hatch, mask=mask)
+    elif dots:
+        dotted = Image.new("RGB", image.size, fill)
+        dd = ImageDraw.Draw(dotted)
+        step = 6
+        for y in range(1, HEIGHT, step):
+            for x in range(1, WIDTH, step):
+                dd.ellipse((x, y, x + 1, y + 1), fill=ND_LINE)
+        image.paste(dotted, mask=mask)
+
+
+KEY_SWATCH_W = 32
+KEY_SWATCH_H = 23
+KEY_SWATCH_X = 820
+KEY_LABEL_GAP = 12
+KEY_LABEL_X = KEY_SWATCH_X + KEY_SWATCH_W + KEY_LABEL_GAP
+
+
+def _first_line_box(font, text):
+    return font.getbbox(text, anchor="lt")
+
+
+def _swatch_top_for_label(font, text, label_top):
+    _left, top, _right, bottom = _first_line_box(font, text)
+    line_mid = label_top + (top + bottom) / 2
+    return int(round(line_mid - KEY_SWATCH_H / 2))
+
+
+def _gap_swatch(image, x, y):
+    from PIL import Image, ImageDraw
+
+    swatch = Image.new("RGB", (KEY_SWATCH_W, KEY_SWATCH_H), GAP_FILL)
+    sd = ImageDraw.Draw(swatch)
+    for stripe in range(-KEY_SWATCH_H, KEY_SWATCH_W + KEY_SWATCH_H, 6):
+        sd.line([(stripe, KEY_SWATCH_H), (stripe + KEY_SWATCH_H, 0)], fill="#FFFFFF", width=1)
+    image.paste(swatch, (x, y))
+    ImageDraw.Draw(image).rectangle((x, y, x + KEY_SWATCH_W, y + KEY_SWATCH_H), outline=INK)
+
+
+def _other_swatch(image, x, y):
+    from PIL import ImageDraw
+
+    ImageDraw.Draw(image).rectangle((x, y, x + KEY_SWATCH_W, y + KEY_SWATCH_H), fill=OTHER, outline="#9A9A9A")
+
+
+def _nodata_swatch(image, x, y):
+    from PIL import Image, ImageDraw
+
+    swatch = Image.new("RGB", (KEY_SWATCH_W, KEY_SWATCH_H), ND_FILL)
+    sd = ImageDraw.Draw(swatch)
+    for dy in range(3, KEY_SWATCH_H - 1, 5):
+        for dx in range(3, KEY_SWATCH_W - 1, 5):
+            sd.ellipse((dx, dy, dx + 1, dy + 1), fill=ND_LINE)
+    image.paste(swatch, (x, y))
+    ImageDraw.Draw(image).rectangle((x, y, x + KEY_SWATCH_W, y + KEY_SWATCH_H), outline=ND_LINE)
 
 
 def _row_for(problem, iso3):
@@ -306,12 +370,18 @@ def _draw_country_card(problem: str, iso3: str):
         return lines[:3]
 
     source_boxes = []
-    for i, line in enumerate(_src_lines(meta["src_b"], 520)):
-        draw.text((52, source_y + i * 24), line, font=src_font, fill=SECONDARY)
-        source_boxes.append(draw.textbbox((52, source_y + i * 24), line, font=src_font))
-    for i, line in enumerate(_src_lines(meta["src_c"], 500)):
-        draw.text((638, source_y + i * 24), line, font=src_font, fill=SECONDARY)
-        source_boxes.append(draw.textbbox((638, source_y + i * 24), line, font=src_font))
+    sources = card_source_lines(meta)
+    if len(sources) == 1:
+        for i, line in enumerate(_src_lines(sources[0], 1040)):
+            draw.text((52, source_y + i * 24), line, font=src_font, fill=SECONDARY)
+            source_boxes.append(draw.textbbox((52, source_y + i * 24), line, font=src_font))
+    else:
+        for i, line in enumerate(_src_lines(meta["src_b"], 520)):
+            draw.text((52, source_y + i * 24), line, font=src_font, fill=SECONDARY)
+            source_boxes.append(draw.textbbox((52, source_y + i * 24), line, font=src_font))
+        for i, line in enumerate(_src_lines(meta["src_c"], 500)):
+            draw.text((638, source_y + i * 24), line, font=src_font, fill=SECONDARY)
+            source_boxes.append(draw.textbbox((638, source_y + i * 24), line, font=src_font))
 
     footer_font = _font(20, 400, "sans")
     draw.line((52, 612, 1148, 612), fill=HAIR, width=1)
@@ -386,7 +456,7 @@ def _draw_gap_card(problem: str = "cervical"):
         rings = [[(x + ox, y + oy) for x, y in ring] for ring in _parse_path(item["d"])]
         row = mapped.get(item["name"])
         if not row or not row["complete"]:
-            _paint_country(image, rings, ND_FILL, ND_LINE)
+            _paint_country(image, rings, ND_FILL, dots=True)
         elif row["gap"]:
             _paint_country(image, rings, GAP_FILL, "#FFFFFF")
         else:
@@ -411,43 +481,63 @@ def _draw_gap_card(problem: str = "cervical"):
         return lines
 
     key_font = _font(18, 400, "sans")
-    _text((820, 250), "MAP KEY", _font(16, 700, "sans"), SECONDARY)
-    gap_swatch = Image.new("RGB", (32, 23), GAP_FILL)
-    sd = ImageDraw.Draw(gap_swatch)
-    for x in range(-23, 40, 6):
-        sd.line([(x, 23), (x + 23, 0)], fill="#FFFFFF", width=1)
-    image.paste(gap_swatch, (820, 275))
-    draw.rectangle((820, 275, 852, 298), outline=INK)
-    _text((864, 294), "In the gap", _font(20, 700, "sans"), INK)
-    y = 322
-    for line in _wrap_key(meta["card_gap"].replace("Gap: ", ""), key_font, 300):
-        _text((864, y), line, key_font, SECONDARY)
-        y += 22
-    y += 8
-    for line in _wrap_key("Gap: Human Progress Lab analysis of " + meta["analysis_of"], _font(18, 600, "sans"), 300):
-        _text((864, y), line, _font(18, 600, "sans"), INK)
-        y += 22
+    label_font = _font(20, 400, "sans")
+    gap_label_font = _font(20, 700, "sans")
+    analysis_font = _font(18, 600, "sans")
+    _text((KEY_SWATCH_X, 250), "MAP KEY", _font(16, 700, "sans"), SECONDARY)
+    key_rows = []
+
+    def _draw_key_row(label, font, fill, paint, detail_lines=None):
+        nonlocal y
+        swatch_top = _swatch_top_for_label(font, label, y)
+        paint(image, KEY_SWATCH_X, swatch_top)
+        _text((KEY_LABEL_X, y), label, font, fill, anchor="lt")
+        label_box = draw.textbbox((KEY_LABEL_X, y), label, font=font, anchor="lt")
+        detail_boxes = []
+        _left, top, _right, bottom = _first_line_box(font, label)
+        y = y + bottom + 8
+        previous_font = None
+        for line, detail_font, detail_fill in detail_lines or ():
+            if previous_font is not None and detail_font is not previous_font:
+                y += 6
+            _text((KEY_LABEL_X, y), line, detail_font, detail_fill, anchor="lt")
+            detail_boxes.append(draw.textbbox((KEY_LABEL_X, y), line, font=detail_font, anchor="lt"))
+            _dl, _dt, _dr, db = _first_line_box(detail_font, line)
+            y = y + db + 4
+            previous_font = detail_font
+        key_rows.append({
+            "label_text": label,
+            "swatch": (KEY_SWATCH_X, swatch_top, KEY_SWATCH_X + KEY_SWATCH_W, swatch_top + KEY_SWATCH_H),
+            "label": label_box,
+            "detail": detail_boxes,
+        })
+        return y
+
+    y = 275
+    gap_details = [(line, key_font, SECONDARY) for line in _wrap_key(meta["card_gap"].replace("Gap: ", ""), key_font, 300)]
+    analysis_lines = _wrap_key("Gap: Human Progress Lab analysis of " + meta["analysis_of"], analysis_font, 300)
+    _draw_key_row(
+        "In the gap",
+        gap_label_font,
+        INK,
+        _gap_swatch,
+        gap_details + [(line, analysis_font, INK) for line in analysis_lines],
+    )
     y += 10
-    draw.rectangle((820, y, 852, y + 23), fill=OTHER, outline="#9A9A9A")
-    _text((864, y + 18), "Other countries with data", _font(20, 400, "sans"), INK)
-    y += 40
-    nd_swatch = Image.new("RGB", (32, 23), ND_FILL)
-    nd = ImageDraw.Draw(nd_swatch)
-    for x in range(-23, 40, 6):
-        nd.line([(x, 23), (x + 23, 0)], fill=ND_LINE, width=1)
-    image.paste(nd_swatch, (820, y))
-    draw.rectangle((820, y, 852, y + 23), outline=ND_LINE)
-    _text((864, y + 18), "No data", _font(20, 400, "sans"), INK)
+    _draw_key_row("Other countries with data", label_font, INK, _other_swatch)
+    y += 10
+    _draw_key_row("No data", label_font, INK, _nodata_swatch)
 
     draw.line((52, 584, 1148, 584), fill=HAIR, width=1)
-    _text((52, 612), meta["src_b"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
+    source_font = _font(20, 400, "sans")
+    for index, line in enumerate(card_source_lines(meta)):
+        _text((52, 612 + index * 24), line, source_font, SECONDARY, anchor="ls")
     _text((1148, 612), "human-progress-lab.com", _font(20, 600, "sans"), INK, anchor="rs")
-    _text((52, 636), meta["src_c"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
     _text((52, 660), CARD_ENDORSEMENT, _font(20, 400, "sans"), SECONDARY, anchor="ls")
 
     buf = io.BytesIO()
     image.save(buf, format="PNG")
-    return buf.getvalue(), {"boxes": boxes, "footer_y": 584}
+    return buf.getvalue(), {"boxes": boxes, "footer_y": 584, "key": key_rows}
 
 
 def _hash_payload(payload) -> str:

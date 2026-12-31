@@ -160,6 +160,44 @@ def test_desktop_share_buttons_are_equal_width(live_app):
         browser.close()
 
 
+def test_page_legend_swatches_align_with_labels(live_app):
+    with playwright_sync.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page()
+        for width in (390, 1280):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.goto(live_app + "/map?problem=tuberculosis", wait_until="networkidle")
+            rows = page.evaluate(
+                """() => [...document.querySelectorAll('.legend-list.gap li')].map((item) => {
+                  const swatch = item.querySelector('.sw').getBoundingClientRect();
+                  const label = item.querySelector('span:last-child');
+                  const box = label.getBoundingClientRect();
+                  const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+                  return {
+                    text: label.textContent.trim(),
+                    swatchMid: (swatch.top + swatch.bottom) / 2,
+                    firstLineMid: box.top + lineHeight / 2,
+                    gap: box.left - swatch.right,
+                    ndClass: item.querySelector('.sw').className,
+                    ndImage: getComputedStyle(item.querySelector('.sw.nd') || item.querySelector('.sw')).backgroundImage,
+                  };
+                })"""
+            )
+            assert [row["text"] for row in rows] == [
+                "High TB incidence and low case detection",
+                "Other countries with data",
+                "No data",
+            ]
+            for row in rows:
+                assert abs(row["swatchMid"] - row["firstLineMid"]) <= 2, (width, row)
+            gaps = [row["gap"] for row in rows]
+            assert max(gaps) - min(gaps) <= 1
+            nodata = next(row for row in rows if row["text"] == "No data")
+            assert "radial-gradient" in nodata["ndImage"]
+            assert "repeating-linear-gradient" not in nodata["ndImage"]
+        browser.close()
+
+
 def test_desktop_map_stays_visible_while_the_panel_scrolls(live_app):
     with playwright_sync.sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)

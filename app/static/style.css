@@ -980,6 +980,7 @@ body:has(.map-wrap) { overflow-x: visible; }
 .panel-head .close { position: absolute; top: 0; right: 0; font-size: 24px; line-height: 1; color: var(--ink); min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .p-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--terra); }
 .map-panel h2 { font-size: 32px; margin-bottom: 12px; }
+.map-panel h2:focus, .map-panel h2:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
 .panel .stats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; column-gap: 18px; row-gap: 0; margin: 0 0 14px; }
 .panel .stats > .stat { display: grid; grid-template-rows: subgrid; grid-row: span 4; border-top: 1px solid #DDD6C8; padding: 12px 0; }
 .panel .stat-label { font-family: var(--sans); font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #52504A; }
@@ -1009,12 +1010,13 @@ body:has(.map-wrap) { overflow-x: visible; }
 .legend { margin: 16px 0 10px; }
 .legend-title { font-family: var(--sans); font-size: 14px; margin-bottom: 8px; }
 .legend-note { color: var(--secondary); margin-left: 8px; font-size: 12px; }
-.legend-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; font-family: var(--sans); font-size: 13px; }
-.legend-list li { display: flex; gap: 8px; align-items: center; }
+.legend-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; font-family: var(--sans); font-size: 13px; line-height: 18px; }
+.legend-list li { display: flex; gap: 8px; align-items: flex-start; }
+.legend-list .sw { margin-top: 2px; }
 .sw { width: 18px; height: 14px; border: 1px solid var(--ink); display: inline-block; flex: none; }
 .sw.gap { background: #85301B repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(248,245,238,.55) 3px, rgba(248,245,238,.55) 4px); }
 .sw.other { background: #E9E4D9; }
-.sw.nd { background: #EEEBE4 repeating-linear-gradient(45deg, transparent, transparent 3px, #8C867A 3px, #8C867A 4px); }
+.sw.nd { background-color: #EEEBE4; background-image: radial-gradient(#8C867A 0.9px, transparent 1.1px); background-size: 5px 5px; }
 .methods { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; margin: 22px 0; }
 .methods h2 { font-size: 22px; }
 .methods p { font-size: 15px; }
