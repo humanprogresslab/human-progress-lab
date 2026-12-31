@@ -20,8 +20,10 @@ def test_source_label_falls_back_to_publisher_then_domain():
     assert source_label("https://www.who.int/news/item/example", "https://www.who.int/news/item/example") == (
         "World Health Organization"
     )
-    assert source_label("https://doi.org/10.1016/S0140-6736(26)00918-9") == "doi.org"
-    assert source_label("https://carb-x.org/") == "carb-x.org"
+    assert source_label("https://doi.org/10.1016/S0140-6736(26)00918-9") == "DOI"
+    assert source_label("https://carb-x.org/") == (
+        "Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X)"
+    )
     assert source_label("https://www.nejm.org/doi/full/10.1056/example") == "New England Journal of Medicine"
     assert source_label("https://www.nature.com/articles/example") == "Nature"
     assert source_label("https://www.iea.org/reports/example") == "International Energy Agency"
@@ -48,4 +50,34 @@ def test_plain_https_href_is_unchanged():
     url = "https://doi.org/10.1016/S0140-6736(26)00918-9"
     formatted = format_source(url)
     assert formatted["href"] == url
-    assert formatted["label"] == "doi.org"
+    assert formatted["label"] == "DOI"
+
+
+def test_source_label_priority_title_then_author_then_publisher():
+    url = "https://www.fda.gov/news-events/press-announcements/example"
+    assert source_label(url, "Stored source title", "Kevin Outterson") == "Stored source title"
+    assert source_label(url, None, "U.S. Food and Drug Administration (FDA)") == (
+        "U.S. Food and Drug Administration (FDA)"
+    )
+    assert source_label(url, None, "Human Progress Lab") == (
+        "U.S. Food and Drug Administration (FDA)"
+    )
+    assert source_label(
+        "https://doi.org/10.1377/hlthaff.2021.00688", None, "Kevin Outterson"
+    ) == "Kevin Outterson"
+    assert source_label(
+        "https://doi.org/10.1377/hlthaff.2021.00688", None, "Human Progress Lab"
+    ) == "DOI"
+
+
+def test_cdn_and_redirect_hosts_are_never_labels():
+    giga = "https://s48226.pcdn.co/wp-content/uploads/2026/07/ITU_UNICEF_The-Giga-2025-Report.pdf"
+    assert source_label(giga, None, "ITU and UNICEF") == "ITU and UNICEF"
+    assert "pcdn.co" not in source_label(giga)
+    assert source_label("https://bit.ly/example-source") != "bit.ly"
+    assert source_label("https://d111111abcdef8.cloudfront.net/report.pdf") != (
+        "d111111abcdef8.cloudfront.net"
+    )
+    assert source_label("https://files.example.amazonaws.com/report.pdf") == "Source"
+    assert source_label("https://assets.refed.org/report.pdf") == "ReFED"
+    assert source_label("https://documents1.worldbank.org/report.pdf") == "World Bank"

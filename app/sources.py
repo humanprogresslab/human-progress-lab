@@ -1,8 +1,10 @@
 """Readable labels for outbound source links.
 
-Visible text prefers a clean title, then a known publisher name, then the
-bare domain. The href stays the original http(s) URL unless a Europe PMC
-search API URL can be rewritten to the matching article page.
+Visible text prefers a stored source title, then a readable author or source
+name, then a known publisher, then the registrable domain. CDN, asset,
+redirect, and doi.org hosts are never shown. The href stays the original
+http(s) URL unless a Europe PMC search API URL can be rewritten to the
+matching article page.
 """
 from __future__ import annotations
 
@@ -13,18 +15,82 @@ _URL_RE = re.compile(r"^https?://", re.I)
 _EUROPE_PMC_API = re.compile(r"/europepmc/webservices/rest/search", re.I)
 _EXT_ID_RE = re.compile(r"EXT_ID:([A-Za-z0-9._-]+)", re.I)
 _SRC_RE = re.compile(r"SRC:([A-Za-z0-9]+)", re.I)
+_HOSTISH_RE = re.compile(r"^(?:[a-z0-9-]+\.)+[a-z]{2,}$", re.I)
 
 HOST_TITLES = {
     "europepmc.org": "Europe PMC",
     "pubmed.ncbi.nlm.nih.gov": "PubMed",
     "pmc.ncbi.nlm.nih.gov": "PubMed Central",
+    "ncbi.nlm.nih.gov": "PubMed Central",
     "who.int": "World Health Organization",
     "iea.org": "International Energy Agency",
     "nature.com": "Nature",
     "nejm.org": "New England Journal of Medicine",
+    "fda.gov": "U.S. Food and Drug Administration (FDA)",
+    "unesco.org": "United Nations Educational, Scientific and Cultural Organization (UNESCO)",
+    "unicef.org": "United Nations Children's Fund (UNICEF)",
+    "unep.org": "United Nations Environment Programme (UNEP)",
+    "worldbank.org": "World Bank",
+    "oecd.org": "Organisation for Economic Co-operation and Development (OECD)",
+    "epa.gov": "Environmental Protection Agency (EPA)",
+    "energy.gov": "U.S. Department of Energy",
+    "clinicaltrials.gov": "ClinicalTrials.gov",
+    "itu.int": "International Telecommunication Union (ITU)",
+    "wmo.int": "World Meteorological Organization (WMO)",
+    "fao.org": "Food and Agriculture Organization of the United Nations (FAO)",
+    "thelancet.com": "The Lancet",
+    "arxiv.org": "arXiv",
+    "brookings.edu": "Brookings Institution",
+    "rand.org": "RAND Corporation",
+    "nber.org": "National Bureau of Economic Research",
+    "cepi.net": "Coalition for Epidemic Preparedness Innovations (CEPI)",
+    "carb-x.org": "Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X)",
+    "refed.org": "ReFED",
 }
 OWN_SITE_LABEL = "Human Progress Lab"
 OWN_HOSTS = {"human-progress-lab.com"}
+DOI_HOSTS = {"doi.org", "dx.doi.org"}
+DOI_LABEL = "DOI"
+_MULTI_PART_SUFFIXES = {
+    "ac.uk",
+    "co.uk",
+    "gov.uk",
+    "org.uk",
+    "ac.in",
+    "co.in",
+    "res.in",
+    "com.au",
+    "net.au",
+    "org.au",
+    "co.jp",
+    "com.br",
+    "com.hk",
+    "co.nz",
+    "com.sg",
+    "co.za",
+    "com.mx",
+    "gob.mx",
+}
+_CDN_OR_REDIRECT_MARKERS = (
+    "pcdn.co",
+    "cloudfront.net",
+    "cloudfront.com",
+    "amazonaws.com",
+    "googleusercontent.com",
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "ow.ly",
+    "buff.ly",
+    "goo.gl",
+    "akamaized.net",
+    "azureedge.net",
+    "fastly.net",
+    "cloudflare.com",
+    "cdn77.org",
+    "kxcdn.com",
+    "wp.com",
+)
 
 
 def _looks_like_url(value: str) -> bool:
@@ -66,28 +132,73 @@ def is_own_site(url: str) -> bool:
     return host in OWN_HOSTS or host.endswith(".human-progress-lab.com")
 
 
+def registrable_domain(host: str) -> str:
+    host = (host or "").lower().strip(".")
+    if not host:
+        return ""
+    parts = host.split(".")
+    if len(parts) < 2:
+        return host
+    last_two = ".".join(parts[-2:])
+    if last_two in _MULTI_PART_SUFFIXES and len(parts) >= 3:
+        return ".".join(parts[-3:])
+    return last_two
+
+
+def is_cdn_or_redirect_host(host: str) -> bool:
+    host = (host or "").lower().strip(".")
+    if not host:
+        return False
+    if host in DOI_HOSTS or host.endswith(".doi.org"):
+        return True
+    if host.startswith("cdn.") or ".cdn." in host:
+        return True
+    for marker in _CDN_OR_REDIRECT_MARKERS:
+        if host == marker or host.endswith("." + marker) or marker in host:
+            return True
+    return False
+
+
 def _publisher_for_host(host: str) -> str:
+    if not host or is_cdn_or_redirect_host(host):
+        return ""
     if host in HOST_TITLES:
         return HOST_TITLES[host]
     for known, label in HOST_TITLES.items():
         if host.endswith("." + known):
             return label
+    registrable = registrable_domain(host)
+    if registrable in HOST_TITLES:
+        return HOST_TITLES[registrable]
     return ""
 
 
-def source_label(url: str, title: str | None = None) -> str:
-    """Clean title when present; otherwise a publisher name or the domain.
+def _readable_name(value: str | None, own: bool) -> str:
+    name = (value or "").strip()
+    if not name or _looks_like_url(name):
+        return ""
+    if name.casefold() == OWN_SITE_LABEL.casefold() and not own:
+        return ""
+    if _HOSTISH_RE.match(name) or is_cdn_or_redirect_host(name):
+        return ""
+    return name
 
-    "Human Progress Lab" is reserved for links on our own site. A note author
-    or other off-site title must not reuse that label.
+
+def source_label(url: str, title: str | None = None, author: str | None = None) -> str:
+    """Stored title, then readable author, then publisher, then registrable domain.
+
+    "Human Progress Lab" is reserved for links on our own site. CDN, asset,
+    redirect, and doi.org hosts are never used as the visible label.
     """
     href = public_source_href(url) or (url or "").strip()
     host = _hostname(href)
     own = is_own_site(href or url)
-    clean_title = (title or "").strip()
-    if clean_title and not _looks_like_url(clean_title):
-        if clean_title.casefold() != OWN_SITE_LABEL.casefold() or own:
-            return clean_title
+    stored_title = _readable_name(title, own)
+    if stored_title:
+        return stored_title
+    author_name = _readable_name(author, own)
+    if author_name:
+        return author_name
     if own:
         return OWN_SITE_LABEL
     publisher = _publisher_for_host(host)
@@ -95,9 +206,13 @@ def source_label(url: str, title: str | None = None) -> str:
         return publisher
     if "europepmc" in (url or "").lower() or "europepmc" in href.lower():
         return "Europe PMC"
-    return host or href
+    if host in DOI_HOSTS or host.endswith(".doi.org"):
+        return DOI_LABEL
+    if is_cdn_or_redirect_host(host):
+        return DOI_LABEL if "doi.org" in host else "Source"
+    return registrable_domain(host) or host or href
 
 
-def format_source(url: str, title: str | None = None) -> dict:
+def format_source(url: str, title: str | None = None, author: str | None = None) -> dict:
     href = public_source_href(url) or (url or "").strip()
-    return {"href": href, "label": source_label(url, title)}
+    return {"href": href, "label": source_label(url, title, author)}

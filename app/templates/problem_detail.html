@@ -229,7 +229,7 @@
           {% set link = n.source_url|safe_url %}
           {% set chart_href = chart.source_url|safe_url if chart else none %}
           {% if link and not (chart_href and (chart_href == link or chart_href == (link|source_link).href)) %}
-            {% set src = link|source_link %}
+            {% set src = link|source_link(author=n.author) %}
             <p class="small src"><a href="{{ src.href }}" target="_blank" rel="noopener noreferrer">Source: {{ src.label }} ↗</a></p>
           {% endif %}
           <p class="note-correct">

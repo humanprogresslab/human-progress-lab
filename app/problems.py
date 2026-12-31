@@ -97,13 +97,13 @@ def _safe_url_filter(value):
 
 
 @bp.app_template_filter("source_link")
-def _source_link_filter(value, title=None):
+def _source_link_filter(value, title=None, author=None):
     from .sources import format_source
 
     safe = safe_external_url(value)
     if not safe:
         return {"href": "", "label": ""}
-    return format_source(safe, title)
+    return format_source(safe, title, author)
 
 
 _CAPTION_URL_RE = re.compile(r"https://[^\s<]+")
