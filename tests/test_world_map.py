@@ -489,6 +489,11 @@ def test_display_names_use_short_labels_and_sentence_articles():
         "Moldova": ("Moldova", "Moldova"),
         "Venezuela": ("Venezuela", "Venezuela"),
         "Brunei": ("Brunei", "Brunei"),
+        "Comoros": ("Comoros", "the Comoros"),
+        "Maldives": ("Maldives", "the Maldives"),
+        "Marshall Islands": ("Marshall Islands", "the Marshall Islands"),
+        "Micronesia": ("Micronesia", "Micronesia"),
+        "Micronesia (Federated States of)": ("Micronesia", "Micronesia"),
     }
     for atlas, (short, sentence) in examples.items():
         assert display_name(atlas) == short

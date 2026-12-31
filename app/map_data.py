@@ -64,6 +64,11 @@ DISPLAY_NAMES = {
     "Moldova": {"short": "Moldova", "sentence": "Moldova"},
     "Venezuela": {"short": "Venezuela", "sentence": "Venezuela"},
     "Brunei": {"short": "Brunei", "sentence": "Brunei"},
+    "Comoros": {"short": "Comoros", "sentence": "the Comoros"},
+    "Maldives": {"short": "Maldives", "sentence": "the Maldives"},
+    "Marshall Islands": {"short": "Marshall Islands", "sentence": "the Marshall Islands"},
+    "Micronesia": {"short": "Micronesia", "sentence": "Micronesia"},
+    "Micronesia (Federated States of)": {"short": "Micronesia", "sentence": "Micronesia"},
 }
 
 NO_ISO_KEYS = {
