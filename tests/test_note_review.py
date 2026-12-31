@@ -563,8 +563,50 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     assert "ART" in thread_page
     assert "note-date-day" not in thread_page
     assert "note-author" in thread_page
+    assert "note-author-end" in thread_page
     assert "white-space: nowrap" in css
+    assert ".note-author { white-space: nowrap; }" not in css
     assert "clamp(1.45rem, 5.5vw, 1.6rem)" in css
+
+
+def test_author_line_keeps_last_name_word_with_role(db_path):
+    app = make_app(db_path)
+    author = app.test_client()
+    signup(author, "longname")
+    from app.db import connect
+
+    with app.app_context():
+        conn = connect(app.config["DATABASE"])
+        try:
+            conn.execute(
+                "UPDATE users SET display_name = ?, affiliation = ? WHERE handle = ?",
+                ("Alexandria Montgomery-Fitzgerald", "Sanitation Research Institute", "longname"),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    pid = problem_id(db_path)
+    post_note(author, pid, title="Long name note", body="A note from a long display name.")
+    tid = query(db_path, "SELECT id FROM threads WHERE title = ?", ("Long name note",))[0]["id"]
+    editor = sign_in_handle(app, "editor")
+    review_id = review_id_for(db_path, "thread", tid)
+    queue_page = editor.get("/admin/notes").get_data(as_text=True)
+    editor.post(f"/admin/notes/{review_id}/review", data={"action": "approve"})
+    thread_page = app.test_client().get(f"/problems/{pid}/threads/{tid}").get_data(as_text=True)
+    problem_page = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
+    expected = (
+        '<strong>Alexandria</strong> <span class="note-author-end"><strong>Montgomery-Fitzgerald</strong> '
+        '<span class="badge role role-researcher">researcher</span></span>'
+    )
+    expected_plain = (
+        'Alexandria <span class="note-author-end">Montgomery-Fitzgerald '
+        '<span class="badge role role-researcher">researcher</span></span>'
+    )
+    assert expected in thread_page
+    assert expected_plain in problem_page
+    assert expected_plain in queue_page
+    assert "note-handle" in thread_page
+    assert "Sanitation Research Institute" in thread_page
 
 
 def test_reject_requires_a_reason_in_admin_and_api(db_path):

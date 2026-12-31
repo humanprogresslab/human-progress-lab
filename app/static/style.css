@@ -370,8 +370,10 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
 .bn h4, .note h3, .note h4, .open-call-title { font-size: 19px; font-weight: 500; line-height: 1.28; }
 .src { margin-top: 6px; font-family: var(--sans); font-size: 13px; color: var(--olive); }
 .kind, .note-head { font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive); font-weight: 650; }
-.note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 8px; }
-.note-author { white-space: nowrap; }
+.note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 8px; min-width: 0; }
+.note-head > * { min-width: 0; max-width: 100%; }
+.note-author, .note-handle, .note-org, .rq-author { overflow-wrap: anywhere; }
+.note-author-end { white-space: nowrap; }
 .note-date, .rq-when { white-space: nowrap; text-transform: none; letter-spacing: 0; }
 .thread-main .meta { margin-top: 12px; }
 .cite-bar, .cite {

@@ -34,8 +34,8 @@
         <span class="badge thread-type tt-{{ thread.thread_type }}">{{ m.thread_label(thread.thread_type) }}</span>
         {% if thread.review_status == 'pending' %}<span class="nr-pill nr-pill-pending">Pending review</span>{% endif %}
         <span class="muted small">
-          Posted by <span class="note-author"><strong>{{ thread.author_name }}</strong> {{ m.role_badge(thread.author_role) }}</span>
-          <span class="muted">@{{ thread.author_handle }}</span>{% if thread.author_affiliation %} · {{ thread.author_affiliation }}{% endif %}
+          Posted by <span class="note-author">{{ m.author_with_role(thread.author_name, thread.author_role, bold=true) }}</span>
+          <span class="muted note-handle">@{{ thread.author_handle }}</span>{% if thread.author_affiliation %} · <span class="note-org">{{ thread.author_affiliation }}</span>{% endif %}
         </span>
         {{ m.art_stamp(thread.created_at) }}
       </div>
@@ -79,7 +79,7 @@
   {% for c in comments %}
     <article class="card comment" id="comment-{{ c.id }}">
       <div class="note-head">
-        <span><span class="note-author"><strong>{{ c.author_name }}</strong> {{ m.role_badge(c.author_role) }}</span> <span class="muted small">@{{ c.author_handle }}</span></span>
+        <span><span class="note-author">{{ m.author_with_role(c.author_name, c.author_role, bold=true) }}</span> <span class="muted small note-handle">@{{ c.author_handle }}</span></span>
         {{ m.art_stamp(c.created_at) }}
       </div>
       {% if c.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
@@ -102,7 +102,7 @@
       {% for r in c.replies %}
         <article class="comment reply" id="comment-{{ r.id }}">
           <div class="note-head">
-            <span><span class="note-author"><strong>{{ r.author_name }}</strong> {{ m.role_badge(r.author_role) }}</span> <span class="muted small">@{{ r.author_handle }}</span></span>
+            <span><span class="note-author">{{ m.author_with_role(r.author_name, r.author_role, bold=true) }}</span> <span class="muted small note-handle">@{{ r.author_handle }}</span></span>
             {{ m.art_stamp(r.created_at) }}
           </div>
           {% if r.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
