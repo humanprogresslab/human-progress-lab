@@ -1,0 +1,428 @@
+"""Where AI can help: load Research JSON, render problem sections and the index.
+
+Content files live in ``data/ai_help/``. A section is shown only when the
+problem slug exists and a matching JSON file is present. Pages without a
+file show nothing. Early-idea uses are listed under Open for builders.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from flask import Blueprint, render_template, request, url_for
+
+from .db import get_db
+from .submissions import DOMAINS
+
+bp = Blueprint("ai_help", __name__)
+
+EVIDENCE_LABELS = {
+    "In use today": "in_use",
+    "Shown in studies": "studies",
+    "Early idea": "early",
+}
+SKILLS = (
+    "Machine learning",
+    "Data analysis",
+    "Computer vision",
+    "Language models",
+)
+PRIORITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+# Whole sentences selected from Research JSON for page length (1–2 per example).
+# Each string must appear unchanged in the source file.
+DISPLAY_CUTS = {
+    "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
+        "results": [
+            [
+                "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye.",
+                "The HPV test found 90.4%.",
+            ],
+            [
+                "Among 1,832 HPV-positive participants, both the HPV group and the AI reading strongly predicted precancer.",
+                "The authors say the results warrant pre-implementation demonstration projects, so this is not yet routine use.",
+            ],
+            [
+                "The AI reading added finer prediction of precancer within each HPV group.",
+                "The authors say the results support the theoretical efficacy of this approach.",
+            ],
+        ],
+        "limits": [
+            "A 2026 review of seven studies in sub-Saharan Africa found the most frequent barriers to screening were a lack of staff trained in cervical screening, a lack of screening services in health facilities, and long distances to screening centres.",
+            "High consultation costs were also reported.",
+            "WHO reported in November 2026 that three in five women aged 30–49 have never been screened.",
+            "An AI tool can help read a photo, but it cannot train staff, open clinics, or pay for a woman's trip or treatment.",
+        ],
+        "skills": [
+            ["Computer vision"],
+            ["Language models"],
+        ],
+    },
+    "demonstrating-net-energy-fusion-power-for-clean-firm-electricity": {
+        "results": [
+            [
+                "The controller produced and controlled several plasma shapes on TCV, including two separate plasmas held at the same time.",
+                "This was a research experiment on one machine.",
+            ],
+            [
+                "On DIII-D, the controller kept the estimated chance of the instability under a set limit, including in less favourable conditions.",
+            ],
+        ],
+        "limits": [
+            "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering.",
+            "Its six core areas include structural materials, plasma-facing components, the fuel cycle and blankets.",
+            "The roadmap names artificial intelligence as one way to innovate, but AI cannot by itself build and qualify the materials and fuel systems a power plant needs.",
+            "The AI results found so far come from experiments on research machines.",
+        ],
+        "skills": [
+            ["Machine learning"],
+            ["Data analysis"],
+        ],
+    },
+    "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting": {
+        "results": [
+            [
+                "In April 2026, Afresh said its platform was live in more than 12,500 departments across 40 US states.",
+                "It reported results including up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and said it had helped prevent more than 200 million pounds of food waste.",
+            ],
+            [
+                "ReFED says AI-driven demand forecasting in retail has reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
+                "It notes that much of the available evidence on AI's impact on food waste is vendor-reported, and that vendor-reported claims have not been independently verified.",
+            ],
+            [
+                "Combining broad datasets with machine learning improved forecast performance.",
+                "The study reports forecast accuracy, not measured reductions in food waste.",
+            ],
+        ],
+        "limits": [
+            "ReFED calls data readiness the foundational bottleneck and says grocery data is notoriously messy.",
+            "It also describes a full-shelf culture: managers are trained to avoid empty shelves, and performance metrics often reward in-stock rates more visibly than waste reduction.",
+            "ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy.",
+            "Better forecasts cannot fix incentives that reward full shelves, or data that stores have not cleaned up.",
+        ],
+        "skills": [
+            ["Data analysis"],
+            ["Data analysis"],
+        ],
+    },
+    "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": {
+        "results": [
+            [
+                "iRAP says AiRAP is being piloted in a number of research and innovation projects globally, including projects on road safety data collection in low- and middle-income countries.",
+                "The page does not report results from these pilots.",
+            ],
+            [
+                "The screening helped guide the choice of Vinh Long and An Giang as focus provinces.",
+                "Drawing on student reports and iRAP school-zone star ratings, local authorities developed infrastructure improvement plans for 18 schools.",
+            ],
+        ],
+        "limits": [
+            "A 2018 practical guide says there is little systematic application or acceptance of road safety audits in low- and middle-income countries.",
+            "Audits that are done are mostly required by international financial institutions and cover only about 5% of the road network.",
+            "Even then, road authorities do not always implement the recommendations, and audits are usually not done on the roughly 95% of the network funded domestically.",
+            "AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
+        ],
+        "skills": [
+            ["Computer vision"],
+            ["Data analysis"],
+        ],
+    },
+    "screening-for-dementia-early-and-cheaply": {
+        "results": [
+            [
+                "In this randomized clinical trial (July 2022 to July 2024, 5,325 patients), new dementia diagnoses within 12 months were 15.4% in clinics using the questionnaire plus the machine learning tool, compared with 12.4% in usual care.",
+                "Clinics using the machine learning tool alone had 10.3%, which was not higher than usual care.",
+            ],
+            [
+                "Among 11,186 participants, 97.5% completed the screener, which took 5.9 minutes on average.",
+                "In the validation phase with 328 participants, it separated people with dementia well.",
+            ],
+            [
+                "In this retrospective multicentre study, the model separated healthy people from people with dementia with balanced accuracy of 0.927 at the first hospital, 0.805 at the second and 0.920 at the third.",
+                "It was much less accurate at telling dementia types apart.",
+            ],
+        ],
+        "limits": [
+            "Alzheimer's Disease International said in 2021 that current dementia diagnostic methods are notoriously complex, involving expensive PET or MRI scans, or spinal fluid tests.",
+            "It said the resources for these methods, and the specialists trained to provide them, are in limited supply around the world.",
+            "A screening tool can flag people who may need assessment, but confirming a diagnosis and providing care still depend on those scarce services.",
+            "The US Preventive Services Task Force said in 2020 that the evidence is insufficient to assess the balance of benefits and harms of screening older adults for cognitive impairment.",
+        ],
+        "skills": [
+            ["Machine learning"],
+            ["Data analysis"],
+        ],
+    },
+}
+
+TASK_IDS = {
+    "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": [
+        "cervical-clinic-phones",
+        "cervical-follow-up",
+    ],
+    "demonstrating-net-energy-fusion-power-for-clean-firm-electricity": [
+        "fusion-disruption-models",
+        "fusion-shared-state",
+    ],
+    "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting": [
+        "grocery-waste-evaluation",
+        "grocery-store-inventory",
+    ],
+    "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": [
+        "road-image-labels",
+        "road-ranked-fixes",
+    ],
+    "screening-for-dementia-early-and-cheaply": [
+        "dementia-lmic-languages",
+        "dementia-care-outcomes",
+    ],
+}
+
+
+def ai_help_dir() -> Path:
+    from .config import BASE_DIR
+
+    return BASE_DIR / "data" / "ai_help"
+
+
+def source_href(doi_or_url: str) -> str:
+    value = (doi_or_url or "").strip()
+    if value.startswith("https://") or value.startswith("http://"):
+        return value
+    if DOI_RE.match(value):
+        return "https://doi.org/" + value
+    return ""
+
+
+def source_label(source: dict) -> str:
+    authors = (source.get("authors") or "").strip()
+    venue = (source.get("venue") or "").strip()
+    year = source.get("year")
+    parts = [part for part in (authors, venue, str(year) if year else "") if part]
+    return ", ".join(parts)
+
+
+def _load_raw(slug: str) -> dict | None:
+    if not SLUG_RE.match(slug or ""):
+        return None
+    path = ai_help_dir() / f"{slug}.json"
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict) or data.get("slug") != slug:
+        return None
+    return data
+
+
+def _sources_by_id(raw: dict) -> dict:
+    out = {}
+    for source in raw.get("sources") or []:
+        if isinstance(source, dict) and source.get("id"):
+            out[source["id"]] = source
+    return out
+
+
+def _resolved_sources(raw: dict, source_ids) -> list[dict]:
+    by_id = _sources_by_id(raw)
+    resolved = []
+    for source_id in source_ids or []:
+        source = by_id.get(source_id)
+        if not source:
+            continue
+        href = source_href(source.get("doi_or_url") or "")
+        resolved.append({
+            "id": source_id,
+            "label": source_label(source),
+            "url": href,
+            "doi_or_url": source.get("doi_or_url") or "",
+        })
+    return resolved
+
+
+def _use_item(raw: dict, item: dict, result_sentences: list[str], item_id: str) -> dict:
+    sources = _resolved_sources(raw, item.get("source_ids"))
+    year = None
+    if sources:
+        src = _sources_by_id(raw).get(item.get("source_ids", [None])[0]) or {}
+        year = src.get("year")
+    label = item.get("evidence_label") or ""
+    return {
+        "id": item_id,
+        "who": item.get("who") or "",
+        "title": item.get("what") or "",
+        "year": year,
+        "result": " ".join(result_sentences),
+        "result_sentences": result_sentences,
+        "evidence_label": label,
+        "evidence_key": EVIDENCE_LABELS.get(label, ""),
+        "sources": sources,
+    }
+
+
+def load_section(slug: str) -> dict | None:
+    raw = _load_raw(slug)
+    if raw is None:
+        return None
+    cuts = DISPLAY_CUTS.get(slug) or {}
+    already = []
+    early = []
+    result_cuts = cuts.get("results") or []
+    for index, item in enumerate(raw.get("already_working") or []):
+        sentences = result_cuts[index] if index < len(result_cuts) else [item.get("result") or ""]
+        prepared = _use_item(raw, item, sentences, f"{slug}-use-{index + 1}")
+        if item.get("evidence_label") == "Early idea":
+            early.append(prepared)
+        else:
+            already.append(prepared)
+    datasets = []
+    for dataset in (raw.get("open_for_builders") or {}).get("datasets") or []:
+        datasets.append({
+            "name": dataset.get("name") or "",
+            "url": dataset.get("url") or "",
+        })
+    tasks = []
+    task_texts = (raw.get("open_for_builders") or {}).get("tasks") or []
+    task_ids = TASK_IDS.get(slug) or []
+    skill_cuts = cuts.get("skills") or []
+    for index, text in enumerate(task_texts):
+        task_id = task_ids[index] if index < len(task_ids) else f"{slug}-task-{index + 1}"
+        skills = skill_cuts[index] if index < len(skill_cuts) else []
+        tasks.append({
+            "id": task_id,
+            "title": text,
+            "description": text,
+            "datasets": datasets,
+            "skills": skills,
+            "status": "open",
+        })
+    limits = cuts.get("limits") or []
+    limit_sources = _resolved_sources(
+        raw, (raw.get("where_ai_wont_help") or {}).get("source_ids")
+    )
+    if not already and not tasks and not early and not limits:
+        return None
+    return {
+        "problem_slug": slug,
+        "problem_title": raw.get("problem_title") or "",
+        "last_reviewed": raw.get("last_reviewed") or "",
+        "already_working": already,
+        "early_ideas": early,
+        "builder_tasks": tasks,
+        "limits": limits,
+        "limit_sources": limit_sources,
+        "datasets": datasets,
+        "raw": raw,
+    }
+
+
+def section_for_problem(problem) -> dict | None:
+    try:
+        slug = problem["slug"]
+    except (KeyError, IndexError, TypeError):
+        slug = None
+    if not slug:
+        return None
+    return load_section(slug)
+
+
+def _problem_rows(db) -> dict:
+    rows = db.execute(
+        "SELECT id, slug, title, domain, priority FROM problems WHERE slug IS NOT NULL"
+    ).fetchall()
+    return {row["slug"]: dict(row) for row in rows}
+
+
+def list_index_tasks(db, domain: str = "", skill: str = "", dataset: str = "") -> list[dict]:
+    problems = _problem_rows(db)
+    tasks = []
+    for slug, problem in problems.items():
+        section = load_section(slug)
+        if not section:
+            continue
+        for order, task in enumerate(section["builder_tasks"]):
+            tasks.append({
+                **task,
+                "order": order,
+                "problem_slug": slug,
+                "problem_title": problem["title"],
+                "problem_id": problem["id"],
+                "domain": problem["domain"],
+                "priority": problem["priority"],
+                "problem_url": url_for("main.problem_detail", problem_ref=slug, _anchor="ai-builders"),
+                "task_url": url_for(
+                    "main.problem_detail",
+                    problem_ref=slug,
+                    ai_task=task["id"],
+                    _anchor=f"ai-task-{task['id']}",
+                ),
+            })
+    if domain:
+        tasks = [task for task in tasks if task["domain"] == domain]
+    if skill:
+        tasks = [task for task in tasks if skill in task["skills"]]
+    if dataset == "linked":
+        tasks = [task for task in tasks if task["datasets"]]
+    domain_rank = {name: index for index, name in enumerate(DOMAINS)}
+    tasks.sort(key=lambda task: (
+        domain_rank.get(task["domain"], 99),
+        PRIORITY_RANK.get(task["priority"], 9),
+        task["problem_title"].lower(),
+        task["order"],
+    ))
+    return tasks
+
+
+def find_task(section: dict | None, task_id: str) -> dict | None:
+    if not section or not task_id:
+        return None
+    for task in section.get("builder_tasks") or []:
+        if task["id"] == task_id:
+            return task
+    return None
+
+
+def _filter_url(**kwargs) -> str:
+    clean = {key: value for key, value in kwargs.items() if value}
+    return url_for("ai_help.ai_opportunities", **clean)
+
+
+@bp.get("/ai-opportunities")
+def ai_opportunities():
+    domain = (request.args.get("domain") or "").strip()
+    skill = (request.args.get("skill") or "").strip()
+    dataset = (request.args.get("dataset") or "").strip()
+    if domain and domain not in DOMAINS:
+        domain = ""
+    if skill and skill not in SKILLS:
+        skill = ""
+    if dataset not in ("", "linked"):
+        dataset = ""
+    db = get_db()
+    tasks = list_index_tasks(db, domain=domain, skill=skill, dataset=dataset)
+    all_tasks = list_index_tasks(db)
+    domains_with_tasks = []
+    seen = set()
+    for task in all_tasks:
+        if task["domain"] not in seen:
+            seen.add(task["domain"])
+            domains_with_tasks.append(task["domain"])
+    filtered = bool(domain or skill or dataset)
+    return render_template(
+        "ai_opportunities.html",
+        tasks=tasks,
+        total=len(tasks),
+        domain=domain,
+        skill=skill,
+        dataset=dataset,
+        domains=DOMAINS,
+        skills=SKILLS,
+        filtered=filtered,
+        domains_with_tasks=domains_with_tasks,
+        filter_url=_filter_url,
+    )

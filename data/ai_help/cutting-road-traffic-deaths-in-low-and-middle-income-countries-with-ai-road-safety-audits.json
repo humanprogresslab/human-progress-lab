@@ -1,0 +1,90 @@
+{
+  "slug": "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
+  "problem_title": "Cutting road traffic deaths in low- and middle-income countries with AI road-safety audits",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "International Road Assessment Programme (iRAP)",
+      "what": "Runs AiRAP, an initiative to capture road safety data automatically, including with artificial intelligence and machine learning.",
+      "result": "iRAP says AiRAP is being piloted in a number of research and innovation projects globally, including projects on road safety data collection in low- and middle-income countries. The page does not report results from these pilots.",
+      "evidence_label": "Early idea",
+      "source_ids": [
+        "road-airap"
+      ]
+    },
+    {
+      "who": "iRAP, with Anditi, university partners and AIP Foundation, in the AI&Me program in Vietnam",
+      "what": "Used a nationwide screening that combined AI, satellite imagery and 360-degree street view analysis to identify high-risk provinces and school zones.",
+      "result": "The screening helped guide the choice of Vinh Long and An Giang as focus provinces. Drawing on student reports and iRAP school-zone star ratings, local authorities developed infrastructure improvement plans for 18 schools. The December 2026 report does not say the improvements were built or that deaths fell.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "road-aime"
+      ]
+    }
+  ],
+  "already_working_summary": "AI is being used to collect road safety data and to find risky roads and school zones. In Vietnam, an AI-assisted screening helped choose focus provinces, and local authorities later drew up improvement plans for 18 schools. The sources found do not report that AI assessments led to fewer deaths.",
+  "open_for_builders": {
+    "tasks": [
+      "Train and test models that label road safety features, such as missing crossings, sidewalks or roadside hazards, from street-level images in low- and middle-income countries, and publish accuracy by country.",
+      "Build open tools that turn road safety ratings into a ranked list of fixes for locally funded roads, which audits rarely cover today."
+    ],
+    "datasets": [
+      {
+        "name": "BD-ARSA: Road Safety Visual Audit Dataset (Bangladesh)",
+        "url": "https://huggingface.co/datasets/Thamed-Chowdhury/bd-arsa-road-safety-visual-audit",
+        "license": "CC BY 4.0",
+        "access_notes": "The Hugging Face page lists CC BY 4.0 and asks users to cite the accompanying paper. The street-view images are Google Street View imagery and are not redistributed; users must fetch them with their own Google Maps Platform API key. The audit annotations and capture metadata are included."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "audit fixes not carried out on locally funded roads",
+    "text": "A 2018 practical guide says there is little systematic application or acceptance of road safety audits in low- and middle-income countries. Audits that are done are mostly required by international financial institutions and cover only about 5% of the road network. Even then, road authorities do not always implement the recommendations, and audits are usually not done on the roughly 95% of the network funded domestically. AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
+    "source_ids": [
+      "road-guide"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "AI is used in pilots and in one reported Vietnam program to find risky roads, but the sources found do not show that AI assessments led to fixes being built or to fewer deaths."
+  },
+  "sources": [
+    {
+      "id": "road-airap",
+      "title": "AiRAP - iRAP | AI Road Safety Assessment",
+      "authors": "International Road Assessment Programme (iRAP)",
+      "year": null,
+      "venue": "iRAP website",
+      "doi_or_url": "https://irap.org/airap/",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "road-aime",
+      "title": "From AI, Big Data and Youth Inputs to Government Action: How Student-Lead Data and AI are Transforming Safe Roads in Vietnam (December 8, 2026)",
+      "authors": "AIP Foundation",
+      "year": 2026,
+      "venue": "AIP Foundation news",
+      "doi_or_url": "https://www.aip-foundation.org/news/from-ai-big-data-and-youth-inputs-to-government-action-how-student-lead-data-and-ai-are",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "road-guide",
+      "title": "Practical Guide for Road Safety Auditors and Inspectors (2018)",
+      "authors": "Prepared with support from the World Road Association",
+      "year": 2018,
+      "venue": "Practical guide",
+      "doi_or_url": "https://sarsa.net/wp-content/uploads/2020/03/Practical-Guide-for-Road-Safety-Auditors-and-Inspectors-EN.pdf",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "road-bdarsa",
+      "title": "BD-ARSA: Road Safety Visual Audit Dataset",
+      "authors": "Thamed-Chowdhury",
+      "year": null,
+      "venue": "Hugging Face",
+      "doi_or_url": "https://huggingface.co/datasets/Thamed-Chowdhury/bd-arsa-road-safety-visual-audit",
+      "verified_via": "HTTP 200 via curl and Hugging Face API (license:cc-by-4.0), this run"
+    }
+  ]
+}

@@ -96,10 +96,19 @@ def _seeded(db_path):
     return create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
 
 
+AI_HELP_RE = re.compile(
+    r'<section class="ai-help detail-section".*?</section>',
+    re.S,
+)
+
+
 def _page(client, slug):
     response = client.get(f"/problems/{slug}")
     assert response.status_code == 200
-    return html_lib.unescape(response.get_data(as_text=True))
+    html = html_lib.unescape(response.get_data(as_text=True))
+    # Copy-findings checks cover the existing catalog copy. The sourced
+    # "Where AI can help" section is tested separately.
+    return AI_HELP_RE.sub(" ", html)
 
 
 def _notes(db_path, slug):

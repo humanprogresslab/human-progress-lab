@@ -1,0 +1,127 @@
+{% if ai_help %}
+<section class="ai-help detail-section" id="ai-help" aria-labelledby="ai-help-heading">
+  <div class="section-head ai-help-head">
+    <h2 id="ai-help-heading">Where AI can help</h2>
+    {% if ai_help.last_reviewed %}
+    <span class="ai-help-reviewed">Last reviewed {{ ai_help.last_reviewed|date }}</span>
+    {% endif %}
+  </div>
+  <p class="ai-help-lead">Where artificial intelligence (AI) already helps with {{ problem.title }}, which tasks builders can take on, and where AI will not help.</p>
+  <p class="ai-help-attrib muted small">Human Progress Lab analysis, sourced below.</p>
+  <nav class="ai-help-jumps" aria-label="Where AI can help sections">
+    <a href="#ai-working">Already working</a>
+    <a href="#ai-builders">Open for builders</a>
+    <a href="#ai-limits">Where AI won't help</a>
+  </nav>
+
+  <div class="ai-help-part" id="ai-working">
+    <div class="section-head">
+      <h3>Already working</h3>
+      <span class="muted small section-count">{% if ai_help.already_working %}{{ ai_help.already_working|length }} sourced use{{ '' if ai_help.already_working|length == 1 else 's' }}{% else %}None listed yet{% endif %}</span>
+    </div>
+    {% for item in ai_help.already_working %}
+    <article class="ai-use">
+      <p class="ai-use-meta">
+        <span class="ai-evidence ai-evidence-{{ item.evidence_key }}">
+          <span class="ai-evidence-marker" aria-hidden="true"></span>{{ item.evidence_label }}
+        </span>
+        <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
+      </p>
+      <h4 class="ai-use-title">{{ item.title }}</h4>
+      <p class="ai-use-result">{{ item.result }}</p>
+      {% for source in item.sources %}
+        {% set link = source.url|safe_url %}
+        {% if link %}
+        <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ source.label }} ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+        {% elif source.label %}
+        <p class="small src">Source: {{ source.label }}</p>
+        {% endif %}
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <div class="ai-help-part" id="ai-builders">
+    <div class="section-head">
+      <h3>Open for builders</h3>
+      <span class="muted small section-count">{{ ai_help.builder_tasks|length }} task{{ '' if ai_help.builder_tasks|length == 1 else 's' }}</span>
+    </div>
+    {% for task in ai_help.builder_tasks %}
+    <article class="ai-task" id="ai-task-{{ task.id }}">
+      <div class="ai-task-body">
+        <h4 class="ai-task-title">{{ task.title }}</h4>
+        <dl class="ai-task-facts">
+          <div>
+            <dt>Datasets</dt>
+            <dd>
+              {% if task.datasets %}
+                {% for dataset in task.datasets %}
+                  {% set link = dataset.url|safe_url %}
+                  {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ dataset.name }} ↗<span class="sr-only"> (opens in a new tab)</span></a>{% else %}{{ dataset.name }}{% endif %}{% if not loop.last %} · {% endif %}
+                {% endfor %}
+              {% else %}
+                No public dataset linked yet
+              {% endif %}
+            </dd>
+          </div>
+          <div>
+            <dt>Skill needed</dt>
+            <dd>{{ task.skills|join(', ') }}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="ai-task-action">
+        <a class="write" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=task.id, _anchor='ai-task-' ~ task.id) }}">Take this task →</a>
+      </div>
+    </article>
+    {% endfor %}
+
+    {% if ai_help.early_ideas %}
+    <h4 class="ai-early-heading">Early ideas</h4>
+    {% for item in ai_help.early_ideas %}
+    <article class="ai-use ai-early" id="ai-task-{{ item.id }}">
+      <p class="ai-use-meta">
+        <span class="ai-evidence ai-evidence-{{ item.evidence_key }}">
+          <span class="ai-evidence-marker" aria-hidden="true"></span>{{ item.evidence_label }}
+        </span>
+        <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
+      </p>
+      <h4 class="ai-use-title">{{ item.title }}</h4>
+      <p class="ai-use-result">{{ item.result }}</p>
+      {% for source in item.sources %}
+        {% set link = source.url|safe_url %}
+        {% if link %}
+        <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ source.label }} ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+        {% elif source.label %}
+        <p class="small src">Source: {{ source.label }}</p>
+        {% endif %}
+      {% endfor %}
+    </article>
+    {% endfor %}
+    {% endif %}
+
+    <p class="ai-help-more"><a href="{{ url_for('ai_help.ai_opportunities', domain=problem.domain) }}">See AI tasks across all {{ problem.domain }} problems →</a></p>
+  </div>
+
+  <div class="ai-help-part" id="ai-limits">
+    <h3>Where AI won't help</h3>
+    <ul class="ai-limits">
+      {% for line in ai_help.limits %}
+      <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+    {% for source in ai_help.limit_sources %}
+      {% set link = source.url|safe_url %}
+      {% if link %}
+      <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ source.label }} ↗<span class="sr-only"> (opens in a new tab)</span></a></p>
+      {% elif source.label %}
+      <p class="small src">Source: {{ source.label }}</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <p class="note-correct">
+    <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread') }}">Suggest a correction or example</a>
+  </p>
+</section>
+{% endif %}

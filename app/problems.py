@@ -552,13 +552,17 @@ def problem_detail(problem_ref):
     why_heading, why_it_matters = framing_section(why_raw)
 
     from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
+    from .ai_help import find_task, section_for_problem
 
     opportunities_ctx = problem_opportunities_context(problem)
     maybe_record_pilot_page_view(problem, box_visible=bool(opportunities_ctx.get("opportunities")))
+    ai_help = section_for_problem(problem)
+    active_ai_task = find_task(ai_help, (request.args.get("ai_task") or "").strip())
 
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
+        ai_help=ai_help, active_ai_task=active_ai_task,
         **opportunities_ctx,
         overview=overview, why_it_matters=why_it_matters, why_heading=why_heading,
         active_type=note_type if note_type in NOTE_TYPES else "",

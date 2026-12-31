@@ -24,6 +24,12 @@ RELATED_RE = re.compile(
     r'<section class="related related-problems".*?</section>',
     re.S,
 )
+HEADER_RE = re.compile(r"<header\b.*?</header>", re.S | re.I)
+FOOTER_RE = re.compile(r"<footer\b.*?</footer>", re.S | re.I)
+AI_HELP_RE = re.compile(
+    r'<section class="ai-help detail-section".*?</section>',
+    re.S,
+)
 # Sitewide footer short line is owner-approved chrome, not problem-page catalog copy.
 FOOTER_SHORT_LINE = "AI on humanity's hardest problems. Real progress, tracked in the open."
 
@@ -126,6 +132,9 @@ def visible_text(html: str) -> str:
     # Related titles belong to other catalog pages. Later batches clean those
     # pages; this check covers only the page's own copy.
     html = RELATED_RE.sub(" ", html)
+    html = HEADER_RE.sub(" ", html)
+    html = FOOTER_RE.sub(" ", html)
+    html = AI_HELP_RE.sub(" ", html)
     parser = _VisibleText()
     parser.feed(html)
     text = html_lib.unescape(" ".join(parser.parts))

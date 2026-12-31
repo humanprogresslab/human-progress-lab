@@ -1,0 +1,99 @@
+{
+  "slug": "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
+  "problem_title": "Cutting fresh-food waste in grocery supply chains with artificial intelligence (AI) forecasting",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Afresh, a US grocery AI company",
+      "what": "Runs an AI platform that recommends how much fresh food stores and distribution centres should order.",
+      "result": "In April 2026, Afresh said its platform was live in more than 12,500 departments across 40 US states. It reported results including up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and said it had helped prevent more than 200 million pounds of food waste. These are the company's own figures.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "groc-afresh"
+      ]
+    },
+    {
+      "who": "ReFED, a US nonprofit focused on food waste",
+      "what": "Reviewed how AI is being deployed across the food system in its May 2026 report.",
+      "result": "ReFED says AI-driven demand forecasting in retail has reportedly prevented an estimated 200 million pounds of food loss across 26 countries. It notes that much of the available evidence on AI's impact on food waste is vendor-reported, and that vendor-reported claims have not been independently verified.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "groc-refed"
+      ]
+    },
+    {
+      "who": "Grasmann and Musliu, TU Wien",
+      "what": "Tested machine learning forecasts of perishable food sales using real data from three large Austrian retailers and wholesalers.",
+      "result": "Combining broad datasets with machine learning improved forecast performance. The study reports forecast accuracy, not measured reductions in food waste.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "groc-grasmann"
+      ]
+    }
+  ],
+  "already_working_summary": "AI ordering tools for fresh food are in use in thousands of US grocery departments. The reported waste savings come mostly from the vendors themselves, and ReFED says such claims have not been independently verified. Independent research has tested machine learning forecasts on real grocer data, but measured forecast accuracy, not food waste.",
+  "open_for_builders": {
+    "tasks": [
+      "Run independent evaluations that measure actual food waste, not only forecast accuracy, before and after AI ordering tools are introduced in stores.",
+      "Build simple tools that estimate store-level fresh inventory and freshness from sales and delivery records, since poor store-level fresh inventory data is part of this page's bottleneck."
+    ],
+    "datasets": [
+      {
+        "name": "Improvements of Machine Learning Forecasting for Perishable Food Sales in Real-World Grocers - Dataset",
+        "url": "https://doi.org/10.5281/zenodo.19139261",
+        "license": "CC BY-NC-ND 4.0",
+        "access_notes": "DataCite lists CC BY-NC-ND 4.0. This allows non-commercial use with credit, but not sharing modified versions. The Zenodo page itself returned HTTP 403 to curl this run, so the license was checked through the DataCite API record for the same DOI."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "messy store data and incentives for full shelves",
+    "text": "ReFED calls data readiness the foundational bottleneck and says grocery data is notoriously messy. It also describes a full-shelf culture: managers are trained to avoid empty shelves, and performance metrics often reward in-stock rates more visibly than waste reduction. ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy. Better forecasts cannot fix incentives that reward full shelves, or data that stores have not cleaned up.",
+    "source_ids": [
+      "groc-refed"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "AI ordering tools are deployed at scale in US grocery, but the waste reductions are mostly vendor-reported, and independent studies found measured forecast gains rather than measured waste cuts."
+  },
+  "sources": [
+    {
+      "id": "groc-afresh",
+      "title": "Afresh raises $34M to scale AI across the grocery industry (April 21, 2026)",
+      "authors": "Afresh",
+      "year": 2026,
+      "venue": "Afresh press release",
+      "doi_or_url": "https://www.afresh.com/resources/press-release/afresh-raises-34m",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "groc-refed",
+      "title": "The Food Operating System: How AI is Being Deployed Across the Food System to Reduce Waste (May 2026)",
+      "authors": "Wolf M, Harwood A, Walkins M (ReFED)",
+      "year": 2026,
+      "venue": "ReFED report",
+      "doi_or_url": "https://refed.org/uploads/2026-refed-ai-report-final.pdf",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "groc-grasmann",
+      "title": "Improvements of Machine Learning forecasting for perishable food sales in real-world grocers",
+      "authors": "Grasmann L, Musliu N",
+      "year": 2026,
+      "venue": "Machine Learning with Applications",
+      "doi_or_url": "10.1016/j.mlwa.2026.100885",
+      "verified_via": "OpenAlex and Crossref, this run"
+    },
+    {
+      "id": "groc-grasmann-data",
+      "title": "Improvements of Machine Learning Forecasting for Perishable Food Sales in Real-World Grocers - Dataset",
+      "authors": "Grasmann L, Musliu N",
+      "year": 2026,
+      "venue": "Zenodo",
+      "doi_or_url": "https://doi.org/10.5281/zenodo.19139261",
+      "verified_via": "DataCite API HTTP 200 (rights cc-by-nc-nd-4.0); Zenodo page returned 403"
+    }
+  ]
+}

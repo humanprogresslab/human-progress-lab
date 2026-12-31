@@ -1,0 +1,149 @@
+{
+  "slug": "screening-for-dementia-early-and-cheaply",
+  "problem_title": "Screening for dementia early and cheaply",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "page_source": "/workspace/hpl-catalog-drafts/batch-007/bundle.json (read only; SHA-256 cbe713f47f46da6d53e34bd6a91efc25d69b39808dd556c4a4b3d7da1fa9a90e)",
+  "already_working": [
+    {
+      "who": "Boustani and colleagues, in nine primary care clinics in Indianapolis, Indiana",
+      "what": "Tested a machine learning tool that uses electronic health records, called the Passive Digital Marker, alone and together with a patient questionnaire.",
+      "result": "In this randomized clinical trial (July 2022 to July 2024, 5,325 patients), new dementia diagnoses within 12 months were 15.4% in clinics using the questionnaire plus the machine learning tool, compared with 12.4% in usual care. Clinics using the machine learning tool alone had 10.3%, which was not higher than usual care.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "dem-boustani"
+      ]
+    },
+    {
+      "who": "Zhao and colleagues, in community settings in China",
+      "what": "Tested a voice recognition-based digital cognitive screener that uses conversational AI to assess and score spoken answers.",
+      "result": "Among 11,186 participants, 97.5% completed the screener, which took 5.9 minutes on average. In the validation phase with 328 participants, it separated people with dementia well. It was less accurate for mild cognitive impairment, the mild problems with memory or thinking that can come before dementia. This was a study, not routine care.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "dem-zhao"
+      ]
+    },
+    {
+      "who": "Watanabe and colleagues, across three hospitals in Japan",
+      "what": "Trained a deep learning model on resting-state EEG, a recording of the brain's electrical activity, from one hospital, and tested it at two others.",
+      "result": "In this retrospective multicentre study, the model separated healthy people from people with dementia with balanced accuracy of 0.927 at the first hospital, 0.805 at the second and 0.920 at the third. It was much less accurate at telling dementia types apart.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "dem-watanabe"
+      ]
+    }
+  ],
+  "already_working_summary": "AI and digital tools for finding dementia have been tested in studies, with mixed results. A voice-based screener and a deep learning model reading brain-wave recordings did well in studies. In a randomized clinical trial in Indianapolis, a machine learning tool that uses health records did not raise recorded dementia diagnoses when used alone. We found no source showing these AI tools in routine screening.",
+  "open_for_builders": {
+    "tasks": [
+      "Test AI screening tools in low- and middle-income countries and in languages other than English, and report accuracy against a clinical diagnosis.",
+      "Study whether finding dementia earlier with AI tools leads to better care, since the Indianapolis trial measured recorded diagnoses only."
+    ],
+    "datasets": [
+      {
+        "name": "OpenNeuro ds004504: EEG recordings from people with Alzheimer's disease, frontotemporal dementia and healthy subjects",
+        "url": "https://openneuro.org/datasets/ds004504",
+        "license": "CC0",
+        "access_notes": "The dataset description file in the OpenNeuro GitHub mirror states License: CC0, so anyone may use it. It has recordings from 88 people in Thessaloniki, Greece."
+      },
+      {
+        "name": "DementiaBank",
+        "url": "https://talkbank.org/dementia/access.html",
+        "license": "license not confirmed",
+        "access_notes": "Most data is controlled access: limited to registered established researchers who request access, verify their institutional status and agree to the TalkBank Ground Rules. No open license is stated."
+      },
+      {
+        "name": "Alzheimer's Disease Neuroimaging Initiative (ADNI)",
+        "url": "https://adni.loni.usc.edu/",
+        "license": "license not confirmed; access under the ADNI Data Use Agreement",
+        "access_notes": "Users must accept the ADNI Data Use Agreement. It limits use to scientific investigation, teaching or planning clinical research, bars redistribution, and restricts AI tools that do not guarantee data stays contained."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "scarce scans, spinal fluid tests and specialists",
+    "text": "Alzheimer's Disease International said in 2021 that current dementia diagnostic methods are notoriously complex, involving expensive PET or MRI scans, or spinal fluid tests. It said the resources for these methods, and the specialists trained to provide them, are in limited supply around the world. A screening tool can flag people who may need assessment, but confirming a diagnosis and providing care still depend on those scarce services. The US Preventive Services Task Force said in 2020 that the evidence is insufficient to assess the balance of benefits and harms of screening older adults for cognitive impairment.",
+    "source_ids": [
+      "dem-adi",
+      "dem-uspstf"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Several studies show AI or digital tools can help detect dementia, but a randomized clinical trial found a health-record machine learning tool alone did not raise diagnoses, and no source found shows routine use."
+  },
+  "sources": [
+    {
+      "id": "dem-boustani",
+      "title": "Digital Detection of Dementia in Primary Care: A Randomized Clinical Trial",
+      "authors": "Boustani MA, Ben Miled Z, Owora AH, et al.",
+      "year": 2025,
+      "venue": "JAMA Network Open",
+      "doi_or_url": "10.1001/jamanetworkopen.2025.42222",
+      "verified_via": "OpenAlex, this run"
+    },
+    {
+      "id": "dem-zhao",
+      "title": "Validity, feasibility, and effectiveness of a voice-recognition based digital cognitive screener for dementia and mild cognitive impairment in community-dwelling older Chinese adults: A large-scale implementation study",
+      "authors": "Zhao X, Wen H, Xu G, et al.",
+      "year": 2024,
+      "venue": "Alzheimer's & Dementia",
+      "doi_or_url": "10.1002/alz.13668",
+      "verified_via": "PubMed E-utilities (PMID 38299756), this run; OpenAlex returned 429"
+    },
+    {
+      "id": "dem-watanabe",
+      "title": "A deep learning model for the detection of various dementia and MCI pathologies based on resting-state electroencephalography data: A retrospective multicentre study",
+      "authors": "Watanabe Y, Miyazaki Y, Hata M, et al.",
+      "year": 2024,
+      "venue": "Neural Networks",
+      "doi_or_url": "10.1016/j.neunet.2023.12.009",
+      "verified_via": "OpenAlex, this run (online 2023)"
+    },
+    {
+      "id": "dem-adi",
+      "title": "Over 41 million cases of dementia go undiagnosed across the globe – World Alzheimer Report reveals (21 September 2021)",
+      "authors": "Alzheimer's Disease International",
+      "year": 2021,
+      "venue": "ADI news",
+      "doi_or_url": "https://www.alzint.org/news-events/news/over-41-million-cases-of-dementia-go-undiagnosed-across-the-globe-world-alzheimer-report-reveals/",
+      "verified_via": "curl returned 403 twice this run; quoted passage confirmed on the live page via WebFetch this run"
+    },
+    {
+      "id": "dem-uspstf",
+      "title": "Cognitive Impairment in Older Adults: Screening (25 February 2020; update in progress)",
+      "authors": "US Preventive Services Task Force",
+      "year": 2020,
+      "venue": "USPSTF",
+      "doi_or_url": "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cognitive-impairment-in-older-adults-screening",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "dem-ds004504",
+      "title": "A dataset of EEG recordings from: Alzheimer's disease, Frontotemporal dementia and Healthy subjects",
+      "authors": "Miltiadous A, et al.",
+      "year": 2023,
+      "venue": "OpenNeuro",
+      "doi_or_url": "https://openneuro.org/datasets/ds004504",
+      "verified_via": "dataset_description.json on GitHub mirror OpenNeuroDatasets/ds004504, HTTP 200, states License CC0"
+    },
+    {
+      "id": "dem-dementiabank",
+      "title": "Data Access Levels | DementiaBank",
+      "authors": "TalkBank",
+      "year": null,
+      "venue": "TalkBank",
+      "doi_or_url": "https://talkbank.org/dementia/access.html",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "dem-adni",
+      "title": "ADNI Data Use Agreement",
+      "authors": "Alzheimer's Disease Neuroimaging Initiative",
+      "year": null,
+      "venue": "ADNI",
+      "doi_or_url": "https://adni.loni.usc.edu/wp-content/themes/adni_2023/documents/ADNI_Data_Use_Agreement.pdf",
+      "verified_via": "HTTP 200 via curl, this run"
+    }
+  ]
+}

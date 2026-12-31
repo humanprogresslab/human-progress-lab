@@ -1,0 +1,105 @@
+{
+  "slug": "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
+  "problem_title": "Demonstrating fusion power that produces more energy than it consumes for clean electricity available whenever needed",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "DeepMind and the Swiss Plasma Center at EPFL",
+      "what": "Trained a reinforcement learning controller, an AI that learns by trial and error, to command the magnetic coils that shape and hold the plasma in the TCV experimental fusion machine in Switzerland.",
+      "result": "The controller produced and controlled several plasma shapes on TCV, including two separate plasmas held at the same time. This was a research experiment on one machine.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "fus-degrave"
+      ]
+    },
+    {
+      "who": "Seo and colleagues, working on the DIII-D fusion facility in the United States",
+      "what": "Trained a reinforcement learning controller to keep the plasma away from tearing instability, a disturbance that is the leading cause of sudden plasma losses called disruptions.",
+      "result": "On DIII-D, the controller kept the estimated chance of the instability under a set limit, including in less favourable conditions. The authors describe it as a path toward stable operation for future use in ITER, the large international fusion experiment.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "fus-seo"
+      ]
+    }
+  ],
+  "already_working_summary": "AI has controlled the hot gas, called plasma, inside experimental fusion machines. In two published experiments, AI learned to shape the plasma and to steer it away from an instability that can end a run. These were experiments on research machines, not power plants, and they do not show net energy from a power plant.",
+  "open_for_builders": {
+    "tasks": [
+      "Build models that predict plasma disruptions or instabilities from machine sensor data, and test whether a model trained on one machine works on another.",
+      "Use shared data from more than one fusion machine to estimate the plasma's shape and state, so control methods can be compared across machines."
+    ],
+    "datasets": [
+      {
+        "name": "Fusion Equilibrium Challenge dataset (DIII-D and MAST shots)",
+        "url": "https://huggingface.co/datasets/Sophelio/fusion-equilibrium-challenge",
+        "license": "CC BY 4.0",
+        "access_notes": "The challenge site says the dataset is released under CC BY 4.0 for open research, and the Hugging Face record lists the same license with no access gate. Anyone may use it with attribution. It holds 7,915 DIII-D shots and 1,206 MAST shots."
+      },
+      {
+        "name": "DOE Fusion Data Platform (DIII-D and MAST/MAST-U data)",
+        "url": "https://ga-fdp.github.io/",
+        "license": "license not confirmed",
+        "access_notes": "DIII-D access requires being a DIII-D User. MAST/MAST-U data is served from the public FAIR MAST archive and needs no token. No data license is stated on the page."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "materials and fuel systems for power plants",
+    "text": "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering. Its six core areas include structural materials, plasma-facing components, the fuel cycle and blankets. The roadmap names artificial intelligence as one way to innovate, but AI cannot by itself build and qualify the materials and fuel systems a power plant needs. The AI results found so far come from experiments on research machines.",
+    "source_ids": [
+      "fus-doe-roadmap"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Published experiments show AI controlling plasma on research fusion machines, but none shows AI helping deliver net energy or a working power plant."
+  },
+  "sources": [
+    {
+      "id": "fus-degrave",
+      "title": "Magnetic control of tokamak plasmas through deep reinforcement learning",
+      "authors": "Degrave J, Felici F, Buchli J, et al.",
+      "year": 2022,
+      "venue": "Nature",
+      "doi_or_url": "10.1038/s41586-021-04301-9",
+      "verified_via": "OpenAlex earlier this run, and PubMed E-utilities (PMID 35173339) this run"
+    },
+    {
+      "id": "fus-seo",
+      "title": "Avoiding fusion plasma tearing instability with deep reinforcement learning",
+      "authors": "Seo J, Kim S, Jalalvand A, et al.",
+      "year": 2024,
+      "venue": "Nature",
+      "doi_or_url": "10.1038/s41586-024-07024-9",
+      "verified_via": "Europe PMC and OpenAlex, this run"
+    },
+    {
+      "id": "fus-doe-roadmap",
+      "title": "Energy Department Announces Fusion Science and Technology Roadmap to Accelerate Commercial Fusion Power",
+      "authors": "U.S. Department of Energy",
+      "year": null,
+      "venue": "DOE news",
+      "doi_or_url": "https://www.energy.gov/articles/energy-department-announces-fusion-science-and-technology-roadmap-accelerate-commercial",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "fus-fec",
+      "title": "Fusion Equilibrium Challenge: Data",
+      "authors": "Sophelio",
+      "year": null,
+      "venue": "fusion-equilibrium-challenge.sophelio.io",
+      "doi_or_url": "https://fusion-equilibrium-challenge.sophelio.io/data/",
+      "verified_via": "HTTP 200 via curl, this run; license also listed on Hugging Face API"
+    },
+    {
+      "id": "fus-fdp",
+      "title": "DOE Fusion Data Platform",
+      "authors": "General Atomics / DOE Fusion Data Platform",
+      "year": null,
+      "venue": "ga-fdp.github.io",
+      "doi_or_url": "https://ga-fdp.github.io/",
+      "verified_via": "HTTP 200 via curl, this run"
+    }
+  ]
+}
