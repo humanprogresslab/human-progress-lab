@@ -38,7 +38,7 @@
         <p class="rq-problem-label">Problem</p>
         <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
         <h2 class="review-title" tabindex="-1">{{ review_heading(item) }}</h2>
-        <p class="rq-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</p>
+        <p class="rq-author"><span class="note-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</span></p>
         {% if item.body|length > 600 %}
           <div class="review-text">{{ item.body[:600] }}…</div>
           <details>
@@ -90,7 +90,7 @@
         <p class="rq-problem-label">Problem</p>
         <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
         <h2 class="review-title">{{ review_heading(item) }}</h2>
-        <p class="rq-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</p>
+        <p class="rq-author"><span class="note-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</span></p>
         <div class="review-text">{{ item.body }}</div>
         {% if item.reason %}<p class="review-text"><span class="nr-reason-label">Reason from the reviewer:</span> {{ item.reason }}</p>{% endif %}
         <p class="muted small">

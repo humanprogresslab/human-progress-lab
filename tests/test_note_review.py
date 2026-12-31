@@ -559,9 +559,12 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     script = (root / "app/static/review_queue.js").read_text(encoding="utf-8")
     assert 'field.setAttribute("aria-describedby", help.id)' in script
     thread_page = author.get(f"/problems/{pid}/threads/{query(db_path, 'SELECT id FROM threads WHERE title = ?', ('Pending clinic note',))[0]['id']}").get_data(as_text=True)
-    assert 'class="note-date-day"' in thread_page
-    assert 'class="note-date-time"' in thread_page
+    assert 'class="muted small note-date"' in thread_page
     assert "ART" in thread_page
+    assert "note-date-day" not in thread_page
+    assert "note-author" in thread_page
+    assert "white-space: nowrap" in css
+    assert "clamp(1.45rem, 5.5vw, 1.6rem)" in css
 
 
 def test_reject_requires_a_reason_in_admin_and_api(db_path):

@@ -421,7 +421,7 @@
             <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
             {% if pending %}<span class="nr-pill nr-pill-pending">Pending review</span>{% endif %}
             {% if rejected %}<span class="nr-pill nr-pill-rejected">Not published</span>{% endif %}
-            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }}</span>
+            <span class="muted small note-author">{{ t.author_name }} {{ m.role_badge(t.author_role) }}</span>
             {{ m.art_stamp(t.created_at) }}
           </div>
           <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>

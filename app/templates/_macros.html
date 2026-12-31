@@ -104,7 +104,7 @@
 {%- endmacro %}
 
 {% macro art_stamp(value) -%}
-<span class="muted small note-date"><span class="note-date-day">{{ value|art_date }}</span><span class="note-date-time">{{ value|art_time }}</span></span>
+<span class="muted small note-date">{{ value|art }}</span>
 {%- endmacro %}
 
 {% macro signin_prompt(message, next_url) -%}
