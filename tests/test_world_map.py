@@ -10,6 +10,13 @@ from PIL import Image
 
 from app import create_app
 from app.config import TestConfig
+from app.map_cards import (
+    LEFT_COLUMN_END,
+    RIGHT_COLUMN_END,
+    RIGHT_VALUE_X,
+    country_card_value_boxes,
+    render_country_card,
+)
 from app.map_data import (
     DATA,
     classify,
@@ -125,7 +132,7 @@ def test_country_panel_table_and_share_flow(db_path):
     assert "Working on this in Nigeria? Add your work" in html
     assert "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening" in html
     assert "#new-thread" in html
-    assert "You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in html
+    assert "You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in html
     assert "publishes under your display name" not in html
     assert 'id="share-dialog"' in html
     assert "Download image" in html
@@ -211,44 +218,97 @@ def test_map_share_metadata_versions_cards_and_keeps_problem_canonical(db_path):
     assert "problem=tuberculosis" in tb.split('property="og:url"', 1)[1].split(">", 1)[0]
     assert "problem=safe-water" in water.split('property="og:url"', 1)[1].split(">", 1)[0]
     nigeria = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"}).get_data(as_text=True)
-    assert "You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in nigeria
+    assert "You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it." in nigeria
     assert "publishes under your display name" not in nigeria
 
 
 TERM_EXPLANATIONS = {
     "cervical-cancer": (
-        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
-        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
-        "Adjusted for differences in age, so countries with older or younger populations can be compared fairly.",
-        "The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.",
+        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("<b>Age-standardized:</b>", "Adjusted for differences in age, so countries with older or younger populations can be compared fairly."),
+        ("<b>Primary target cohort:</b>", "The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule."),
     ),
     "tuberculosis": (
-        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
-        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
-        "The estimated number of new and returning TB cases in a year, per 100,000 people.",
-        "The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.",
+        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("<b>TB incidence:</b>", "The estimated number of new and returning TB cases in a year, per 100,000 people."),
+        ("<b>Case detection rate:</b>", "The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened."),
     ),
     "safe-water": (
-        "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.",
-        "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.",
-        "Water from a protected source at home that is there when needed and free from feces and harmful chemicals.",
+        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("<b>Safely managed drinking water:</b>", "Water from a protected source at home that is there when needed and free from feces and harmful chemicals."),
     ),
 }
 
 
 def test_map_term_explanations_appear_once_per_problem(db_path):
     client = _seeded(db_path).test_client()
-    for problem, sentences in TERM_EXPLANATIONS.items():
+    for problem, items in TERM_EXPLANATIONS.items():
         html = client.get("/map", query_string={"problem": problem}).get_data(as_text=True)
-        for sentence in sentences:
+        guide = html.split('class="guide"', 1)[1].split("</div>", 1)[0]
+        methods = html.split('id="methods"', 1)[1]
+        for label, sentence in items:
             assert html.count(sentence) == 1, (problem, sentence)
+            assert label in guide
+            assert sentence in guide
+            assert sentence not in methods
+            first_term = label.replace("<b>", "").replace(":</b>", "")
+            labeled = f"{label} {sentence}"
+            assert labeled in html
+            later = html.lower().split(labeled.lower(), 1)[1]
+            assert first_term.lower() not in later or html.lower().index(labeled.lower()) <= html.lower().index(first_term.lower())
         with_country = client.get(
             "/map", query_string={"problem": problem, "country": "NGA"}
         ).get_data(as_text=True)
-        for sentence in sentences:
+        for _label, sentence in items:
             assert with_country.count(sentence) == 1, (problem, "NGA", sentence)
+        assert html.lower().count("tuberculosis (tb)") == 1
+    cervical = client.get("/map").get_data(as_text=True)
+    cervical_country = client.get("/map", query_string={"country": "NGA"}).get_data(as_text=True)
+    assert cervical.lower().count("human papillomavirus (hpv)") == 1
+    assert cervical_country.lower().count("human papillomavirus (hpv)") == 1
     tb = client.get("/map", query_string={"problem": "tuberculosis"}).get_data(as_text=True)
     assert "Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain." in tb
+    assert tb.split('id="methods"', 1)[1].count("The estimated number of new and returning TB cases") == 0
+
+
+def test_every_country_card_keeps_values_inside_their_columns():
+    widest = {}
+    for problem in ("cervical", "tb", "water"):
+        max_width = 0
+        rendered = 0
+        for row in problem_rows(problem):
+            if not row["iso3"] or not row["has_any"]:
+                continue
+            png = render_country_card(problem, row["iso3"])
+            assert png, (problem, row["iso3"])
+            boxes = country_card_value_boxes(problem, row["iso3"])
+            left = boxes["left"]["bbox"]
+            right = boxes["right"]["bbox"]
+            assert left[0] >= 52
+            assert left[2] <= LEFT_COLUMN_END
+            assert left[2] - left[0] <= 520
+            assert right[0] >= RIGHT_VALUE_X
+            assert right[2] <= RIGHT_COLUMN_END
+            assert right[2] - right[0] <= 520
+            max_width = max(max_width, left[2] - left[0], right[2] - right[0])
+            rendered += 1
+        assert rendered > 0
+        widest[problem] = max_width
+    assert widest["water"] <= 520
+
+
+def test_map_country_links_have_one_tab_stop(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get("/map").get_data(as_text=True)
+    svg = html.split("<svg", 1)[1].split("</svg>", 1)[0]
+    assert 'tabindex="0"' not in svg
+    assert 'role="button"' not in svg
+    assert svg.count("<a href=") == svg.count('data-country="') - svg.count('data-country=""')
+    runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
+    assert "link.click" not in runtime
 
 
 def test_map_country_prefill_on_problem_page(db_path):

@@ -946,7 +946,8 @@ form.inline { display: inline; margin: 0; }
 .map-head .guide { border: 1px solid var(--rule); padding: 16px 18px; background: var(--field); }
 .map-head .guide h2 { font-family: var(--sans); font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--secondary); }
 .map-head .guide p { margin: 0; font-size: 15px; }
-.map-head .guide .term-def { margin-top: 10px; font-size: 14px; color: var(--secondary); }
+.map-head .guide .term-def { margin: 10px 0 0; font-size: 14px; color: var(--secondary); }
+.map-head .guide .term-def + p:not(.term-def) { margin-top: 12px; }
 .map-controls { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin: 22px 0 10px; flex-wrap: wrap; }
 .map-controls .fl { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--secondary); margin-bottom: 8px; }
 .chips, .segs { display: flex; flex-wrap: wrap; gap: 0; }

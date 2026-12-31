@@ -107,7 +107,83 @@ def _row_for(problem, iso3):
     return None
 
 
+VALUE_MAX_WIDTH = 520
+LEFT_VALUE_X = 52
+RIGHT_VALUE_X = 638
+LEFT_COLUMN_END = 600
+RIGHT_COLUMN_END = 1148
+
+
+def _split_card_value(text: str):
+    if text.endswith(" million"):
+        return text[: -len(" million")], "million"
+    return text, None
+
+
+def _fit_font(text, start, weight, family, max_width, minimum=28):
+    size = start
+    font = _font(size, weight, family)
+    while size > minimum and font.getlength(text) > max_width:
+        size -= 2
+        font = _font(size, weight, family)
+    return font, size
+
+
+def _draw_card_value(draw, text, x, baseline, max_width):
+    number, unit = _split_card_value(text)
+    num_font, num_size = _fit_font(number, 120, 500, "serif", max_width, minimum=36)
+    draw.text((x, baseline), number, font=num_font, fill=INK, anchor="ls")
+    box = draw.textbbox((x, baseline), number, font=num_font, anchor="ls")
+    unit_baseline = None
+    if unit:
+        unit_font, _unit_size = _fit_font(unit, max(28, min(40, num_size // 3)), 500, "sans", max_width, minimum=18)
+        unit_baseline = baseline + 38
+        draw.text((x, unit_baseline), unit, font=unit_font, fill=INK, anchor="ls")
+        unit_box = draw.textbbox((x, unit_baseline), unit, font=unit_font, anchor="ls")
+        box = (
+            min(box[0], unit_box[0]),
+            min(box[1], unit_box[1]),
+            max(box[2], unit_box[2]),
+            max(box[3], unit_box[3]),
+        )
+    return {
+        "text": text,
+        "number": number,
+        "unit": unit,
+        "bbox": box,
+        "width": box[2] - box[0],
+        "unit_baseline": unit_baseline,
+        "number_size": num_size,
+    }
+
+
+def country_card_value_boxes(problem: str, iso3: str):
+    """Return the fitted value boxes drawn on a country card."""
+    from PIL import Image, ImageDraw
+
+    country = find_country(iso3)
+    if country is None:
+        return None
+    row = _row_for(problem, country["iso3"])
+    if row is None or not row["has_any"]:
+        return None
+    image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
+    draw = ImageDraw.Draw(image)
+    left_val = format_burden(problem, row["v"]["burden"]) or "No data"
+    right_val = format_coverage(problem, row["v"]["coverage"]) or "No data"
+    left = _draw_card_value(draw, left_val, LEFT_VALUE_X, 400, VALUE_MAX_WIDTH)
+    right = _draw_card_value(
+        draw, right_val, RIGHT_VALUE_X, 400, min(VALUE_MAX_WIDTH, RIGHT_COLUMN_END - RIGHT_VALUE_X)
+    )
+    return {"left": left, "right": right}
+
+
 def render_country_card(problem: str, iso3: str) -> bytes | None:
+    return _render_country_card(problem, (iso3 or "").upper())
+
+
+@lru_cache(maxsize=256)
+def _render_country_card(problem: str, iso3: str) -> bytes | None:
     from PIL import Image, ImageDraw
 
     country = find_country(iso3)
@@ -168,13 +244,16 @@ def render_country_card(problem: str, iso3: str) -> bytes | None:
 
     draw.line((52, 279, 1148, 279), fill=INK, width=1)
     draw.line((600, 300, 600, 560), fill=HAIR, width=1)
-    num_font = _font(120, 500, "serif")
     unit_font = _font(25, 500, "sans")
     src_font = _font(20, 400, "sans")
     left_val = format_burden(problem, row["v"]["burden"]) or "No data"
     right_val = format_coverage(problem, row["v"]["coverage"]) or "No data"
-    draw.text((52, 400), left_val, font=num_font, fill=INK, anchor="ls")
-    draw.text((638, 400), right_val, font=num_font, fill=INK, anchor="ls")
+    left_box = _draw_card_value(draw, left_val, LEFT_VALUE_X, 400, VALUE_MAX_WIDTH)
+    right_box = _draw_card_value(
+        draw, right_val, RIGHT_VALUE_X, 400, min(VALUE_MAX_WIDTH, RIGHT_COLUMN_END - RIGHT_VALUE_X)
+    )
+    label_y = 448 if left_box["unit"] or right_box["unit"] else 430
+    source_y = 522 if left_box["unit"] or right_box["unit"] else 500
     def _wrap(text, font, max_width):
         words = text.split()
         lines, current = [], ""
@@ -191,9 +270,9 @@ def render_country_card(problem: str, iso3: str) -> bytes | None:
         return lines
 
     for i, line in enumerate(_wrap(f"{meta['burden_label']} ({meta['burden_year']})", unit_font, 520)):
-        draw.text((52, 430 + i * 28), line, font=unit_font, fill=INK)
+        draw.text((52, label_y + i * 28), line, font=unit_font, fill=INK)
     for i, line in enumerate(_wrap(f"{meta['coverage_label']} ({meta['coverage_year']})", unit_font, 500)):
-        draw.text((638, 430 + i * 28), line, font=unit_font, fill=INK)
+        draw.text((638, label_y + i * 28), line, font=unit_font, fill=INK)
     def _src_lines(text, max_width):
         words = text.split()
         lines, current = [], ""
@@ -210,9 +289,9 @@ def render_country_card(problem: str, iso3: str) -> bytes | None:
         return lines[:3]
 
     for i, line in enumerate(_src_lines(meta["src_b"], 520)):
-        draw.text((52, 500 + i * 24), line, font=src_font, fill=SECONDARY)
+        draw.text((52, source_y + i * 24), line, font=src_font, fill=SECONDARY)
     for i, line in enumerate(_src_lines(meta["src_c"], 500)):
-        draw.text((638, 500 + i * 24), line, font=src_font, fill=SECONDARY)
+        draw.text((638, source_y + i * 24), line, font=src_font, fill=SECONDARY)
 
     draw.line((52, 620, 1148, 620), fill=HAIR, width=1)
     draw.text((52, 650), meta["card_gap"], font=_font(20, 400, "sans"), fill=SECONDARY, anchor="ls")
@@ -316,6 +395,27 @@ def render_gap_card(problem: str = "cervical") -> bytes:
     buf = io.BytesIO()
     image.save(buf, format="PNG")
     return buf.getvalue()
+
+
+def country_card_version(problem: str, iso3: str) -> str | None:
+    return _country_card_version(problem, (iso3 or "").upper())
+
+
+@lru_cache(maxsize=256)
+def _country_card_version(problem: str, iso3: str) -> str | None:
+    png = render_country_card(problem, iso3)
+    if not png:
+        return None
+    import hashlib
+
+    return hashlib.sha256(png).hexdigest()[:20]
+
+
+@lru_cache(maxsize=8)
+def gap_card_version(problem: str = "cervical") -> str:
+    import hashlib
+
+    return hashlib.sha256(render_gap_card(problem)).hexdigest()[:20]
 
 
 def card_filename(problem: str, iso3: str) -> str:

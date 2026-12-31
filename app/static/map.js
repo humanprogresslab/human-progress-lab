@@ -78,14 +78,11 @@
     });
   }
 
-  document.querySelectorAll(".map path[data-country]").forEach(function (path) {
-    path.addEventListener("keydown", function (event) {
+  document.querySelectorAll(".map a[href]").forEach(function (link) {
+    link.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {
-        var link = path.closest("a");
-        if (link) {
-          event.preventDefault();
-          link.click();
-        }
+        event.preventDefault();
+        window.location.assign(link.getAttribute("href"));
       }
     });
   });

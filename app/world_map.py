@@ -1,12 +1,18 @@
 """Where the gap is: world map pilot pages and share cards."""
 from __future__ import annotations
 
-import hashlib
-
 from flask import Blueprint, Response, abort, render_template, request, url_for
 from markupsafe import Markup, escape
 
-from .map_cards import HEIGHT, WIDTH, card_filename, render_country_card, render_gap_card
+from .map_cards import (
+    HEIGHT,
+    WIDTH,
+    card_filename,
+    country_card_version,
+    gap_card_version,
+    render_country_card,
+    render_gap_card,
+)
 from .map_data import (
     PROBLEMS,
     PROBLEM_PARAM,
@@ -68,7 +74,7 @@ def _svg(problem, view, selected=None, width=1000, height=520, id_prefix="map"):
         href = url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], view=view, country=iso) if iso else ""
         attrs = (
             f'd="{item["d"]}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" '
-            f'data-country="{escape(iso)}" data-name="{label}" tabindex="0" role="button" '
+            f'data-country="{escape(iso)}" data-name="{label}" '
             f'aria-label="{label}"'
         )
         if href:
@@ -136,12 +142,11 @@ def map_page():
     )
     z_b, z_c = zambia_example()
     if selected_row and selected_row["has_any"]:
-        card_png = render_country_card(problem, selected)
         card_path = url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=selected)
+        version = country_card_version(problem, selected)
     else:
-        card_png = render_gap_card(problem)
         card_path = url_for("world_map.gap_card", problem=PROBLEM_PARAM[problem])
-    version = hashlib.sha256(card_png).hexdigest()[:20]
+        version = gap_card_version(problem)
     share_image = absolute_url(card_path + ("&" if "?" in card_path else "?") + "v=" + version)
     canonical_kw = {}
     if problem != "cervical" or selected:

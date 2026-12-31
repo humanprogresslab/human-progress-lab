@@ -20,9 +20,19 @@
   </div>
   <div class="guide">
     <h2>How to read this map</h2>
+    <p class="term-def"><b>Burden:</b> How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.</p>
+    <p class="term-def"><b>Coverage:</b> How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.</p>
+    {% if problem == 'cervical' %}
+    <p class="term-def"><b>Age-standardized:</b> Adjusted for differences in age, so countries with older or younger populations can be compared fairly.</p>
+    <p class="term-def"><b>Primary target cohort:</b> The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.</p>
+    {% elif problem == 'tb' %}
+    <p class="term-def">Tuberculosis (TB).</p>
+    <p class="term-def"><b>TB incidence:</b> The estimated number of new and returning TB cases in a year, per 100,000 people.</p>
+    <p class="term-def"><b>Case detection rate:</b> The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.</p>
+    {% else %}
+    <p class="term-def"><b>Safely managed drinking water:</b> Water from a protected source at home that is there when needed and free from feces and harmful chemicals.</p>
+    {% endif %}
     <p>The map opens on <b>The gap</b>: countries with both high burden and low coverage, marked with a dark hatch and outline. Switch to <b>Burden</b> or <b>Coverage</b> to see each measure on its own, where darker always means a bigger problem. Tap a country to see both of its numbers and their sources.</p>
-    <p class="term-def">How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.</p>
-    <p class="term-def">How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.</p>
   </div>
 </section>
 
@@ -31,7 +41,7 @@
     <span class="fl">Problem</span>
     <div class="chips">
       {% for key, item in problems.items() %}
-      <a class="chip{% if key == problem %} active{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[key], view=view) }}"{% if key == problem %} aria-current="true"{% endif %}>{{ item.name }}</a>
+      <a class="chip{% if key == problem %} active{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[key], view=view) }}"{% if key == problem %} aria-current="true"{% endif %}>{% if key == 'tb' and problem != 'tb' %}Tuberculosis (TB){% else %}{{ item.name }}{% endif %}</a>
       {% endfor %}
     </div>
   </div>
@@ -89,7 +99,7 @@
         {% if problem == 'cervical' %}
         <div class="hpv">
           <div class="hpv-row">
-            <span class="hpv-label">HPV vaccination coverage, girls, primary target cohort (2025)</span>
+            <span class="hpv-label">Human papillomavirus (HPV) vaccination coverage, girls, primary target cohort (2025)</span>
             <span class="hpv-val">{% if selected.v.hpv %}{{ selected.v.hpv }}%{% else %}No data{% endif %}</span>
           </div>
           <div class="src">{% if selected.v.hpv %}Source: World Health Organization. Global Health Observatory: HPV vaccination, 2025. {% else %}No HPV figure reported. {% endif %}Not used in the gap.</div>
@@ -116,7 +126,7 @@
         {% endif %}
         <div class="contribute">
           <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ selected.name }}? Add your work →</a>
-          <p>You'll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it.</p>
+          <p>You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it.</p>
         </div>
       </div>
     </div>
@@ -153,9 +163,7 @@
   <div>
     {% if problem == 'cervical' %}
     <p>Deaths: World Health Organization. Global Health Estimates 2023. WHO derived these cancer death estimates partly from GLOBOCAN, published by the International Agency for Research on Cancer (IARC).</p>
-    <p>Adjusted for differences in age, so countries with older or younger populations can be compared fairly.</p>
-    <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. HPV, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
-    <p>The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.</p>
+    <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. {% if not selected %}Human papillomavirus (HPV){% else %}HPV{% endif %}, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
     <p>We show WHO values as published. The map classes and gap rule are Human Progress Lab analysis.</p>
     <p>All WHO data accessed 31 December 2026. We acknowledge the countries that provided the underlying data. WHO does not endorse this map or its analysis.</p>
     {% else %}
@@ -170,11 +178,7 @@
       {% endif %}
       Gap status and map classes are Human Progress Lab analysis. Data accessed 31 December 2026.</p>
     {% if problem == 'tb' %}
-    <p>The estimated number of new and returning TB cases in a year, per 100,000 people.</p>
-    <p>The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.</p>
     <p>Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain.</p>
-    {% else %}
-    <p>Water from a protected source at home that is there when needed and free from feces and harmful chemicals.</p>
     {% endif %}
     {% endif %}
   </div>
