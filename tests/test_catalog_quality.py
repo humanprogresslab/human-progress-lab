@@ -151,11 +151,11 @@ def test_bundled_local_images_exist_and_are_valid():
     assert total < 5_500_000
 
 
-def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
+def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
 
-    assert _count(db_path, "problems") == 95
+    assert _count(db_path, "problems") == 97
     # Existing catalog rows may have only an image or only a video; the 13
     # backfilled problems and 5 Biosecurity problems must have both.
     covered = {row["slug"] for row in query(
@@ -163,7 +163,7 @@ def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
         "SELECT DISTINCT p.slug FROM problems p "
         "JOIN problem_media pm ON pm.problem_id = p.id",
     )}
-    assert len(covered) == 95
+    assert len(covered) == 97
     uncovered = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")} - covered
     assert uncovered == set()
     for slug in BACKFILL_SLUGS + BIOSECURITY_SLUGS:
@@ -237,12 +237,12 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     _simulate_live_56_problem_v6_db(db_path)
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 95
+    assert _count(db_path, "problems") == 97
     covered = query(
         db_path,
         "SELECT COUNT(DISTINCT problem_id) AS c FROM problem_media",
     )[0]["c"]
-    assert covered == 95
+    assert covered == 97
 
     from app.content_review import note_title_aliases
 
@@ -277,7 +277,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 95
+    assert _count(db_path, "problems") == 97
     assert _count(db_path, "problem_media") == media_count
     assert _count(db_path, "research_notes") == note_count
     dupes = query(

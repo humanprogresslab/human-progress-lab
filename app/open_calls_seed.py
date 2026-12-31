@@ -625,6 +625,13 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
     ],
 }
 
+from .seed_accepted_catalog_batch_007 import NEW_PROBLEMS as _BATCH_007_PROBLEMS
+
+for _problem in _BATCH_007_PROBLEMS:
+    OPEN_CALL_PROMPTS[_problem["slug"]] = [
+        (item["question"], "", PU) for item in _problem.get("open_questions") or []
+    ]
+
 
 def fallback_prompts(title: str, domain: str) -> list[tuple[str, str, str]]:
     """Specific-enough prompts for problems added after this list was written."""

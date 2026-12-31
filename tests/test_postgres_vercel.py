@@ -356,6 +356,7 @@ def test_postgres_concurrent_init_is_safe():
             EXISTING_PROBLEM_UPDATES as V2_PROBLEM_UPDATES,
             NEW_PROBLEMS as NEW_PROBLEMS_V2,
         )
+        from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
 
         extra_notes = (
             sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
@@ -364,10 +365,11 @@ def test_postgres_concurrent_init_is_safe():
             + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_V2)
             + len(V2_BOTTLENECK_NOTES)
             + len(V2_PROBLEM_UPDATES)
+            + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
         )
         assert problems == (
             6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
-            + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2)
+            + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2) + len(NEW_PROBLEMS_B7)
         )
         from app.content_review import MERGED_FRAGMENT_NOTES
         from app.seed_researcher_notes import RESEARCHER_EXISTING_WORK_NOTES

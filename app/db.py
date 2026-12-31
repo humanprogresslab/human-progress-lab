@@ -1371,6 +1371,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_biosecurity_expansion(conn)
     actions += seed_accepted_catalog_drafts(conn)
     actions += seed_accepted_catalog_drafts_v2(conn)
+    actions += seed_accepted_catalog_batch_007(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
     from .copy_findings import apply_copy_findings
@@ -2059,6 +2060,242 @@ def seed_accepted_catalog_drafts_v2(conn) -> list[str]:
     return []
 
 
+def seed_accepted_catalog_batch_007(conn) -> list[str]:
+    """Insert the two owner-approved batch-007 problems, notes, and media once.
+
+    Matches existing problems by slug. New problems are inserted only when the
+    slug is absent. Notes and media already present are left alone, so curator
+    edits are never overwritten. The stored description is the bundle
+    description only. Grants are omitted. Note timestamps decrease in bundle
+    order so the existing newest-first sort still shows the bundle sequence.
+    An earlier r2 seed is refreshed to r3 when the stored copy still matches
+    the r2 wording. A later copy pass refreshes stored r3 bottleneck titles
+    and the first dementia tau explanation when those rows still match r3.
+    The marker is written only after the existing catalog is present, so an
+    empty unseeded database does not skip this step later.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    from .media import insert_seed_media
+    from .seed_accepted_catalog_batch_007 import (
+        ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
+        ACCEPTED_CATALOG_BATCH_007_KEY,
+        ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+        NEW_PROBLEMS,
+        R2_PREVIOUS,
+        R3_PREVIOUS,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, ACCEPTED_CATALOG_BATCH_007_COPY_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+    refreshed = 0
+
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    # Keep these pages behind the existing catalog in related-problem lists,
+    # which sort by priority, then updated_at DESC, then id DESC. Note times
+    # still decrease in bundle order so the newest-first note sort is unchanged.
+    oldest = conn.execute("SELECT MIN(updated_at) AS oldest FROM problems").fetchone()
+    oldest_raw = oldest[0] if oldest is not None else None
+    if hasattr(oldest_raw, "strftime"):
+        oldest_dt = oldest_raw
+        if oldest_dt.tzinfo is None:
+            oldest_dt = oldest_dt.replace(tzinfo=timezone.utc)
+    else:
+        oldest_text = str(oldest_raw or "")[:19]
+        try:
+            oldest_dt = datetime.strptime(oldest_text, "%Y-%m-%dT%H:%M:%S").replace(
+                tzinfo=timezone.utc
+            )
+        except ValueError:
+            oldest_dt = datetime.now(timezone.utc)
+    stamp_base = oldest_dt - timedelta(days=1)
+    problem_stamp = stamp_base.strftime("%Y-%m-%dT%H:%M:%SZ")
+    previous_by_slug = {item["slug"]: item for item in R2_PREVIOUS}
+    r3_by_slug = {item["slug"]: item for item in R3_PREVIOUS}
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute(
+            "SELECT id, description FROM problems WHERE slug = ?", (slug,)
+        ).fetchone()
+        previous = previous_by_slug.get(slug) or {}
+        if row is None:
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 problem_stamp, problem_stamp),
+            )
+            problem_id = cur.lastrowid
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+            stored_description = row[1] if not hasattr(row, "keys") else row["description"]
+            if stored_description == previous.get("description"):
+                conn.execute(
+                    "UPDATE problems SET description = ? WHERE id = ?",
+                    (catalog_description(problem), problem_id),
+                )
+                refreshed += 1
+        refreshed += _refresh_batch_007_r3_copy(
+            conn, problem_id, problem, r3_by_slug.get(slug) or {}
+        )
+        notes = problem.get("research_notes") or []
+        previous_notes = previous.get("research_notes") or []
+        for index, note in enumerate(notes):
+            old_note = previous_notes[index] if index < len(previous_notes) else None
+            if old_note and not _note_present(conn, problem_id, note["title"]):
+                old_row = conn.execute(
+                    "SELECT id, content, source_url, author FROM research_notes "
+                    "WHERE problem_id = ? AND title = ?",
+                    (problem_id, old_note["title"]),
+                ).fetchone()
+                if old_row is not None:
+                    old_content = old_row[1] if not hasattr(old_row, "keys") else old_row["content"]
+                    old_source = old_row[2] if not hasattr(old_row, "keys") else old_row["source_url"]
+                    old_author = old_row[3] if not hasattr(old_row, "keys") else old_row["author"]
+                    old_id = old_row[0] if not hasattr(old_row, "keys") else old_row["id"]
+                    if (
+                        old_content == old_note.get("content")
+                        and (old_source or None) == (old_note.get("source_url") or None)
+                        and (old_author or None) == (old_note.get("author") or None)
+                    ):
+                        conn.execute(
+                            "UPDATE research_notes SET title = ?, note_type = ?, content = ?, "
+                            "source_url = ?, author = ? WHERE id = ?",
+                            (
+                                note["title"],
+                                note["note_type"],
+                                note["content"],
+                                note.get("source_url"),
+                                note.get("author"),
+                                old_id,
+                            ),
+                        )
+                        refreshed += 1
+                        continue
+            if _note_present(conn, problem_id, note["title"]):
+                continue
+            stamped = (stamp_base - timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            _insert_note(conn, problem_id, note, stamped)
+            notes_inserted += 1
+        if "problem_media" in tables:
+            media_inserted += insert_seed_media(conn, problem_id, problem, problem_stamp)
+            previous_media = previous.get("media") or []
+            for media, old_media in zip(problem.get("media") or [], previous_media):
+                stored = conn.execute(
+                    "SELECT id, caption FROM problem_media WHERE problem_id = ? AND url = ?",
+                    (problem_id, media["url"]),
+                ).fetchone()
+                if stored is None:
+                    continue
+                stored_caption = stored[1] if not hasattr(stored, "keys") else stored["caption"]
+                stored_id = stored[0] if not hasattr(stored, "keys") else stored["id"]
+                if stored_caption == old_media.get("caption") and stored_caption != media["caption"]:
+                    conn.execute(
+                        "UPDATE problem_media SET caption = ? WHERE id = ?",
+                        (media["caption"], stored_id),
+                    )
+                    refreshed += 1
+        if "open_calls" in tables:
+            refreshed += _refresh_batch_007_open_questions(conn, problem_id, problem, previous)
+
+    _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_KEY, "done")
+    _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_R3_KEY, "done")
+    _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_COPY_KEY, "done")
+    if inserted or notes_inserted or media_inserted or refreshed:
+        return [
+            f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
+            f"and {media_inserted} media items"
+        ]
+    return []
+
+
+def _refresh_batch_007_r3_copy(conn, problem_id, problem, previous) -> int:
+    """Replace stored r3 note titles and the tau explanation when still unchanged."""
+    updated = 0
+    current_notes = problem.get("research_notes") or []
+    previous_notes = previous.get("research_notes") or []
+    for note, old_note in zip(current_notes, previous_notes):
+        if note["title"] == old_note.get("title") and note["content"] == old_note.get("content"):
+            continue
+        old_row = conn.execute(
+            "SELECT id, content, source_url, author FROM research_notes "
+            "WHERE problem_id = ? AND title = ?",
+            (problem_id, old_note["title"]),
+        ).fetchone()
+        if old_row is None:
+            continue
+        old_content = old_row[1] if not hasattr(old_row, "keys") else old_row["content"]
+        old_source = old_row[2] if not hasattr(old_row, "keys") else old_row["source_url"]
+        old_author = old_row[3] if not hasattr(old_row, "keys") else old_row["author"]
+        old_id = old_row[0] if not hasattr(old_row, "keys") else old_row["id"]
+        if (
+            old_content == old_note.get("content")
+            and (old_source or None) == (old_note.get("source_url") or None)
+            and (old_author or None) == (old_note.get("author") or None)
+        ):
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ? WHERE id = ?",
+                (note["title"], note["content"], old_id),
+            )
+            updated += 1
+    return updated
+
+
+def _refresh_batch_007_open_questions(conn, problem_id, problem, previous) -> int:
+    """Replace the earlier agent-written questions when they are still unchanged."""
+    old_titles = list(previous.get("open_questions") or [])
+    new_questions = problem.get("open_questions") or []
+    if not old_titles or not new_questions:
+        return 0
+    rows = conn.execute(
+        "SELECT id, title, brief_hint, status, claimed_by_user_id, linked_thread_id "
+        "FROM open_calls WHERE problem_id = ? ORDER BY id",
+        (problem_id,),
+    ).fetchall()
+    if not rows:
+        return 0
+    titles = [
+        (row[1] if not hasattr(row, "keys") else row["title"])
+        for row in rows
+    ]
+    if titles == [item["question"] for item in new_questions] or titles != old_titles:
+        return 0
+    updated = 0
+    for row, question in zip(rows, new_questions):
+        status = row[3] if not hasattr(row, "keys") else row["status"]
+        claimed = row[4] if not hasattr(row, "keys") else row["claimed_by_user_id"]
+        linked = row[5] if not hasattr(row, "keys") else row["linked_thread_id"]
+        if status != "open" or claimed or linked:
+            return updated
+        row_id = row[0] if not hasattr(row, "keys") else row["id"]
+        conn.execute(
+            "UPDATE open_calls SET title = ?, brief_hint = ? WHERE id = ?",
+            (question["question"], "", row_id),
+        )
+        updated += 1
+    return updated
+
 def seed_researcher_existing_work(conn) -> list[str]:
     """Insert verified Existing Work notes for housing and AMR once, by slug.
 
@@ -2256,6 +2493,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
+        actions += seed_accepted_catalog_batch_007(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
@@ -2299,6 +2537,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_biosecurity_expansion(conn)
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
+        actions += seed_accepted_catalog_batch_007(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)

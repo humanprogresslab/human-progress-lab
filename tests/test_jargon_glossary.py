@@ -199,7 +199,7 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
     rows = query(db_path, "SELECT id, slug FROM problems ORDER BY id")
-    assert len(rows) == 95
+    assert len(rows) == 97
     by_slug = {row["slug"]: row["id"] for row in rows}
     missing = [slug for slug in cleaned if slug not in by_slug]
     assert missing == []
