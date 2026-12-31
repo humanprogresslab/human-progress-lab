@@ -980,9 +980,10 @@ form.inline { display: inline; margin: 0; }
 .panel .stats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; column-gap: 18px; row-gap: 0; margin: 0 0 14px; }
 .panel .stats > .stat { display: grid; grid-template-rows: subgrid; grid-row: span 4; border-top: 1px solid #DDD6C8; padding: 12px 0; }
 .panel .stat-label { font-family: var(--sans); font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #52504A; }
+.panel .stats dd { margin: 0; }
 .panel .stats dd.stat-value { margin: 4px 0 0; font-family: var(--serif); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
 .panel .stats dd.stat-unit, .panel.sheet .stats dd.stat-unit { margin: 4px 0 0; font-family: var(--sans); font-size: 13px; line-height: 1.4; color: #161614; font-weight: 400; }
-.panel .stats dd.src { margin-top: 6px; }
+.panel .stats dd.src { margin: 6px 0 0; }
 .stats dd.src, .src, .hpv .src { font-family: var(--sans); font-size: 12.5px; color: #52504A; line-height: 1.4; }
 .stats dd.ndv { font-size: 20px; color: var(--secondary); }
 .gap-status { border-top: 1px solid var(--rule); padding-top: 12px; margin-bottom: 12px; }
