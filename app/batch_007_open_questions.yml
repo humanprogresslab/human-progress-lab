@@ -41,3 +41,12 @@ open_questions:
     source_url: "https://doi.org/10.1016/s0140-6736%2824%2901296-0"
     doi: "10.1016/s0140-6736(24)01296-0"
     quote: "There is currently no evidence on longer-term effects and safety."
+definitions:
+  - id: "b007-dementia-tau"
+    problem_slug: "screening-for-dementia-early-and-cheaply"
+    term: "tau"
+    claim: "tau, a protein that forms tangles inside brain cells"
+    source_title: "What Happens to the Brain in Alzheimer's Disease?"
+    source_org: "National Institute on Aging"
+    source_url: "https://www.nia.nih.gov/health/alzheimers-causes-and-risk-factors/what-happens-brain-alzheimers-disease"
+    quote: "Neurofibrillary tangles are abnormal accumulations of a protein called tau that collect inside neurons."

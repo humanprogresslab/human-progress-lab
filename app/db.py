@@ -2069,24 +2069,28 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
     description only. Grants are omitted. Note timestamps decrease in bundle
     order so the existing newest-first sort still shows the bundle sequence.
     An earlier r2 seed is refreshed to r3 when the stored copy still matches
-    the r2 wording. The marker is written only after the existing catalog is
-    present, so an empty unseeded database does not skip this step later.
+    the r2 wording. A later copy pass refreshes stored r3 bottleneck titles
+    and the first dementia tau explanation when those rows still match r3.
+    The marker is written only after the existing catalog is present, so an
+    empty unseeded database does not skip this step later.
     """
     from datetime import datetime, timedelta, timezone
 
     from .media import insert_seed_media
     from .seed_accepted_catalog_batch_007 import (
+        ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
         ACCEPTED_CATALOG_BATCH_007_KEY,
         ACCEPTED_CATALOG_BATCH_007_R3_KEY,
         NEW_PROBLEMS,
         R2_PREVIOUS,
+        R3_PREVIOUS,
         catalog_description,
     )
 
     tables = _tables(conn)
     if "problems" not in tables or "research_notes" not in tables:
         return []
-    if _meta(conn, ACCEPTED_CATALOG_BATCH_007_R3_KEY) is not None:
+    if _meta(conn, ACCEPTED_CATALOG_BATCH_007_COPY_KEY) is not None:
         return []
     if not _catalog_ready_for_updates(conn):
         return []
@@ -2122,6 +2126,7 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
     stamp_base = oldest_dt - timedelta(days=1)
     problem_stamp = stamp_base.strftime("%Y-%m-%dT%H:%M:%SZ")
     previous_by_slug = {item["slug"]: item for item in R2_PREVIOUS}
+    r3_by_slug = {item["slug"]: item for item in R3_PREVIOUS}
 
     for problem in NEW_PROBLEMS:
         slug = problem["slug"]
@@ -2151,6 +2156,9 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
                     (catalog_description(problem), problem_id),
                 )
                 refreshed += 1
+        refreshed += _refresh_batch_007_r3_copy(
+            conn, problem_id, problem, r3_by_slug.get(slug) or {}
+        )
         notes = problem.get("research_notes") or []
         previous_notes = previous.get("research_notes") or []
         for index, note in enumerate(notes):
@@ -2213,12 +2221,45 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
 
     _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_KEY, "done")
     _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_R3_KEY, "done")
+    _set_meta(conn, ACCEPTED_CATALOG_BATCH_007_COPY_KEY, "done")
     if inserted or notes_inserted or media_inserted or refreshed:
         return [
             f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
             f"and {media_inserted} media items"
         ]
     return []
+
+
+def _refresh_batch_007_r3_copy(conn, problem_id, problem, previous) -> int:
+    """Replace stored r3 note titles and the tau explanation when still unchanged."""
+    updated = 0
+    current_notes = problem.get("research_notes") or []
+    previous_notes = previous.get("research_notes") or []
+    for note, old_note in zip(current_notes, previous_notes):
+        if note["title"] == old_note.get("title") and note["content"] == old_note.get("content"):
+            continue
+        old_row = conn.execute(
+            "SELECT id, content, source_url, author FROM research_notes "
+            "WHERE problem_id = ? AND title = ?",
+            (problem_id, old_note["title"]),
+        ).fetchone()
+        if old_row is None:
+            continue
+        old_content = old_row[1] if not hasattr(old_row, "keys") else old_row["content"]
+        old_source = old_row[2] if not hasattr(old_row, "keys") else old_row["source_url"]
+        old_author = old_row[3] if not hasattr(old_row, "keys") else old_row["author"]
+        old_id = old_row[0] if not hasattr(old_row, "keys") else old_row["id"]
+        if (
+            old_content == old_note.get("content")
+            and (old_source or None) == (old_note.get("source_url") or None)
+            and (old_author or None) == (old_note.get("author") or None)
+        ):
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ? WHERE id = ?",
+                (note["title"], note["content"], old_id),
+            )
+            updated += 1
+    return updated
 
 
 def _refresh_batch_007_open_questions(conn, problem_id, problem, previous) -> int:

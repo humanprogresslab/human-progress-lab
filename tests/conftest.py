@@ -79,6 +79,7 @@ def strip_accepted_catalog_seed(db_path):
         NEW_PROBLEM_SLUGS as V2_NEW_PROBLEM_SLUGS,
     )
     from app.seed_accepted_catalog_batch_007 import (
+        ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
         ACCEPTED_CATALOG_BATCH_007_KEY,
         ACCEPTED_CATALOG_BATCH_007_R3_KEY,
         NEW_PROBLEM_SLUGS as BATCH_007_SLUGS,
@@ -131,12 +132,13 @@ def strip_accepted_catalog_seed(db_path):
     if "grants" in tables:
         conn.execute("DELETE FROM grants")
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?)",
         (
             ACCEPTED_CATALOG_SEED_KEY,
             ACCEPTED_CATALOG_SEED_V2_KEY,
             ACCEPTED_CATALOG_BATCH_007_KEY,
             ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+            ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
         ),
     )
     conn.commit()

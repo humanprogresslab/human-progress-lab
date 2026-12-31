@@ -249,6 +249,7 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     # Rebuild an 82-problem DB by removing the v2 additions and later batch-007 pages.
     from app.seed_accepted_catalog_batch_007 import (
+        ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
         ACCEPTED_CATALOG_BATCH_007_KEY,
         ACCEPTED_CATALOG_BATCH_007_R3_KEY,
         NEW_PROBLEM_SLUGS as BATCH_007_SLUGS,
@@ -287,11 +288,12 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
                 )
     conn.execute("DELETE FROM grants")
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?)",
         (
             ACCEPTED_CATALOG_SEED_V2_KEY,
             ACCEPTED_CATALOG_BATCH_007_KEY,
             ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+            ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
         ),
     )
     conn.commit()

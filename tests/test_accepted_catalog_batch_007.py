@@ -10,11 +10,13 @@ from app import create_app
 from app.config import TestConfig
 from app.db import init_db
 from app.seed_accepted_catalog_batch_007 import (
+    ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
     ACCEPTED_CATALOG_BATCH_007_KEY,
     ACCEPTED_CATALOG_BATCH_007_R3_KEY,
     NEW_PROBLEMS,
     NEW_PROBLEM_SLUGS,
     R2_PREVIOUS,
+    R3_PREVIOUS,
     catalog_description,
 )
 from conftest import query
@@ -33,7 +35,7 @@ BUNDLE_NOTE_TITLES = {
         "US regulator cleared two Alzheimer's blood tests for people 55 and older with symptoms",
         "Questionnaire and computer checks modestly raised dementia diagnoses in Indianapolis",
         "2020: US panel found insufficient evidence on screening older adults without symptoms",
-        "Costly scans, fluid from the spine and specialists for dementia are scarce worldwide.",
+        "Diagnosing dementia depends on costly scans, spinal fluid tests and scarce specialists.",
     ],
     "slowing-or-preventing-alzheimers-disease-and-widening-access-to-new-treatments": [
         "Lecanemab slowed early Alzheimer's decline modestly over 18 months in 1,795 people",
@@ -42,7 +44,7 @@ BUNDLE_NOTE_TITLES = {
         "Benefits of both drugs too small to justify their cost to England's health service",
         "Lancet Commission links 14 changeable risk factors to nearly half of dementia risk",
         "Computer analysis predicted Alzheimer's signs using previously collected brain scans",
-        "New Alzheimer's drugs slow decline little; cost, drips into a vein and scans limit access.",
+        "New Alzheimer's drugs slow decline only slightly; cost, infusions and scans limit access.",
     ],
 }
 BUNDLE_OPEN_QUESTIONS = {
@@ -62,6 +64,12 @@ OLD_OPEN_QUESTIONS = [
     "Which Alzheimer's treatment, monitoring, or prevention programs are missing from our map?",
 ]
 GRANT_NAME = "Implementing Multidomain Lifestyle Interventions for Brain Health Pilot Grant Program (MLI-BH)"
+TAU_SENTENCE = (
+    "Elecsys pTau217 is a blood test that measures a form of tau, a protein that forms tangles inside brain cells, linked to Alzheimer's disease."
+)
+OLD_TAU_SENTENCE = (
+    "Elecsys pTau217 is a blood test that measures a form of the tau protein linked to Alzheimer's disease."
+)
 
 
 def _count(db_path, table):
@@ -84,8 +92,12 @@ def _strip_batch_007(db_path):
         conn.execute(f"DELETE FROM research_notes WHERE problem_id IN ({id_marks})", ids)
         conn.execute(f"DELETE FROM problems WHERE id IN ({id_marks})", ids)
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?)",
-        (ACCEPTED_CATALOG_BATCH_007_KEY, ACCEPTED_CATALOG_BATCH_007_R3_KEY),
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?)",
+        (
+            ACCEPTED_CATALOG_BATCH_007_KEY,
+            ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+            ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
+        ),
     )
     conn.commit()
     conn.close()
@@ -128,6 +140,7 @@ def test_batch_007_seed_source_keeps_bundle_wording():
         assert [item["question"] for item in problem["open_questions"]] == BUNDLE_OPEN_QUESTIONS[problem["slug"]]
         bottleneck = [n for n in problem["research_notes"] if n["note_type"] == "Bottleneck"]
         assert len(bottleneck) == 1
+        assert len(bottleneck[0]["title"]) <= 90
         assert problem["media"] and problem["media"][0]["url"]
         assert problem["media"][0]["credit"]
         assert problem["media"][0]["source_url"].startswith("https://commons.wikimedia.org/")
@@ -138,6 +151,9 @@ def test_batch_007_seed_source_keeps_bundle_wording():
         for item in problem["open_questions"]:
             assert f'question: "{item["question"]}"' in ledger
             assert item["source_urls"][0] in ledger
+    assert "tau, a protein that forms tangles inside brain cells" in ledger
+    assert "https://www.nia.nih.gov/health/alzheimers-causes-and-risk-factors/what-happens-brain-alzheimers-disease" in ledger
+    assert "Neurofibrillary tangles are abnormal accumulations of a protein called tau that collect inside neurons." in ledger
 
 
 def test_batch_007_pages_descriptions_note_order_and_no_grants(db_path):
@@ -178,6 +194,12 @@ def test_batch_007_pages_descriptions_note_order_and_no_grants(db_path):
         for note in problem["research_notes"]:
             assert note["title"] in text
             assert note["content"] in text
+        if problem["slug"] == "screening-for-dementia-early-and-cheaply":
+            assert TAU_SENTENCE in text
+            assert OLD_TAU_SENTENCE not in text
+            assert "Costly scans, fluid from the spine and specialists for dementia are scarce worldwide." not in text
+        else:
+            assert "New Alzheimer's drugs slow decline little; cost, drips into a vein and scans limit access." not in text
         assert GRANT_NAME not in text
         assert "watchlist" not in text.lower()
 
@@ -216,7 +238,7 @@ def test_batch_007_pages_descriptions_note_order_and_no_grants(db_path):
     assert query(
         db_path,
         "SELECT value FROM schema_meta WHERE key = ?",
-        (ACCEPTED_CATALOG_BATCH_007_R3_KEY,),
+        (ACCEPTED_CATALOG_BATCH_007_COPY_KEY,),
     )[0][0] == "done"
 
 
@@ -273,8 +295,8 @@ def test_batch_007_r2_database_upgrades_to_r3(db_path):
                 (title, "old hint", call_id),
             )
     conn.execute(
-        "DELETE FROM schema_meta WHERE key = ?",
-        (ACCEPTED_CATALOG_BATCH_007_R3_KEY,),
+        "DELETE FROM schema_meta WHERE key IN (?, ?)",
+        (ACCEPTED_CATALOG_BATCH_007_R3_KEY, ACCEPTED_CATALOG_BATCH_007_COPY_KEY),
     )
     conn.commit()
     conn.close()
@@ -312,6 +334,54 @@ def test_batch_007_r2_database_upgrades_to_r3(db_path):
     assert _count(db_path, "problems") == 97
 
 
+def test_batch_007_r3_database_upgrades_copy_edits(db_path):
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    previous = {item["slug"]: item for item in R3_PREVIOUS}
+    conn = sqlite3.connect(db_path)
+    for slug, old in previous.items():
+        problem_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (slug,)).fetchone()[0]
+        current_notes = conn.execute(
+            "SELECT id FROM research_notes WHERE problem_id = ? ORDER BY created_at DESC, id DESC",
+            (problem_id,),
+        ).fetchall()
+        for note_id, old_note in zip([row[0] for row in current_notes], old["research_notes"]):
+            conn.execute(
+                "UPDATE research_notes SET title = ?, content = ?, source_url = ?, author = ? WHERE id = ?",
+                (old_note["title"], old_note["content"], old_note["source_url"], old_note["author"], note_id),
+            )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
+        (ACCEPTED_CATALOG_BATCH_007_COPY_KEY,),
+    )
+    conn.commit()
+    conn.close()
+
+    client = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True).test_client()
+    for problem in NEW_PROBLEMS:
+        titles = [
+            item["title"]
+            for item in query(
+                db_path,
+                "SELECT n.title FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+                "WHERE p.slug = ? ORDER BY n.created_at DESC, n.id DESC",
+                (problem["slug"],),
+            )
+        ]
+        assert titles == BUNDLE_NOTE_TITLES[problem["slug"]]
+        html = client.get(f"/problems/{problem['slug']}").get_data(as_text=True)
+        text = html_lib.unescape(html)
+        for title in BUNDLE_NOTE_TITLES[problem["slug"]]:
+            assert title in text
+    dementia = html_lib.unescape(
+        client.get("/problems/screening-for-dementia-early-and-cheaply").get_data(as_text=True)
+    )
+    assert TAU_SENTENCE in dementia
+    assert OLD_TAU_SENTENCE not in dementia
+
+    create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    assert _count(db_path, "problems") == 97
+
+
 def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     _strip_batch_007(db_path)
@@ -323,6 +393,10 @@ def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
         (ACCEPTED_CATALOG_BATCH_007_R3_KEY, "done"),
+    )
+    conn.execute(
+        "INSERT OR REPLACE INTO schema_meta (key, value) VALUES (?, ?)",
+        (ACCEPTED_CATALOG_BATCH_007_COPY_KEY, "done"),
     )
     conn.commit()
     conn.close()
@@ -353,8 +427,12 @@ def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
 
     conn = sqlite3.connect(db_path)
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?)",
-        (ACCEPTED_CATALOG_BATCH_007_KEY, ACCEPTED_CATALOG_BATCH_007_R3_KEY),
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?)",
+        (
+            ACCEPTED_CATALOG_BATCH_007_KEY,
+            ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+            ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
+        ),
     )
     conn.commit()
     conn.close()
