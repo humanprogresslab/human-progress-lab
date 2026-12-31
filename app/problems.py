@@ -558,11 +558,37 @@ def problem_detail(problem_ref):
     maybe_record_pilot_page_view(problem, box_visible=bool(opportunities_ctx.get("opportunities")))
     ai_help = section_for_problem(problem)
     active_ai_task = find_task(ai_help, (request.args.get("ai_task") or "").strip())
+    from .threads import load_thread_draft
+
+    draft = load_thread_draft(problem_id)
+    if active_call is None and draft and str(draft.get("open_call_id") or "").isdigit():
+        wanted = int(draft["open_call_id"])
+        restored = next(
+            (c for c in problem_calls if c["id"] == wanted and c["status"] != "answered"),
+            None,
+        )
+        if restored is not None:
+            from .open_calls import suggested_thread_type
+
+            active_call = dict(restored)
+            active_call["thread_type"] = suggested_thread_type(
+                problem["slug"], problem["title"], problem["domain"], active_call["title"]
+            )
+            active_call["prefill_title"] = active_call["title"][:200]
+            active_call["clear_url"] = url_for(
+                "main.problem_detail",
+                problem_ref=problem["slug"] or problem["id"],
+                _anchor="new-thread",
+            )
+    if active_ai_task is None and draft and draft.get("ai_task"):
+        active_ai_task = find_task(ai_help, str(draft.get("ai_task") or "").strip())
+    map_country = (request.args.get("country") or (draft or {}).get("country") or "").strip()[:80]
 
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
         ai_help=ai_help, active_ai_task=active_ai_task,
+        thread_draft=draft, map_country=map_country,
         **opportunities_ctx,
         overview=overview, why_it_matters=why_it_matters, why_heading=why_heading,
         active_type=note_type if note_type in NOTE_TYPES else "",

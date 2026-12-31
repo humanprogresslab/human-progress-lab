@@ -136,6 +136,19 @@ def _render_form(data=None, errors=None, status=200, key=None):
     if data is None:
         domain = request.args.get("domain", "")
         data = {"domain": domain if domain in DOMAINS else ""}
+        country = (request.args.get("country") or "").strip()[:80]
+        problem = (request.args.get("problem") or "").strip()[:200]
+        if country or problem:
+            bits = []
+            if problem:
+                bits.append("Source for " + problem.replace("-", " "))
+            if country:
+                bits.append("in " + country)
+            data["title"] = " ".join(bits)[:200]
+            data["why_it_matters"] = (
+                "I know a source for this country that the map does not show yet."
+                if country else ""
+            )
     if not key or not KEY_RE.match(key):
         key = secrets.token_urlsafe(24)
     return render_template(

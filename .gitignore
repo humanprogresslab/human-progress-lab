@@ -27,3 +27,6 @@ instance/
 .vscode/
 .idea/
 .DS_Store
+
+# Map build downloads
+data/map/_raw/

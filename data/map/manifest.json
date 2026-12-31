@@ -1,0 +1,24 @@
+{
+  "access_date": "31 December 2026",
+  "built_on": "2026-12-31",
+  "counts": {
+    "det": 206,
+    "ghe": 185,
+    "hpv": 162,
+    "pop": 261,
+    "screen": 202,
+    "tb": 223,
+    "water": 172
+  },
+  "files": {
+    "cervical_deaths.json": "c8c405edb136a6f2123f225bdc8a06be66fc500d2a3a307a1419c03720837b31",
+    "cervical_screening.json": "b923d722d12b9cf802e856db4f746e46326255ee5cd03c20097c05f1172139b0",
+    "countries-110m.json": "2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8",
+    "hpv_coverage.json": "9d3bfe4e8d02e88c1cbf1da5a734cfc7f7cf2c7b2e23c7af69685344a06944e1",
+    "iso3166.json": "d5591975b595bfc784ba037f014920e14e730968a3863b0bde47ec9b92859ccc",
+    "population.json": "14dd38e6728496335d47cb76149853fc4dc96e625fca98535e6076336453da63",
+    "tb_detection.json": "d2bb463cdbd4f44833e62178016e19a34f3fd9ada2f39a1fc57050a4d5697bb4",
+    "tb_incidence.json": "d95ca15bc7ae1a837307dcc70cddaac68ced13f8b31f80ce601b5b00661db347",
+    "water_safely_managed.json": "29d7434c1db33adb4a7ce9d2934152500f0057734ca997134df1028d90f61f21"
+  }
+}

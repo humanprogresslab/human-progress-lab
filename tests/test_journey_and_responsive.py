@@ -200,21 +200,31 @@ def test_p1_1_logged_out_add_post_uses_canonical_slug(db_path):
         "SELECT id, slug FROM problems WHERE slug = 'antimicrobial-resistance'",
     )[0]
     html = client.get(f"/problems/{problem['slug']}").get_data(as_text=True)
-    signup_hrefs = re.findall(r'href="(/signup\?next=[^"]+)"', html)
-    login_hrefs = re.findall(r'href="(/login\?next=[^"]+)"', html)
-    assert signup_hrefs and login_hrefs
-    decoded_signup = [unquote(href.replace("&amp;", "&")) for href in signup_hrefs]
-    decoded_login = [unquote(href.replace("&amp;", "&")) for href in login_hrefs]
-    assert any(f"/problems/{problem['slug']}#new-thread" in href for href in decoded_signup)
-    assert any(f"/problems/{problem['slug']}#new-thread" in href for href in decoded_login)
-    assert all(f"/problems/{problem['id']}#new-thread" not in href for href in decoded_signup + decoded_login)
+    assert 'id="new-thread"' in html
+    assert 'name="title"' in html
+    assert "Create an account so your note is credited to you." in html
+    posted = client.post(
+        f"/problems/{problem['slug']}/threads",
+        data={"title": "Draft from the problem page", "body": "A note that still needs an account."},
+        follow_redirects=False,
+    )
+    assert posted.status_code == 302
+    location = posted.headers["Location"]
+    assert "/login" in location
+    decoded = unquote(location.replace("&amp;", "&"))
+    assert f"/problems/{problem['slug']}" in decoded
+    assert "#new-thread" in decoded
+    assert f"/problems/{problem['id']}#new-thread" not in decoded
     numeric = client.get(f"/problems/{problem['id']}").get_data(as_text=True)
-    numeric_signup = [
-        unquote(href.replace("&amp;", "&"))
-        for href in re.findall(r'href="(/signup\?next=[^"]+)"', numeric)
-    ]
-    assert any(f"/problems/{problem['slug']}#new-thread" in href for href in numeric_signup)
-    assert all(f"/problems/{problem['id']}#new-thread" not in href for href in numeric_signup)
+    assert 'id="new-thread"' in numeric
+    numeric_post = client.post(
+        f"/problems/{problem['id']}/threads",
+        data={"title": "Draft from the numeric page", "body": "A note that still needs an account."},
+        follow_redirects=False,
+    )
+    numeric_next = unquote(numeric_post.headers["Location"].replace("&amp;", "&"))
+    assert f"/problems/{problem['slug']}" in numeric_next
+    assert f"/problems/{problem['id']}#new-thread" not in numeric_next
 
 
 def test_p1_2_homepage_funders_card_links_to_partner(db_path):

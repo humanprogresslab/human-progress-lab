@@ -192,7 +192,8 @@ def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
         from plain_copy import shown_problem_title
 
         assert shown_problem_title(problem["title"]) in html
-        assert "Existing work:" not in html
+        framing = html.split('class="framing-title">', 1)[1].split("</section>", 1)[0]
+        assert "Existing work:" not in framing
         assert ">Existing work</h2>" in html
         from app.content_review import polish_text
 
