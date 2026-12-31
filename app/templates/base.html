@@ -147,6 +147,7 @@
   {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL. #}
   {% set nl = newsletter|default({'mode': 'local'}) %}
   <footer class="site-footer">
+  {% if not (request.path or '').startswith('/admin/') %}
   <div class="container brief" aria-labelledby="subscribe-heading">
     {% if nl.mode == 'link' %}
     <div class="subscribe subscribe-card subscribe-link">
@@ -184,6 +185,7 @@
     </form>
     {% endif %}
   </div>
+  {% endif %}
 
     <div class="container footer-inner footer">
       <div class="footer-about">

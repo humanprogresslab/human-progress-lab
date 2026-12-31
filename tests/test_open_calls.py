@@ -38,8 +38,8 @@ def problem_id_for(db_path, slug):
 
 # ------------------------------------------------------------------ schema + seed
 
-def test_schema_version_bumped_to_14():
-    assert SCHEMA_VERSION == 14
+def test_schema_version_bumped_to_15():
+    assert SCHEMA_VERSION == 15
 
 
 def test_schema_and_seed(db_path):
@@ -49,7 +49,7 @@ def test_schema_and_seed(db_path):
             "linked_thread_id", "created_at"} <= cols
     indexes = {r["name"] for r in query(db_path, "SELECT name FROM sqlite_master WHERE type = 'index'")}
     assert {"idx_open_calls_problem_status", "idx_open_calls_status_created"} <= indexes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
 
     problems = query(db_path, "SELECT id, slug, priority FROM problems")
     assert len(problems) >= 56
@@ -190,16 +190,29 @@ def test_submitting_thread_answers_call_and_links_thread(db_path):
     })
     assert r.status_code == 302
     row = query(db_path, "SELECT * FROM open_calls WHERE id = ?", (call["id"],))[0]
-    assert row["status"] == "answered"
+    assert row["status"] != "answered"
     thread = query(db_path, "SELECT id, user_id FROM threads WHERE title = ?", (call["title"],))[0]
-    assert row["linked_thread_id"] == thread["id"]
-    assert row["claimed_by_user_id"] == thread["user_id"]
+    assert row["linked_thread_id"] is None
     assert "/problems/" in r.headers["Location"]
     assert "posted=1" in r.headers["Location"]
 
     html = client.get("/problems/antimicrobial-resistance").data.decode()
+    assert "Pending review" in html
+    assert f'/problems/antimicrobial-resistance/threads/{thread["id"]}' in html
+    assert "Only you can see this until a reviewer approves it." in html
+
+    review_id = query(db_path, "SELECT id FROM community_reviews WHERE item_type = 'thread' AND item_id = ?", (thread["id"],))[0]["id"]
+    from app.review import decide
+    app = make_app(db_path)
+    with app.app_context():
+        ok, _message = decide(review_id, "approve", "editor")
+    assert ok
+    row = query(db_path, "SELECT * FROM open_calls WHERE id = ?", (call["id"],))[0]
+    assert row["status"] == "answered"
+    assert row["linked_thread_id"] == thread["id"]
+    assert row["claimed_by_user_id"] == thread["user_id"]
+    html = client.get("/problems/antimicrobial-resistance").data.decode()
     assert "Read note" in html
-    assert f'/problems/{pid}/threads/{thread["id"]}' in html
 
     # A second answer is rejected and does not create another thread.
     before = query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"]

@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -152,7 +152,13 @@ CREATE TABLE IF NOT EXISTS threads (
     comment_count INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    deleted_at    TEXT
+    deleted_at    TEXT,
+    review_status TEXT NOT NULL DEFAULT 'published'
+                  CHECK (review_status IN ('pending', 'published', 'rejected')),
+    review_reason TEXT NOT NULL DEFAULT '',
+    reviewed_by_actor TEXT,
+    reviewed_at   TEXT,
+    open_call_id  INTEGER REFERENCES open_calls(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS comments (
@@ -163,7 +169,12 @@ CREATE TABLE IF NOT EXISTS comments (
     body       TEXT NOT NULL CHECK (length(trim(body)) > 0),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-    deleted_at TEXT
+    deleted_at TEXT,
+    review_status TEXT NOT NULL DEFAULT 'published'
+                  CHECK (review_status IN ('pending', 'published', 'rejected')),
+    review_reason TEXT NOT NULL DEFAULT '',
+    reviewed_by_actor TEXT,
+    reviewed_at   TEXT
 );
 
 -- Generic reactions table so Phase 2 can add reactions on comments or other targets.
@@ -400,6 +411,30 @@ CREATE TABLE IF NOT EXISTS schema_meta (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS community_reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_type   TEXT NOT NULL CHECK (item_type IN ('thread', 'comment')),
+    item_id     INTEGER NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'approved', 'rejected')),
+    reason      TEXT NOT NULL DEFAULT '',
+    reviewed_by_actor TEXT,
+    reviewed_at TEXT,
+    created_at  TEXT NOT NULL,
+    UNIQUE (item_type, item_id)
+);
+
+CREATE TABLE IF NOT EXISTS review_audit (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id  INTEGER NOT NULL,
+    item_type  TEXT NOT NULL,
+    item_id    INTEGER NOT NULL,
+    action     TEXT NOT NULL CHECK (action IN ('approve', 'reject')),
+    actor      TEXT NOT NULL,
+    reason     TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
 
 INDEX_SQL = """
@@ -432,6 +467,10 @@ CREATE INDEX IF NOT EXISTS idx_opportunity_subscriptions_problem ON opportunity_
 CREATE INDEX IF NOT EXISTS idx_opportunity_metrics_day ON opportunity_metrics(day, event);
 CREATE INDEX IF NOT EXISTS idx_findings_date ON findings(date);
 CREATE INDEX IF NOT EXISTS idx_finding_metrics_day ON finding_metrics(day, event);
+CREATE INDEX IF NOT EXISTS idx_threads_review_status ON threads(review_status);
+CREATE INDEX IF NOT EXISTS idx_comments_review_status ON comments(review_status);
+CREATE INDEX IF NOT EXISTS idx_community_reviews_status ON community_reviews(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -493,7 +532,13 @@ PG_SCHEMA_STATEMENTS = [
         comment_count INTEGER NOT NULL DEFAULT 0,
         created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
         updated_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
-        deleted_at    TEXT
+        deleted_at    TEXT,
+        review_status TEXT NOT NULL DEFAULT 'published'
+                      CHECK (review_status IN ('pending', 'published', 'rejected')),
+        review_reason TEXT NOT NULL DEFAULT '',
+        reviewed_by_actor TEXT,
+        reviewed_at   TEXT,
+        open_call_id  INTEGER
     )
     """,
     f"""
@@ -505,7 +550,12 @@ PG_SCHEMA_STATEMENTS = [
         body       TEXT NOT NULL CHECK (length(trim(body)) > 0),
         created_at TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
         updated_at TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
-        deleted_at TEXT
+        deleted_at TEXT,
+        review_status TEXT NOT NULL DEFAULT 'published'
+                      CHECK (review_status IN ('pending', 'published', 'rejected')),
+        review_reason TEXT NOT NULL DEFAULT '',
+        reviewed_by_actor TEXT,
+        reviewed_at   TEXT
     )
     """,
     f"""
@@ -760,6 +810,32 @@ PG_SCHEMA_STATEMENTS = [
         value TEXT NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS community_reviews (
+        id          SERIAL PRIMARY KEY,
+        item_type   TEXT NOT NULL CHECK (item_type IN ('thread', 'comment')),
+        item_id     INTEGER NOT NULL,
+        status      TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending', 'approved', 'rejected')),
+        reason      TEXT NOT NULL DEFAULT '',
+        reviewed_by_actor TEXT,
+        reviewed_at TEXT,
+        created_at  TEXT NOT NULL,
+        UNIQUE (item_type, item_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS review_audit (
+        id         SERIAL PRIMARY KEY,
+        review_id  INTEGER NOT NULL,
+        item_type  TEXT NOT NULL,
+        item_id    INTEGER NOT NULL,
+        action     TEXT NOT NULL CHECK (action IN ('approve', 'reject')),
+        actor      TEXT NOT NULL,
+        reason     TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL
+    )
+    """,
 ]
 
 PG_INDEX_STATEMENTS = [
@@ -798,6 +874,10 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_findings_date ON findings(date)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_finding_subscriptions_email_source ON finding_subscriptions (LOWER(email), source)",
     "CREATE INDEX IF NOT EXISTS idx_finding_metrics_day ON finding_metrics(day, event)",
+    "CREATE INDEX IF NOT EXISTS idx_threads_review_status ON threads(review_status)",
+    "CREATE INDEX IF NOT EXISTS idx_comments_review_status ON comments(review_status)",
+    "CREATE INDEX IF NOT EXISTS idx_community_reviews_status ON community_reviews(status, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at)",
 ]
 
 TABLES_WITH_ID = {
@@ -805,6 +885,7 @@ TABLES_WITH_ID = {
     "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements", "grants",
     "note_correction_submissions", "opportunity_sources", "problem_opportunity_sources",
     "opportunities", "opportunity_subscriptions", "finding_subscriptions",
+    "community_reviews", "review_audit",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -1162,6 +1243,53 @@ def _ensure_problem_columns(conn, legacy_cols: set[str]) -> list[str]:
     return actions
 
 
+REVIEW_COLUMNS = {
+    "threads": {
+        "review_status": "TEXT NOT NULL DEFAULT 'published'",
+        "review_reason": "TEXT NOT NULL DEFAULT ''",
+        "reviewed_by_actor": "TEXT",
+        "reviewed_at": "TEXT",
+        "open_call_id": "INTEGER",
+    },
+    "comments": {
+        "review_status": "TEXT NOT NULL DEFAULT 'published'",
+        "review_reason": "TEXT NOT NULL DEFAULT ''",
+        "reviewed_by_actor": "TEXT",
+        "reviewed_at": "TEXT",
+    },
+}
+
+
+def _ensure_review_columns(conn) -> list[str]:
+    """Add review columns. Existing rows keep the published default."""
+    actions: list[str] = []
+    tables = _tables(conn)
+    postgres = _is_postgres(conn)
+    for table, columns in REVIEW_COLUMNS.items():
+        if table not in tables:
+            continue
+        current = _columns(conn, table)
+        for col, definition in columns.items():
+            if col in current:
+                continue
+            try:
+                if postgres:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {definition}")
+                else:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {definition}")
+            except Exception as exc:
+                # Concurrent init can race the column check. Treat an already-added
+                # column as success so startup stays idempotent.
+                message = str(exc).lower()
+                if postgres or (
+                    "duplicate column" not in message and "already exists" not in message
+                ):
+                    raise
+                continue
+            actions.append(f"added {table}.{col}")
+    return actions
+
+
 def _ensure_opportunity_source_columns(conn) -> list[str]:
     if "opportunity_sources" not in _tables(conn):
         return []
@@ -1249,6 +1377,7 @@ def migrate_sqlite(conn: sqlite3.Connection) -> list[str]:
     conn.executescript(SCHEMA_SQL)
     actions += _ensure_problem_columns(conn, legacy_cols)
     actions += _ensure_opportunity_source_columns(conn)
+    actions += _ensure_review_columns(conn)
 
     legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
     if legacy_domain and "domain" not in legacy_cols:
@@ -1285,6 +1414,7 @@ def migrate_postgres(conn: PgConnection) -> list[str]:
         conn.execute(statement)
     actions += _ensure_problem_columns(conn, legacy_cols)
     actions += _ensure_opportunity_source_columns(conn)
+    actions += _ensure_review_columns(conn)
     actions += _backfill_problems(conn)
     for statement in PG_INDEX_STATEMENTS:
         conn.execute(statement)

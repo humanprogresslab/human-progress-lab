@@ -6,29 +6,60 @@
   <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='discussions') }}">← Back to {{ problem.title }}</a>
 </nav>
 
-<article class="card thread-detail">
+{% if thread.review_status == 'rejected' %}
+<section class="nr-banner" aria-labelledby="nr-rejected-heading">
+  <p class="nr-banner-label">Not published</p>
+  <h2 class="nr-banner-title" id="nr-rejected-heading">A reviewer did not publish this note</h2>
+  <p class="nr-banner-copy">Only you can see it. It does not appear on the problem page.</p>
+  {% if thread.review_reason %}
+  <div class="nr-reason">
+    <span class="nr-reason-label">Reason from the reviewer:</span>
+    <p>“{{ thread.review_reason }}”</p>
+  </div>
+  <p class="nr-banner-next">You can write a new note that addresses this reason. A reviewer will check it before it appears.</p>
+  {% else %}
+  <p class="nr-banner-next">No reason was given. You can write a new note. A reviewer will check it before it appears.</p>
+  {% endif %}
+  <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread') }}">Write a new note</a>
+</section>
+{% endif %}
+
+<article class="card thread-detail{% if thread.review_status == 'pending' %} note-pending{% endif %}{% if thread.review_status == 'rejected' %} note-rejected{% endif %}">
   <div class="thread-card">
+    {% if thread.review_status == 'published' %}
     {{ m.upvote(problem, thread, url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=thread.id)) }}
+    {% endif %}
     <div class="thread-main">
       <div class="note-head">
         <span class="badge thread-type tt-{{ thread.thread_type }}">{{ m.thread_label(thread.thread_type) }}</span>
+        {% if thread.review_status == 'pending' %}<span class="nr-pill nr-pill-pending">Pending review</span>{% endif %}
         <span class="muted small">
-          Posted by <strong>{{ thread.author_name }}</strong> <span class="muted">@{{ thread.author_handle }}</span>
-          {{ m.role_badge(thread.author_role) }}{% if thread.author_affiliation %} · {{ thread.author_affiliation }}{% endif %}
-          · {{ thread.created_at|datetime }}
+          Posted by <span class="note-author">{{ m.author_with_role(thread.author_name, thread.author_role, bold=true) }}</span>
+          <span class="muted note-handle">@{{ m.breakable_handle(thread.author_handle) }}</span>{% if thread.author_affiliation %} · <span class="note-org">{{ thread.author_affiliation }}</span>{% endif %}
         </span>
+        {{ m.art_stamp(thread.created_at) }}
       </div>
+      {% if thread.review_status == 'pending' %}
+        <p class="note-visibility">Only you can see this until a reviewer approves it.</p>
+      {% endif %}
       <h1>{{ thread.title }}</h1>
       <div class="description">{{ thread.body }}</div>
       {% set link = thread.source_url|safe_url %}
       {% if link %}<p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>{% endif %}
+      {% if thread.review_status == 'published' %}
       <p class="meta">{{ thread.score }} upvote{{ '' if thread.score == 1 else 's' }} · {{ comment_total }} comment{{ '' if comment_total == 1 else 's' }}</p>
+      {% endif %}
     </div>
   </div>
 </article>
 
 <section class="comments" id="comments" aria-labelledby="comments-heading">
-  <h2 id="comments-heading">Comments ({{ comment_total }})</h2>
+  <h2 id="comments-heading">Comments{% if thread.review_status == 'published' %} ({{ comment_total }}){% endif %}</h2>
+  {% if thread.review_status == 'rejected' %}
+    <p class="comments-closed">Comments are closed on notes that were not published.</p>
+  {% elif thread.review_status == 'pending' %}
+    <p class="comments-closed">Comments open after a reviewer approves this note.</p>
+  {% else %}
   <p class="muted small section-intro">Add evidence, a question, or an offer to help. Useful comments move this problem forward.</p>
 
   <div class="card form-card comment-form">
@@ -48,9 +79,14 @@
   {% for c in comments %}
     <article class="card comment" id="comment-{{ c.id }}">
       <div class="note-head">
-        <span><strong>{{ c.author_name }}</strong> <span class="muted small">@{{ c.author_handle }}</span> {{ m.role_badge(c.author_role) }}</span>
-        <span class="muted small">{{ c.created_at|datetime }}</span>
+        <span><span class="note-author">{{ m.author_with_role(c.author_name, c.author_role, bold=true) }}</span> <span class="muted small note-handle">@{{ m.breakable_handle(c.author_handle) }}</span></span>
+        {{ m.art_stamp(c.created_at) }}
       </div>
+      {% if c.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
+      {% if c.review_status == 'rejected' %}
+        <p class="nr-pill nr-pill-rejected">Not published</p>
+        {% if c.review_reason %}<p class="muted small">Reason from the reviewer: {{ c.review_reason }}</p>{% endif %}
+      {% endif %}
       <p class="note-content">{{ c.body }}</p>
       {% if current_user %}
         <details class="reply-box">
@@ -66,9 +102,14 @@
       {% for r in c.replies %}
         <article class="comment reply" id="comment-{{ r.id }}">
           <div class="note-head">
-            <span><strong>{{ r.author_name }}</strong> <span class="muted small">@{{ r.author_handle }}</span> {{ m.role_badge(r.author_role) }}</span>
-            <span class="muted small">{{ r.created_at|datetime }}</span>
+            <span><span class="note-author">{{ m.author_with_role(r.author_name, r.author_role, bold=true) }}</span> <span class="muted small note-handle">@{{ m.breakable_handle(r.author_handle) }}</span></span>
+            {{ m.art_stamp(r.created_at) }}
           </div>
+          {% if r.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
+          {% if r.review_status == 'rejected' %}
+            <p class="nr-pill nr-pill-rejected">Not published</p>
+            {% if r.review_reason %}<p class="muted small">Reason from the reviewer: {{ r.review_reason }}</p>{% endif %}
+          {% endif %}
           <p class="note-content">{{ r.body }}</p>
         </article>
       {% endfor %}
@@ -79,5 +120,6 @@
       <p>Start the conversation. Researchers can add evidence or context, builders can say whether this matches what they see in practice, and funders can ask what it would take to act on it.</p>
     </div>
   {% endfor %}
+  {% endif %}
 </section>
 {% endblock %}

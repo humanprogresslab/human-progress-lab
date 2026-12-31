@@ -87,6 +87,20 @@
 <span class="badge role role-{{ role }}">{{ role }}</span>
 {%- endmacro %}
 
+{% macro author_with_role(name, role, bold=false) -%}
+{%- set words = ((name or "")|string).split() -%}
+{%- set lead = words[:-1]|join(" ") if words|length > 1 else "" -%}
+{%- set last = words[-1] if words else (name or "") -%}
+{%- if lead %}{% if bold %}<strong>{{ lead }}</strong>{% else %}{{ lead }}{% endif %} {% endif -%}
+<span class="note-author-end{% if last|length > 20 %} note-author-end-break{% endif %}">{% if bold %}<strong>{{ last }}</strong>{% else %}{{ last }}{% endif %}{% if role %} {{ role_badge(role) }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro breakable_handle(handle) -%}
+{%- for part in ((handle or "")|string).split("_") -%}
+{%- if not loop.first -%}_<wbr>{%- endif -%}{{ part }}
+{%- endfor -%}
+{%- endmacro %}
+
 {% macro upvote(problem, thread, next_url) -%}
 <form method="post" action="{{ url_for('threads.toggle_upvote', problem_ref=problem.id, thread_id=thread.id) }}" class="inline upvote-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -101,6 +115,10 @@
 
 {% macro sourced_note_definition() -%}
 <p class="sourced-note-def">A sourced note is a short written answer (about 150–400 words) that links to the evidence behind it.</p>
+{%- endmacro %}
+
+{% macro art_stamp(value) -%}
+<span class="muted small note-date">{{ value|art }}</span>
 {%- endmacro %}
 
 {% macro signin_prompt(message, next_url) -%}

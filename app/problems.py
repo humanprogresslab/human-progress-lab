@@ -314,7 +314,7 @@ def catalog_filters():
 
 CATALOG_SELECT = """
         SELECT p.*, COUNT(n.id) AS note_count,
-               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL) AS thread_count,
+               (SELECT COUNT(*) FROM threads th WHERE th.problem_id = p.id AND th.deleted_at IS NULL AND th.review_status = 'published') AS thread_count,
                (SELECT COUNT(*) FROM open_calls oc WHERE oc.problem_id = p.id AND oc.status <> 'answered') AS open_call_count,
                (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'image') AS image_count,
                (SELECT COUNT(*) FROM problem_media pm WHERE pm.problem_id = p.id AND pm.media_type = 'video') AS video_count,
@@ -579,6 +579,7 @@ def problem_detail(problem_ref):
         active_call=active_call,
         active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
+        posted_thread=_posted_thread(problem_id),
         **problem_growth_context(problem, bottleneck),
         finding_charts=charts_for_notes(problem["slug"], notes),
     )
@@ -683,13 +684,29 @@ def problem_preview_card(problem_ref):
     return _preview_png_response(data, version)
 
 
+def _posted_thread(problem_id):
+    if (request.args.get("posted") or "").strip() != "1" or g.user is None:
+        return None
+    thread_id = request.args.get("thread", type=int)
+    if not thread_id:
+        return None
+    row = get_db().execute(
+        "SELECT id, title, body, open_call_id, review_status, user_id FROM threads "
+        "WHERE id = ? AND problem_id = ? AND deleted_at IS NULL",
+        (thread_id, problem_id),
+    ).fetchone()
+    if row is None or row["user_id"] != g.user["id"] or row["review_status"] != "pending":
+        return None
+    return row
+
+
 def thread_context(problem_id):
     thread_type = request.args.get("thread_type") or ""
     sort = request.args.get("sort") or "top"
     threads, thread_type, sort = fetch_threads(
         problem_id, thread_type, sort, g.user["id"] if g.get("user") else None
     )
-    counts, total = thread_counts(problem_id)
+    counts, total = thread_counts(problem_id, g.user["id"] if g.get("user") else None)
     tab = request.args.get("tab") or "discussions"
     if tab not in ("discussions", "existing-work"):
         tab = "discussions"

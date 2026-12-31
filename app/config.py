@@ -408,6 +408,8 @@ class Config:
 
     # Optional gate for GET /api/metrics. Empty means the aggregate counts are public.
     METRICS_TOKEN = (os.environ.get("METRICS_TOKEN") or "").strip()
+    # Bearer token for the machine review API. Empty disables the API.
+    REVIEW_API_TOKEN = (os.environ.get("REVIEW_API_TOKEN") or "").strip()
 
     # Public origin used for canonical, Open Graph, sitemap, robots, share,
     # and citation URLs. SITE_URL defaults to https://human-progress-lab.com.
@@ -455,6 +457,7 @@ class TestConfig(Config):
     SUBSTACK_URL = ""
     SUBSTACK_MODE = "local"
     METRICS_TOKEN = ""
+    REVIEW_API_TOKEN = ""
     FEATURED_PROBLEM_SLUG = ""
     FEATURED_PROBLEM_SHORTLIST = FEATURED_PROBLEM_SHORTLIST
     # Tests stay isolated from any POSTHOG_* values in the developer's shell.

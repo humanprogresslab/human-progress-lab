@@ -5,6 +5,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .db import THREAD_TYPE_LABELS, THREAD_TYPES, get_db, utcnow
 from .rate_limit import enforce_rate_limit
+from .review import enqueue_review
 from .security import login_redirect, safe_next
 
 bp = Blueprint("threads", __name__)
@@ -39,21 +40,33 @@ FROM threads t JOIN users u ON u.id = t.user_id
 def fetch_threads(problem_id, thread_type="", sort="top", viewer_id=None):
     thread_type = thread_type if thread_type in THREAD_TYPES else ""
     sort = sort if sort in ("top", "new") else "top"
-    sql = THREAD_SELECT + " WHERE t.problem_id = ? AND t.deleted_at IS NULL"
-    params: list = [viewer_id or -1, problem_id]
+    sql = (
+        THREAD_SELECT
+        + " WHERE t.problem_id = ? AND t.deleted_at IS NULL"
+        + " AND (t.review_status = 'published' OR t.user_id = ?)"
+    )
+    params: list = [viewer_id or -1, problem_id, viewer_id or -1]
     if thread_type:
         sql += " AND t.thread_type = ?"
         params.append(thread_type)
-    sql += " ORDER BY " + ("t.score DESC, t.created_at DESC, t.id DESC" if sort == "top"
-                           else "t.created_at DESC, t.id DESC")
+    # The author's own pending notes sit first so they are easy to find.
+    sql += (
+        " ORDER BY CASE WHEN t.review_status = 'pending' AND t.user_id = ? THEN 0 ELSE 1 END, "
+        + ("t.score DESC, t.created_at DESC, t.id DESC" if sort == "top"
+           else "t.created_at DESC, t.id DESC")
+    )
+    params.append(viewer_id or -1)
     return get_db().execute(sql, params).fetchall(), thread_type, sort
 
 
-def thread_counts(problem_id):
+def thread_counts(problem_id, viewer_id=None):
     counts = {t: 0 for t in THREAD_TYPES}
     for r in get_db().execute(
-        "SELECT thread_type, COUNT(*) AS c FROM threads WHERE problem_id = ? AND deleted_at IS NULL GROUP BY thread_type",
-        (problem_id,),
+        "SELECT thread_type, COUNT(*) AS c FROM threads "
+        "WHERE problem_id = ? AND deleted_at IS NULL "
+        "AND (review_status = 'published' OR (user_id = ? AND review_status IN ('pending', 'rejected'))) "
+        "GROUP BY thread_type",
+        (problem_id, viewer_id or -1),
     ):
         counts[r["thread_type"]] = r["c"]
     return counts, sum(counts.values())
@@ -65,6 +78,8 @@ def get_thread_or_404(problem_id, thread_id, viewer_id=None):
         (viewer_id or -1, thread_id, problem_id),
     ).fetchone()
     if row is None:
+        abort(404)
+    if row["review_status"] != "published" and row["user_id"] != (viewer_id or -1):
         abort(404)
     return row
 
@@ -110,7 +125,7 @@ def create_thread(problem_ref):
     limited = enforce_rate_limit("write")
     if limited is not None:
         return limited
-    from .open_calls import mark_call_answered, resolve_call_for_thread
+    from .open_calls import resolve_call_for_thread
 
     db = get_db()
     data, errors = validate_thread(request.form)
@@ -128,19 +143,13 @@ def create_thread(problem_ref):
         return redirect(problem_url(problem, _anchor="new-thread"))
     now = utcnow()
     cur = db.execute(
-        "INSERT INTO threads (problem_id, user_id, thread_type, title, body, source_url, created_at, updated_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (problem["id"], g.user["id"], data["thread_type"], data["title"], data["body"], data["source_url"], now, now),
+        "INSERT INTO threads (problem_id, user_id, thread_type, title, body, source_url, created_at, updated_at, "
+        "review_status, open_call_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)",
+        (problem["id"], g.user["id"], data["thread_type"], data["title"], data["body"], data["source_url"], now, now, call_id),
     )
     thread_id = cur.lastrowid
-    if call_id is not None and not mark_call_answered(db, call_id, problem["id"], thread_id, g.user["id"]):
-        # Someone answered this call between validation and insert: undo the thread.
-        db.rollback()
-        flash("That open question was just answered by someone else. Your note was not posted.", "error")
-        return redirect(problem_url(problem, _anchor="open-calls"))
-    db.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (now, problem["id"]))
+    enqueue_review(db, "thread", thread_id, now)
     db.commit()
-    flash("Thanks for answering this open question. Your note is posted." if call_id is not None else "Thread posted.", "success")
     return redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions"))
 
 
@@ -154,9 +163,10 @@ def thread_detail(problem_ref, thread_id):
         SELECT c.*, u.handle AS author_handle, u.display_name AS author_name, u.role_type AS author_role
         FROM comments c JOIN users u ON u.id = c.user_id
         WHERE c.thread_id = ? AND c.deleted_at IS NULL
+          AND (c.review_status = 'published' OR c.user_id = ?)
         ORDER BY c.created_at ASC, c.id ASC
         """,
-        (thread_id,),
+        (thread_id, viewer or -1),
     ).fetchall()
     top = [dict(c, replies=[]) for c in rows if c["parent_id"] is None]
     by_id = {c["id"]: c for c in top}
@@ -174,8 +184,11 @@ def thread_detail(problem_ref, thread_id):
 @bp.post("/problems/<problem_ref>/threads/<int:thread_id>/comments")
 def add_comment(problem_ref, thread_id):
     problem = resolve_problem_or_404(problem_ref)
-    thread = get_thread_or_404(problem["id"], thread_id)
+    viewer = g.user["id"] if g.user else None
+    thread = get_thread_or_404(problem["id"], thread_id, viewer)
     dest = url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id, _anchor="comments")
+    if thread["review_status"] != "published":
+        abort(404)
     if g.user is None:
         return login_redirect("Log in or create an account to comment.")
     limited = enforce_rate_limit("write")
@@ -186,8 +199,9 @@ def add_comment(problem_ref, thread_id):
     db = get_db()
     if parent_id is not None:
         parent = db.execute(
-            "SELECT id, parent_id FROM comments WHERE id = ? AND thread_id = ? AND deleted_at IS NULL",
-            (parent_id, thread_id),
+            "SELECT id, parent_id FROM comments WHERE id = ? AND thread_id = ? AND deleted_at IS NULL "
+            "AND (review_status = 'published' OR user_id = ?)",
+            (parent_id, thread_id, g.user["id"]),
         ).fetchone()
         if parent is None:
             abort(404)
@@ -200,24 +214,23 @@ def add_comment(problem_ref, thread_id):
         flash("Comment is too long.", "error")
         return redirect(dest)
     now = utcnow()
-    db.execute(
-        "INSERT INTO comments (thread_id, user_id, parent_id, body, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
+    cur = db.execute(
+        "INSERT INTO comments (thread_id, user_id, parent_id, body, created_at, updated_at, review_status) "
+        "VALUES (?, ?, ?, ?, ?, ?, 'pending')",
         (thread["id"], g.user["id"], parent_id, body, now, now),
     )
-    db.execute(
-        "UPDATE threads SET comment_count = (SELECT COUNT(*) FROM comments WHERE thread_id = ? AND deleted_at IS NULL), "
-        "updated_at = ? WHERE id = ?",
-        (thread_id, now, thread_id),
-    )
+    enqueue_review(db, "comment", cur.lastrowid, now)
     db.commit()
-    flash("Comment posted.", "success")
+    flash("Thanks. A reviewer checks comments before they appear.", "success")
     return redirect(dest)
 
 
 @bp.post("/problems/<problem_ref>/threads/<int:thread_id>/upvote")
 def toggle_upvote(problem_ref, thread_id):
     problem = resolve_problem_or_404(problem_ref)
-    get_thread_or_404(problem["id"], thread_id)
+    thread = get_thread_or_404(problem["id"], thread_id, g.user["id"] if g.user else None)
+    if thread["review_status"] != "published":
+        abort(404)
     if g.user is None:
         return login_redirect("Log in to upvote threads.")
     limited = enforce_rate_limit("write")

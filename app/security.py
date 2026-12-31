@@ -35,6 +35,9 @@ def csrf_token() -> str:
 def csrf_protect() -> None:
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
         return
+    # Bearer-token review API posts are authenticated separately. Other routes stay on CSRF.
+    if request.endpoint in ("review.api_approve", "review.api_reject"):
+        return
     # Production never honors a disabled CSRF flag, including HPL_CSRF=0.
     csrf_enabled = current_app.config.get("CSRF_ENABLED", True)
     if current_app.config.get("PRODUCTION"):

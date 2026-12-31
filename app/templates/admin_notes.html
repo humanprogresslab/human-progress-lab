@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+{% macro review_heading(item) -%}
+{% if item.type == 'reply' %}Reply on: {{ item.title }}{% elif item.type == 'comment' %}Comment on: {{ item.title }}{% else %}{{ item.title }}{% endif %}
+{%- endmacro %}
+<div class="review-page"{% if reason_error_id %} data-reason-error="reason-{{ reason_error_id }}"{% endif %}>
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Curator review</p>
+    <h1>Review queue</h1>
+    <p class="lede">Check each note, answer, and comment before it appears on its problem page.</p>
+    <p class="rq-count">
+      {% if counts.pending == 0 %}
+        <strong>No notes waiting</strong>
+      {% elif counts.pending == 1 %}
+        <strong>1 note waiting</strong>
+      {% else %}
+        <strong>{{ counts.pending }} notes waiting</strong>
+      {% endif %}
+      · <a href="{{ url_for('submissions.review_queue') }}">Problem suggestions</a>
+    </p>
+  </section>
+
+  <nav class="type-filters" aria-label="Filter notes by review status">
+    <a class="chip {% if status == 'pending' %}active{% endif %}" href="{{ url_for('review.queue', status='pending') }}" {% if status == 'pending' %}aria-current="page"{% endif %}>Waiting <span class="chip-count">{{ counts.pending }}</span></a>
+    <a class="chip {% if status == 'approved' %}active{% endif %}" href="{{ url_for('review.queue', status='approved') }}" {% if status == 'approved' %}aria-current="page"{% endif %}>Approved <span class="chip-count">{{ counts.approved }}</span></a>
+    <a class="chip {% if status == 'rejected' %}active{% endif %}" href="{{ url_for('review.queue', status='rejected') }}" {% if status == 'rejected' %}aria-current="page"{% endif %}>Rejected <span class="chip-count">{{ counts.rejected }}</span></a>
+  </nav>
+
+  <div class="review-list">
+    {% if status == 'pending' %}
+      {% for item in pending %}
+      <article class="card review-card" id="review-{{ item.review_id }}">
+        <div class="rq-meta">
+          <span class="nr-pill">{{ item.type }}</span>
+          <span class="rq-when">Submitted {{ item.created_at|art }}</span>
+        </div>
+        <p class="rq-problem-label">Problem</p>
+        <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
+        <h2 class="review-title" tabindex="-1">{{ review_heading(item) }}</h2>
+        <p class="rq-author"><span class="note-author">{{ m.author_with_role(item.author_name, item.author_role) }}</span></p>
+        {% if item.body|length > 600 %}
+          <div class="review-text">{{ item.body[:600] }}…</div>
+          <details>
+            <summary>Show full note</summary>
+            <div class="review-text">{{ item.body }}</div>
+          </details>
+        {% else %}
+          <div class="review-text">{{ item.body }}</div>
+        {% endif %}
+        {% if item.source_url and item.source_url|safe_url %}
+          <p class="rq-source"><span class="rq-source-label">Source</span><a href="{{ item.source_url|safe_url }}" target="_blank" rel="noopener noreferrer nofollow ugc">{{ item.source_url|source_label }} ↗</a></p>
+        {% elif item.type in ['note', 'answer'] %}
+          <p class="rq-source rq-source-none">No source given</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('review.decide_form', review_id=item.review_id) }}" class="review-form rq-form" data-review-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="review-primary-actions rq-actions">
+            <button class="btn btn-primary" type="submit" name="action" value="approve" aria-label="Approve: {{ item.title }}">Approve</button>
+            <button class="btn btn-reject review-reject" type="submit" name="action" value="reject" data-reject-open aria-label="Reject: {{ item.title }}" aria-expanded="{% if reason_error_id == item.review_id %}true{% else %}false{% endif %}" aria-controls="reject-panel-{{ item.review_id }}">Reject</button>
+          </div>
+          <div class="rq-reject-panel" id="reject-panel-{{ item.review_id }}" data-reject-panel {% if reason_error_id == item.review_id %}data-open{% endif %}>
+            <label class="rq-reason-label" for="reason-{{ item.review_id }}">Reason for rejection <span class="req">(required to reject)</span></label>
+            <p class="rq-help" id="reason-help-{{ item.review_id }}">The author sees this reason. Say what to change, in one or two sentences.</p>
+            <textarea id="reason-{{ item.review_id }}" name="reason" rows="2" maxlength="200" aria-describedby="reason-help-{{ item.review_id }}{% if reason_error_id == item.review_id %} reason-error-{{ item.review_id }}{% endif %}" {% if reason_error_id == item.review_id %}aria-invalid="true"{% endif %}>{% if reason_error_id == item.review_id %}{{ reason_draft }}{% endif %}</textarea>
+            {% if reason_error_id == item.review_id %}
+              <p class="rq-error" id="reason-error-{{ item.review_id }}">Add a reason so the author knows what to change.</p>
+            {% endif %}
+            <div class="rq-actions rq-reject-actions">
+              <button class="btn btn-danger" type="submit" name="action" value="reject">Confirm rejection</button>
+              <button class="btn" type="button" data-reject-cancel hidden>Cancel</button>
+            </div>
+          </div>
+        </form>
+      </article>
+      {% else %}
+        <div class="rq-empty">
+          <h2 tabindex="-1">No notes waiting</h2>
+          <p>New notes, answers, and comments will appear here.</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for item in reviewed %}
+      <article class="card review-card" id="review-{{ item.id }}">
+        <div class="rq-meta">
+          <span class="nr-pill">{{ item.type }}</span>
+          <span class="rq-when">{{ item.reviewed_at|art }}</span>
+          <span>{{ item.status|capitalize }}</span>
+        </div>
+        <p class="rq-problem-label">Problem</p>
+        <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
+        <h2 class="review-title">{{ review_heading(item) }}</h2>
+        <p class="rq-author"><span class="note-author">{{ m.author_with_role(item.author_name, item.author_role) }}</span></p>
+        <div class="review-text">{{ item.body }}</div>
+        {% if item.reason %}<p class="review-text"><span class="nr-reason-label">Reason from the reviewer:</span> {{ item.reason }}</p>{% endif %}
+        <p class="muted small">
+          {% if item.status == 'approved' %}Approved by{% else %}Rejected by{% endif %}
+          {{ item.reviewed_by_actor }}
+        </p>
+      </article>
+      {% else %}
+        <div class="rq-empty">
+          <h2>No {{ status }} notes</h2>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+<script src="{{ url_for('static', filename='review_queue.js') }}"></script>
+{% endblock %}

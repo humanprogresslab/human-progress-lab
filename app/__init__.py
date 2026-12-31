@@ -143,9 +143,10 @@ def create_app(config_object=Config, **overrides):
     from .open_roles import bp as open_roles_bp
     from .findings import bp as findings_bp
     from .ai_help import bp as ai_help_bp
+    from .review import bp as review_bp
     from . import metrics
     from . import open_roles
-    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp, corrections_bp, open_roles_bp, findings_bp, ai_help_bp):
+    for blueprint in (problems_bp, auth_bp, threads_bp, newsletter_bp, metrics_bp, open_calls_bp, submissions_bp, inquiries_bp, corrections_bp, open_roles_bp, findings_bp, ai_help_bp, review_bp):
         app.register_blueprint(blueprint)
     metrics.init_app(app)
     open_roles.init_app(app)
@@ -330,6 +331,63 @@ def register_template_helpers(app):
             return dt.strftime("%b %-d, %Y · %H:%M UTC")
         except ValueError:
             return str(value)
+
+    def _art_local(value):
+        from .findings import art_zone
+
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(art_zone())
+
+    @app.template_filter("art")
+    def format_art(value):
+        if not value:
+            return "—"
+        try:
+            local = _art_local(value)
+            hour = local.hour % 12 or 12
+            ampm = "AM" if local.hour < 12 else "PM"
+            return f"{local.strftime('%b')} {local.day}, {local.year}, {hour}:{local.strftime('%M')} {ampm} ART"
+        except ValueError:
+            return str(value)
+
+    @app.template_filter("art_date")
+    def format_art_date(value):
+        if not value:
+            return "—"
+        try:
+            local = _art_local(value)
+            return f"{local.strftime('%b')} {local.day}, {local.year}"
+        except ValueError:
+            return str(value)[:10]
+
+    @app.template_filter("art_time")
+    def format_art_time(value):
+        if not value:
+            return ""
+        try:
+            local = _art_local(value)
+            hour = local.hour % 12 or 12
+            ampm = "AM" if local.hour < 12 else "PM"
+            return f"{hour}:{local.strftime('%M')} {ampm} ART"
+        except ValueError:
+            return ""
+
+    @app.template_filter("source_label")
+    def format_source_label(value):
+        from urllib.parse import urlsplit
+
+        raw = (value or "").strip()
+        if not raw:
+            return ""
+        parts = urlsplit(raw)
+        host = (parts.netloc or "").removeprefix("www.")
+        path = parts.path or ""
+        if path == "/":
+            path = ""
+        label = f"{host}{path}".rstrip("/")
+        return label or raw
 
     from .cite import embed_preview
 

@@ -85,8 +85,8 @@ def test_schema_creates_problem_endorsements(app, db_path):
     finally:
         conn.close()
     assert ["problem_id", "visitor_hash"] in unique_cols
-    assert SCHEMA_VERSION == 14
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
+    assert SCHEMA_VERSION == 15
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
 
 
 def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
@@ -104,7 +104,7 @@ def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
     assert "problem_endorsements" in tables
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
@@ -295,24 +295,28 @@ def test_post_thread_confirmation_includes_share_card_for_logged_in_user(db_path
     )
     html = response.data.decode()
     assert response.status_code == 200
-    assert "Post to X" in html
-    assert "Help put this bottleneck on more people's radar." in html
+    assert "sent-card" in html
+    assert html.count("Sent for review") == 1
+    assert "usually within a day" in html
+    card = html.split('class="sent-card"', 1)[1].split("</section>", 1)[0]
+    assert "Help put this bottleneck on more people's radar." not in card
+    assert "Post to X" not in card
     assert "Or join the lab to answer an open question" not in html
-    assert "growth-confirm" in html
+    assert "growth-confirm" not in html
 
 
 def test_post_answer_confirmation_includes_logged_out_join_link_when_logged_out_view(db_path):
     app = _seeded(db_path)
     client = app.test_client()
     html = client.get("/problems/antimicrobial-resistance?posted=1").data.decode()
-    assert "Post to X" in html
-    assert "Or join the lab to answer an open question →" in html
-    assert "/signup?next=/problems/antimicrobial-resistance" in html
+    assert "Sent for review" not in html
+    assert "growth-confirm" not in html
+    assert 'data-source="post-submit"' not in html
 
     signed = app.test_client()
     _signup(signed, "member")
     signed_html = signed.get("/problems/antimicrobial-resistance?posted=1").data.decode()
-    assert "Post to X" in signed_html
+    assert "Sent for review" not in signed_html
     assert "Or join the lab to answer an open question" not in signed_html
 
 
@@ -338,5 +342,7 @@ def test_open_question_answer_redirects_to_problem_share_banner(db_path):
     assert response.status_code == 302
     assert "posted=1" in response.headers["Location"]
     html = client.get(response.headers["Location"]).data.decode()
-    assert "Post to X" in html
-    assert "Thanks for answering this open question" in html
+    assert html.count("Sent for review") == 1
+    assert "If it is approved, it is published as the answer to this open question." in html
+    card = html.split('class="sent-card"', 1)[1].split("</section>", 1)[0]
+    assert "Post to X" not in card

@@ -182,7 +182,8 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     detail = client.get(f"/problems/{empty_slug}").get_data(as_text=True)
     assert EMPTY_POSTS in detail
     assert "Community posts" in detail
-    assert "Add a post (log in needed)" in detail
+    assert "Log in to post" in detail
+    assert "Add a post (log in needed)" not in detail
     assert "Discussion threads" not in detail
     assert LOGGED_OUT_NOTICE in detail
     assert "Answer this question" in detail or "No open questions for this problem yet." in detail
@@ -205,6 +206,7 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert LOGGED_OUT_NOTICE not in signed_home
     assert LOGGED_OUT_NOTICE not in signed_questions
     assert "Add a post" in signed_detail
+    assert "Log in to post" not in signed_detail
     assert "Add a post (log in needed)" not in signed_detail
     assert "Answer this question" in signed_detail or "No open questions for this problem yet." in signed_detail
 
