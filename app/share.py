@@ -16,10 +16,11 @@ from urllib.parse import quote
 from flask import current_app, g, request
 
 from .cite import fetch_top_bottleneck
+from .config import DEFAULT_SITE_URL
 from .db import get_db, utcnow
-from .seo import concise_summary, first_sentence
+from .seo import concise_summary, first_sentence, public_base_url
 
-CANONICAL_ORIGIN = "https://human-progress-lab.vercel.app"
+CANONICAL_ORIGIN = DEFAULT_SITE_URL
 X_VIA = "@1000problemsai"
 TWEET_TEXT_LIMIT = 220
 VISITOR_COOKIE = "hpl_vid"
@@ -27,9 +28,17 @@ VISITOR_COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 _WS_RE = re.compile(r"\s+")
 
 
+def canonical_origin() -> str:
+    try:
+        base = public_base_url()
+    except RuntimeError:
+        base = ""
+    return (base or CANONICAL_ORIGIN).rstrip("/")
+
+
 def canonical_problem_url(slug: str) -> str:
     clean = quote(str(slug or "").strip(), safe="-._~")
-    return f"{CANONICAL_ORIGIN}/problems/{clean}"
+    return f"{canonical_origin()}/problems/{clean}"
 
 
 def _clean_line(value: str | None) -> str:

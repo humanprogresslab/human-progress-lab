@@ -46,7 +46,7 @@ flask --app wsgi init-db      # create/migrate DB (idempotent)
 
 ## Deploy
 
-- Vercel: set `SECRET_KEY` and `DATABASE_URL`/`POSTGRES_URL` (Neon). Use the Flask preset so `wsgi.py` handles every route. Do not rewrite requests to `/api/index`. Production site: https://human-progress-lab.vercel.app
+- Vercel: set `SECRET_KEY` and `DATABASE_URL`/`POSTGRES_URL` (Neon). Use the Flask preset so `wsgi.py` handles every route. Do not rewrite requests to `/api/index`. Production site: https://human-progress-lab.com. `SITE_URL` defaults to that origin.
 
 ## Phase 2
 

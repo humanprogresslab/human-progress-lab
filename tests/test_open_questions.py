@@ -52,13 +52,13 @@ def _assert_no_open_call_copy(html: str, path: str) -> None:
 
 
 def test_canonical_open_questions_page_meta_and_copy(db_path):
-    client = _seeded(db_path, PUBLIC_BASE_URL="https://human-progress-lab.vercel.app").test_client()
+    client = _seeded(db_path, SITE_URL="https://human-progress-lab.com").test_client()
     response = client.get("/open-questions")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert "<title>Open questions · Human Progress Lab</title>" in html
-    assert 'rel="canonical" href="https://human-progress-lab.vercel.app/open-questions"' in html
-    assert 'property="og:url" content="https://human-progress-lab.vercel.app/open-questions"' in html
+    assert 'rel="canonical" href="https://human-progress-lab.com/open-questions"' in html
+    assert 'property="og:url" content="https://human-progress-lab.com/open-questions"' in html
     description = (
         "Answer specific unanswered questions on real human problems in our catalog. "
         "A short sourced answer helps researchers, builders, and funders see what to work on next."
@@ -91,9 +91,9 @@ def test_open_calls_redirects_permanently_and_keeps_query(db_path):
 
 
 def test_sitemap_lists_open_questions_not_open_calls(db_path):
-    client = _seeded(db_path, PUBLIC_BASE_URL="https://human-progress-lab.vercel.app").test_client()
+    client = _seeded(db_path, SITE_URL="https://human-progress-lab.com").test_client()
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "https://human-progress-lab.vercel.app/open-questions" in xml
+    assert "https://human-progress-lab.com/open-questions" in xml
     assert "/open-calls" not in xml
 
 

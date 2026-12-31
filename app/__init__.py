@@ -125,6 +125,9 @@ def create_app(config_object=Config, **overrides):
     from . import db
     db.init_app(app)
 
+    from . import canonical_host
+    canonical_host.init_app(app)
+
     from . import security
     security.init_app(app)
 

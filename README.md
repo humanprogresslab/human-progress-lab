@@ -5,7 +5,7 @@ community discussion about progress.
 
 **Stack:** Flask + Jinja2 + vanilla CSS. No frontend build step.
 
-- **Production:** Neon Postgres on Vercel — https://human-progress-lab.vercel.app
+- **Production:** Neon Postgres on Vercel — https://human-progress-lab.com
 - **Local development and tests:** SQLite (`instance/hpl.db`)
 - **Portable:** runs with `python run.py` in Claude Code, cloud IDEs, and any
   environment with Python 3.10+. Set `DATABASE_URL` or `POSTGRES_URL` to use
@@ -156,10 +156,11 @@ flask --app wsgi init-db
 | `SUBSTACK_MODE` | `embed` | Footer newsletter mode: `embed` (Substack iframe, default), `link` (Substack button) or `local` (email + role form). See [Newsletter: switching to Substack](#newsletter-switching-to-substack). |
 | `POSTHOG_KEY` | unset | PostHog project token. When unset or empty, analytics stays off: no script tags, no PostHog network calls, and the Content-Security-Policy is unchanged. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingest origin. Used only when `POSTHOG_KEY` is set. EU cloud is `https://eu.i.posthog.com`. |
+| `SITE_URL` | `https://human-progress-lab.com` | Public origin for canonical, Open Graph, Twitter, sitemap, robots, share, and citation URLs. Empty uses the request host. `PUBLIC_BASE_URL` is accepted as an alias. |
 
 ## Deploy on Vercel
 
-Vercel runs the Flask app as a Python serverless function. The project filesystem is read-only outside `/tmp`, so production on Vercel needs PostgreSQL. The live site is https://human-progress-lab.vercel.app.
+Vercel runs the Flask app as a Python serverless function. The project filesystem is read-only outside `/tmp`, so production on Vercel needs PostgreSQL. The live site is https://human-progress-lab.com. Requests whose Host is exactly `human-progress-lab.vercel.app` receive a 308 to that origin, keeping the path and query string. Preview hosts, localhost, `/health`, and `/internal/cron/*` are not redirected.
 
 1. Create a Neon Postgres database and copy its URL.
 2. Import this repository in Vercel with the Flask framework preset. Vercel loads `wsgi.py` (`app = create_app()`) and preserves the original request path for `/`, `/health`, `/problems/1`, `/static/style.css`, and every other Flask route. Do not rewrite traffic to `/api/index`; that replaces `PATH_INFO` and makes every route 404.
@@ -171,6 +172,7 @@ Vercel runs the Flask app as a Python serverless function. The project filesyste
    - `METRICS_TOKEN` — optional, gates `/api/metrics`
    - `POSTHOG_KEY` — optional; leave unset until the PostHog project exists
    - `POSTHOG_HOST` — optional, defaults to `https://us.i.posthog.com`
+   - `SITE_URL` — optional, defaults to `https://human-progress-lab.com`
 4. Deploy. Vercel sets `VERCEL=1`, which enables production mode. `/health` checks the active database with `SELECT 1`. Preview and development deployments (`VERCEL_ENV` of `preview` or `development`) ignore `DATABASE_URL` / `POSTGRES_*` and boot on ephemeral SQLite so they cannot migrate or write the production Neon database.
 
 `postgres://` URLs from hosted providers are accepted. Schema creation and sample seeding take a Postgres advisory lock so concurrent cold starts stay safe.
