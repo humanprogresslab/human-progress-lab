@@ -466,7 +466,7 @@
 
   <aside class="side">
     <section class="card form-card" id="new-thread">
-      <h2>Community posts</h2>
+      <h2>Add a post</h2>
       {% set draft = thread_draft or {} %}
       {% if active_call %}
         <div class="call-banner" role="note">
@@ -495,10 +495,10 @@
               <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
             {% endfor %}
           </ul>
-          <label>Title <span class="req">*</span>
+          <label>Title
             <input name="title" required maxlength="200" placeholder="Sum it up in one clear line" value="{{ draft.title or (active_call.prefill_title if active_call else '') or (active_ai_task.prefill_title if active_ai_task else '') or (('Working on this in ' ~ map_country) if map_country else '') }}">
           </label>
-          <label>Details <span class="req">*</span>
+          <label>Details
             <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act.">{{ draft.body or '' }}</textarea>
           </label>
           <label>Source URL <span class="muted">(optional)</span>
@@ -506,6 +506,7 @@
           </label>
           {% if not current_user %}
           <p class="muted small">Create an account so your note is credited to you.</p>
+          {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
           {% endif %}
           <div><button class="btn btn-primary" type="submit">Add a post</button></div>
         </form>

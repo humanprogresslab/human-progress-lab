@@ -31,7 +31,6 @@ from .map_data import (
 )
 from .map_geo import fitted_map_size, graticule_path, projected_countries
 from .seo import absolute_url
-from .share import TWEET_TEXT_LIMIT
 
 bp = Blueprint("world_map", __name__)
 
@@ -218,108 +217,86 @@ def table_units_line(problem):
 SHARE_MAP_SUFFIX = " See the Human Progress Lab map:"
 
 
-def _capitalize_sentence(text: str) -> str:
-    text = (text or "").strip()
-    if not text:
-        return text
-    return text[0].upper() + text[1:]
-
-
-def _fit_share_text(text: str) -> str:
-    if len(text) <= TWEET_TEXT_LIMIT:
-        return text
-    budget = TWEET_TEXT_LIMIT - len(SHARE_MAP_SUFFIX)
-    body = text[: -len(SHARE_MAP_SUFFIX)] if text.endswith(SHARE_MAP_SUFFIX) else text
-    clipped = body[: max(0, budget - 1)].rsplit(" ", 1)[0].rstrip(".,;:")
-    return _capitalize_sentence(clipped) + "." + SHARE_MAP_SUFFIX
-
-
 SHARE_SOURCE = {
-    "cervical": "WHO data",
-    "tb": "World Bank and WHO data",
-    "water": "World Bank and WHO data",
+    "cervical": "WHO",
+    "tb": "World Bank, WHO",
+    "water": "World Bank, WHO/UNICEF",
+}
+
+OVERVIEW_RULE = {
+    "cervical": "13 or more deaths per 100,000 women and under 20% of women screened",
+    "tb": "75 or more new cases per 100,000 people and under 70% of cases found and reported",
+    "water": "4 million or more people without safely managed drinking water and coverage under 65%",
+}
+
+OVERVIEW_NAME = {
+    "cervical": "cervical cancer",
+    "tb": "tuberculosis",
+    "water": "safe water",
 }
 
 
-def _label_clause(label, value, year):
-    return f"{label[0].lower() + label[1:]}: {value} ({year})"
+def _percent_figure(formatted):
+    if formatted is None:
+        return None
+    if formatted.endswith("%"):
+        return formatted[:-1]
+    return formatted
 
 
-def _country_share_clauses(problem, row, compact=False):
-    meta = PROBLEMS[problem]
-    burden = format_burden(problem, row["v"]["burden"])
-    coverage = format_coverage(problem, row["v"]["coverage"])
-    clauses = []
-    if compact or problem == "water":
-        if burden is not None:
-            clauses.append(_label_clause(meta["burden_label"], burden, meta["burden_year"]))
-        if coverage is not None:
-            clauses.append(_label_clause(meta["coverage_label"], coverage, meta["coverage_year"]))
-        return clauses
-    if problem == "cervical":
-        if burden is not None:
-            clauses.append(
-                f"cervical cancer killed {burden} per 100,000 women in {meta['burden_year']} (age-standardized)"
-            )
-        if coverage is not None:
-            clauses.append(
-                f"{coverage} of women aged 30–49 had been screened in the last 5 years ({meta['coverage_year']})"
-            )
-    else:
-        if burden is not None:
-            clauses.append(
-                f"the country had {burden} new TB cases per 100,000 people in {meta['burden_year']}"
-            )
-        if coverage is not None:
-            clauses.append(f"the case detection rate was {coverage} ({meta['coverage_year']})")
-    return clauses
-
-
-def _country_share_sentence(problem, row, compact=False) -> str:
-    place = prose_name(row["name"])
-    clauses = _country_share_clauses(problem, row, compact=compact)
-    joiner = "; " if compact and problem == "water" else ", and "
-    if len(clauses) == 2:
-        if compact and problem == "water":
-            left = clauses[0].replace(": ", " ", 1)
-            right = clauses[1].replace(": ", " ", 1)
-            body = f"In {place}, {left}; {right}"
-        else:
-            body = f"In {place}, {clauses[0]}{joiner}{clauses[1]}"
-    elif clauses:
-        clause = clauses[0].replace(": ", " ", 1) if compact and problem == "water" else clauses[0]
-        body = f"In {place}, {clause}"
-    else:
-        body = f"In {place}, the published figures are incomplete"
-    sentence = _capitalize_sentence(f"{body}, per {SHARE_SOURCE[problem]}.")
-    return sentence + SHARE_MAP_SUFFIX
+def _with_percent(formatted):
+    figure = _percent_figure(formatted)
+    if figure is None:
+        return None
+    if formatted.endswith("%") or formatted.endswith("%+"):
+        return formatted
+    return f"{figure}%"
 
 
 def country_share_text(problem, row) -> str:
-    text = _country_share_sentence(problem, row)
-    if len(text) <= TWEET_TEXT_LIMIT:
-        return text
-    compact = _country_share_sentence(problem, row, compact=True)
-    if len(compact) <= TWEET_TEXT_LIMIT:
-        return compact
-    # Keep labels, years, and source; drop only the word "per" if the long name still overflows.
-    tighter = compact.replace(", per ", ", ", 1)
-    if len(tighter) <= TWEET_TEXT_LIMIT:
-        return tighter
-    return _fit_share_text(tighter)
+    meta = PROBLEMS[problem]
+    place = prose_name(row["name"])
+    burden = format_burden(problem, row["v"]["burden"])
+    coverage = format_coverage(problem, row["v"]["coverage"])
+    parts = []
+    if problem == "cervical":
+        if burden is not None:
+            parts.append(
+                f"{burden} of every 100,000 women in {place} died of cervical cancer in {meta['burden_year']} (age-adjusted rate)."
+            )
+        if coverage is not None:
+            parts.append(
+                f"{_with_percent(coverage)} of women aged 30–49 had been screened in the past 5 years ({meta['coverage_year']})."
+            )
+    elif problem == "tb":
+        if burden is not None:
+            parts.append(
+                f"{burden} of every 100,000 people in {place} fell ill with TB in {meta['burden_year']}."
+            )
+        if coverage is not None:
+            parts.append(
+                f"An estimated {_with_percent(coverage)} of cases were found and reported ({meta['coverage_year']})."
+            )
+    else:
+        if burden is not None:
+            parts.append(
+                f"{burden} people in {place} lacked safely managed drinking water in {meta['burden_year']}."
+            )
+        if coverage is not None:
+            parts.append(f"{_with_percent(coverage)} of people had it.")
+    if not parts:
+        parts.append(f"Published figures for {place} are incomplete.")
+    body = " ".join(parts)
+    return f"{body} Source: {SHARE_SOURCE[problem]}.{SHARE_MAP_SUFFIX}"
 
 
 def overview_share_text(problem) -> str:
-    meta = PROBLEMS[problem]
     count = len(gap_countries(problem))
-    definition = meta["gap_definition"]
-    prefix = "A country is in the gap with "
-    rule = definition[len(prefix):].rstrip(".") if definition.startswith(prefix) else definition.rstrip(".")
     noun = "country is" if count == 1 else "countries are"
-    sentence = _capitalize_sentence(
-        f"{count} {noun} in the gap for {meta['name'].lower()}: {rule}, per {meta['analysis_of']}."
+    return (
+        f"{count} {noun} in the gap for {OVERVIEW_NAME[problem]}: {OVERVIEW_RULE[problem]}. "
+        f"Source: {SHARE_SOURCE[problem]}.{SHARE_MAP_SUFFIX}"
     )
-    return _fit_share_text(sentence + SHARE_MAP_SUFFIX)
 
 
 def _panel_payload(problem, row):

@@ -631,24 +631,23 @@ def test_share_copy_and_posts_use_card_numbers(db_path):
     nga_text = country_share_text("cervical", nga_row)
     overview_text = overview_share_text("cervical")
 
-    assert usa_text.startswith("In the United States, cervical cancer killed ")
+    assert usa_text.startswith(format_burden("cervical", usa_row["v"]["burden"]) + " of every 100,000 women in the United States died of cervical cancer in 2023 (age-adjusted rate).")
     assert format_burden("cervical", usa_row["v"]["burden"]) in usa_text
     assert format_coverage("cervical", usa_row["v"]["coverage"]) in usa_text
-    assert "per 100,000 women in 2023 (age-standardized)" in usa_text
-    assert "women aged 30–49 had been screened in the last 5 years (2022)" in usa_text
+    assert "women aged 30–49 had been screened in the past 5 years (2022)" in usa_text
     assert usa_text.endswith("See the Human Progress Lab map:")
-    assert usa_text[0].isupper()
+    assert usa_text[0].isdigit()
 
     assert nga_text == (
-        "In Nigeria, cervical cancer killed 22.5 per 100,000 women in 2023 (age-standardized), "
-        "and 13% of women aged 30–49 had been screened in the last 5 years (2022), per WHO data. "
-        "See the Human Progress Lab map:"
+        "22.5 of every 100,000 women in Nigeria died of cervical cancer in 2023 (age-adjusted rate). "
+        "13% of women aged 30–49 had been screened in the past 5 years (2022). "
+        "Source: WHO. See the Human Progress Lab map:"
     )
 
-    assert not overview_text[0].islower()
-    assert "countries are in the gap for cervical cancer" in overview_text
-    assert "13 or more deaths per 100,000 women" in overview_text
-    assert overview_text.endswith("See the Human Progress Lab map:")
+    assert overview_text == (
+        "39 countries are in the gap for cervical cancer: 13 or more deaths per 100,000 women "
+        "and under 20% of women screened. Source: WHO. See the Human Progress Lab map:"
+    )
 
     usa = client.get("/map", query_string={"country": "USA"}).get_data(as_text=True)
     assert "Share the numbers for the United States" in usa
@@ -672,14 +671,15 @@ def test_share_copy_and_posts_use_card_numbers(db_path):
             if not row["has_any"]:
                 continue
             post = country_share_text(problem, row)
-            assert post[0].isupper()
-            assert post.startswith("In ")
-            assert prose_name(row["name"]) in post
+            assert post[0].isdigit()
+            if row["v"]["burden"] is not None:
+                assert prose_name(row["name"]) in post
             assert "’s numbers" not in post
-            assert len(post) <= TWEET_TEXT_LIMIT
+            assert len(post) + 1 + 23 <= 280
             burden = format_burden(problem, row["v"]["burden"])
             coverage = format_coverage(problem, row["v"]["coverage"])
             assert "No data" not in post
+            assert "None" not in post
             if burden is not None:
                 assert burden in post
             if coverage is not None:
@@ -702,34 +702,46 @@ def test_share_posts_use_card_labels_years_and_skip_missing_metrics(db_path):
 
     cervical = country_share_text("cervical", nga_cervical)
     assert cervical == (
-        "In Nigeria, cervical cancer killed 22.5 per 100,000 women in 2023 (age-standardized), "
-        "and 13% of women aged 30–49 had been screened in the last 5 years (2022), per WHO data. "
-        "See the Human Progress Lab map:"
+        "22.5 of every 100,000 women in Nigeria died of cervical cancer in 2023 (age-adjusted rate). "
+        "13% of women aged 30–49 had been screened in the past 5 years (2022). "
+        "Source: WHO. See the Human Progress Lab map:"
     )
 
     tb = country_share_text("tb", usa_tb)
     assert usa_tb["v"]["coverage"] is None
     assert tb == (
-        "In the United States, the country had 3.2 new TB cases per 100,000 people in 2024, "
-        "per World Bank and WHO data. See the Human Progress Lab map:"
+        "3.2 of every 100,000 people in the United States fell ill with TB in 2024. "
+        "Source: World Bank, WHO. See the Human Progress Lab map:"
     )
-    assert "case detection" not in tb
+    assert "found and reported" not in tb
     assert "No data" not in tb
 
     water = country_share_text("water", nor_water)
-    assert "52,241" in water
+    assert water == (
+        "52,241 people in Norway lacked safely managed drinking water in 2024. "
+        "99% of people had it. Source: World Bank, WHO/UNICEF. See the Human Progress Lab map:"
+    )
     assert "million" not in water
-    assert "people without safely managed drinking water: 52,241 (2024)" in water
-    assert "people with safely managed drinking water: 99% (2024)" in water
-    assert water.endswith("See the Human Progress Lab map:")
 
     water_millions = country_share_text("water", nga_water)
-    assert "163.1 million" in water_millions
-    assert "people without safely managed drinking water: 163.1 million (2024)" in water_millions
+    assert "163.1 million people in Nigeria lacked safely managed drinking water in 2024." in water_millions
 
-    overview = overview_share_text("cervical")
-    assert overview.endswith("See the Human Progress Lab map:")
-    assert len(overview) <= TWEET_TEXT_LIMIT
+    usa_water = next(row for row in problem_rows("water") if row["iso3"] == "USA")
+    assert country_share_text("water", usa_water) == (
+        "8.3 million people in the United States lacked safely managed drinking water in 2024. "
+        "98% of people had it. Source: World Bank, WHO/UNICEF. See the Human Progress Lab map:"
+    )
+
+    assert overview_share_text("tb") == (
+        "34 countries are in the gap for tuberculosis: 75 or more new cases per 100,000 people "
+        "and under 70% of cases found and reported. Source: World Bank, WHO. "
+        "See the Human Progress Lab map:"
+    )
+    assert overview_share_text("water") == (
+        "35 countries are in the gap for safe water: 4 million or more people without safely managed "
+        "drinking water and coverage under 65%. Source: World Bank, WHO/UNICEF. "
+        "See the Human Progress Lab map:"
+    )
 
     for problem in ("cervical", "tb", "water"):
         meta = PROBLEMS[problem]
@@ -737,8 +749,9 @@ def test_share_posts_use_card_labels_years_and_skip_missing_metrics(db_path):
             if not row["has_any"]:
                 continue
             post = country_share_text(problem, row)
-            assert len(post) <= TWEET_TEXT_LIMIT
+            assert len(post) + 1 + 23 <= 280
             assert "No data" not in post
+            assert "None" not in post
             burden = format_burden(problem, row["v"]["burden"])
             coverage = format_coverage(problem, row["v"]["coverage"])
             if burden is None:
@@ -747,17 +760,44 @@ def test_share_posts_use_card_labels_years_and_skip_missing_metrics(db_path):
                 assert burden in post
                 assert meta["burden_year"] in post
             if coverage is None:
-                assert "case detection rate was" not in post
-                assert "screened in the last 5 years" not in post
+                assert "found and reported" not in post
+                assert "screened in the past 5 years" not in post
+                assert "of people had it" not in post
             else:
                 assert coverage in post
-                assert meta["coverage_year"] in post
+                if problem != "water":
+                    assert meta["coverage_year"] in post
 
     client = _seeded(db_path).test_client()
     html = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"}).get_data(as_text=True)
     assert 'class="share-dialog-head"' in html
     assert 'id="share-preview"' in html
     assert 'loading="eager"' in html
+
+
+def test_every_country_post_fits_x_with_a_tco_link():
+    from app.world_map import country_share_text, overview_share_text
+
+    link = "x" * 23
+    longest = ("", 0)
+    for problem in ("cervical", "tb", "water"):
+        overview = overview_share_text(problem)
+        assert "No data" not in overview
+        assert "None" not in overview
+        assert overview.endswith("See the Human Progress Lab map:")
+        assert len(overview + " " + link) <= 280
+        for row in problem_rows(problem):
+            if not row["has_any"]:
+                continue
+            post = country_share_text(problem, row)
+            combined = post + " " + link
+            assert "No data" not in post
+            assert "None" not in post
+            assert post.endswith("See the Human Progress Lab map:")
+            assert len(combined) <= 280
+            if len(combined) > longest[1]:
+                longest = (combined, len(combined))
+    assert longest[1] <= 280
 
 
 def test_overview_card_key_swatches_align_with_label_rows():
