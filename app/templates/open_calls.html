@@ -9,7 +9,6 @@
     <div class="kicker">Questions we still need answered</div>
     <h1>Open questions</h1>
     <p class="lede">Solving hard problems starts with knowing what is actually blocking them. Each question below is a real gap in our catalog — missing evidence, an unmapped bottleneck, or existing work we haven’t documented yet. Anyone with domain knowledge can write a short sourced answer (150–400 words). Reviewed answers become part of the public problem record, credited to you, so builders, researchers, and funders don’t waste time rediscovering the same gaps.</p>
-    {{ m.sourced_note_definition() }}
   </div>
   <div class="guide">
     <h2 id="open-call-guide-heading">How answers work</h2>
@@ -23,16 +22,10 @@
     <span class="filter-label">Search</span>
     <span class="search-wrap">
       <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <input type="search" name="q" value="{{ q }}" placeholder="Search questions, e.g. antibiotics, storage, water">
+      <input type="search" name="q" value="{{ q }}" placeholder="Search questions">
     </span>
   </label>
-  <label class="filter-select">
-    <span class="filter-label">Domain</span>
-    <select name="domain">
-      <option value="">All domains</option>
-      {% for d in domains %}<option value="{{ d }}" {% if domain == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
-    </select>
-  </label>
+  {% if domain %}<input type="hidden" name="domain" value="{{ domain }}">{% endif %}
   <input type="hidden" name="status" value="{{ status }}">
   <div class="filter-actions">
     <button class="btn" type="submit">Filter</button>
@@ -46,22 +39,14 @@
   {% for d in domains %}
     <a class="chip {% if domain == d %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=d, status=status if status != 'open' else none, q=q or none) }}">{{ d }}</a>
   {% endfor %}
-  <span class="status">
-    {% if status == 'open' or status == 'all' %}
-      {% set open_n = counts.open if status == 'open' else counts.all %}
-      {{ open_n }} open question{{ '' if open_n == 1 else 's' }}
-    {% endif %}
-    {% if counts.claimed > 0 %}{% if status == 'open' or status == 'all' %} · {% endif %}Claimed {{ counts.claimed }}{% endif %}
-    {% if counts.answered > 0 %} · Answered {{ counts.answered }}{% endif %}
-  </span>
 </div>
 
 <nav class="type-filters open-calls-status" aria-label="Filter open questions by status">
   {% for s in public_statuses + ['all'] %}
-    <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s, q=q or none) }}">{{ status_labels.get(s, 'All') }}{% if counts[s] > 0 or s in ('open', 'all') %} <span class="chip-count">{{ counts[s] }}</span>{% endif %}</a>
+    <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status=s, q=q or none) }}">{{ status_labels.get(s, 'All') }}</a>
   {% endfor %}
   {% if status == 'claimed' %}
-    <a class="chip active" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status='claimed', q=q or none) }}">Claimed{% if counts.claimed > 0 %} <span class="chip-count">{{ counts.claimed }}</span>{% endif %}</a>
+    <a class="chip active" href="{{ url_for('open_calls.open_calls_index', domain=domain or none, status='claimed', q=q or none) }}">Claimed</a>
   {% endif %}
 </nav>
 

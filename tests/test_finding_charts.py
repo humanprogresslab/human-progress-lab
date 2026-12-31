@@ -198,9 +198,10 @@ def test_each_finding_chart_renders_with_note_numbers_alt_and_source(db_path):
         body = article.group(0)
         content_at = body.find('class="note-content"')
         chart_at = body.find('class="finding-chart')
-        source_at = body.find('class="small src"')
+        source_at = body.find('class="finding-chart-source"')
         assert content_at != -1 and chart_at != -1 and source_at != -1
-        assert content_at < chart_at < source_at
+        assert content_at < chart_at
+        assert 'class="small src"' not in body or body.find('class="small src"') > chart_at
         hero = html.split('class="detail-header"', 1)[1].split("</article>", 1)[0]
         assert "finding-chart" not in hero
 

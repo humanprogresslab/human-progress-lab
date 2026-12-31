@@ -26,6 +26,7 @@ SOURCED_NOTE = (
     "A sourced note is a short written answer (about 150–400 words) that links to the "
     "evidence behind it."
 )
+COMMUNITY_HEADING_RE = re.compile(r"<h2[^>]*>\s*Community posts\s*</h2>")
 LOGGED_OUT_NOTICE = (
     "You’ll create a free account first, so your name stays credited on your answer."
 )
@@ -159,7 +160,8 @@ def test_p0_estimated_progress_and_stage_phrases(db_path):
         html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)
         label = STAGE_LABELS.get(row["stage"], row["stage"])
         pct = row["progress"] or 0
-        assert f"Stage: {label} · Estimated progress: {pct}%" in html, row["slug"]
+        assert f"Stage: {label} · " in html, row["slug"]
+        assert f"Estimated progress: {pct}%" in html, row["slug"]
         phrase = STAGE_PHRASES.get(row["stage"])
         if phrase:
             assert phrase in html, row["slug"]
@@ -182,6 +184,7 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     detail = client.get(f"/problems/{empty_slug}").get_data(as_text=True)
     assert EMPTY_POSTS in detail
     assert "Community posts" in detail
+    assert len(COMMUNITY_HEADING_RE.findall(detail)) == 1
     assert "Log in to post" in detail
     assert "Add a post (log in needed)" not in detail
     assert "Discussion threads" not in detail
@@ -215,8 +218,10 @@ def test_p1_sourced_note_signup_login_and_open_questions(db_path):
     client = _seeded(db_path).test_client()
     home = client.get("/").get_data(as_text=True)
     questions = client.get("/open-questions").get_data(as_text=True)
-    assert SOURCED_NOTE in home
-    assert SOURCED_NOTE in questions
+    assert SOURCED_NOTE not in home
+    assert SOURCED_NOTE not in questions
+    assert "Your sourced answer (150–400 words)" in home
+    assert "short sourced answer (150–400 words)" in questions
     assert "Pick a question we still need answered and write a short answer with sources." in home
 
     chips = questions.split('aria-label="Filter open questions by status"', 1)[1].split("</nav>", 1)[0]
@@ -231,7 +236,10 @@ def test_p1_sourced_note_signup_login_and_open_questions(db_path):
     assert "No answered questions right now" not in answered
 
     signup = client.get("/signup").get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in signup
+    assert "<h1>Join Human Progress Lab</h1>" in signup
+    assert "What you can do" in signup
+    assert "Why join Human Progress Lab" not in signup
+    assert "<h2>Create an account</h2>" not in signup
     assert "Join the lab" in signup
     assert "Answer an open question with a sourced note, credited to you." in signup
     assert "Add your work or a sourced answer, with your name on it" in signup

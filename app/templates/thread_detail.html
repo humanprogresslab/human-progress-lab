@@ -45,7 +45,7 @@
       <h1>{{ thread.title }}</h1>
       <div class="description">{{ thread.body }}</div>
       {% set link = thread.source_url|safe_url %}
-      {% if link %}<p class="small"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>{% endif %}
+      {% if link %}{% set src = link|source_link %}<p class="small"><a href="{{ src.href }}" target="_blank" rel="noopener noreferrer">Source: {{ src.label }} ↗</a></p>{% endif %}
       {% if thread.review_status == 'published' %}
       <p class="meta">{{ thread.score }} upvote{{ '' if thread.score == 1 else 's' }} · {{ comment_total }} comment{{ '' if comment_total == 1 else 's' }}</p>
       {% endif %}

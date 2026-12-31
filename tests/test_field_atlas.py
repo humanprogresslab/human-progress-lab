@@ -91,7 +91,8 @@ def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
 def test_signup_why_join_panel_and_open_call_context(db_path):
     _app, client = seeded(db_path)
     plain = client.get("/signup").get_data(as_text=True)
-    assert "Why join Human Progress Lab" in plain
+    assert "What you can do" in plain
+    assert "Why join Human Progress Lab" not in plain
     assert "Answer an open question with a sourced note, credited to you." in plain
     assert "Add your work or a sourced answer, with your name on it" in plain
     assert "See open questions where a short sourced answer is still needed" in plain
@@ -108,7 +109,7 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
         "/signup",
         query_string={"next": f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"},
     ).get_data(as_text=True)
-    assert "Why join Human Progress Lab" in html
+    assert "What you can do" in html
     assert "Create a free account to post your answer on Antimicrobial resistance" in html
     assert "You chose this open question" not in html
     assert "Create an account to answer:" not in html
@@ -120,9 +121,14 @@ def test_open_calls_hide_zero_claimed_and_answered_counts(db_path):
     html = client.get("/open-questions").get_data(as_text=True)
     total_open = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status = 'open'")[0]["c"]
     assert f"{total_open} open question" in html
-    summary = html.split('class="status"', 1)[1].split("</span>", 1)[0]
-    assert "Claimed 0" not in summary
-    assert "Answered 0" not in summary
+    assert 'class="filters open-calls-filters"' in html
+    filters = html.split('class="filters open-calls-filters"', 1)[1].split("</form>", 1)[0]
+    assert 'name="domain"' not in filters or 'type="hidden" name="domain"' in filters
+    assert "<select name=\"domain\">" not in html
+    heading = html.split('class="catalog-head listhead"', 1)[1].split("</div>", 1)[0]
+    assert f"{total_open} open question" in heading
+    chips = html.split('aria-label="Filter open questions by status"', 1)[1].split("</nav>", 1)[0]
+    assert "chip-count" not in chips
     assert "Claimed 0" not in html
     assert "Answered 0" not in html
     claimed = client.get("/open-questions", query_string={"status": "claimed"}).get_data(as_text=True)

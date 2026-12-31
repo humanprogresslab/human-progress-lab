@@ -160,12 +160,13 @@ main.container { padding: 0 0 12px; min-height: 50vh; }
 .sourced-note-def, .logged-out-notice, .signup-problem-context, .signup-next, .signup-substack { margin: 10px 0 0; }
 .signup-next h2 { font-size: 18px; margin: 16px 0 6px; }
 nav.desk { display: flex; gap: 18px; align-items: baseline; font-family: var(--sans); font-size: 13.5px; padding-bottom: 4px; white-space: nowrap; flex-wrap: wrap; min-width: 0; }
-@media (min-width: 721px) and (max-width: 1100px) {
+@media (min-width: 768px) and (max-width: 1100px) {
   .mast { gap: 10px; }
   nav.desk { gap: 6px; font-size: 12.5px; }
 }
 nav.desk a { color: var(--ink); }
 nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
+nav.desk a.join, nav.desk .join { white-space: nowrap; }
 .menu { display: none; position: relative; }
 .menu summary {
   list-style: none; cursor: pointer;
@@ -268,6 +269,8 @@ nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
 .item { min-width: 0; }
 .thumb { position: relative; height: 168px; overflow: hidden; background: var(--photo); max-width: 100%; }
 .thumb img { width: 100%; max-width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb img[src*="HPV-vaccine-_Gardasil-2016JAPAN-04"],
+.card-thumb img[src*="HPV-vaccine-_Gardasil-2016JAPAN-04"] { object-position: center 30%; }
 .badge-video, .play-indicator-wrap {
   position: absolute; left: 10px; bottom: 10px;
   display: flex; align-items: center; gap: 6px;
@@ -346,7 +349,8 @@ nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
 .breadcrumb a { color: var(--secondary); }
 .meta-row { display: flex; align-items: center; gap: 18px; margin-top: 16px; font-family: var(--sans); font-size: 12.5px; flex-wrap: wrap; }
 .meta-row .crit, .priority-text { color: var(--terra); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; font-size: 11.5px; }
-.stagebox { display: flex; align-items: center; gap: 10px; color: var(--secondary); }
+.stagebox { display: flex; align-items: center; gap: 10px; color: var(--secondary); flex-wrap: wrap; }
+.progress-meta { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
 .track { width: 120px; height: 3px; background: var(--track); }
 .track i, .track .progress-fill { display: block; height: 100%; background: var(--olive); }
 .detail-title, h1.detail-title { font-size: 48px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; margin: 8px 0 10px; }
@@ -394,6 +398,8 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .section-intro { font-family: var(--sans); font-size: 13.5px; color: var(--secondary); }
 .detail-header { display: block; }
+.media-section { margin-top: 32px; }
+#media-heading { margin-top: 0; }
 .growth-actions {
   display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
   margin: 16px 0 0; max-width: 100%;
@@ -469,6 +475,7 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
 .split > *, .signup-split > * { min-width: 0; max-width: 100%; }
 .callside { border-right: 1px solid var(--rule); padding-right: 40px; min-width: 0; }
 .callside h2, .callside h1 { font-size: 40px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.08; margin: 10px 0 12px; overflow-wrap: anywhere; }
+.signup-split .signup-why { font-size: 20px; margin-top: 32px; margin-bottom: 12px; }
 .signup-split form, .signup-split .stack { min-width: 0; max-width: 100%; }
 .signup-split input, .signup-split select, .signup-split textarea { max-width: 100%; }
 .why-join ol { margin: 12px 0 0; padding-left: 1.2rem; }
@@ -559,6 +566,12 @@ form.inline { display: inline; margin: 0; }
 .cite-embed { margin-top: 28px; border-top: 2px solid var(--ink); padding-top: 16px; }
 .cite-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; min-width: 0; }
 .cite-grid > *, .cite-facts, .cite-fact, .cite-preview, .cite-preview-frame { min-width: 0; max-width: 100%; }
+.cite-facts dd { margin: 4px 0 0; padding: 0; }
+.cite-fact-url a { overflow-wrap: normal; word-break: normal; }
+.cite-sources { margin-top: 16px; border-top: 1px solid var(--rule); }
+.cite-source summary {
+  min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+}
 .cite-text { width: 100%; font-family: var(--mono); font-size: 12.5px; }
 .cite-link-source { position: absolute; left: -9999px; }
 .cite-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -638,14 +651,16 @@ form.inline { display: inline; margin: 0; }
   .mast h1.deck, h1.deck { font-size: 16px; }
 }
 
-@media (max-width: 720px) {
-  .container { width: calc(100% - 36px); }
+@media (max-width: 767px) {
   .edition, nav.desk, .mast { display: none; }
   .topbar {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 14px 0 12px; border-bottom: 2px solid var(--ink);
   }
   .menu { display: block; }
+}
+@media (max-width: 720px) {
+  .container { width: calc(100% - 36px); }
   .deck-mobile { display: none; }
   h1.deck { display: block; margin-top: 10px; }
   .home-intro, .home-ctas { margin-top: 10px; }
@@ -656,7 +671,7 @@ form.inline { display: inline; margin: 0; }
   .voice-excerpt { font-size: 16.5px; }
   .finding-headline { font-size: 24px; }
 }
-@media (min-width: 721px) {
+@media (min-width: 768px) {
   .deck-mobile, .edition-m { display: none; }
 }
 
@@ -813,8 +828,12 @@ form.inline { display: inline; margin: 0; }
 .ai-evidence-early .ai-evidence-marker { border: 1px dashed var(--olive); background: transparent; }
 .ai-use-title, .ai-task-title, .ai-index-title { font-size: 19px; font-weight: 500; line-height: 1.28; }
 .ai-use-research, .ai-task-research, .ai-index-research { max-width: 68ch; margin: 6px 0 0; }
-.ai-skill-help { margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--sans); font-size: 13px; color: var(--secondary); }
+.ai-skill-glossary { margin: 16px 0 0; }
+.ai-skill-glossary-heading { font-size: 16px; margin: 0 0 8px; }
+.ai-skill-help { margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--sans); font-size: 13px; color: var(--secondary); display: grid; gap: 6px; }
 .ai-skill-help li { margin: 2px 0; }
+.ai-skill-help dt { font-weight: 600; color: var(--ink); }
+.ai-skill-help dd { margin: 0; }
 .ai-skill-help-line { display: block; margin-top: 2px; color: var(--secondary); font-size: 13px; }
 .ai-clear-filters { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; }
 .ai-use-result { max-width: 68ch; }
@@ -836,6 +855,29 @@ form.inline { display: inline; margin: 0; }
 .ai-filters-mobile { display: none; margin-top: 18px; }
 .ai-index-title a { color: var(--ink); }
 #ai-help, #ai-working, #ai-builders, #ai-limits, .ai-task, .ai-early, #new-thread { scroll-margin-top: 24px; }
+@media (max-width: 600px) {
+  .meta-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .stagebox { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+}
+@media (max-width: 700px) {
+  .open-call:not(.row-call) { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .open-call:not(.row-call) .open-call-body { width: 100%; max-width: none; }
+  .open-call:not(.row-call) .open-call-action { align-self: flex-start; }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .btn, .btn-small, input, select, textarea, .chip, a.write,
+  .menu summary, .cite-source summary, .list-pagination a, .list-pagination .btn {
+    min-height: 44px; min-width: 44px; box-sizing: border-box;
+  }
+  footer a, .chip, a.write, nav.desk a, .menu-panel a, .menu-panel button,
+  .menu summary, .problem-card a, .problem-card-meta a, .call a, .open-call a,
+  .row-call a, .related-list a, .filters-atlas a, .type-filters a,
+  .list-pagination a, .list-pagination .btn, .cite-source summary {
+    display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+  }
+  .footer-links { gap: 4px 10px; }
+  .footer-links a { padding: 8px 4px; }
+}
 @media (max-width: 720px) {
   .ai-help-head { display: block; }
   .ai-help-reviewed { display: block; margin-top: 4px; }

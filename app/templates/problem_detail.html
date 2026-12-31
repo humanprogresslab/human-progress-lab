@@ -57,9 +57,9 @@
     {% if problem.priority in ['Critical', 'High'] %}
       <span class="crit priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
     {% endif %}
-    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} · Estimated progress: {{ problem.progress or 0 }}%
+    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} · <span class="progress-meta">Estimated progress: {{ problem.progress or 0 }}%
       <span class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ problem.progress or 0 }}" aria-label="Estimated progress"><i class="progress-fill" style="width: {{ problem.progress or 0 }}%"></i></span>
-    </span>
+    </span></span>
   </div>
   <h1 class="detail-title">{{ problem.title }}</h1>
   {% if overview %}
@@ -240,8 +240,10 @@
           {% set chart = finding_charts.get(n.id) %}
           {% include "_finding_chart.html" %}
           {% set link = n.source_url|safe_url %}
-          {% if link %}
-            <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
+          {% set chart_href = chart.source_url|safe_url if chart else none %}
+          {% if link and not (chart_href and (chart_href == link or chart_href == (link|source_link).href)) %}
+            {% set src = link|source_link(n.author) %}
+            <p class="small src"><a href="{{ src.href }}" target="_blank" rel="noopener noreferrer">Source: {{ src.label }} ↗</a></p>
           {% endif %}
           <p class="note-correct">
             <a href="{{ url_for('corrections.suggest_correction', problem=problem.slug or problem.id, note=n.id) }}">Suggest a correction</a>
@@ -307,7 +309,7 @@
           <div class="cite-fact cite-fact-title"><dt>Problem</dt><dd>{{ cite.title }}</dd></div>
           <div class="cite-fact"><dt>Stage</dt><dd>{% if cite.stage_missing %}<span class="muted">{{ cite.stage_missing_label }}</span>{% else %}{{ cite.stage_label }}{% endif %}</dd></div>
           <div class="cite-fact"><dt>Top bottleneck</dt><dd>{% if cite.bottleneck_missing %}<span class="muted">{{ cite.bottleneck_missing_label }}</span>{% else %}{% if cite.bottleneck_note_id %}<a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='Bottleneck', _anchor='note-' ~ cite.bottleneck_note_id) }}">{{ cite.bottleneck }}</a>{% else %}{{ cite.bottleneck }}{% endif %}{% endif %}</dd></div>
-          <div class="cite-fact cite-fact-url"><dt>Canonical link</dt><dd><a href="{{ cite.url }}">{{ cite.url }}</a></dd></div>
+          <div class="cite-fact cite-fact-url"><dt>Link to this problem</dt><dd><a href="{{ cite.url }}">{% for part in cite.display_url.split('/') %}{{ part }}{% if not loop.last %}/<wbr>{% endif %}{% endfor %}</a></dd></div>
         </dl>
         <div class="cite-preview">
           <p class="cite-preview-label" id="cite-preview-label">Embed preview</p>

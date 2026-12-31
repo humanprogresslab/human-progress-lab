@@ -144,22 +144,22 @@ def test_p0_2_signup_context_is_one_plain_line(db_path):
     client = _seeded(db_path).test_client()
     call = _amr_question(db_path)
     plain = client.get("/signup").get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in plain
+    assert "<h1>Join Human Progress Lab</h1>" in plain
     assert "You chose this open question" not in plain
     assert "YOU CHOSE THIS OPEN QUESTION" not in plain
-    assert "Why join Human Progress Lab" in plain
+    assert "What you can do" in plain
     assert "What happens next" in plain
     assert "(Shown next to your name on your notes, so readers know your perspective.)" in plain
     assert "Don’t want an account? Subscribe to the Progress Brief on" in plain
 
     question_next = f"/problems/{call['slug']}?question_id={call['id']}#new-thread"
     from_question = client.get("/signup", query_string={"next": question_next}).get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in from_question
+    assert "<h1>Join Human Progress Lab</h1>" in from_question
     assert "You chose this open question" not in from_question
     assert "YOU CHOSE THIS OPEN QUESTION" not in from_question
     assert f"Create a free account to post your answer on {call['problem_title']}" in from_question
     assert from_question.count(call["title"]) == 0
-    assert "Why join Human Progress Lab" in from_question
+    assert "What you can do" in from_question
     assert "Answer an open question with a sourced note, credited to you." in from_question
     assert "What happens next" in from_question
     assert "After you create your account, we’ll take you back to that problem." in from_question

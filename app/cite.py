@@ -115,6 +115,7 @@ def embed_snippet(title: str, url: str, stage_label: str, bottleneck: str, updat
 def build_cite_embed(problem, bottleneck: dict | None, canonical: str | None = None) -> dict:
     title = re.sub(r"\s+", " ", str(_get(problem, "title", ""))).strip()
     url = canonical or problem_canonical_url(problem)
+    display_url = re.sub(r"^https?://", "", url or "", flags=re.I)
     stage_label = stage_display(_get(problem, "stage", ""))
     updated = format_day(_get(problem, "updated_at", ""))
     bottleneck_title = (bottleneck or {}).get("title", "") if bottleneck else ""
@@ -122,6 +123,7 @@ def build_cite_embed(problem, bottleneck: dict | None, canonical: str | None = N
     return {
         "title": title,
         "url": url,
+        "display_url": display_url,
         "stage_label": stage_label,
         "stage_missing": not stage_label,
         "updated": updated,

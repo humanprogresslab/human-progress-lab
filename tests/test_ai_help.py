@@ -71,7 +71,7 @@ def test_research_files_match_the_revised_hashes():
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
             "37fc06eed5c77648780e9889608cdc770b41d19855c53857f885fafebd3b0f5d",
         "screening-for-dementia-early-and-cheaply.json":
-            "a54416ea42a6db20eaef47eb333903ca587b723150165518d64709c1d7dc6367",
+            "1d0d745050dced50cb4c1ee84f5af3d7c5d0b81cf8bb89215f761c59adfb9b79",
         "ledger.yml":
             "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
     }
@@ -161,7 +161,7 @@ def test_dementia_section_renders_now_that_the_page_exists(db_path):
     text = unescape(html)
     assert 'id="ai-help"' in html
     assert "Where AI can help" in html
-    assert "frontotemporal dementia" in text
+    assert "EEG recordings from people with dementia and healthy subjects (OpenNeuro)" in text
     assert "A retrospective study of past data from three hospitals tested the model." in text
     assert "It scored 0.927, 0.805 and 0.920 at telling healthy people from people with dementia at the first, second and third hospitals" in text
     assert "weighted both groups equally" not in text
@@ -218,6 +218,7 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
     assert "Real problems where AI could help, each with a public dataset to start from. Each task opens on its problem page. You only need an account to share results." in index
     assert "Pick a task that fits your skills. Open it to read the problem and its dataset. Share what you find as a short note with sources. Reviewed notes are credited to you." in index
     assert 'content="Open AI tasks with public datasets, drawn from real human problems on Human Progress Lab."' in index
+    assert "Skills these tasks need" in index
     assert "Machine learning: models that learn patterns from data." in index
     assert "Data analysis: cleaning, joining and testing data." in index
     assert "Computer vision: AI that reads images or video." in index

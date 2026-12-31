@@ -74,7 +74,7 @@
 {%- set pct = problem.progress or 0 -%}
 <div class="progress-block {% if compact %}compact{% endif %}">
   <div class="progress-label">
-    <span>{% if compact %}<span class="sr-only">Progress toward solving this · </span>{% else %}Progress toward solving this · {% endif %}{{ progress_phrase(pct, problem.stage) }}</span>
+    <span>{% if compact %}<span class="sr-only">Estimated progress toward solving this · </span>{% else %}Estimated progress toward solving this{% endif %}</span>
     <strong>{{ pct }}%</strong>
   </div>
   <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Progress toward solving this problem">
