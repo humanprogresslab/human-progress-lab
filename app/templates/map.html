@@ -275,9 +275,13 @@
 </section>
 
 <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-dialog-title">
-  <form method="dialog" class="share-dialog-close"><button type="submit" aria-label="Close">×</button></form>
-  <h2 id="share-dialog-title">Share these numbers</h2>
-  <img id="share-card-preview" alt="Share card preview" width="1200" height="675">
+  <div class="share-dialog-head">
+    <h2 id="share-dialog-title">Share these numbers</h2>
+    <form method="dialog" class="share-dialog-close"><button type="submit" aria-label="Close">×</button></form>
+  </div>
+  <div class="share-preview is-loading" id="share-preview">
+    <img id="share-card-preview" alt="Share card preview" width="1200" height="675" loading="eager" decoding="async">
+  </div>
   <div class="share-dialog-actions">
     <a class="btn-share primary" id="share-download" href="#" download>Download image</a>
     <button type="button" class="btn-share" id="share-copy">Copy link</button>

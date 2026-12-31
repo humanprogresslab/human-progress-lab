@@ -234,35 +234,79 @@ def _fit_share_text(text: str) -> str:
     return _capitalize_sentence(clipped) + "." + SHARE_MAP_SUFFIX
 
 
-def country_share_text(problem, row) -> str:
+SHARE_SOURCE = {
+    "cervical": "WHO data",
+    "tb": "World Bank and WHO data",
+    "water": "World Bank and WHO data",
+}
+
+
+def _label_clause(label, value, year):
+    return f"{label[0].lower() + label[1:]}: {value} ({year})"
+
+
+def _country_share_clauses(problem, row, compact=False):
     meta = PROBLEMS[problem]
-    place = prose_name(row["name"])
     burden = format_burden(problem, row["v"]["burden"])
     coverage = format_coverage(problem, row["v"]["coverage"])
     clauses = []
+    if compact or problem == "water":
+        if burden is not None:
+            clauses.append(_label_clause(meta["burden_label"], burden, meta["burden_year"]))
+        if coverage is not None:
+            clauses.append(_label_clause(meta["coverage_label"], coverage, meta["coverage_year"]))
+        return clauses
     if problem == "cervical":
         if burden is not None:
-            clauses.append(f"cervical cancer kills {burden} per 100,000 women")
+            clauses.append(
+                f"cervical cancer killed {burden} per 100,000 women in {meta['burden_year']} (age-standardized)"
+            )
         if coverage is not None:
-            clauses.append(f"{coverage} of women aged 30–49 were screened")
-    elif problem == "tb":
-        if burden is not None:
-            clauses.append(f"tuberculosis incidence is {burden} per 100,000 people")
-        if coverage is not None:
-            clauses.append(f"{coverage} of estimated cases were detected")
+            clauses.append(
+                f"{coverage} of women aged 30–49 had been screened in the last 5 years ({meta['coverage_year']})"
+            )
     else:
         if burden is not None:
-            clauses.append(f"{burden} people lack safely managed drinking water")
+            clauses.append(
+                f"the country had {burden} new TB cases per 100,000 people in {meta['burden_year']}"
+            )
         if coverage is not None:
-            clauses.append(f"{coverage} have safely managed drinking water")
+            clauses.append(f"the case detection rate was {coverage} ({meta['coverage_year']})")
+    return clauses
+
+
+def _country_share_sentence(problem, row, compact=False) -> str:
+    place = prose_name(row["name"])
+    clauses = _country_share_clauses(problem, row, compact=compact)
+    joiner = "; " if compact and problem == "water" else ", and "
     if len(clauses) == 2:
-        body = f"In {place}, {clauses[0]} and {clauses[1]}"
+        if compact and problem == "water":
+            left = clauses[0].replace(": ", " ", 1)
+            right = clauses[1].replace(": ", " ", 1)
+            body = f"In {place}, {left}; {right}"
+        else:
+            body = f"In {place}, {clauses[0]}{joiner}{clauses[1]}"
     elif clauses:
-        body = f"In {place}, {clauses[0]}"
+        clause = clauses[0].replace(": ", " ", 1) if compact and problem == "water" else clauses[0]
+        body = f"In {place}, {clause}"
     else:
         body = f"In {place}, the published figures are incomplete"
-    sentence = _capitalize_sentence(f"{body}, per {meta['analysis_of']}.")
-    return _fit_share_text(sentence + SHARE_MAP_SUFFIX)
+    sentence = _capitalize_sentence(f"{body}, per {SHARE_SOURCE[problem]}.")
+    return sentence + SHARE_MAP_SUFFIX
+
+
+def country_share_text(problem, row) -> str:
+    text = _country_share_sentence(problem, row)
+    if len(text) <= TWEET_TEXT_LIMIT:
+        return text
+    compact = _country_share_sentence(problem, row, compact=True)
+    if len(compact) <= TWEET_TEXT_LIMIT:
+        return compact
+    # Keep labels, years, and source; drop only the word "per" if the long name still overflows.
+    tighter = compact.replace(", per ", ", ", 1)
+    if len(tighter) <= TWEET_TEXT_LIMIT:
+        return tighter
+    return _fit_share_text(tighter)
 
 
 def overview_share_text(problem) -> str:

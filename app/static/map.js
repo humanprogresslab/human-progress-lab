@@ -4,6 +4,7 @@
   var dialog = document.getElementById("share-dialog");
   var openBtn = document.querySelector("[data-share-open]");
   var preview = document.getElementById("share-card-preview");
+  var previewBox = document.getElementById("share-preview");
   var download = document.getElementById("share-download");
   var copyBtn = document.getElementById("share-copy");
   var shareX = document.getElementById("share-x");
@@ -35,8 +36,19 @@
       var filename = openBtn.getAttribute("data-download");
       var country = openBtn.getAttribute("data-country");
       var problem = openBtn.getAttribute("data-problem");
+      if (previewBox) previewBox.classList.add("is-loading");
+      preview.onload = function () {
+        if (previewBox) previewBox.classList.remove("is-loading");
+      };
+      preview.onerror = function () {
+        if (previewBox) previewBox.classList.remove("is-loading");
+      };
+      preview.loading = "eager";
       preview.src = card;
       preview.alt = country + " share card";
+      if (preview.complete && preview.naturalWidth > 0 && previewBox) {
+        previewBox.classList.remove("is-loading");
+      }
       download.href = card;
       download.setAttribute("download", filename);
       var text = openBtn.getAttribute("data-post-text") || "";

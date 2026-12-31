@@ -53,6 +53,59 @@ def test_share_button_opens_dialog_without_console_errors(live_app):
         browser.close()
 
 
+def _share_header_boxes(page):
+    return page.evaluate(
+        """() => {
+          const title = document.getElementById('share-dialog-title');
+          const close = document.querySelector('.share-dialog-close button');
+          const preview = document.getElementById('share-preview');
+          const img = document.getElementById('share-card-preview');
+          const titleBox = title.getBoundingClientRect();
+          const closeBox = close.getBoundingClientRect();
+          const previewBox = preview.getBoundingClientRect();
+          return {
+            title: title.textContent.trim(),
+            titleRight: titleBox.right,
+            titleTop: titleBox.top,
+            titleBottom: titleBox.bottom,
+            closeLeft: closeBox.left,
+            closeTop: closeBox.top,
+            closeBottom: closeBox.bottom,
+            overlap: !(titleBox.right <= closeBox.left + 0.5 || titleBox.left >= closeBox.right || titleBox.bottom <= closeBox.top || titleBox.top >= closeBox.bottom),
+            previewRatio: previewBox.width / previewBox.height,
+            imageLoaded: img.complete && img.naturalWidth > 0,
+          };
+        }"""
+    )
+
+
+def test_share_dialog_title_wraps_beside_close_and_preview_loads(live_app):
+    with playwright_sync.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        cases = (
+            (390, "NGA", "Share the numbers for Nigeria"),
+            (375, "COD", "Share the numbers for the Democratic Republic of the Congo"),
+            (390, "COD", "Share the numbers for the Democratic Republic of the Congo"),
+            (1280, "COD", "Share the numbers for the Democratic Republic of the Congo"),
+        )
+        for width, iso, title in cases:
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.goto(live_app + f"/map?problem=cervical-cancer&country={iso}", wait_until="networkidle")
+            page.locator("[data-share-open]").click()
+            page.locator("#share-dialog").wait_for(state="visible")
+            page.wait_for_function(
+                "() => { const img = document.getElementById('share-card-preview'); return img && img.complete && img.naturalWidth > 0; }"
+            )
+            boxes = _share_header_boxes(page)
+            assert boxes["title"] == title
+            assert boxes["overlap"] is False
+            assert boxes["titleRight"] <= boxes["closeLeft"] + 0.5
+            assert boxes["imageLoaded"] is True
+            assert abs(boxes["previewRatio"] - (1200 / 675)) < 0.05
+            page.close()
+        browser.close()
+
+
 def test_tapped_map_stays_full_width_below_960(live_app):
     with playwright_sync.sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
