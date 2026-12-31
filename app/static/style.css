@@ -980,7 +980,8 @@ body:has(.map-wrap) { overflow-x: visible; }
 .panel-head .close { position: absolute; top: 0; right: 0; font-size: 24px; line-height: 1; color: var(--ink); min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 .p-kicker { font-family: var(--sans); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--terra); }
 .map-panel h2 { font-size: 32px; margin-bottom: 12px; }
-.map-panel h2:focus, .map-panel h2:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
+/* The sheet heading gets focus from script only (tabindex=-1) so screen readers announce it; no visible outline needed. */
+.map-panel h2[tabindex="-1"]:focus, .map-panel h2[tabindex="-1"]:focus-visible { outline: none; }
 .panel .stats { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; column-gap: 18px; row-gap: 0; margin: 0 0 14px; }
 .panel .stats > .stat { display: grid; grid-template-rows: subgrid; grid-row: span 4; border-top: 1px solid #DDD6C8; padding: 12px 0; }
 .panel .stat-label { font-family: var(--sans); font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #52504A; }

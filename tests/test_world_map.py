@@ -686,7 +686,7 @@ def test_share_copy_and_posts_use_card_numbers(db_path):
                 assert coverage in post
 
     css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
-    assert ".map-panel h2:focus, .map-panel h2:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }" in css
+    assert '.map-panel h2[tabindex="-1"]:focus, .map-panel h2[tabindex="-1"]:focus-visible { outline: none; }' in css
     assert ".share-dialog-head { display: grid; grid-template-columns: 1fr auto;" in css
 
 
