@@ -45,6 +45,14 @@ AI_EXPANDED_EARLIER = {
     "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
 }
+# Task wording for the /ai-opportunities index where the problem-page
+# wording refers to studies that are only listed on the problem page.
+INDEX_COPY = {
+    "dementia-lmic-languages": {
+        "short_title": "Test AI dementia screening in more countries and groups.",
+        "title": "Test AI screening tools for dementia in more countries and groups. Report how accurately they work compared with a diagnosis by a health professional.",
+    },
+}
 PRIORITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -391,6 +399,7 @@ def list_index_tasks(db, domain: str = "", skill: str = "", dataset: str = "") -
         for order, task in enumerate(section["builder_tasks"]):
             tasks.append({
                 **task,
+                **INDEX_COPY.get(task["id"], {}),
                 "order": order,
                 "problem_slug": slug,
                 "problem_title": problem["title"],

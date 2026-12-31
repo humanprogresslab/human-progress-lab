@@ -8,7 +8,7 @@ from pathlib import Path
 from html import unescape
 
 from app import create_app
-from app.ai_help import AI_EXPANDED_EARLIER, DISPLAY_CUTS, load_section
+from app.ai_help import AI_EXPANDED_EARLIER, DISPLAY_CUTS, INDEX_COPY, load_section
 from app.config import TestConfig
 from conftest import query
 
@@ -169,6 +169,7 @@ def test_dementia_section_renders_now_that_the_page_exists(db_path):
     assert f"/problems/{DEMENTIA_SLUG}" in index
     index_text = unescape(index)
     for task in section["builder_tasks"]:
+        task = {**task, **INDEX_COPY.get(task["id"], {})}
         assert task["title"] in index_text
 
 
@@ -181,6 +182,7 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
     for slug in LIVE_SLUGS:
         section = load_section(slug)
         for task in section["builder_tasks"]:
+            task = {**task, **INDEX_COPY.get(task["id"], {})}
             expected.append((slug, task))
             glossed_title = task["title"].replace("plasma", INDEX_PLASMA, 1)
             glossed_short = task["short_title"].replace("plasma", INDEX_PLASMA, 1)
@@ -372,3 +374,12 @@ def test_every_task_prefill_is_short_enough_and_submits(db_path):
             )
             assert saved and saved[0]["title"] == prefill
     assert len(seen) == 11
+
+
+def test_index_dementia_task_stands_alone(db_path):
+    client = _seeded(db_path).test_client()
+    index = unescape(client.get("/ai-opportunities").get_data(as_text=True))
+    assert "Test AI dementia screening in more countries and groups." in index
+    assert "these studies covered" not in index
+    page = unescape(client.get(f"/problems/{DEMENTIA_SLUG}").get_data(as_text=True))
+    assert "Test AI dementia screening in more countries and groups than these studies covered." in page
