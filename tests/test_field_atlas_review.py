@@ -18,7 +18,7 @@ from app.content_review import (
 )
 from app.db import connect, init_db
 from app.seo import first_sentence
-from conftest import query
+from conftest import query, without_jsonld
 
 MASTHEAD = (
     "Aiming AI, science, and builders at real human problems — "
@@ -161,7 +161,7 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
     for row in rows:
         _summary, why = split_overview(row["description"])
         heading, body = framing_section(why)
-        html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)
+        html = without_jsonld(client.get(f"/problems/{row['slug']}").get_data(as_text=True))
         if (why or "").startswith("Existing work:"):
             affected.append(row)
             assert heading == "Existing work"

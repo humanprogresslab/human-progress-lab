@@ -86,7 +86,7 @@ from app.copy_findings import (
     apply_copy_findings,
 )
 from app.db import connect, init_db
-from conftest import query
+from conftest import query, without_jsonld
 
 CONTROL_SLUG = "antimicrobial-resistance"
 TARGET_SLUGS = (ROAD_SLUG, CARE_SLUG, CERVICAL_SLUG, CORAL_SLUG, ELECTRICITY_SLUG)
@@ -540,7 +540,7 @@ def test_copy_findings_respects_curator_edits(db_path):
 
     client = _seeded(db_path).test_client()
     assert curator_road in _page(client, ROAD_SLUG)
-    care = _page(client, CARE_SLUG)
+    care = without_jsonld(_page(client, CARE_SLUG))
     assert curator_care_title in care
     assert CARE_NEW_NOTE["title"] not in care
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"

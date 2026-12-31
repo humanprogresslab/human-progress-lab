@@ -21,6 +21,8 @@ from .threads import fetch_threads, thread_counts
 from .cite import build_cite_embed, fetch_top_bottleneck
 from .paging import clamp_page, parse_page
 from .seo import problem_share_meta, robots_txt, sitemap_xml
+from .jsonld import homepage_jsonld_script, problem_jsonld_script
+from .llms_txt import render_llms_txt
 from .atlas import (
     domain_index, featured_payload, framing_section, homepage_open_calls,
     recently_updated, select_featured_problem, split_overview,
@@ -346,6 +348,14 @@ def robots():
     return Response(robots_txt(), content_type="text/plain; charset=utf-8")
 
 
+@bp.get("/llms.txt")
+def llms_txt():
+    body = render_llms_txt(get_db())
+    response = Response(body, content_type="text/plain; charset=utf-8")
+    response.headers["Cache-Control"] = "public, max-age=300, s-maxage=3600"
+    return response
+
+
 @bp.get("/health")
 def health():
     try:
@@ -422,6 +432,7 @@ def index():
         domain_index=domain_index(db),
         recent_problems=recently_updated(db),
         homepage_calls=homepage_open_calls(db),
+        json_ld=homepage_jsonld_script(),
         **_homepage_finding(),
     )
 
@@ -522,6 +533,11 @@ def problem_detail(problem_ref):
     bottleneck = fetch_top_bottleneck(db, problem_id)
     overview, why_raw = split_overview(problem["description"] if problem else "")
     why_heading, why_it_matters = framing_section(why_raw)
+    jsonld_notes = db.execute(
+        "SELECT title, note_type, source_url, author FROM research_notes "
+        "WHERE problem_id = ? ORDER BY id",
+        (problem_id,),
+    ).fetchall()
 
     from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
 
@@ -540,6 +556,7 @@ def problem_detail(problem_ref):
         cite=build_cite_embed(problem, bottleneck, share["canonical"]),
         related_problems=fetch_related_problems(db, problem),
         problem_updated_at=problem_updated_at,
+        json_ld=problem_jsonld_script(problem, jsonld_notes, updated_at=problem_updated_at),
         note_types=NOTE_TYPES, statuses=STATUSES, priorities=PRIORITIES,
         domains=domains_list(db), edit_note=edit_note, stages=STAGES,
         open_calls=problem_calls,

@@ -15,7 +15,7 @@ from app.content_review import (
     note_body_duplicates_heading,
 )
 from app.db import connect, init_db
-from conftest import query
+from conftest import query, without_jsonld
 
 ALLOWED_LOWERCASE_STARTS = ("iRAP", "dsm-firmenich")
 SENTENCE_END = re.compile(r"[.!?]$")
@@ -90,9 +90,9 @@ def test_note_bodies_do_not_repeat_headings(db_path):
         if note_body_duplicates_heading(row["title"], row["content"])
     ]
     assert duplicates == []
-    html = client.get(
+    html = without_jsonld(client.get(
         "/problems/helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes"
-    ).get_data(as_text=True)
+    ).get_data(as_text=True))
     heading = "AgroCares SoilCares handheld nutrient scanner with smartphone app"
     assert heading in html
     assert html.count(heading) == 1
