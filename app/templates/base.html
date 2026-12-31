@@ -172,7 +172,9 @@
     </div>
   </footer>
   {% block scripts %}{% endblock %}
+  {% if brief_placement|default('footer') != 'none' %}
   <script src="{{ url_for('static', filename='brief.js') }}" defer></script>
+  {% endif %}
   {% if analytics_signup_completed %}
   <span hidden data-event-load="signup_completed"></span>
   {% endif %}

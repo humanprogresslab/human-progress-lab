@@ -1,15 +1,19 @@
 """Heading faces, synthesis, and self-hosted font names."""
 from pathlib import Path
 
-from fontTools.ttLib import TTFont
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "app" / "static" / "style.css").read_text()
 FONTS = ROOT / "app" / "static" / "fonts"
 
 
+def _ttfont():
+    return pytest.importorskip("fontTools.ttLib").TTFont
+
+
 def _win_name(path, name_id):
-    font = TTFont(path)
+    font = _ttfont()(path)
     try:
         for rec in font["name"].names:
             if rec.nameID == name_id and rec.platformID == 3:
@@ -40,7 +44,7 @@ def test_newsreader_and_franklin_name_tables_match_the_css_weights():
 
 def test_static_newsreader_keeps_latin_capitals_digits_and_pv_kerning():
     for filename in ("newsreader-400.woff2", "newsreader-500.woff2"):
-        font = TTFont(FONTS / filename)
+        font = _ttfont()(FONTS / filename)
         try:
             cmap = font.getBestCmap()
             missing = [

@@ -21,6 +21,11 @@ PHOTO_CREDIT_RE = re.compile(
     re.I,
 )
 URL_RE = re.compile(r"https?://[^\s\"'<>]+")
+# Cite block shows the problem URL without a scheme, split with <wbr>.
+DISPLAY_URL_RE = re.compile(
+    r"(?:localhost|[\w.-]+\.[a-z]{2,})/\s*problems/\s*[a-z0-9-]+",
+    re.I,
+)
 RELATED_RE = re.compile(
     r'<section class="related related-problems".*?</section>',
     re.S,
@@ -132,6 +137,7 @@ def visible_text(html: str) -> str:
     parser.feed(html)
     text = html_lib.unescape(" ".join(parser.parts))
     text = URL_RE.sub(" ", text)
+    text = DISPLAY_URL_RE.sub(" ", text)
     text = CREDIT_RE.sub(" ", text)
     text = PHOTO_CREDIT_RE.sub(" ", text)
     # Exception: the nav label "AI opportunities" contains AI.
