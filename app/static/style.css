@@ -999,7 +999,8 @@ form.inline { display: inline; margin: 0; }
 .panel-actions { display: grid; gap: 10px; margin-top: 8px; }
 .share-btn { font-family: var(--sans); background: var(--ink); color: var(--paper); border: 0; min-height: 44px; padding: 10px 14px; cursor: pointer; }
 .plink { font-family: var(--sans); color: var(--terra); border-bottom: 1px solid var(--terra); width: fit-content; }
-.panel-actions .plink, .contribute .plink { text-decoration: underline; text-underline-offset: 2px; border-bottom: 0; display: inline; width: auto; }
+.panel-actions .plink, .contribute .plink { text-decoration: underline; text-underline-offset: 2px; border-bottom: 0; display: inline; width: auto; font-size: 15px; line-height: 1.35; }
+.contribute .plink { white-space: nowrap; }
 .contribute p { font-family: var(--sans); font-size: 13px; color: var(--secondary); margin: 6px 0 0; }
 .legend { margin: 16px 0 10px; }
 .legend-title { font-family: var(--sans); font-size: 14px; margin-bottom: 8px; }
