@@ -1195,6 +1195,17 @@ def _fix_cervical(conn, now: str) -> int:
             updated += changed
     note = _note_by_title(conn, row["id"], CERVICAL_NOTE_TITLE)
     if note is None:
+        # Batch 4 may already have rewritten the Lancet note title.
+        for candidate in _notes_for_problem(conn, row["id"]):
+            if (
+                (candidate["source_url"] or "")
+                in (LANCET_CERVICAL_DOI_URL, LANCET_CERVICAL_EUROPEPMC_URL)
+                and (candidate["author"] or "") == "Sasieni P, Falcaro M (The Lancet)"
+                and (candidate["note_type"] or "") == "Paper"
+            ):
+                note = candidate
+                break
+    if note is None:
         return updated
     content = note["content"] or ""
     source = note["source_url"] or ""

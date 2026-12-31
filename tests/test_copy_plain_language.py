@@ -56,7 +56,7 @@ def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     assert later["title"] == "Destroying per- and polyfluoroalkyl substances (PFAS), the 'forever chemicals,' in water and waste"
     rewritten = query(db_path, "SELECT title FROM problems WHERE id = 73")[0]
     assert rewritten["title"] == (
-        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
+        "Preventing snakebite deaths and disability with lab-made and AI-designed antivenoms"
     )
     from app.copy_plain_language import (
         COPY_PLAIN_LANGUAGE_B2_KEY,
@@ -504,7 +504,7 @@ def test_batch2_marker_upgrade_rewrites_later_pages_and_keeps_timestamps(db_path
     assert row["updated_at"] == before["updated_at"]
     untouched = query(db_path, "SELECT title, updated_at FROM problems WHERE id = 73")[0]
     assert untouched["title"] == (
-        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
+        "Preventing snakebite deaths and disability with lab-made and AI-designed antivenoms"
     )
     assert untouched["updated_at"] == untouched_before["updated_at"]
     assert (
@@ -760,7 +760,7 @@ def test_batch2_migration_leaves_pages_outside_25_to_48_unchanged(db_path):
     assert page26["title"].startswith("Destroying per- and polyfluoroalkyl substances (PFAS)")
     page73 = query(db_path, "SELECT title FROM problems WHERE id = 73")[0]
     assert page73["title"] == (
-        "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
+        "Preventing snakebite deaths and disability with lab-made and AI-designed antivenoms"
     )
 
 
@@ -1261,4 +1261,87 @@ def test_batch4_upgrade_rewrites_exact_originals_and_keeps_timestamps(db_path):
         ("replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",),
     )[0]
     assert curator["description"] == "Curator kept this overview."
+
+
+def test_batch4_review_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B4V2_KEY
+
+    rewrites_b4 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b4.json").read_text()
+    )
+    sample = next(
+        item
+        for item in rewrites_b4["problems"]
+        if item["slug"]
+        == "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms"
+    )
+    note = sample["notes"][3]
+    call = sample["calls"][1]
+    _seeded(db_path)
+    before = query(
+        db_path,
+        "SELECT title, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE problems SET title = ?, description = ? WHERE slug = ?",
+        (sample["prev_new_title"], sample["prev_new_description"], sample["slug"]),
+    )
+    conn.execute(
+        "UPDATE research_notes SET title = ? WHERE problem_id = ("
+        "SELECT id FROM problems WHERE slug = ?"
+        ") AND title = ?",
+        (note["prev_new_title"], sample["slug"], note["new_title"]),
+    )
+    conn.execute(
+        "UPDATE open_calls SET brief_hint = ? WHERE problem_id = ("
+        "SELECT id FROM problems WHERE slug = ?"
+        ") AND title = ? AND brief_hint = ?",
+        (call["prev_new_hint"], sample["slug"], call["new_title"], call["new_hint"]),
+    )
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (
+            "Curator kept this overview.",
+            "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B4V2_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    row = query(
+        db_path,
+        "SELECT title, description, updated_at FROM problems WHERE slug = ?",
+        (sample["slug"],),
+    )[0]
+    assert row["title"] == sample["new_title"]
+    assert row["description"] == sample["new_description"]
+    assert row["updated_at"] == before["updated_at"]
+    stored_note = query(
+        db_path,
+        "SELECT n.title FROM research_notes n JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.title = ?",
+        (sample["slug"], note["new_title"]),
+    )
+    assert stored_note
+    stored_call = query(
+        db_path,
+        "SELECT c.brief_hint FROM open_calls c JOIN problems p ON p.id = c.problem_id "
+        "WHERE p.slug = ? AND c.title = ?",
+        (sample["slug"], call["new_title"]),
+    )[0]
+    assert stored_call["brief_hint"] == call["new_hint"]
+    curator = query(
+        db_path,
+        "SELECT description FROM problems WHERE slug = ?",
+        ("replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",),
+    )[0]
+    assert curator["description"] == "Curator kept this overview."
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B4V2_KEY,))[0][0]
+        == "done"
+    )
 

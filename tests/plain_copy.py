@@ -273,6 +273,10 @@ def rewind_plain_language(db_path) -> None:
     )
     conn.execute(
         "DELETE FROM schema_meta WHERE key = ?",
+        ("copy_plain_language_b4v2",),
+    )
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key = ?",
         ("copy_plain_language_b1v2",),
     )
     conn.execute(

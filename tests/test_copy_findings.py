@@ -734,9 +734,9 @@ def test_copy_findings_v4_rewrites_production_cervical_baseline_wording(db_path)
         (description.replace(CERVICAL_NEW_OPENING, CERVICAL_V3_OPENING, 1), CERVICAL_SLUG),
     )
     conn.execute(
-        "UPDATE research_notes SET content = ? WHERE title = ? AND problem_id = "
+        "UPDATE research_notes SET content = ? WHERE source_url = ? AND problem_id = "
         "(SELECT id FROM problems WHERE slug = ?)",
-        (CERVICAL_V3_NOTE_CONTENT, CERVICAL_NOTE_TITLE, CERVICAL_SLUG),
+        (CERVICAL_V3_NOTE_CONTENT, LANCET_CERVICAL_DOI_URL, CERVICAL_SLUG),
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))
     conn.execute(

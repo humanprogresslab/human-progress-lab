@@ -11,7 +11,15 @@
       "reason": "Spelling out COP22 states 22, the conference number already encoded in COP22."
     },
     {
-      "id": "halting-deforestation-by-protecting-standing-forests:note_title:3",
+      "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:call_hint:1",
+      "reason": "The SME explanation of monoclonal antibodies states one antibody, which the drift check counts as the number 1."
+    },
+    {
+      "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:note_title:0",
+      "reason": "The SME title shortens April 2026 to Apr 2026; the month and year are unchanged."
+    },
+    {
+      "id": "halting-deforestation-by-protecting-standing-forests:note_content:3",
       "reason": "Spelling out COP31 states 31, the conference number already encoded in COP31."
     }
   ],
@@ -21,14 +29,14 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "title",
       "original": "Preventing deaths and disability from snakebite envenoming with recombinant and AI-designed antivenoms",
-      "rewritten": "Preventing snakebite deaths with lab-made and AI-designed antivenoms"
+      "rewritten": "Preventing snakebite deaths and disability with lab-made and AI-designed antivenoms"
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:description",
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "description",
       "original": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms rely on century-old horse or sheep plasma immunization, which is expensive, species-specific, prone to severe allergic reactions, and dependent on cold-chain storage. Progress means heat-stable, broadly neutralizing recombinant antibodies and AI-designed miniproteins manufactured cheaply at scale via microbial fermentation so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design & DTU (de novo AI-designed proteins neutralizing lethal cobra/elapid toxins, Nature Jan 2025); WHO Snakebite Envenoming Strategy & Target Product Profiles.",
-      "rewritten": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms are still made by a century-old method of immunizing horses or sheep with small doses of venom and purifying antibodies from their plasma, the liquid part of blood. Those treatments are expensive, work only against certain snake species, can cause severe allergic reactions, and need temperature-controlled storage and transport. Progress means heat-stable lab-made (recombinant) antibodies that work against many venoms, and very small proteins designed with artificial intelligence (AI) and grown cheaply at scale in microbes, so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design and the Technical University of Denmark (DTU) (AI-designed proteins made from scratch that neutralize lethal toxins from cobras and related snakes, Nature Jan 2025); World Health Organization (WHO) Snakebite Envenoming Strategy and the product features WHO says a treatment should have."
+      "rewritten": "Venomous snakebites kill over 100,000 people each year and leave roughly 300,000 more with permanent disabilities such as amputations, disproportionately harming rural agricultural workers and children in South Asia and sub-Saharan Africa. Conventional antivenoms are still made by a century-old method of immunizing horses or sheep with small doses of venom and purifying antibodies from their plasma, the liquid part of blood. Those treatments are expensive, work only against certain snake species, can cause severe allergic reactions, and need temperature-controlled storage and transport. Progress means heat-stable lab-made (recombinant) antibodies that work against many venoms. It also means very small proteins designed with artificial intelligence (AI) and grown cheaply at scale in microbes, so rural clinics can stock safe, affordable treatments.\n\nExisting work: University of Washington Institute for Protein Design and the Technical University of Denmark (DTU) (AI-designed proteins made from scratch that neutralize lethal toxins from cobras and related snakes, Nature Jan 2025); World Health Organization (WHO) Snakebite Envenoming Strategy and the product features WHO says a treatment should have."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_title:0",
@@ -70,14 +78,14 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_content:2",
       "original": "The Technical University of Denmark (DTU) Tropical Pharmacology Lab is co-leading development of recombinant and AI-designed antivenoms aimed at replacing animal-derived plasma products with standardized, scalable therapeutics.",
-      "rewritten": "The Technical University of Denmark (DTU) Tropical Pharmacology Lab is co-leading development of lab-made (recombinant) and AI-designed antivenoms aimed at replacing products made from animal blood plasma with standardized treatments that can be made at scale."
+      "rewritten": "The Technical University of Denmark (DTU) Tropical Pharmacology Lab is co-leading development of lab-made and AI-designed antivenoms aimed at replacing products made from animal blood plasma with standardized treatments that can be made at scale."
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_title:3",
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "note_title:3",
       "original": "Fragmented low-income markets, cold-chain dependence, and complex multi-toxin venoms stall clinical translation and rural antivenom access.",
-      "rewritten": "Weak markets, temperature-controlled shipping, and complex venoms stall rural antivenom access"
+      "rewritten": "Weak markets and cold-chain limits stall clinical translation and rural antivenom access"
     },
     {
       "id": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms:note_content:3",
@@ -119,7 +127,7 @@
       "slug": "preventing-deaths-and-disability-from-snakebite-envenoming-with-recombinant-and-ai-designed-antivenoms",
       "field": "call_hint:1",
       "original": "List recombinant, monoclonal, or improved antivenom efforts, with sources.",
-      "rewritten": "List lab-made antibodies of a single designed type, or improved antivenom efforts, with sources."
+      "rewritten": "List lab-made antivenoms, monoclonal antibodies (identical copies of one antibody), or improved antivenom efforts, with sources."
     },
     {
       "id": "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal:description",
@@ -182,14 +190,14 @@
       "slug": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials",
       "field": "title",
       "original": "Replacing PFAS forever chemicals in textiles, coatings, and food packaging with fluorine-free materials",
-      "rewritten": "Replacing PFAS forever chemicals in textiles, coatings, and food packaging"
+      "rewritten": "Replacing PFAS in textiles, coatings, and food packaging with fluorine-free materials"
     },
     {
       "id": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials:description",
       "slug": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials",
       "field": "description",
       "original": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires drop-in bio-based and fluorine-free barrier chemistries that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: EU Horizon ZeroF Project (VTT-coordinated 12-partner consortium developing safe PFAS-free coatings for food packaging and textiles); Kemira & Bluepha (bio-based PHA barrier coatings); Impermea & INX International; OECD PFAS alternatives reports.",
-      "rewritten": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires fluorine-free materials that block grease and water and can replace current ones without rebuilding factories, and that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: European Union (EU) Horizon ZeroF Project (a 12-partner group coordinated by the VTT Technical Research Centre of Finland, developing safe PFAS-free coatings for food packaging and textiles); Kemira and Bluepha (barrier coatings made from polyhydroxyalkanoates, a family of plastics that are bio-based, biodegradable, or both); Impermea and INX International; Organisation for Economic Co-operation and Development (OECD) PFAS alternatives reports."
+      "rewritten": "Per- and polyfluoroalkyl substances (PFAS) are prized for grease-, water-, and stain-resistance in food packaging, outdoor textiles, and industrial coatings, but persist indefinitely in ecosystems and human bloodstreams. While downstream water treatment tackles existing contamination, eliminating new PFAS emissions requires bio-based, fluorine-free materials that block grease and water and can replace current ones without rebuilding factories, and that match durability and grease resistance at commercial scale. Progress means manufacturers across packaging, apparel, and coatings switching to safe, non-persistent, fluorine-free materials without sacrificing product performance or affordability.\n\nExisting work: European Union (EU) Horizon ZeroF Project (a 12-partner group coordinated by the VTT Technical Research Centre of Finland, developing safe PFAS-free coatings for food packaging and textiles); Kemira and Bluepha (barrier coatings made from polyhydroxyalkanoates, a family of plastics that are bio-based, biodegradable, or both); Impermea and INX International; Organisation for Economic Co-operation and Development (OECD) PFAS alternatives reports."
     },
     {
       "id": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials:note_content:0",
@@ -217,14 +225,14 @@
       "slug": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials",
       "field": "note_content:2",
       "original": "A 2025 Environmental Science & Technology review maps fluorine-free substitutes across food-contact paper, textiles, and coatings, evaluating both functional parity and the risk of regrettable substitutions.",
-      "rewritten": "A 2025 Environmental Science & Technology review maps fluorine-free substitutes across food-contact paper, textiles, and coatings, evaluating whether the substitute performs as well and the risk of replacements that later prove harmful."
+      "rewritten": "A 2025 Environmental Science & Technology review maps fluorine-free substitutes across food-contact paper, textiles, and coatings, evaluating whether the substitute performs as well as PFAS and the risk of replacements that prove harmful too."
     },
     {
       "id": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials:note_title:3",
       "slug": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials",
       "field": "note_title:3",
       "original": "Matching PFAS oil/grease repellency, wash durability, and low coating cost without regrettable substitutes remains difficult.",
-      "rewritten": "Matching PFAS oil and grease resistance, wash durability, and low cost remains difficult"
+      "rewritten": "Matching PFAS performance without replacements that prove harmful remains difficult"
     },
     {
       "id": "replacing-pfas-forever-chemicals-in-textiles-coatings-and-food-packaging-with-fluorine-free-materials:note_content:3",
@@ -280,7 +288,7 @@
       "slug": "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins",
       "field": "note_title:3",
       "original": "High unit production costs, limited industrial volumes, and inconsistent feedstock supply keep novel aquafeeds above fishmeal parity.",
-      "rewritten": "High costs and uneven supply keep new feeds priced above fishmeal"
+      "rewritten": "High costs, limited volumes, and uneven supply keep new feeds priced above fishmeal"
     },
     {
       "id": "replacing-wild-caught-fishmeal-in-aquaculture-with-insect-algal-and-microbial-feed-proteins:note_content:3",
@@ -315,7 +323,7 @@
       "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
       "field": "note_title:0",
       "original": "WHO launches new guidance and prequalification pathway to expand pediatric sickle cell care (Sep 2026)",
-      "rewritten": "WHO opens a quality-review path for child sickle cell care (Sep 2026)"
+      "rewritten": "WHO launches guidance and a quality-review path for child sickle cell care (Sep 2026)"
     },
     {
       "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_content:0",
@@ -336,7 +344,7 @@
       "slug": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
       "field": "note_title:2",
       "original": "Standard 500 mg hydroxyurea capsules lack dose flexibility for young children, while lower-strength pediatric formulations remain inconsistently available in LMICs.",
-      "rewritten": "Standard 500 mg hydroxyurea capsules are hard to dose for young children"
+      "rewritten": "Hydroxyurea's 500 mg capsules are hard to dose for small children; lower doses are scarce"
     },
     {
       "id": "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies:note_content:2",
@@ -427,7 +435,7 @@
       "slug": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
       "field": "title",
       "original": "Scaling textile-to-textile recycling to end apparel landfill waste and virgin fiber dependence",
-      "rewritten": "Scaling textile-to-textile recycling to end apparel landfill waste"
+      "rewritten": "Scaling textile recycling to end apparel landfill waste and virgin fiber dependence"
     },
     {
       "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:description",
@@ -448,7 +456,7 @@
       "slug": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
       "field": "note_title:0",
       "original": "Chemical textile recyclers regroup around brand offtake and EU collection mandates (C&EN, April 2026)",
-      "rewritten": "Chemical textile recyclers regroup around brand purchase commitments (C&EN, April 2026)"
+      "rewritten": "Chemical recyclers regroup around brand commitments and EU collection rules (C&EN, Apr 2026)"
     },
     {
       "id": "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste:note_content:0",
@@ -504,7 +512,7 @@
       "slug": "securing-biological-ai-design-tools-against-pathogen-misuse",
       "field": "note_content:0",
       "original": "NIST researchers and collaborators (June 20, 2025) evaluated generative AI pipelines capable of reformulating amino acid sequences encoding sequences of concern into synthetic homologs designed to evade nucleic acid synthesis biosecurity screening software, using safe biological proxies to experimentally assess real-world functional severity.",
-      "rewritten": "NIST researchers and collaborators (June 20, 2025) evaluated generative AI pipelines capable of rewriting sequences of concern into lab-made proteins similar to known ones, designed to evade software that screens orders for synthetic genetic material, using safer stand-in organisms to test how severe the real-world effects could be."
+      "rewritten": "NIST researchers and collaborators (June 20, 2025) evaluated generative AI pipelines capable of rewriting sequences of concern into lab-made proteins similar to known ones, designed to evade software that screens orders for synthetic genetic material, using safer stand-in proteins to test how severe the real-world effects could be."
     },
     {
       "id": "securing-biological-ai-design-tools-against-pathogen-misuse:note_title:1",
@@ -546,7 +554,7 @@
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "description",
       "original": "Toxic freshwater cyanobacterial harmful algal blooms (CyanoHABs) are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted in situ treatments with upstream external nutrient-load reductions and internal sediment-phosphorus management.\n\nExisting work: Research consortia and U.S./international water agencies have developed practitioner-informed decision trees for selecting in situ CyanoHAB control methods (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from recurrence-oriented nutrient management (Water, Oct 2026).",
-      "rewritten": "Toxic freshwater blooms of cyanobacteria, photosynthetic bacteria often called blue-green algae, are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and treatments applied in the water body itself with upstream cuts in nutrient runoff and management of phosphorus stored in sediment.\n\nExisting work: Research consortia and U.S. and international water agencies have developed practitioner-informed decision trees for selecting bloom-control methods applied in the water (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from nutrient management aimed at stopping blooms from returning (Water, Oct 2026)."
+      "rewritten": "Toxic freshwater blooms of cyanobacteria, photosynthetic bacteria often called blue-green algae, are rising in incidence and magnitude worldwide, threatening drinking water supplies, public health, and freshwater ecosystems. Durable control requires pairing early monitoring and targeted treatments applied in the water body itself with upstream cuts in nutrient loads from outside the water body and management of phosphorus stored in sediment.\n\nExisting work: Research consortia and U.S. and international water agencies have developed practitioner-informed decision trees for selecting bloom-control methods applied in the water (WIREs Water, 2025) and intervention audits distinguishing short-term bloom suppression from nutrient management aimed at stopping blooms from returning (Water, Oct 2026)."
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:note_title:0",
@@ -567,7 +575,7 @@
       "slug": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff",
       "field": "note_title:2",
       "original": "In situ cyanobacterial bloom controls have poorly documented effectiveness across water-body types, risk unintended ecological harm, and fail without addressing nutrient loads.",
-      "rewritten": "Bloom controls applied in the water have poorly documented results and can harm ecosystems"
+      "rewritten": "In-water bloom controls are poorly documented across water bodies and fail without nutrient cuts"
     },
     {
       "id": "controlling-toxic-freshwater-harmful-algal-blooms-and-nutrient-runoff:note_content:2",
@@ -616,7 +624,7 @@
       "slug": "reducing-preterm-newborn-deaths-with-immediate-kangaroo-mother-care",
       "field": "note_title:3",
       "original": "Studies in low- and middle-income countries report staff shortages and limited parental knowledge as barriers to kangaroo mother care in NICUs",
-      "rewritten": "Staff shortages hinder kangaroo mother care in newborn intensive care units"
+      "rewritten": "Staff shortages and limited parental knowledge hinder kangaroo mother care in NICUs"
     },
     {
       "id": "replacing-polluting-cooking-fuels-with-affordable-clean-cooking:description",
@@ -665,7 +673,7 @@
       "slug": "recovering-rare-earth-elements-from-used-permanent-magnets",
       "field": "title",
       "original": "Recovering rare earth elements from used permanent magnets in motors, wind turbines, and electronics",
-      "rewritten": "Recovering rare earth elements from used magnets in motors and electronics"
+      "rewritten": "Recovering rare earth elements from used permanent magnets in motors and wind turbines"
     },
     {
       "id": "recovering-rare-earth-elements-from-used-permanent-magnets:description",
@@ -791,7 +799,7 @@
       "slug": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
       "field": "note_title:1",
       "original": "HPV vaccination in England was followed by a sharp fall in cervical cancer deaths among young women",
-      "rewritten": "HPV vaccination in England was followed by a sharp fall in cervical cancer deaths"
+      "rewritten": "HPV vaccination in England was followed by a sharp fall in cervical cancer deaths in young women"
     },
     {
       "id": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening:caption:0",
@@ -819,7 +827,7 @@
       "slug": "bringing-affordable-electricity-to-people-without-power",
       "field": "note_content:2",
       "original": "The 2026 report on progress toward electricity for all identifies affordability as the primary barrier to electricity access: globally, only 22% of households without access earn enough to meet the monthly payment required for basic services. It calls for lower prices on a basic amount of electricity, help from other customers' bills, and support aimed at households that cannot afford service.",
-      "rewritten": "The 2026 report on progress toward electricity for all identifies affordability as the primary barrier to electricity access: globally, only 22% of households without access earn enough to meet the monthly payment required for basic services. It calls for lower prices on a basic amount of electricity, slightly higher charges paid by other customers, and support aimed at households that cannot afford service."
+      "rewritten": "The 2026 report on progress toward electricity for all identifies affordability as the primary barrier to electricity access: globally, only 22% of households without access earn enough to meet the monthly payment required for basic services. It calls for lower prices on a basic amount of electricity, higher charges paid by other customers, and support aimed at households that cannot afford service."
     },
     {
       "id": "bringing-affordable-electricity-to-people-without-power:call_hint:0",
@@ -959,7 +967,7 @@
       "slug": "preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills",
       "field": "title",
       "original": "Preventing drowning deaths, especially among children, through safe childcare, barriers, and swimming skills",
-      "rewritten": "Preventing drowning deaths through childcare, barriers, and swimming skills"
+      "rewritten": "Preventing child drowning deaths through childcare, barriers, and swimming skills"
     },
     {
       "id": "preventing-drowning-deaths-through-childcare-barriers-and-swimming-skills:description",
@@ -1078,14 +1086,14 @@
       "slug": "halting-deforestation-by-protecting-standing-forests",
       "field": "note_title:3",
       "original": "The Tropical Forest Forever Facility had far less capital announced than its proposed sponsor tranche after COP31",
-      "rewritten": "The forest fund had far less announced capital than sponsors were asked to provide after the 31st United Nations climate conference (COP31)"
+      "rewritten": "Tropical Forest Forever Facility had far less capital than sponsors proposed after COP31"
     },
     {
       "id": "halting-deforestation-by-protecting-standing-forests:note_content:3",
       "slug": "halting-deforestation-by-protecting-standing-forests",
       "field": "note_content:3",
       "original": "An Oxford Smith School commentary after COP31 reported that the Tropical Forest Forever Facility had US$8.2 billion announced, including commitments, against a proposed US$25 billion of concessional capital from sponsor governments and philanthropies. The proposed facility would pay tropical forest countries to keep forests standing and also seeks to raise US$100 billion from institutional investors. The author identified insufficient capital as the central question for making the facility operational.",
-      "rewritten": "An Oxford Smith School commentary after COP31 reported that the Tropical Forest Forever Facility had US$8.2 billion announced, including commitments, against a proposed US$25 billion of funding offered on better-than-market terms from sponsor governments and philanthropies. The proposed facility would pay tropical forest countries to keep forests standing and also seeks to raise US$100 billion from institutional investors. The author identified insufficient capital as the central question for making the facility operational."
+      "rewritten": "An Oxford Smith School commentary after the 31st United Nations climate conference (COP31) reported that the Tropical Forest Forever Facility had US$8.2 billion announced, including commitments, against a proposed US$25 billion of funding offered on better-than-market terms from sponsor governments and philanthropies. The proposed facility would pay tropical forest countries to keep forests standing and also seeks to raise US$100 billion from institutional investors. The author identified insufficient capital as the central question for making the facility operational."
     },
     {
       "id": "halting-deforestation-by-protecting-standing-forests:call_hint:1",
