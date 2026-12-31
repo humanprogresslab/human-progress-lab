@@ -451,6 +451,73 @@ def test_map_table_sorts_by_view_and_keeps_every_country_in_html(db_path):
     assert "aria-expanded" in runtime
     assert "Show fewer" in runtime
     assert "is-collapsed" in runtime
+    assert "rowLimit" in runtime
+    assert "var preview = Number" not in runtime
+    header = gap.split('id="country-table"', 1)[1].split("</thead>", 1)[0]
+    assert "Deaths per 100,000 women (2023)" in header
+    assert "age-standardized" not in header
+    assert gap.split('id="table"', 1)[1].count("Source: World Health Organization. Global Health Estimates 2023.") == 1
+    assert gap.split('class="map-foot"', 1)[1].split("</p>", 1)[0].count("Source:") == 0
+    assert gap.index('id="table-expand"') < gap.index('id="country-table"')
+
+
+def test_display_names_use_short_labels_and_sentence_articles():
+    from app.map_data import display_name, prose_name
+
+    examples = {
+        "United States of America": ("United States", "the United States"),
+        "United Kingdom": ("United Kingdom", "the United Kingdom"),
+        "Dem. Rep. Congo": ("Democratic Republic of the Congo", "the Democratic Republic of the Congo"),
+        "Philippines": ("Philippines", "the Philippines"),
+        "Netherlands": ("Netherlands", "the Netherlands"),
+        "Gambia": ("Gambia", "the Gambia"),
+        "Central African Rep.": ("Central African Republic", "the Central African Republic"),
+        "Czechia": ("Czech Republic", "the Czech Republic"),
+        "Dominican Rep.": ("Dominican Republic", "the Dominican Republic"),
+        "United Arab Emirates": ("United Arab Emirates", "the United Arab Emirates"),
+        "Bahamas": ("Bahamas", "the Bahamas"),
+        "Solomon Is.": ("Solomon Islands", "the Solomon Islands"),
+        "Iran": ("Iran", "Iran"),
+        "Russia": ("Russia", "Russia"),
+        "Vietnam": ("Vietnam", "Vietnam"),
+        "Tanzania": ("Tanzania", "Tanzania"),
+        "Bolivia": ("Bolivia", "Bolivia"),
+        "Laos": ("Laos", "Laos"),
+        "Syria": ("Syria", "Syria"),
+        "South Korea": ("South Korea", "South Korea"),
+        "North Korea": ("North Korea", "North Korea"),
+        "Moldova": ("Moldova", "Moldova"),
+        "Venezuela": ("Venezuela", "Venezuela"),
+        "Brunei": ("Brunei", "Brunei"),
+    }
+    for atlas, (short, sentence) in examples.items():
+        assert display_name(atlas) == short
+        assert prose_name(short) == sentence
+        assert prose_name(atlas) == sentence
+    atlas = (ROOT / "data" / "map" / "countries-110m.json").read_text(encoding="utf-8")
+    assert '"name":"United States of America"' in atlas
+    assert '"name":"Czechia"' in atlas
+
+
+def test_panel_and_share_copy_use_prose_country_names(db_path):
+    client = _seeded(db_path).test_client()
+    usa = client.get("/map", query_string={"country": "USA"}).get_data(as_text=True)
+    assert ">United States</h2>" in usa
+    assert "Working on this in the United States? Add your work" in usa
+    assert "Share the United States" in usa
+    assert "United States of America" not in usa
+    uk = client.get("/map", query_string={"country": "GBR"}).get_data(as_text=True)
+    assert "Working on this in the United Kingdom? Add your work" in uk
+    congo = client.get("/map", query_string={"country": "COD"}).get_data(as_text=True)
+    assert "Working on this in the Democratic Republic of the Congo? Add your work" in congo
+    czech = client.get("/map", query_string={"country": "CZE"}).get_data(as_text=True)
+    assert ">Czech Republic</h2>" in czech
+    assert "Working on this in the Czech Republic? Add your work" in czech
+    table = client.get("/map").get_data(as_text=True)
+    table_html = table.split('id="country-table"', 1)[1].split("</table>", 1)[0]
+    assert ">United States</a>" in table_html
+    assert "United States of America" not in table_html
+    assert ">Czech Republic</a>" in table_html
 
 
 def test_map_svg_fits_the_projection_without_a_fixed_width():

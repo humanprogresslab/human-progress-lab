@@ -31,16 +31,39 @@ BREAKS = {
     "water": {"burden": [0.1, 0.5, 4, 20], "coverage": [35, 65, 87, 99]},
 }
 
+# One display-name map. "short" is for table rows, panel headings, and share cards.
+# "sentence" is for helper copy and adds "the" where English needs it.
+# Atlas and WHO source names stay unchanged in the data files.
 DISPLAY_NAMES = {
-    "Dem. Rep. Congo": "Democratic Republic of the Congo",
-    "S. Sudan": "South Sudan",
-    "Central African Rep.": "Central African Republic",
-    "W. Sahara": "Western Sahara",
-    "Bosnia and Herz.": "Bosnia and Herzegovina",
-    "Dominican Rep.": "Dominican Republic",
-    "Eq. Guinea": "Equatorial Guinea",
-    "Solomon Is.": "Solomon Islands",
-    "Falkland Is.": "Falkland Islands",
+    "Dem. Rep. Congo": {"short": "Democratic Republic of the Congo", "sentence": "the Democratic Republic of the Congo"},
+    "S. Sudan": {"short": "South Sudan", "sentence": "South Sudan"},
+    "Central African Rep.": {"short": "Central African Republic", "sentence": "the Central African Republic"},
+    "W. Sahara": {"short": "Western Sahara", "sentence": "Western Sahara"},
+    "Bosnia and Herz.": {"short": "Bosnia and Herzegovina", "sentence": "Bosnia and Herzegovina"},
+    "Dominican Rep.": {"short": "Dominican Republic", "sentence": "the Dominican Republic"},
+    "Eq. Guinea": {"short": "Equatorial Guinea", "sentence": "Equatorial Guinea"},
+    "Solomon Is.": {"short": "Solomon Islands", "sentence": "the Solomon Islands"},
+    "Falkland Is.": {"short": "Falkland Islands", "sentence": "Falkland Islands"},
+    "United States of America": {"short": "United States", "sentence": "the United States"},
+    "United Kingdom": {"short": "United Kingdom", "sentence": "the United Kingdom"},
+    "United Arab Emirates": {"short": "United Arab Emirates", "sentence": "the United Arab Emirates"},
+    "Czechia": {"short": "Czech Republic", "sentence": "the Czech Republic"},
+    "Philippines": {"short": "Philippines", "sentence": "the Philippines"},
+    "Netherlands": {"short": "Netherlands", "sentence": "the Netherlands"},
+    "Gambia": {"short": "Gambia", "sentence": "the Gambia"},
+    "Bahamas": {"short": "Bahamas", "sentence": "the Bahamas"},
+    "Iran": {"short": "Iran", "sentence": "Iran"},
+    "Russia": {"short": "Russia", "sentence": "Russia"},
+    "Vietnam": {"short": "Vietnam", "sentence": "Vietnam"},
+    "Tanzania": {"short": "Tanzania", "sentence": "Tanzania"},
+    "Bolivia": {"short": "Bolivia", "sentence": "Bolivia"},
+    "Laos": {"short": "Laos", "sentence": "Laos"},
+    "Syria": {"short": "Syria", "sentence": "Syria"},
+    "South Korea": {"short": "South Korea", "sentence": "South Korea"},
+    "North Korea": {"short": "North Korea", "sentence": "North Korea"},
+    "Moldova": {"short": "Moldova", "sentence": "Moldova"},
+    "Venezuela": {"short": "Venezuela", "sentence": "Venezuela"},
+    "Brunei": {"short": "Brunei", "sentence": "Brunei"},
 }
 
 NO_ISO_KEYS = {
@@ -162,8 +185,23 @@ def resolve_view(raw: str | None) -> str:
     return view if view in VIEWS else "gap"
 
 
+def _display_entry(name: str) -> dict | None:
+    if name in DISPLAY_NAMES:
+        return DISPLAY_NAMES[name]
+    for entry in DISPLAY_NAMES.values():
+        if name in (entry["short"], entry["sentence"]):
+            return entry
+    return None
+
+
 def display_name(atlas_name: str) -> str:
-    return DISPLAY_NAMES.get(atlas_name, atlas_name)
+    entry = _display_entry(atlas_name)
+    return entry["short"] if entry else atlas_name
+
+
+def prose_name(name: str) -> str:
+    entry = _display_entry(name)
+    return entry["sentence"] if entry else name
 
 
 def _class_index(value, breaks):
@@ -314,7 +352,8 @@ def find_country(token: str | None):
     for row in atlas_countries():
         if row["iso3"] and row["iso3"] == upper:
             return row
-        if row["name"].lower() == needle.lower() or row["atlas_name"].lower() == needle.lower():
+        names = {row["name"].lower(), row["atlas_name"].lower(), prose_name(row["name"]).lower()}
+        if needle.lower() in names:
             return row
     return None
 

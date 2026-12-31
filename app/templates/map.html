@@ -99,7 +99,7 @@
     </div>
     <div class="panel-body">
       {% if not selected.has_any %}
-        <p class="nodata-msg"><span class="sw nd"></span>No data reported for {{ selected.name }}.</p>
+        <p class="nodata-msg"><span class="sw nd"></span>No data reported for {{ prose_name(selected.name) }}.</p>
         <p class="p-note">The sources we use have no figure for this country. It is shown with a hatch, not as a low value.</p>
       {% else %}
         <dl class="stats">
@@ -144,9 +144,9 @@
                 data-card="{{ selected_payload.card_url }}"
                 data-share-url="{{ selected_payload.share_url }}"
                 data-download="{{ selected_payload.download_name }}"
-                data-country="{{ selected.name }}"
+                data-country="{{ prose_name(selected.name) }}"
                 data-problem="{{ meta.name }}">
-          Share {{ selected.name }}’s numbers
+          Share {{ prose_name(selected.name) }}’s numbers
         </button>
         {% endif %}
         <a class="plink problem-link" href="{{ url_for('main.problem_detail', problem_ref=meta.slug) }}">{{ meta.link_label }}</a>
@@ -154,7 +154,7 @@
         <a class="plink" href="{{ url_for('submissions.suggest', problem=meta.slug, country=selected.name) }}">Suggest a source →</a>
         {% endif %}
         <div class="contribute">
-          <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ selected.name }}? Add your work →</a>
+          <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ prose_name(selected.name) }}? Add your work →</a>
           <p>You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it.</p>
         </div>
       </div>
@@ -219,7 +219,6 @@
 </div>
 
 <p class="map-foot">
-  <span class="src">{{ meta.foot_src }}</span>
   <a href="#table">View as table ↓</a>
 </p>
 
@@ -230,11 +229,18 @@
   </div>
   <p class="table-units">{{ table_units_line }}</p>
   <p class="analysis-label">“In the gap” is Human Progress Lab analysis.</p>
+  <p class="table-expand-wrap">
+    <button type="button" class="table-expand" id="table-expand" hidden
+            aria-expanded="false" aria-controls="country-table country-list"
+            data-total="{{ table|length }}" data-preview="{{ table_preview }}">
+      Show all countries ({{ table|length }})
+    </button>
+  </p>
   <table class="data-table" id="country-table">
     <thead>
       <tr>
         <th scope="col"><button type="button" class="sort-btn" data-sort="name">Country</button></th>
-        <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="burden">{{ meta.burden_label }} ({{ meta.burden_year }})</button></th>
+        <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="burden">{{ table_burden_header }} ({{ meta.burden_year }})</button></th>
         <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="coverage">{{ meta.coverage_name }} ({{ meta.coverage_year }})</button></th>
         <th scope="col">In the gap</th>
       </tr>
@@ -264,13 +270,6 @@
     </li>
     {% endfor %}
   </ol>
-  <p class="table-expand-wrap">
-    <button type="button" class="table-expand" id="table-expand" hidden
-            aria-expanded="false" aria-controls="country-table country-list"
-            data-total="{{ table|length }}" data-preview="{{ table_preview }}">
-      Show all countries ({{ table|length }})
-    </button>
-  </p>
   <p class="table-more"><span class="src">{{ meta.foot_src }}</span></p>
 </section>
 

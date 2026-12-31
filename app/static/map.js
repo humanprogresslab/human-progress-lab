@@ -87,51 +87,51 @@
     });
   });
 
-  var table = document.querySelector(".table-sec table");
-  if (table) {
-    table.querySelectorAll(".sort-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var key = btn.getAttribute("data-sort");
-        var tbody = table.tBodies[0];
-        var rows = Array.prototype.slice.call(tbody.rows);
-        var numeric = key !== "name";
-        rows.sort(function (a, b) {
-          if (key === "name") {
-            return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
-          }
-          var idx = key === "burden" ? 1 : 2;
-          var av = a.cells[idx].getAttribute("data-value");
-          var bv = b.cells[idx].getAttribute("data-value");
-          if (av === "" && bv === "") return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
-          if (av === "") return 1;
-          if (bv === "") return -1;
-          return Number(bv) - Number(av);
-        });
-        rows.forEach(function (row) { tbody.appendChild(row); });
-        syncCountryList(rows);
+  (function setupTable() {
+    var table = document.querySelector(".table-sec table");
+    function syncCountryList(rows) {
+      var list = document.getElementById("country-list");
+      if (!list) return;
+      var items = Array.prototype.slice.call(list.children);
+      var byName = {};
+      items.forEach(function (item) {
+        var name = item.querySelector(".cr-name");
+        if (name) byName[name.textContent.trim()] = item;
       });
-    });
-  }
+      rows.forEach(function (row) {
+        var item = byName[row.cells[0].textContent.trim()];
+        if (item) list.appendChild(item);
+      });
+    }
 
-  function syncCountryList(rows) {
-    var list = document.getElementById("country-list");
-    if (!list) return;
-    var items = Array.prototype.slice.call(list.children);
-    var byName = {};
-    items.forEach(function (item) {
-      var name = item.querySelector(".cr-name");
-      if (name) byName[name.textContent.trim()] = item;
-    });
-    rows.forEach(function (row) {
-      var item = byName[row.cells[0].textContent.trim()];
-      if (item) list.appendChild(item);
-    });
-  }
+    if (table) {
+      table.querySelectorAll(".sort-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-sort");
+          var tbody = table.tBodies[0];
+          var rows = Array.prototype.slice.call(tbody.rows);
+          rows.sort(function (a, b) {
+            if (key === "name") {
+              return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+            }
+            var idx = key === "burden" ? 1 : 2;
+            var av = a.cells[idx].getAttribute("data-value");
+            var bv = b.cells[idx].getAttribute("data-value");
+            if (av === "" && bv === "") return a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+            if (av === "") return 1;
+            if (bv === "") return -1;
+            return Number(bv) - Number(av);
+          });
+          rows.forEach(function (row) { tbody.appendChild(row); });
+          syncCountryList(rows);
+        });
+      });
+    }
 
-  var tableSec = document.querySelector(".table-sec");
-  var expandBtn = document.getElementById("table-expand");
-  if (tableSec && expandBtn) {
-    var preview = Number(expandBtn.getAttribute("data-preview") || "10");
+    var tableSec = document.querySelector(".table-sec");
+    var expandBtn = document.getElementById("table-expand");
+    if (!tableSec || !expandBtn) return;
+    var rowLimit = Number(expandBtn.getAttribute("data-preview") || "10");
     var total = Number(expandBtn.getAttribute("data-total") || "0");
     var expanded = false;
     function renderExpand() {
@@ -139,14 +139,15 @@
       expandBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
       expandBtn.textContent = expanded ? "Show fewer" : "Show all countries (" + total + ")";
     }
-    if (total > preview) {
+    if (total > rowLimit) {
       expandBtn.hidden = false;
       expandBtn.removeAttribute("hidden");
       renderExpand();
       expandBtn.addEventListener("click", function () {
         expanded = !expanded;
         renderExpand();
+        if (!expanded) expandBtn.scrollIntoView({ block: "nearest" });
       });
     }
-  }
+  })();
 })();

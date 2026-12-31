@@ -24,6 +24,7 @@ from .map_data import (
     known_problem,
     legend_labels,
     problem_rows,
+    prose_name,
     resolve_problem,
     resolve_view,
     zambia_example,
@@ -196,6 +197,12 @@ def table_sort_note(view):
     return "Sorted by burden, highest first."
 
 
+def table_burden_header(problem):
+    if problem == "cervical":
+        return "Deaths per 100,000 women"
+    return PROBLEMS[problem]["burden_label"]
+
+
 def table_units_line(problem):
     if problem == "cervical":
         return "Deaths are age-standardized (adjusted for differences in age between countries)."
@@ -293,6 +300,8 @@ def map_page():
         table_units_line=table_units_line(problem),
         table_sort_note=table_sort_note(view),
         table_preview=10,
+        table_burden_header=table_burden_header(problem),
+        prose_name=prose_name,
         hpv_in_panel=bool(problem == "cervical" and selected_row and selected_row["has_any"]),
     )
 
