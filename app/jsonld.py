@@ -15,6 +15,7 @@ from markupsafe import Markup
 from .seo import SITE_NAME, absolute_url, problem_canonical_url, public_base_url
 
 DOI_RE = re.compile(r"(?:https?://(?:dx\.)?doi\.org/)?(10\.\d{4,9}/[-._;()/:A-Z0-9]+)", re.I)
+DOI_TRAILING_SUFFIXES = ("/full", "/abstract", "/pdf", "/epdf", "/meta")
 ISO_DATE_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$"
 )
@@ -58,7 +59,19 @@ def _http_url(value) -> str:
 
 def _doi(url: str) -> str:
     match = DOI_RE.search(url or "")
-    return match.group(1) if match else ""
+    if not match:
+        return ""
+    doi = match.group(1)
+    changed = True
+    while changed:
+        changed = False
+        lowered = doi.lower()
+        for suffix in DOI_TRAILING_SUFFIXES:
+            if lowered.endswith(suffix):
+                doi = doi[: -len(suffix)]
+                changed = True
+                break
+    return doi
 
 
 def publisher_org() -> dict:
@@ -103,8 +116,15 @@ def _citation(note) -> dict | None:
     return item
 
 
+def _note_author(note) -> str:
+    if "author" not in note.keys():
+        return ""
+    return _plain(note["author"])
+
+
 def _organization(note) -> dict | None:
-    name = _plain(note["title"] if note["title"] is not None else "")
+    """Name an organization from the note's author field, never from its headline."""
+    name = _note_author(note)
     if not name:
         return None
     item = {"@type": "Organization", "name": name}

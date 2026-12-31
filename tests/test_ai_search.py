@@ -1,4 +1,4 @@
-"""JSON-LD, /llms.txt, and the visible Last updated date."""
+"""JSON-LD, /llms.txt, and the existing Updated date."""
 from __future__ import annotations
 
 import json
@@ -49,19 +49,55 @@ def assert_absolute(url):
     assert isinstance(url, str) and ABS_RE.match(url), url
 
 
-def test_problem_page_shows_last_updated(db_path):
+def test_problem_page_keeps_a_single_updated_date(db_path):
     client = public_client(db_path)
     html = client.get("/problems/antimicrobial-resistance").data.decode()
-    row = query(
-        db_path,
-        "SELECT updated_at, created_at FROM problems WHERE slug = 'antimicrobial-resistance'",
-    )[0]
     payload = extract_ld(html)[0]
     shown = format_visible_date(payload["dateModified"])
-    assert f"Last updated: {shown}" in html
-    assert payload["dateModified"][:10] == str(row["updated_at"])[:10]
+    assert "Last updated:" not in html
+    assert 'class="last-updated"' not in html
+    breadcrumb = re.search(
+        r'<span>Updated ([A-Z][a-z]{2} \d{1,2}, \d{4}) · <a href="[^"]*#catalog">Back to catalog</a></span>',
+        html,
+    )
+    assert breadcrumb, "missing the existing Updated line"
+    assert breadcrumb.group(1) == shown
+    assert html.count('Back to catalog</a></span>') == 1
     assert 'class="short-answer"' not in html
     assert "Short answer" not in html
+
+
+def test_jsonld_citation_doi_strips_known_trailing_suffix(db_path):
+    client = public_client(db_path)
+    html = client.get(
+        "/problems/removing-arsenic-from-drinking-water-with-low-cost-rural-treatment"
+    ).data.decode()
+    payload = extract_ld(html)[0]
+    identifiers = [cite.get("identifier") for cite in payload["citation"] if cite.get("identifier")]
+    assert "10.3389/fenvs.2015.00030" in identifiers
+    assert "10.3389/fenvs.2015.00030/full" not in identifiers
+    for ident in identifiers:
+        assert not ident.lower().endswith(("/full", "/abstract", "/pdf", "/epdf", "/meta"))
+
+
+def test_jsonld_organization_name_is_not_the_note_headline(db_path):
+    client = public_client(db_path)
+    slug = "screening-synthetic-dna-orders-to-prevent-the-misuse-of-dangerous-pathogens"
+    html = client.get(f"/problems/{slug}").data.decode()
+    payload = extract_ld(html)[0]
+    names = [org["name"] for org in payload.get("mentions") or []]
+    assert "IBBIS" in names
+    assert "Free, open-source screening tools lower the cost of checking orders" not in names
+    rows = query(
+        db_path,
+        "SELECT n.title, n.author FROM research_notes n "
+        "JOIN problems p ON p.id = n.problem_id "
+        "WHERE p.slug = ? AND n.note_type = 'Organization'",
+        (slug,),
+    )
+    headlines = {row["title"] for row in rows if row["title"] != row["author"]}
+    for name in names:
+        assert name not in headlines
 
 
 def test_problem_jsonld_article_structure(db_path):

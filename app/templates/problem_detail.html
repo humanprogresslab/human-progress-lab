@@ -45,7 +45,6 @@
     </span>
   </div>
   <h1 class="detail-title">{{ problem.title }}</h1>
-  <p class="last-updated">Last updated: {{ (problem_updated_at or problem.updated_at)|date }}</p>
   {% if overview %}
     <p class="overview description">{{ overview }}</p>
   {% else %}
