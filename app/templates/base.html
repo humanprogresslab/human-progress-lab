@@ -93,7 +93,7 @@
       </div>
       {% if request.endpoint == 'main.index' %}
       <div class="edition-m">Public problem catalog · {{ atlas.problem_count }} problem{{ '' if atlas.problem_count == 1 else 's' }} · {{ atlas.open_call_count }} open question{{ '' if atlas.open_call_count == 1 else 's' }}{% if atlas.updated_label %}<br>Updated {{ atlas.updated_label }}{% endif %}</div>
-      <h1 class="deck">Aiming AI, science, and builders at real human problems — tracking bottlenecks, breakthroughs, and where help is needed.</h1>
+      <h1 class="deck">AI on humanity's hardest problems. Real progress, tracked in the open.</h1>
       <p class="home-intro">This is a free, public catalog of {{ atlas.problem_count }} real human problem{{ '' if atlas.problem_count == 1 else 's' }}. Each problem page shows why it matters, what is blocking progress, who is already working on it, and the open questions that still need sourced answers.</p>
       <p class="home-ctas">
         <a class="btn btn-primary" href="#catalog">Browse the problems</a>
@@ -185,7 +185,7 @@
     <div class="container footer-inner footer">
       <div class="footer-about">
         <strong>Human Progress Lab</strong>
-        <div>Measured by tangible human progress, not benchmarks.</div>
+        <div>AI on humanity's hardest problems. Real progress, tracked in the open.</div>
       </div>
       <nav class="footer-links" aria-label="Footer">
         <a href="{{ url_for('main.about') }}">About</a>

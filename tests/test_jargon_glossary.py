@@ -24,6 +24,8 @@ RELATED_RE = re.compile(
     r'<section class="related related-problems".*?</section>',
     re.S,
 )
+# Sitewide footer short line is owner-approved chrome, not problem-page catalog copy.
+FOOTER_SHORT_LINE = "AI on humanity's hardest problems. Real progress, tracked in the open."
 
 
 class _VisibleText(HTMLParser):
@@ -216,7 +218,7 @@ def test_cleaned_problem_pages_avoid_banned_jargon_and_unexpanded_acronyms(db_pa
     for slug in cleaned:
         response = client.get(f"/problems/{slug}")
         assert response.status_code == 200, slug
-        text = visible_text(response.get_data(as_text=True))
+        text = visible_text(response.get_data(as_text=True)).replace(FOOTER_SHORT_LINE, " ")
         lowered = text.lower()
         for term in banned:
             if term.lower() in lowered:

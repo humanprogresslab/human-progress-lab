@@ -1,7 +1,22 @@
 """Public About page and footer link."""
 
+SHORT_LINE = "AI on humanity's hardest problems. Real progress, tracked in the open."
+MISSION = (
+    "Put AI to work on humanity's most pressing problems: track real progress, "
+    "and show where funding and talent are needed most."
+)
+VISION = (
+    "A world where AI is measured by lives improved, not benchmarks, and money "
+    "and builders flow to the problems that matter most."
+)
+OLD_FOOTER_TAGLINE = "Measured by tangible human progress, not benchmarks."
+
 APPROVED_SENTENCES = [
     "About Human Progress Lab",
+    "Mission",
+    MISSION,
+    "Vision",
+    VISION,
     "What this is",
     (
         "Human Progress Lab is a public catalog of real human problems, from affordable "
@@ -31,7 +46,7 @@ APPROVED_SENTENCES = [
         "are open, what is blocking them, and who is working on them."
     ),
     "How to take part",
-    "Measured by tangible human progress, not benchmarks.",
+    SHORT_LINE,
 ]
 
 
@@ -53,6 +68,9 @@ def test_about_page_includes_approved_sentences(client):
     html = client.get("/about").get_data(as_text=True)
     for sentence in APPROVED_SENTENCES:
         assert sentence in html
+    assert OLD_FOOTER_TAGLINE not in html
+    assert html.index("Mission") < html.index("Vision") < html.index("What this is")
+    assert html.index(MISSION) < html.index(VISION) < html.index("What this is")
     lowered = html.lower()
     assert "sumit" not in lowered
     assert "startup" not in lowered
@@ -84,6 +102,9 @@ def test_about_browser_title_and_share_title(client):
     assert 'property="og:title" content="About Human Progress Lab"' in html
     assert "<h1>About Human Progress Lab</h1>" in html
     assert "About Human Progress Lab · Human Progress Lab" not in html
+    assert f'name="description" content="{MISSION}"' in html
+    assert f'property="og:description" content="{MISSION}"' in html
+    assert f'name="twitter:description" content="{MISSION}"' in html
 
 
 def test_header_and_footer_include_about_and_x(client):
