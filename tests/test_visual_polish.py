@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote
 
 from app import create_app
 from app.config import TestConfig
@@ -22,7 +23,44 @@ def test_problem_pages_have_exactly_one_community_posts_heading(db_path):
     for slug in slugs:
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         assert len(HEADING_RE.findall(html)) == 1, slug
-        assert "<h2>Add a post</h2>" in html, slug
+        if "No community posts yet." in html:
+            assert "<h2>Add a post</h2>" not in html, slug
+        else:
+            assert "<h2>Add a post</h2>" in html, slug
+
+
+def test_signed_out_empty_problem_pages_have_one_login_ask(db_path):
+    client = _seeded(db_path).test_client()
+    empty_slugs = [
+        row["slug"]
+        for row in query(
+            db_path,
+            "SELECT p.slug FROM problems p "
+            "WHERE NOT EXISTS (SELECT 1 FROM threads t WHERE t.problem_id = p.id AND t.deleted_at IS NULL) "
+            "ORDER BY p.id",
+        )
+    ]
+    assert empty_slugs
+    empty_copy = (
+        "No community posts yet. The notes above were added by Human Progress Lab editors. "
+        "Be the first researcher, builder, or funder to add yours."
+    )
+    for slug in empty_slugs:
+        html = client.get(f"/problems/{slug}").get_data(as_text=True)
+        discussions = html.split('id="discussions"', 1)[1]
+        assert f'<p class="empty-posts-copy">{empty_copy}</p>' in discussions, slug
+        assert f"<h3>{empty_copy}</h3>" not in discussions, slug
+        assert discussions.count("Log in to post or comment.") == 1, slug
+        assert discussions.count('class="signin-prompt"') == 1, slug
+        assert "Add a post (log in needed)" not in html, slug
+        assert "<h2>Add a post</h2>" not in html, slug
+        assert "Log in or create an account to add a community post." not in html, slug
+        login_hrefs = re.findall(r'href="(/login\?next=[^"]+)"', discussions)
+        signup_hrefs = re.findall(r'href="(/signup\?next=[^"]+)"', discussions)
+        assert len(login_hrefs) == 1, slug
+        assert len(signup_hrefs) == 1, slug
+        assert unquote(login_hrefs[0].replace("&amp;", "&")).endswith(f"next=/problems/{slug}")
+        assert unquote(signup_hrefs[0].replace("&amp;", "&")).endswith(f"next=/problems/{slug}")
 
 
 def test_search_placeholders_are_short(db_path):

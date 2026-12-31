@@ -185,8 +185,9 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert EMPTY_POSTS in detail
     assert "Community posts" in detail
     assert len(COMMUNITY_HEADING_RE.findall(detail)) == 1
-    assert "Log in to post" in detail
+    assert "<h2>Add a post</h2>" not in detail
     assert "Add a post (log in needed)" not in detail
+    assert "Log in to post or comment." in detail
     assert "Discussion threads" not in detail
     assert LOGGED_OUT_NOTICE in detail
     assert "Answer this" in detail or "No open questions for this problem yet." in detail
@@ -208,9 +209,11 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert LOGGED_OUT_NOTICE not in signed_detail
     assert LOGGED_OUT_NOTICE not in signed_home
     assert LOGGED_OUT_NOTICE not in signed_questions
-    assert "Add a post" in signed_detail
-    assert "Log in to post" not in signed_detail
+    assert f"<h3>{EMPTY_POSTS}</h3>" in signed_detail
+    assert "<h2>Add a post</h2>" in signed_detail
+    assert 'href="#new-thread">Add a post</a>' in signed_detail
     assert "Add a post (log in needed)" not in signed_detail
+    assert "Log in to post or comment." not in signed_detail
     assert "Answer this" in signed_detail or "No open questions for this problem yet." in signed_detail
 
 

@@ -374,7 +374,8 @@
   </aside>
 </div>
 
-<div class="detail-layout" id="discussions">
+{% set show_composer = current_user or total_threads or active_call or active_ai_task %}
+<div class="detail-layout{% if not show_composer %} discussions-solo{% endif %}" id="discussions">
   <section class="threads" aria-labelledby="threads-heading">
     <div class="section-head">
       <h2 id="threads-heading">Community posts</h2>
@@ -428,23 +429,25 @@
         </div>
       </article>
     {% else %}
-      <div class="card empty">
+      <div class="card empty"{% if not show_composer %} id="new-thread"{% endif %}>
         {% if active_thread_type %}
           <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
           <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
           <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">See all community posts</a>
-        {% else %}
+        {% elif current_user %}
           <h3>No community posts yet. The notes above were added by Human Progress Lab editors. Be the first researcher, builder, or funder to add yours.</h3>
-          {% if current_user %}
           <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
-          {% else %}
-          <a class="btn btn-primary btn-small" href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a>
+        {% else %}
+          <p class="empty-posts-copy">No community posts yet. The notes above were added by Human Progress Lab editors. Be the first researcher, builder, or funder to add yours.</p>
+          {% if not active_call and not active_ai_task %}
+          {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id)) }}
           {% endif %}
         {% endif %}
       </div>
     {% endfor %}
   </section>
 
+  {% if show_composer %}
   <aside class="side">
     <section class="card form-card" id="new-thread">
       <h2>Add a post</h2>
@@ -500,6 +503,7 @@
       {% endif %}
     </section>
   </aside>
+  {% endif %}
 </div>
 
 {% include "_brief.html" %}

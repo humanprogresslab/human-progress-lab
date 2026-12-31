@@ -246,8 +246,8 @@ def test_terminology_core_meta_and_edition_line(db_path):
         "ORDER BY p.id LIMIT 1",
     )[0]["slug"]
     empty = client.get(f"/problems/{empty_slug}").get_data(as_text=True)
-    assert "Log in to post" in empty
     assert "Add a post (log in needed)" not in empty
+    assert "Log in to post or comment." in empty
     assert ">Contribute to this problem</a>" not in empty
     assert "Community posts" in empty
 
