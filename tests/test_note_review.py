@@ -486,6 +486,28 @@ def test_admin_queue_labels_times_as_art(db_path):
     assert "researcher" in html
     assert "Progress Brief" not in html
     assert 'class="btn btn-reject' in html
+    form = html.split("data-review-form", 1)[1].split("</form>", 1)[0]
+    assert form.index(">Approve<") < form.index(">Reject<")
+    assert form.index(">Reject<") < form.index("Reason for rejection")
+    assert "Confirm rejection" in form
+    assert ">Cancel<" in form
+    assert "review_queue.js" in html
+
+
+def test_problem_page_renders_community_posts_heading_once(db_path):
+    import re
+
+    app = make_app(db_path)
+    author = app.test_client()
+    signup(author, "authorone")
+    pid = problem_id(db_path)
+    post_note(author, pid)
+    html = author.get(f"/problems/{pid}").get_data(as_text=True)
+    headings = re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", html)
+    assert headings == ['<h2 id="threads-heading">Community posts</h2>']
+    assert "<h2>Add a post</h2>" in html
+    logged_out = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
+    assert re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", logged_out) == headings
 
 
 def test_reject_requires_a_reason_in_admin_and_api(db_path):

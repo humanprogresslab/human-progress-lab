@@ -1,0 +1,32 @@
+/* Review queue: Reject reveals the required reason. Without this file, the
+   reason field stays visible under the Reject button. */
+(function () {
+  "use strict";
+
+  document.querySelectorAll("[data-review-form]").forEach(function (form) {
+    var panel = form.querySelector("[data-reject-panel]");
+    var openBtn = form.querySelector("[data-reject-open]");
+    var cancelBtn = form.querySelector("[data-reject-cancel]");
+    if (!panel || !openBtn || !cancelBtn) return;
+    if (!panel.hasAttribute("data-open")) panel.hidden = true;
+    openBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      panel.hidden = false;
+      openBtn.setAttribute("aria-expanded", "true");
+      var field = panel.querySelector("textarea");
+      if (field) field.focus();
+    });
+    cancelBtn.addEventListener("click", function () {
+      panel.hidden = true;
+      openBtn.setAttribute("aria-expanded", "false");
+      openBtn.focus();
+    });
+  });
+
+  var page = document.querySelector(".review-page");
+  var errorId = page && page.getAttribute("data-reason-error");
+  if (errorId) {
+    var errorField = document.getElementById(errorId);
+    if (errorField) errorField.focus();
+  }
+})();
