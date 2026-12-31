@@ -9,10 +9,7 @@ from app import create_app
 from app.config import TestConfig
 from conftest import query
 
-MASTHEAD = (
-    "Aiming AI, science, and builders at real human problems — "
-    "tracking bottlenecks, breakthroughs, and where help is needed."
-)
+MASTHEAD = "AI on humanity's hardest problems. Real progress, tracked in the open."
 HOME_WHY = (
     "Real bottlenecks where public data is scattered or missing. Your sourced answer "
     "(150–400 words) helps researchers, builders, and funders see what to work on next — "

@@ -8,10 +8,7 @@ from app import create_app
 from app.config import TestConfig
 from conftest import query
 
-MASTHEAD = (
-    "Aiming AI, science, and builders at real human problems — "
-    "tracking bottlenecks, breakthroughs, and where help is needed."
-)
+MASTHEAD = "AI on humanity's hardest problems. Real progress, tracked in the open."
 INTRO_BANNER = (
     "Human Progress Lab is a public map of real human problems. For each one, we track "
     "why it matters, what is blocking progress, who is working on it, and which questions "

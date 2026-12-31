@@ -78,7 +78,12 @@ def test_homepage_share_tags(db_path):
     assert meta(html, "property", "og:site_name") == "Human Progress Lab"
     assert meta(html, "property", "og:type") == "website"
     assert meta(html, "property", "og:title") == "Problems worth solving · Human Progress Lab"
-    assert meta(html, "property", "og:description")
+    mission = (
+        "Put AI to work on humanity's most pressing problems: track real progress, "
+        "and show where funding and talent are needed most."
+    )
+    assert meta(html, "name", "description") == mission
+    assert meta(html, "property", "og:description") == mission
     assert meta(html, "property", "og:url") == f"{BASE}/"
     expected = default_og_image_url(db_path)
     assert expected.startswith(f"{BASE}/og/default.png?v=")

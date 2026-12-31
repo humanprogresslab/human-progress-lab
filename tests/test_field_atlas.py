@@ -168,10 +168,8 @@ def test_homepage_catalog_login_and_mobile_menu(db_path):
 def test_homepage_masthead_tagline(db_path):
     _app, client = seeded(db_path)
     html = client.get("/").get_data(as_text=True)
-    tagline = (
-        "Aiming AI, science, and builders at real human problems — "
-        "tracking bottlenecks, breakthroughs, and where help is needed."
-    )
+    tagline = "AI on humanity's hardest problems. Real progress, tracked in the open."
     assert tagline in html
     assert "A field atlas of real human problems, their bottlenecks, and the notes still missing." not in html
+    assert "Aiming AI, science, and builders at real human problems" not in html
     assert f'<h1 class="deck">{tagline}</h1>' in html

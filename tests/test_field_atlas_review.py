@@ -20,9 +20,10 @@ from app.db import connect, init_db
 from app.seo import first_sentence
 from conftest import query
 
-MASTHEAD = (
-    "Aiming AI, science, and builders at real human problems — "
-    "tracking bottlenecks, breakthroughs, and where help is needed."
+MASTHEAD = "AI on humanity's hardest problems. Real progress, tracked in the open."
+MISSION = (
+    "Put AI to work on humanity's most pressing problems: track real progress, "
+    "and show where funding and talent are needed most."
 )
 GENERIC_META = "See what's blocking progress and how to contribute."
 META_RE = re.compile(
@@ -214,10 +215,10 @@ def test_terminology_core_meta_and_edition_line(db_path):
     assert "Public Problem Catalog" not in home
     assert re.search(r"Updated [A-Z][a-z]{2} \d{1,2}, \d{4}", home)
     assert "Updated 27 December" not in home
-    assert 'content="A field atlas of real human problems. See the bottlenecks, the breakthroughs, and where AI, science, and builders can help."' in home
+    assert f'content="{MISSION}"' in home
 
     about = client.get("/about").get_data(as_text=True)
-    assert 'content="Why Human Progress Lab tracks real human problems, how notes are reviewed, and how researchers, builders, and funders can take part."' in about
+    assert f'content="{MISSION}"' in about
 
     signup = client.get("/signup").get_data(as_text=True)
     assert 'content="Join Human Progress Lab to write credited, sourced notes on real human problems."' in signup
