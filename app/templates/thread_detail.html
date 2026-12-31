@@ -13,7 +13,7 @@
   <p class="nr-banner-copy">Only you can see it. It does not appear on the problem page.</p>
   {% if thread.review_reason %}
   <div class="nr-reason">
-    <span class="nr-reason-label">Reviewer’s reason</span>
+    <span class="nr-reason-label">Reason from the reviewer:</span>
     <p>“{{ thread.review_reason }}”</p>
   </div>
   <p class="nr-banner-next">You can write a new note that addresses this reason. A reviewer will check it before it appears.</p>
@@ -85,7 +85,7 @@
       {% if c.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
       {% if c.review_status == 'rejected' %}
         <p class="nr-pill nr-pill-rejected">Not published</p>
-        {% if c.review_reason %}<p class="muted small">Reviewer’s reason: {{ c.review_reason }}</p>{% endif %}
+        {% if c.review_reason %}<p class="muted small">Reason from the reviewer: {{ c.review_reason }}</p>{% endif %}
       {% endif %}
       <p class="note-content">{{ c.body }}</p>
       {% if current_user %}
@@ -108,7 +108,7 @@
           {% if r.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
           {% if r.review_status == 'rejected' %}
             <p class="nr-pill nr-pill-rejected">Not published</p>
-            {% if r.review_reason %}<p class="muted small">Reviewer’s reason: {{ r.review_reason }}</p>{% endif %}
+            {% if r.review_reason %}<p class="muted small">Reason from the reviewer: {{ r.review_reason }}</p>{% endif %}
           {% endif %}
           <p class="note-content">{{ r.body }}</p>
         </article>

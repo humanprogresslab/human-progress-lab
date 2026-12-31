@@ -175,9 +175,11 @@ def test_approve_publishes_and_reject_keeps_hidden(db_path):
     author_page = author.get(f"/problems/{pid}").get_data(as_text=True)
     assert "Reject me" in author_page
     assert "Needs a source" in author_page
+    assert "Reason from the reviewer:" in author_page
     assert "Not published" in author_page
     rejected_thread = author.get(f"/problems/{pid}/threads/{rejected}").get_data(as_text=True)
     assert "A reviewer did not publish this note" in rejected_thread
+    assert "Reason from the reviewer:" in rejected_thread
     assert "Write a new note" in rejected_thread
     assert "Comments are closed on notes that were not published." in rejected_thread
 
@@ -190,6 +192,7 @@ def test_approve_publishes_and_reject_keeps_hidden(db_path):
     assert 'class="rq-when"' in approved_card.split("</div>", 1)[0]
     rejected_page = editor.get("/admin/notes?status=rejected").get_data(as_text=True)
     assert "Rejected by" in rejected_page
+    assert "Reason from the reviewer:" in rejected_page
     assert 'class="nr-pill">note</span>' in rejected_page
     assert 'class="nr-pill">thread</span>' not in rejected_page
     rejected_card = rejected_page.split('class="card review-card"', 1)[1].split("</article>", 1)[0]
@@ -544,8 +547,8 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     logged_out = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
     assert re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", logged_out) == headings
     sidebar = logged_out.split('id="new-thread"', 1)[1].split("</aside>", 1)[0]
-    assert "Log in to post" not in sidebar
-    assert "Log in or create an account to add a community post" in sidebar
+    assert ">Log in to post</a>" not in sidebar
+    assert "Log in to post or comment." in sidebar
     assert "/login?next=" in sidebar
     from pathlib import Path
 

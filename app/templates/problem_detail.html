@@ -430,7 +430,7 @@
             <p class="note-visibility">Only you can see this until a reviewer approves it.</p>
           {% elif rejected %}
             {% if t.review_reason %}
-              <p class="nr-reason-label">Reviewer’s reason</p>
+              <p class="nr-reason-label">Reason from the reviewer:</p>
               <p class="thread-excerpt">“{{ t.review_reason }}”</p>
             {% endif %}
           {% else %}
@@ -504,9 +504,9 @@
         {{ m.signin_prompt("Create an account or log in to answer this question. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
         {% elif active_ai_task %}
         <p class="muted small">Create an account so your note is credited to you.</p>
-        {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
+        {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
         {% else %}
-        {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
+        {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
         {% endif %}
       {% endif %}
     </section>

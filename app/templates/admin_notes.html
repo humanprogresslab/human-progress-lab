@@ -92,7 +92,7 @@
         <h2 class="review-title">{{ review_heading(item) }}</h2>
         <p class="rq-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</p>
         <div class="review-text">{{ item.body }}</div>
-        {% if item.reason %}<p class="review-text"><span class="nr-reason-label">Reviewer’s reason</span> {{ item.reason }}</p>{% endif %}
+        {% if item.reason %}<p class="review-text"><span class="nr-reason-label">Reason from the reviewer:</span> {{ item.reason }}</p>{% endif %}
         <p class="muted small">
           {% if item.status == 'approved' %}Approved by{% else %}Rejected by{% endif %}
           {{ item.reviewed_by_actor }}
