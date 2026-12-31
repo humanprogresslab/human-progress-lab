@@ -83,7 +83,7 @@ def test_featured_problem_slug_pin_overrides_shortlist(db_path):
     app, client = seeded(db_path, FEATURED_PROBLEM_SLUG=HFC_SLUG)
     html = client.get("/").get_data(as_text=True)
     featured_html = html.split("Featured problem", 1)[1][:1200]
-    assert "HFC refrigerants" in featured_html
+    assert "hydrofluorocarbon (HFC) refrigerants" in featured_html
     with app.app_context():
         featured = select_featured_problem(get_db())
     assert featured["slug"] == HFC_SLUG

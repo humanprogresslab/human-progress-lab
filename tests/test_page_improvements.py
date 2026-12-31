@@ -297,7 +297,7 @@ def test_curator_edits_are_not_clobbered(db_path):
         "UPDATE research_notes SET title = ? WHERE title = ?",
         (
             "Curator bottleneck headline",
-            "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce binding brand offtake, blended cotton-polyester waste, and immature sorting.",
+            "Chemical textile recyclers remain stuck between pilot and commercial scale due to scarce brand purchase commitments, blended cotton-polyester waste, and immature sorting.",
         ),
     )
     conn.execute(

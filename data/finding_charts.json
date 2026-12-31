@@ -5,7 +5,7 @@
       "slug": "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
       "source_url": "https://doi.org/10.1016/S0140-6736(26)00918-9",
       "kind": "paired_bars",
-      "note_hash": "5078800008f59f3924ff9e0827fa9b56d600441b5ef01de02db089b436421f03",
+      "note_hash": "3f1b99bc2e0b3fa85056f7c7a1b2206d53bc33e8dcd718d8af26b9e834d15805",
       "required_phrases": [
         "no cervical cancer deaths",
         "23.1 deaths expected without vaccination, based on past death rates"
@@ -118,7 +118,7 @@
       "slug": "bringing-affordable-electricity-to-people-without-power",
       "source_url": "https://www.worldbank.org/en/news/press-release/2026/06/16/under-mission-300-a-new-way-of-doing-business-connects-over-50-million-people-to-electricity-across-africa",
       "kind": "progress_strip",
-      "note_hash": "d3d0a98a8d1e020e9f1f8417836e5e42446e3868d172f6aa14b06b26fc33ae7f",
+      "note_hash": "42020c2cab9c4f2b3fc1d63860e646fbdd303fb0e915b82d0cc9a47ba227c63c",
       "required_phrases": [
         "over 50 million people",
         "300 million people by 2030"

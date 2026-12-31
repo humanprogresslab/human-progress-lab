@@ -338,9 +338,11 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "observational study, so it shows a link, not proof of cause" in cervical
     assert "three in five women aged 30–49 have never been screened" in cervical
-    assert CERVICAL_NEW_TITLE in cervical
+    from plain_copy import shown_problem_title_for_slug
+
+    assert shown_problem_title_for_slug(CERVICAL_SLUG, CERVICAL_NEW_TITLE) in cervical
     assert len(CERVICAL_NEW_TITLE) <= 80
-    assert ROAD_OLD_TITLE in road
+    assert shown_problem_title_for_slug(ROAD_SLUG, ROAD_OLD_TITLE) in road
     cervical_lead = cervical.split('class="overview description"', 1)[1].split("</p>", 1)[0]
     assert "human papillomavirus (HPV)" in cervical_lead
     road_lead = road.split('class="overview description"', 1)[1].split("</p>", 1)[0]
@@ -390,7 +392,7 @@ def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     assert "50 million people" in electricity
     assert "June 2026" in electricity
     assert "300 million" in electricity
-    assert "through both on-grid and off-grid connections" in electricity
+    assert "through both connections to the main power grid and stand-alone systems" in electricity
     assert "progress for this initiative" in electricity
     assert "not a measure of global electricity access" in electricity
     assert "better-than-market terms" in electricity
@@ -443,6 +445,8 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert CARE_NEW_NOTE["title"] in care
     for title in CARE_OLD_TITLES:
         assert title not in care
+    from plain_copy import shown_problem_title_for_slug
+
     cervical = _page(client, CERVICAL_SLUG)
     assert "England recorded zero cervical cancer deaths" in cervical
     assert "compared with 23.1 deaths expected without vaccination, based on past death rates" in cervical
@@ -450,7 +454,7 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert "2000-2014" not in cervical
     assert "2000 to 2014" not in cervical
     assert "highest rates of new cases and deaths" in cervical
-    assert CERVICAL_NEW_TITLE in cervical
+    assert shown_problem_title_for_slug(CERVICAL_SLUG, CERVICAL_NEW_TITLE) in cervical
     assert "The World Health Organization (WHO) reported in November 2026" in cervical
     assert "exposure to heat stress, not coral death" in _page(client, CORAL_SLUG)
     assert "US National Oceanic and Atmospheric Administration (NOAA)" in _page(client, CORAL_SLUG)
@@ -467,8 +471,8 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
     assert "2000–2014" not in upgraded
     assert "2000-2014" not in upgraded
     assert "2000 to 2014" not in upgraded
-    assert ROAD_OLD_TITLE in upgraded
-    assert CERVICAL_NEW_TITLE in upgraded
+    assert shown_problem_title_for_slug(ROAD_SLUG, ROAD_OLD_TITLE) in upgraded
+    assert shown_problem_title_for_slug(CERVICAL_SLUG, CERVICAL_NEW_TITLE) in upgraded
 
     assert _description(db_path, CONTROL_SLUG) == control_before
     other_after = [
@@ -625,7 +629,7 @@ def test_copy_findings_skips_a_missing_problem_and_updates_the_others(db_path):
     assert "Road crashes killed 1.16 million people in 2025" in _description(db_path, ROAD_SLUG)
     assert CARE_NEW_NOTE["title"] in {n["title"] for n in _notes(db_path, CARE_SLUG)}
     assert "England recorded zero cervical cancer deaths" in _description(db_path, CERVICAL_SLUG)
-    assert "on-grid and off-grid connections" in _description(db_path, ELECTRICITY_SLUG)
+    assert "through both connections to the main power grid and stand-alone systems" in _description(db_path, ELECTRICITY_SLUG)
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"
 
 
@@ -730,9 +734,9 @@ def test_copy_findings_v4_rewrites_production_cervical_baseline_wording(db_path)
         (description.replace(CERVICAL_NEW_OPENING, CERVICAL_V3_OPENING, 1), CERVICAL_SLUG),
     )
     conn.execute(
-        "UPDATE research_notes SET content = ? WHERE title = ? AND problem_id = "
+        "UPDATE research_notes SET content = ? WHERE source_url = ? AND problem_id = "
         "(SELECT id FROM problems WHERE slug = ?)",
-        (CERVICAL_V3_NOTE_CONTENT, CERVICAL_NOTE_TITLE, CERVICAL_SLUG),
+        (CERVICAL_V3_NOTE_CONTENT, LANCET_CERVICAL_DOI_URL, CERVICAL_SLUG),
     )
     conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))
     conn.execute(

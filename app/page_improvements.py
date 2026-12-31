@@ -126,6 +126,11 @@ ITEM3_SOURCE = (
 )
 ITEM3_OLD_BOTTLENECK = (
     "Chemical textile recyclers remain stuck between pilot and commercial "
+    "scale due to scarce brand purchase commitments, blended cotton-polyester "
+    "waste, and immature sorting."
+)
+ITEM3_PRE_B4_BOTTLENECK = (
+    "Chemical textile recyclers remain stuck between pilot and commercial "
     "scale due to scarce binding brand offtake, blended cotton-polyester "
     "waste, and immature sorting."
 )
@@ -274,7 +279,9 @@ PRE_B3_DESCRIPTIONS = {
     ),
 }
 
-OLD_DESCRIPTIONS = {
+# Descriptions stored before batch 4 plain-language copy. Page improvements
+# still match these on a database that has not yet applied batch 4.
+PRE_B4_DESCRIPTIONS = {
     "halting-deforestation-by-protecting-standing-forests": (
         "FAO reported that deforestation slowed to 10.9 million hectares per "
         "year in 2015–2025, down from 17.6 million hectares per year in "
@@ -285,6 +292,39 @@ OLD_DESCRIPTIONS = {
         "legally established protected areas. FAO, UNDP, and UNEP support more "
         "than 60 countries through UN-REDD to implement strategies that reduce "
         "emissions from deforestation and forest degradation, according to FAO in 2021."
+    ),
+    "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste": (
+        "The world generates roughly 92 million metric tons of textile waste "
+        "each year—projected to reach 134 million metric tons by 2030—yet "
+        "almost all discarded garments are landfilled, incinerated, or "
+        "downcycled rather than recycled into new fibers. Closing the loop "
+        "requires automated sorting, chemical, and mechanical separation of "
+        "blended cotton-polyester fabrics, and bankable commercial offtake from "
+        "apparel brands.\n\n"
+        "Existing work: Circulose (the Altor-backed reboot of Renewcell) plans "
+        "to restart commercial-scale chemical cotton recycling in Sundsvall, "
+        "Sweden; Infinited Fiber is starting with a 200 metric tons per year "
+        "unit ahead of a planned 30,000 metric tons per year factory with "
+        "Inditex supply agreements; Nordic Bioproducts Group and the EU-funded "
+        "Pesco-Up project are developing cotton-polyester blend separation."
+    ),
+}
+
+OLD_DESCRIPTIONS = {
+    "halting-deforestation-by-protecting-standing-forests": (
+        "Food and Agriculture Organization (FAO) reported that deforestation "
+        "slowed to 10.9 million hectares per year in 2015–2025, down from "
+        "17.6 million hectares per year in 1990–2000, but remained too high. "
+        "Forests cover about one-third of the world's land and support food "
+        "security, livelihoods, biodiversity, and the regulation of carbon and "
+        "water cycles.\n\n"
+        "Existing work: FAO reported in 2025 that about 20% of forests are in "
+        "legally established protected areas. FAO, the United Nations Development "
+        "Programme (UNDP), and the United Nations Environment Programme (UNEP) "
+        "support more than 60 countries through the United Nations programme on "
+        "Reducing Emissions from Deforestation and Forest Degradation (UN-REDD), "
+        "to implement strategies that reduce emissions from deforestation and "
+        "forest degradation, according to FAO in 2021."
     ),
     "eliminating-malaria-with-next-generation-vaccines-and-vector-control": (
         "Malaria remains one of the deadliest preventable infectious diseases, "
@@ -310,16 +350,18 @@ OLD_DESCRIPTIONS = {
         "The world generates roughly 92 million metric tons of textile waste "
         "each year—projected to reach 134 million metric tons by 2030—yet "
         "almost all discarded garments are landfilled, incinerated, or "
-        "downcycled rather than recycled into new fibers. Closing the loop "
-        "requires automated sorting, chemical, and mechanical separation of "
-        "blended cotton-polyester fabrics, and bankable commercial offtake from "
-        "apparel brands.\n\n"
+        "turned into a lower-value product, rather than recycled into new "
+        "fibers. Closing the loop requires automated sorting, chemical, and "
+        "mechanical separation of blended cotton-polyester fabrics, and "
+        "purchase commitments from apparel brands that lenders treat as "
+        "reliable.\n\n"
         "Existing work: Circulose (the Altor-backed reboot of Renewcell) plans "
         "to restart commercial-scale chemical cotton recycling in Sundsvall, "
         "Sweden; Infinited Fiber is starting with a 200 metric tons per year "
         "unit ahead of a planned 30,000 metric tons per year factory with "
-        "Inditex supply agreements; Nordic Bioproducts Group and the EU-funded "
-        "Pesco-Up project are developing cotton-polyester blend separation."
+        "Inditex supply agreements; Nordic Bioproducts Group and the European "
+        "Union (EU)-funded Pesco-Up project are developing cotton-polyester "
+        "blend separation."
     ),
     "connecting-new-clean-power-and-storage-to-the-grid-faster": (
         "Thousands of gigawatts of proposed generation and storage are waiting "
@@ -482,7 +524,11 @@ def _problem_id(conn, slug):
 def _append_description(conn, slug) -> int:
     new = new_description(slug)
     updated = 0
-    for old in (OLD_DESCRIPTIONS[slug], PRE_B3_DESCRIPTIONS.get(slug)):
+    for old in (
+        OLD_DESCRIPTIONS[slug],
+        PRE_B3_DESCRIPTIONS.get(slug),
+        PRE_B4_DESCRIPTIONS.get(slug),
+    ):
         if not old:
             continue
         cur = conn.execute(
@@ -590,6 +636,14 @@ def apply_page_improvements(conn) -> list[str]:
         conn,
         "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
         ITEM3_OLD_BOTTLENECK,
+        ITEM3_BOTTLENECK,
+        ITEM3_BOTTLENECK_CONTENT,
+        ITEM3_BOTTLENECK_SOURCE,
+    )
+    updated += _rewrite_bottleneck(
+        conn,
+        "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste",
+        ITEM3_PRE_B4_BOTTLENECK,
         ITEM3_BOTTLENECK,
         ITEM3_BOTTLENECK_CONTENT,
         ITEM3_BOTTLENECK_SOURCE,
@@ -875,7 +929,7 @@ def rewind_page_improvements(conn) -> None:
             "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
             (old, slug, new_description(slug)),
         )
-    for slug, original in PRE_B3_DESCRIPTIONS.items():
+    for slug, original in list(PRE_B3_DESCRIPTIONS.items()) + list(PRE_B4_DESCRIPTIONS.items()):
         addition = DESCRIPTION_APPENDS[slug]
         if "\n\n" in original:
             first, rest = original.split("\n\n", 1)
@@ -886,6 +940,15 @@ def rewind_page_improvements(conn) -> None:
             "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
             (original, slug, improved),
         )
+        # After batch 4, the live improved description is the glossed overview
+        # plus the same research sentences. Rewind restores the pre-batch-4 seed
+        # only when that improved glossed text is still stored.
+        glossed = new_description(slug)
+        if glossed != improved:
+            conn.execute(
+                "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",
+                (original, slug, glossed),
+            )
     textile_id = _problem_id(
         conn, "scaling-textile-to-textile-recycling-to-end-apparel-landfill-waste"
     )
