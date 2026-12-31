@@ -131,6 +131,29 @@
 </div>
 {%- endmacro %}
 
+{% macro question_row(c, problem_page=false, problem=none) -%}
+{%- set answered = c.status == 'answered' -%}
+{%- set title_href = c.write_url if problem_page else c.question_url -%}
+{%- set action_href = c.write_url if problem_page else c.question_url -%}
+{%- set slug = (problem.slug or problem.id) if problem else (c.problem_slug or c.problem_id) -%}
+<li class="q-row"{% if problem_page %} id="question-{{ c.id }}"{% endif %}>
+  {% if not problem_page %}<p class="q-domain">{{ c.problem_domain }}</p>{% endif %}
+  <div class="q-main">
+    <h3 class="q-title">{% if answered %}{{ c.title }}{% else %}<a href="{{ title_href }}" data-event="open_question_clicked" data-slug="{{ slug }}" data-question-id="{{ c.id }}">{{ c.title }}</a>{% endif %}</h3>
+    {% if not problem_page %}<p class="q-problem">On <a href="{{ c.problem_url }}">{{ c.problem_title }}</a></p>{% endif %}
+    {% if c.brief_hint %}<p class="q-hint"><span class="q-hint-label">A good answer:</span>{{ c.brief_hint }}</p>{% endif %}
+  </div>
+  <div class="q-side">
+    <p class="q-status{% if answered %} is-answered{% endif %}">{{ c.status_label }}</p>
+    {% if answered %}
+      {% if c.read_url %}<a class="q-action" href="{{ c.read_url }}"><span class="u">Read the answer</span>&nbsp;<span aria-hidden="true">→</span></a>{% else %}<span class="muted small">{% if problem_page %}Note removed{% else %}Answer removed{% endif %}</span>{% endif %}
+    {% else %}
+      <a class="q-action" href="{{ action_href }}" data-event="open_question_clicked" data-slug="{{ slug }}" data-question-id="{{ c.id }}" aria-label="Answer this: {{ c.title }}"><span class="u">Answer this</span>&nbsp;<span aria-hidden="true">→</span></a>
+    {% endif %}
+  </div>
+</li>
+{%- endmacro %}
+
 {% macro pagination(page, pages, prev_url, next_url, label) -%}
 {% if pages > 1 %}
 <nav class="list-pagination" aria-label="{{ label }}">

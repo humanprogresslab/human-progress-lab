@@ -51,6 +51,23 @@ def _assert_no_open_call_copy(html: str, path: str) -> None:
     assert "Write note" not in visible, path
 
 
+def test_open_question_rows_use_the_shared_pattern(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get("/open-questions").get_data(as_text=True)
+    assert 'class="q-list"' in html
+    assert 'class="q-domain"' in html
+    assert "A good answer:" in html
+    assert "Answer this" in html
+    assert "Answer question →" not in html
+    assert 'class="q-problem">On ' in html
+    detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
+    assert 'class="q-list q-list-problem"' in detail
+    assert 'class="q-domain"' not in detail.split('id="open-calls"', 1)[1].split('id="existing-work"', 1)[0]
+    assert "A good answer:" in detail
+    assert "Answer this question" not in detail
+    assert 'aria-label="Answer this:' in detail
+
+
 def test_canonical_open_questions_page_meta_and_copy(db_path):
     client = _seeded(db_path, SITE_URL="https://human-progress-lab.com").test_client()
     response = client.get("/open-questions")
@@ -69,7 +86,7 @@ def test_canonical_open_questions_page_meta_and_copy(db_path):
     assert 'property="og:title" content="Open questions · Human Progress Lab"' in html
     assert "<h1>Open questions</h1>" in html
     assert INDEX_INTRO in html
-    assert "Answer question →" in html
+    assert "Answer this" in html
     assert "Starter questions across domains" in html
     _assert_no_open_call_copy(html, "/open-questions")
 
@@ -176,8 +193,8 @@ def test_zero_open_call_copy_across_core_and_problem_pages(db_path):
         _assert_no_open_call_copy(html, f"/problems/{slug}")
         assert "Open questions on this problem" in html
         assert DETAIL_WHY in html
-        if "Answer this question" not in html:
-            assert "No open questions for this problem yet." in html or "Read note" in html
+        if "Answer this" not in html:
+            assert "No open questions for this problem yet." in html or "Read the answer" in html
 
 
 def test_pr22_and_pr23_copy_remain_intact(db_path):

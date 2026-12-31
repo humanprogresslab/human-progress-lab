@@ -64,7 +64,7 @@ def test_p0_1_homepage_and_index_open_questions_land_on_problem_anchor(db_path):
     assert "/signup?next=" not in home_rail
     _assert_no_open_call(home, "/")
 
-    write_links = re.findall(r'href="([^"]+)"[^>]*>Answer question →', questions)
+    write_links = re.findall(r'class="q-action" href="([^"]+)"', questions)
     assert write_links
     for href in write_links:
         assert href.startswith("/problems/")
@@ -72,7 +72,7 @@ def test_p0_1_homepage_and_index_open_questions_land_on_problem_anchor(db_path):
         assert "/signup" not in href
         assert "call_id=" not in href
     title_links = re.findall(
-        r'<h3 class="open-call-title"><a href="([^"]+)"[^>]*>', questions
+        r'<h3 class="q-title"><a href="([^"]+)"[^>]*>', questions
     )
     assert title_links
     for href in title_links:
@@ -81,8 +81,8 @@ def test_p0_1_homepage_and_index_open_questions_land_on_problem_anchor(db_path):
 
     detail = client.get(f"/problems/{call['slug']}").get_data(as_text=True)
     assert f'id="question-{call["id"]}"' in detail
-    assert "Answer this question" in detail
-    answer_links = re.findall(r'href="([^"]+)"[^>]*>Answer this question', detail)
+    assert "Answer this" in detail
+    answer_links = re.findall(r'class="q-action" href="([^"]+)"', detail)
     assert answer_links
     seen_ids = set()
     for href in answer_links:
@@ -118,7 +118,7 @@ def test_p0_1_logged_in_answer_jumps_to_composer_and_query_aliases_work(db_path)
     assert f'href="{question_href}"' in questions
 
     detail = client.get(f"/problems/{call['slug']}").get_data(as_text=True)
-    answer_links = re.findall(r'href="([^"]+)"[^>]*>Answer this question', detail)
+    answer_links = re.findall(r'class="q-action" href="([^"]+)"', detail)
     assert answer_links
     seen_ids = set()
     for href in answer_links:

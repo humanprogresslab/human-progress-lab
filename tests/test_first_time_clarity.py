@@ -189,7 +189,7 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert "Add a post (log in needed)" not in detail
     assert "Discussion threads" not in detail
     assert LOGGED_OUT_NOTICE in detail
-    assert "Answer this question" in detail or "No open questions for this problem yet." in detail
+    assert "Answer this" in detail or "No open questions for this problem yet." in detail
 
     home = client.get("/").get_data(as_text=True)
     questions = client.get("/open-questions").get_data(as_text=True)
@@ -211,7 +211,7 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert "Add a post" in signed_detail
     assert "Log in to post" not in signed_detail
     assert "Add a post (log in needed)" not in signed_detail
-    assert "Answer this question" in signed_detail or "No open questions for this problem yet." in signed_detail
+    assert "Answer this" in signed_detail or "No open questions for this problem yet." in signed_detail
 
 
 def test_p1_sourced_note_signup_login_and_open_questions(db_path):
