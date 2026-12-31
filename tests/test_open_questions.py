@@ -170,7 +170,7 @@ def test_zero_open_call_copy_across_core_and_problem_pages(db_path):
     assert "Browse open questions" in about
 
     slugs = [row["slug"] for row in query(db_path, "SELECT slug FROM problems ORDER BY id")]
-    assert len(slugs) == 95
+    assert len(slugs) == 97
     for slug in slugs:
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         _assert_no_open_call_copy(html, f"/problems/{slug}")

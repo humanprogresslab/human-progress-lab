@@ -293,7 +293,7 @@ def _restore_pre_fix_copy(db_path, *, clear_marker=True, care_content="cleared")
 
 def test_fresh_seed_shows_dated_sourced_copy_on_five_pages(db_path):
     client = _seeded(db_path).test_client()
-    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 95
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 97
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_FINDINGS_KEY,))[0][0] == "done"
 
     road = _page(client, ROAD_SLUG)
@@ -491,7 +491,7 @@ def test_copy_findings_upgrade_is_idempotent_and_leaves_other_pages(db_path):
         TARGET_SLUGS,
     )[0]["c"]
     assert notes_after_other == notes_before_other
-    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 95
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 97
 
     snapshot = [
         tuple(row)
@@ -987,7 +987,7 @@ def test_postgres_copy_findings_upgrade_is_idempotent():
         ).fetchone()
         assert marker[0] == "done"
         problems = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
-        assert problems == 95
+        assert problems == 97
     finally:
         conn.close()
 

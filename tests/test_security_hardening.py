@@ -96,9 +96,9 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     conn.execute("UPDATE schema_meta SET value = '5' WHERE key = 'schema_version'")
     conn.commit()
     conn.close()
-    assert len(before_problems) == 95
-    assert len(before_media) == 141
-    assert len(before_notes) == 336
+    assert len(before_problems) == 97
+    assert len(before_media) == 143
+    assert len(before_notes) == 348
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
@@ -112,7 +112,7 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 95
+    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 97
     assert query(db_path, "SELECT COUNT(*) FROM daily_active_visitors")[0][0] == 1
 
 
@@ -344,9 +344,9 @@ def test_postgres_schema_v6_rate_limits_and_429(freeze_rate_limit_clock):
             ).fetchall()
         }
         assert "rate_limits" in tables
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 95
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 141
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 336
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 97
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 143
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 348
     finally:
         conn.close()
 
@@ -393,9 +393,9 @@ def test_postgres_v5_to_v6_upgrade_preserves_catalog():
     app = create_app(PgTest, DATABASE=url)
     conn = connect(url)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 95
-        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 336
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 141
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 97
+        assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 348
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 143
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids
         assert conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0] == 1

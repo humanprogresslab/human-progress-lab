@@ -1,0 +1,43 @@
+# Claim ledger: batch-007 open questions (draft)
+batch: "batch-007"
+revision: "r3"
+status: "draft"
+published: false
+checked_on: "2026-12-31"
+note: "Source IDs refer to the sources array in the listed source pack. Line breaks and repeated spaces in saved source text are treated as single spaces."
+open_questions:
+  - id: "b007-dementia-oq1"
+    problem_slug: "screening-for-dementia-early-and-cheaply"
+    question: "Do the benefits of checking older adults without symptoms for memory or thinking problems outweigh the harms?"
+    source_ids: ["uspstf"]
+    source_pack: "/workspace/hpl-growth/dementia-screening/sources.json"
+    source_title: "Cognitive Impairment in Older Adults: Screening (25 February 2020; update in progress)"
+    source_url: "https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cognitive-impairment-in-older-adults-screening"
+    quote: "The USPSTF found that the evidence is insufficient to assess the balance of benefits and harms of screening for cognitive impairment in older adults. More research is needed."
+  - id: "b007-dementia-oq2"
+    problem_slug: "screening-for-dementia-early-and-cheaply"
+    question: "How does using blood tests for Alzheimer's disease affect the care patients receive?"
+    source_ids: ["palmqvist"]
+    source_pack: "/workspace/hpl-growth/dementia-screening/sources.json"
+    source_title: "Blood Biomarkers to Detect Alzheimer Disease in Primary Care and Secondary Care"
+    source_url: "https://doi.org/10.1001/jama.2024.13855"
+    doi: "10.1001/jama.2024.13855"
+    quote: "Future studies should evaluate how the use of blood tests for these biomarkers influences clinical care."
+  - id: "b007-alzheimers-oq1"
+    problem_slug: "slowing-or-preventing-alzheimers-disease-and-widening-access-to-new-treatments"
+    question: "How well does lecanemab work, and how safe is it, when tested over longer periods in people with early Alzheimer's disease?"
+    source_ids: ["lecanemab"]
+    source_pack: "/workspace/hpl-growth/alzheimers/sources.json"
+    source_title: "Lecanemab in Early Alzheimer's Disease"
+    source_url: "https://doi.org/10.1056/nejmoa2212948"
+    doi: "10.1056/nejmoa2212948"
+    quote: "Longer trials are warranted to determine the efficacy and safety of lecanemab in early Alzheimer's disease."
+  - id: "b007-alzheimers-oq2"
+    problem_slug: "slowing-or-preventing-alzheimers-disease-and-widening-access-to-new-treatments"
+    question: "What are the longer-term effects and safety of lecanemab and donanemab?"
+    source_ids: ["lancet"]
+    source_pack: "/workspace/hpl-growth/alzheimers/sources.json"
+    source_title: "Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission"
+    source_url: "https://doi.org/10.1016/s0140-6736%2824%2901296-0"
+    doi: "10.1016/s0140-6736(24)01296-0"
+    quote: "There is currently no evidence on longer-term effects and safety."

@@ -183,7 +183,7 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
 def test_all_problem_pages_use_first_sentence_meta_descriptions(db_path):
     client = _seeded(db_path).test_client()
     rows = query(db_path, "SELECT slug, title, description FROM problems ORDER BY id")
-    assert len(rows) == 95
+    assert len(rows) == 97
     generic = []
     for row in rows:
         html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)

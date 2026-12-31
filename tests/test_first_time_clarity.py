@@ -105,7 +105,7 @@ def test_p0_inner_page_intro_banner(db_path):
     assert INTRO_BANNER not in home
 
     slugs = [row["slug"] for row in query(db_path, "SELECT slug FROM problems ORDER BY id")]
-    assert len(slugs) == 95
+    assert len(slugs) == 97
     for slug in slugs:
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         assert INTRO_BANNER in html, slug

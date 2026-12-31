@@ -93,7 +93,7 @@ def test_v2_seed_source_is_valid():
 def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
     client = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True).test_client()
     rows = query(db_path, "SELECT id, slug, title FROM problems ORDER BY id")
-    assert len(rows) == 95
+    assert len(rows) == 97
     slugs = {r["slug"] for r in rows}
     assert set(NEW_PROBLEM_SLUGS) <= slugs
 
@@ -238,22 +238,29 @@ def test_fresh_db_seeds_v2_catalog_grants_and_pages(db_path):
         assert client.get(f"/problems/{slug}").status_code == 200
 
     metrics = client.get("/api/metrics").get_json()
-    assert metrics["total_problems"] == 95
+    assert metrics["total_problems"] == 97
     home = client.get("/").get_data(as_text=True)
-    assert "95" in home
+    assert "97" in home
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?",
                  (ACCEPTED_CATALOG_SEED_V2_KEY,))[0][0] == "done"
 
 
 def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    # Rebuild an 82-problem DB by removing only the v2 additions.
+    # Rebuild an 82-problem DB by removing the v2 additions and later batch-007 pages.
+    from app.seed_accepted_catalog_batch_007 import (
+        ACCEPTED_CATALOG_BATCH_007_KEY,
+        ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+        NEW_PROBLEM_SLUGS as BATCH_007_SLUGS,
+    )
+
     conn = sqlite3.connect(db_path)
-    marks = ",".join("?" for _ in NEW_PROBLEM_SLUGS)
+    remove_slugs = tuple(NEW_PROBLEM_SLUGS) + tuple(BATCH_007_SLUGS)
+    marks = ",".join("?" for _ in remove_slugs)
     ids = [
         row[0]
         for row in conn.execute(
-            f"SELECT id FROM problems WHERE slug IN ({marks})", NEW_PROBLEM_SLUGS
+            f"SELECT id FROM problems WHERE slug IN ({marks})", remove_slugs
         )
     ]
     if ids:
@@ -279,7 +286,14 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
                     (row[0], media["url"]),
                 )
     conn.execute("DELETE FROM grants")
-    conn.execute("DELETE FROM schema_meta WHERE key = ?", (ACCEPTED_CATALOG_SEED_V2_KEY,))
+    conn.execute(
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?)",
+        (
+            ACCEPTED_CATALOG_SEED_V2_KEY,
+            ACCEPTED_CATALOG_BATCH_007_KEY,
+            ACCEPTED_CATALOG_BATCH_007_R3_KEY,
+        ),
+    )
     conn.commit()
     conn.close()
 
@@ -291,7 +305,7 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
     after = [tuple(r) for r in query(db_path, "SELECT id, slug, title FROM problems ORDER BY id")]
     assert after[:82] == before
     assert [r[1] for r in after[:82]] == before_slugs
-    assert len(after) == 95
+    assert len(after) == 97
 
     problems = _count(db_path, "problems")
     notes = _count(db_path, "research_notes")
@@ -300,7 +314,7 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
     with app.app_context():
         assert init_db() == "no changes"
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == problems == 95
+    assert _count(db_path, "problems") == problems == 97
     assert _count(db_path, "research_notes") == notes
     assert _count(db_path, "problem_media") == media
     assert _count(db_path, "grants") == grants == 8
@@ -328,7 +342,7 @@ def test_v2_seed_is_idempotent_when_run_twice(db_path):
         for _ in range(3):
             assert init_db() == "no changes"
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == problems == 95
+    assert _count(db_path, "problems") == problems == 97
     assert _count(db_path, "research_notes") == notes
     assert _count(db_path, "problem_media") == media
     assert _count(db_path, "grants") == grants == 8
@@ -349,7 +363,7 @@ def test_deleted_v2_problem_is_not_reseeded(db_path):
     conn.close()
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 94
+    assert _count(db_path, "problems") == 96
 
 
 def test_strip_helper_still_leaves_61_problem_baseline(db_path):

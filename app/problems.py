@@ -158,6 +158,34 @@ def _caption_html_filter(value):
             + Markup(", via ")
             + _credit_link(TEXTILE_FILE_PAGE, "Wikimedia Commons")
         )
+    from .seed_accepted_catalog_batch_007 import media_credit_for_caption
+
+    credit_item = media_credit_for_caption(text)
+    if credit_item:
+        def _credit_link(url, label):
+            safe = safe_external_url(url)
+            if not safe:
+                return escape(label)
+            return Markup(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
+            ).format(safe, label)
+
+        credit = credit_item["credit"]
+        license_name = credit_item["license"]
+        commons = "Wikimedia Commons"
+        credit_at = text.find(credit)
+        license_at = text.rfind(license_name)
+        commons_at = text.rfind(commons)
+        if credit_at >= 0 and license_at > credit_at and commons_at > license_at:
+            return (
+                escape(text[:credit_at])
+                + _credit_link(credit_item["source_url"], credit)
+                + escape(text[credit_at + len(credit):license_at])
+                + _credit_link(credit_item["license_url"], license_name)
+                + escape(text[license_at + len(license_name):commons_at])
+                + _credit_link(credit_item["source_url"], commons)
+                + escape(text[commons_at + len(commons):])
+            )
     parts = []
     last = 0
     for match in _CAPTION_URL_RE.finditer(text):

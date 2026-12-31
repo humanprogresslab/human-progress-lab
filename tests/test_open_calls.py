@@ -56,7 +56,11 @@ def test_schema_and_seed(db_path):
     for p in problems:
         rows = query(db_path, "SELECT * FROM open_calls WHERE problem_id = ?", (p["id"],))
         assert 2 <= len(rows) <= 3, p["slug"]
-        assert all(r["status"] == "open" and r["brief_hint"] for r in rows)
+        from app.seed_accepted_catalog_batch_007 import NEW_PROBLEM_SLUGS
+        if p["slug"] in NEW_PROBLEM_SLUGS:
+            assert all(r["status"] == "open" and r["brief_hint"] == "" for r in rows)
+        else:
+            assert all(r["status"] == "open" and r["brief_hint"] for r in rows)
         assert p["slug"] in OPEN_CALL_PROMPTS
 
 

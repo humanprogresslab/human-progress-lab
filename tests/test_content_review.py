@@ -112,7 +112,7 @@ def test_claimed_and_answered_empty_states(db_path):
 def test_all_problem_meta_descriptions_are_complete_sentences(db_path):
     client = _seeded(db_path).test_client()
     slugs = [row["slug"] for row in query(db_path, "SELECT slug FROM problems ORDER BY id")]
-    assert len(slugs) == 95
+    assert len(slugs) == 97
     for slug in slugs:
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         descriptions = META_RE.findall(html)
@@ -221,7 +221,7 @@ def test_upgrade_from_pre_review_database_is_idempotent(db_path):
         db_path,
         "SELECT COUNT(*) AS c FROM problems WHERE slug != 'curator-kept-problem'",
     )[0]["c"]
-    assert catalog == 95
+    assert catalog == 97
 
     with app.app_context():
         assert init_db() == "no changes"
