@@ -5,11 +5,12 @@ Substack to confirm. Nothing is emailed from this app.
 """
 from __future__ import annotations
 
+import re
 from urllib.parse import quote
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, request
 
-from .auth import EMAIL_RE, normalize_email
+from .auth import normalize_email
 from .db import ROLE_TYPES, get_db, utcnow
 from .rate_limit import enforce_rate_limit
 from .security import safe_next
@@ -17,6 +18,36 @@ from .security import safe_next
 bp = Blueprint("newsletter", __name__)
 
 DEFAULT_SUBSCRIBE_URL = "https://humanprogresslab.substack.com/subscribe"
+SUBSCRIBE_EMAIL_MAX = 254
+SUBSCRIBE_LOCAL_MAX = 64
+# Strict mailbox form: no spaces, quotes, angle brackets, or bare hosts.
+SUBSCRIBE_EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+"
+    r"@"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+)
+_SCRIPTISH_RE = re.compile(
+    r"[<>\"'`\\]|javascript\s*:|data\s*:|vbscript\s*:|on\w+\s*=",
+    re.I,
+)
+
+
+def valid_subscribe_email(email: str) -> bool:
+    """Return True when email is a strict address that is safe to store."""
+    value = email or ""
+    if not value or len(value) > SUBSCRIBE_EMAIL_MAX:
+        return False
+    if _SCRIPTISH_RE.search(value):
+        return False
+    if ".." in value or value.startswith(".") or ".@" in value or "@." in value or value.endswith("."):
+        return False
+    if value.count("@") != 1:
+        return False
+    local, _, domain = value.partition("@")
+    if not local or not domain or len(local) > SUBSCRIBE_LOCAL_MAX:
+        return False
+    return bool(SUBSCRIBE_EMAIL_RE.fullmatch(value))
 
 
 def wants_json() -> bool:
@@ -53,7 +84,7 @@ def subscribe():
     source = (request.form.get("source_page") or request.referrer or "")[:300] or None
     dest = safe_next(request.form.get("next"))
 
-    if not email or len(email) > 254 or not EMAIL_RE.match(email):
+    if not valid_subscribe_email(email):
         if json_request:
             return _json({"ok": False, "status": "invalid"}, 400)
         flash("Enter a valid email address, like name@example.com.", "error")

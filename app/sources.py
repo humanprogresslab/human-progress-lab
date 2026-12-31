@@ -18,7 +18,13 @@ HOST_TITLES = {
     "europepmc.org": "Europe PMC",
     "pubmed.ncbi.nlm.nih.gov": "PubMed",
     "pmc.ncbi.nlm.nih.gov": "PubMed Central",
+    "who.int": "World Health Organization",
+    "iea.org": "International Energy Agency",
+    "nature.com": "Nature",
+    "nejm.org": "New England Journal of Medicine",
 }
+OWN_SITE_LABEL = "Human Progress Lab"
+OWN_HOSTS = {"human-progress-lab.com"}
 
 
 def _looks_like_url(value: str) -> bool:
@@ -55,15 +61,38 @@ def source_domain(url: str) -> str:
     return _hostname(href)
 
 
-def source_label(url: str, title: str | None = None) -> str:
-    """Clean title when present; otherwise a publisher name or the domain."""
-    clean_title = (title or "").strip()
-    if clean_title and not _looks_like_url(clean_title):
-        return clean_title
-    href = public_source_href(url) or (url or "").strip()
-    host = _hostname(href)
+def is_own_site(url: str) -> bool:
+    host = source_domain(url)
+    return host in OWN_HOSTS or host.endswith(".human-progress-lab.com")
+
+
+def _publisher_for_host(host: str) -> str:
     if host in HOST_TITLES:
         return HOST_TITLES[host]
+    for known, label in HOST_TITLES.items():
+        if host.endswith("." + known):
+            return label
+    return ""
+
+
+def source_label(url: str, title: str | None = None) -> str:
+    """Clean title when present; otherwise a publisher name or the domain.
+
+    "Human Progress Lab" is reserved for links on our own site. A note author
+    or other off-site title must not reuse that label.
+    """
+    href = public_source_href(url) or (url or "").strip()
+    host = _hostname(href)
+    own = is_own_site(href or url)
+    clean_title = (title or "").strip()
+    if clean_title and not _looks_like_url(clean_title):
+        if clean_title.casefold() != OWN_SITE_LABEL.casefold() or own:
+            return clean_title
+    if own:
+        return OWN_SITE_LABEL
+    publisher = _publisher_for_host(host)
+    if publisher:
+        return publisher
     if "europepmc" in (url or "").lower() or "europepmc" in href.lower():
         return "Europe PMC"
     return host or href

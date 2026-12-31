@@ -1,9 +1,14 @@
 (function () {
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+  var SCRIPTISH_RE = /[<>"'`\\]|javascript\s*:|data\s*:|vbscript\s*:|on\w+\s*=/i;
 
   function validEmail(value) {
     var email = (value || "").trim();
-    return email.length > 0 && email.length <= 254 && EMAIL_RE.test(email);
+    if (!email || email.length > 254 || email.indexOf("..") !== -1) return false;
+    if (email.charAt(0) === "." || email.indexOf(".@") !== -1 || email.indexOf("@.") !== -1) return false;
+    if (email.charAt(email.length - 1) === "." || email.split("@").length !== 2) return false;
+    if (email.split("@")[0].length > 64 || SCRIPTISH_RE.test(email)) return false;
+    return EMAIL_RE.test(email);
   }
 
   function setInvalid(form, invalid) {

@@ -84,6 +84,36 @@ def test_dementia_sources_and_dataset_use_readable_labels(db_path):
     assert "OpenNeuro ds004504:" not in html
 
 
+def test_problem_source_labels_are_not_human_progress_lab_unless_own_site(db_path):
+    from urllib.parse import urlparse
+
+    client = _seeded(db_path).test_client()
+    slugs = [row["slug"] for row in query(db_path, "SELECT slug FROM problems ORDER BY id")]
+    assert slugs
+    source_re = re.compile(
+        r'<p class="small src"><a href="([^"]+)"[^>]*>Source: ([^<]+?) ↗</a>'
+    )
+    own_hosts = {"human-progress-lab.com", "www.human-progress-lab.com"}
+    checked = 0
+    for slug in slugs:
+        html = client.get(f"/problems/{slug}").get_data(as_text=True)
+        for href, label in source_re.findall(html):
+            checked += 1
+            host = (urlparse(href).hostname or "").lower()
+            if label.strip() == "Human Progress Lab":
+                assert host in own_hosts or host.endswith(".human-progress-lab.com"), (
+                    f"{slug}: {label!r} -> {href}"
+                )
+    assert checked
+    amr = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
+    amr_sources = source_re.findall(amr)
+    who = [(href, label) for href, label in amr_sources if "who.int" in href]
+    assert who, amr_sources
+    for href, label in who:
+        assert label.strip() != "Human Progress Lab", href
+        assert label.strip() in {"World Health Organization", "who.int"}
+
+
 def test_cite_block_uses_short_problem_link_label(db_path):
     client = _seeded(db_path).test_client()
     html = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)

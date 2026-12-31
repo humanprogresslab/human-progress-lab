@@ -86,6 +86,80 @@ def test_json_invalid_email_returns_invalid(client):
     assert r.get_json() == {"ok": False, "status": "invalid"}
 
 
+def _assert_invalid_subscribe(client, email, *, json_request=True):
+    headers = {"Accept": "application/json"} if json_request else {}
+    r = client.post(
+        "/subscribe",
+        data={"email": email, "next": "/about"},
+        headers=headers,
+        follow_redirects=False,
+    )
+    body = r.get_data(as_text=True)
+    assert email not in body
+    if json_request:
+        assert r.status_code == 400
+        assert r.get_json() == {"ok": False, "status": "invalid"}
+    else:
+        assert r.status_code in (302, 303)
+        followed = client.post(
+            "/subscribe",
+            data={"email": email, "next": "/about"},
+            follow_redirects=True,
+        )
+        page = followed.get_data(as_text=True)
+        assert email not in page
+        if "<" in email:
+            assert email.replace("<", "&lt;").replace(">", "&gt;") not in page
+        assert "Enter a valid email address, like name@example.com." in page
+    return r
+
+
+def test_subscribe_rejects_strict_invalid_and_script_like_emails(client, db_path):
+    too_long = ("a" * 64) + "@" + ("b" * 63 + ".") * 3 + "example.com"
+    assert len(too_long) > 254
+    payloads = [
+        "maya.chen@",
+        "not-an-email",
+        "missing-domain@localhost",
+        "spaces in@example.com",
+        "double..dot@example.com",
+        ".leading@example.com",
+        "trailing.@example.com",
+        too_long,
+        "<script>alert(1)</script>@example.com",
+        '"><img src=x onerror=alert(1)>@example.com',
+        "javascript:alert(1)@example.com",
+        "user@example.com<script>",
+    ]
+    for email in payloads:
+        _assert_invalid_subscribe(client, email, json_request=True)
+        _assert_invalid_subscribe(client, email, json_request=False)
+    rows = query(db_path, "SELECT email FROM email_subscribers")
+    stored = {row["email"] for row in rows}
+    for email in payloads:
+        assert email.lower() not in stored
+        assert email not in stored
+
+
+def test_subscribe_accepts_plus_address_and_does_not_echo_it_on_invalid(client):
+    ok = client.post(
+        "/subscribe",
+        data={"email": "maya.chen+lab@example.com"},
+        headers={"Accept": "application/json"},
+    )
+    assert ok.status_code == 200
+    assert ok.get_json()["ok"] is True
+    bad = "<script>alert(1)</script>"
+    r = client.post(
+        "/subscribe",
+        data={"email": bad, "next": "/"},
+        headers={"Accept": "application/json"},
+    )
+    assert r.status_code == 400
+    assert bad not in r.get_data(as_text=True)
+    assert r.get_json() == {"ok": False, "status": "invalid"}
+
+
 def test_problem_page_has_inline_brief_and_no_footer_band(db_path):
     _, client = make_client(db_path, SEED_SAMPLE_DATA=True)
     html = client.get("/problems/antimicrobial-resistance").data.decode()

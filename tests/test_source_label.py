@@ -14,10 +14,27 @@ def test_source_label_uses_clean_title_when_present():
     )
 
 
-def test_source_label_falls_back_to_domain_without_title():
-    assert source_label("https://www.who.int/news/item/example") == "who.int"
-    assert source_label("https://www.who.int/news/item/example", "") == "who.int"
-    assert source_label("https://www.who.int/news/item/example", "https://www.who.int/news/item/example") == "who.int"
+def test_source_label_falls_back_to_publisher_then_domain():
+    assert source_label("https://www.who.int/news/item/example") == "World Health Organization"
+    assert source_label("https://www.who.int/news/item/example", "") == "World Health Organization"
+    assert source_label("https://www.who.int/news/item/example", "https://www.who.int/news/item/example") == (
+        "World Health Organization"
+    )
+    assert source_label("https://doi.org/10.1016/S0140-6736(26)00918-9") == "doi.org"
+    assert source_label("https://carb-x.org/") == "carb-x.org"
+    assert source_label("https://www.nejm.org/doi/full/10.1056/example") == "New England Journal of Medicine"
+    assert source_label("https://www.nature.com/articles/example") == "Nature"
+    assert source_label("https://www.iea.org/reports/example") == "International Energy Agency"
+
+
+def test_human_progress_lab_label_is_reserved_for_our_site():
+    who = "https://www.who.int/publications/i/item/9789240093461"
+    assert source_label(who, "Human Progress Lab") == "World Health Organization"
+    assert source_label(who, "human progress lab") == "World Health Organization"
+    own = "https://human-progress-lab.com/problems/antimicrobial-resistance"
+    assert source_label(own) == "Human Progress Lab"
+    assert source_label(own, "Human Progress Lab") == "Human Progress Lab"
+    assert source_label("https://www.human-progress-lab.com/about") == "Human Progress Lab"
 
 
 def test_europe_pmc_api_url_gets_article_href_and_publisher_label():

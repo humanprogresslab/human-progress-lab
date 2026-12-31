@@ -664,10 +664,13 @@ form.inline { display: inline; margin: 0; }
 .brief-error { margin: 8px 0 0; font-family: var(--sans); font-size: 14px; line-height: 1.45; color: var(--terra); font-weight: 500; }
 .brief-error[hidden] { display: none; }
 .brief-privacy { margin: 2px 0 0; font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--secondary); }
-.brief-privacy a { display: inline-block; padding: 12px 4px; margin: -12px -4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.brief-privacy a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 12px 4px; margin: -12px -4px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; box-sizing: border-box; }
 .brief-status { margin: 0; }
 .brief-status:empty { display: none; }
 .brief-result { border-top: 1px solid var(--rule); padding-top: 14px; }
+/* tabindex=-1 results are focused from script for screen readers, not by Tab. */
+.brief-result[tabindex="-1"]:focus,
+.brief-result[tabindex="-1"]:focus-visible { outline: none; }
 .brief-result-title { font-family: var(--serif); font-size: 22px; font-weight: 500; line-height: 1.25; margin: 0 0 4px; color: var(--olive); }
 .brief-result p { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0; }
 .brief-result.is-error { margin-top: 14px; }
@@ -945,6 +948,20 @@ form.inline { display: inline; margin: 0; }
   }
   .footer-links { gap: 4px 10px; }
   .footer-links a { padding: 8px 4px; }
+  .brand, .skip-link:focus, .intro-banner a, .src a, .join-cta a, .actions a,
+  .about-links a, .brief-privacy a, .thread-card .meta a, .thread-card h3 a,
+  .cite a, .cite-facts a, .bn h4 a, .note h3 a, .ai-help-more a, .caption a,
+  figcaption a, .media-caption a, .media-item a, .feature-title a, .item h4 a, .rail .sub a,
+  .use a, .guide a, .catalog-head a, .cite-preview a, .cite-preview-frame a,
+  .auth-card a, .login a, form.stack a, .muted.small a {
+    display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+    box-sizing: border-box;
+  }
+  .upvote {
+    min-height: 44px; min-width: 44px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .brand { min-height: 44px; }
 }
 @media (max-width: 720px) {
   .ai-help-head { display: block; }
