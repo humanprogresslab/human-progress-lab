@@ -1043,8 +1043,8 @@ body:has(.map-wrap) { overflow-x: visible; }
 .share-dialog-close { position: absolute; top: 8px; right: 8px; }
 .share-dialog-close button { background: none; border: 0; font-size: 24px; min-width: 44px; min-height: 44px; cursor: pointer; }
 .share-dialog img { width: 100%; height: auto; display: block; margin: 12px 0; background: #fff; }
-.share-dialog-actions { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 16px; align-items: stretch; }
-.btn-share { min-height: 44px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #161614; background: #F8F5EE; color: #161614; font-family: var(--sans); font-size: 16px; font-weight: 500; line-height: 1.2; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.share-dialog-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; align-items: stretch; }
+.btn-share { width: 100%; min-height: 44px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #161614; background: #F8F5EE; color: #161614; font-family: var(--sans); font-size: 16px; font-weight: 500; line-height: 1.2; appearance: none; -webkit-appearance: none; cursor: pointer; }
 .share-helper { margin: 12px 0 0; font-family: var(--sans); font-size: 13.5px; line-height: 1.4; color: var(--secondary); }
 .btn-share.primary { background: #161614; color: #F8F5EE; }
 .btn-share:hover { text-decoration: none; }
@@ -1075,7 +1075,7 @@ body:has(.map-wrap) { overflow-x: visible; }
   .panel .stats { column-gap: 14px; }
   .panel .stats dd.stat-value { font-size: 32px; }
   .share-dialog { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; max-height: calc(100vh - 28px); }
-  .share-dialog-actions { flex-direction: column; flex-wrap: nowrap; }
+  .share-dialog-actions { display: flex; flex-direction: column; flex-wrap: nowrap; }
   .btn-share { width: 100%; }
 }
 @media (max-width: 720px) {

@@ -78,6 +78,52 @@
     });
   }
 
+  (function setupSheet() {
+    var panel = document.getElementById("country-panel");
+    var sheet = window.matchMedia("(max-width: 959px)");
+    var returnKey = "hpl-map-sheet-return";
+
+    function countryLink(iso) {
+      if (!iso) return null;
+      var path = document.querySelector('.map path[data-country="' + iso + '"]');
+      return path ? path.closest("a") : null;
+    }
+
+    if (!panel) {
+      if (!sheet.matches) return;
+      var saved = "";
+      try { saved = sessionStorage.getItem(returnKey) || ""; sessionStorage.removeItem(returnKey); } catch (err) {}
+      var opener = countryLink(saved);
+      if (opener) opener.focus();
+      return;
+    }
+
+    if (!sheet.matches) return;
+    var heading = panel.querySelector("h2");
+    var close = panel.querySelector(".close");
+    if (heading) heading.focus();
+    else if (close) close.focus();
+
+    function closeSheet() {
+      var iso = new URLSearchParams(window.location.search).get("country") || "";
+      try { sessionStorage.setItem(returnKey, iso); } catch (err) {}
+      if (close) window.location.assign(close.getAttribute("href"));
+    }
+
+    if (close) {
+      close.addEventListener("click", function (event) {
+        event.preventDefault();
+        closeSheet();
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      if (dialog && dialog.open) return;
+      event.preventDefault();
+      closeSheet();
+    });
+  })();
+
   document.querySelectorAll(".map a[href]").forEach(function (link) {
     link.addEventListener("keydown", function (event) {
       if (event.key === "Enter" || event.key === " ") {

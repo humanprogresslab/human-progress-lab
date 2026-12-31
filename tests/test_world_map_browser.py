@@ -87,6 +87,79 @@ def test_tapped_map_stays_full_width_below_960(live_app):
         browser.close()
 
 
+def _sheet_focus(page):
+    return page.evaluate(
+        """() => {
+          const active = document.activeElement;
+          const heading = document.querySelector('#country-panel h2');
+          const close = document.querySelector('#country-panel .close');
+          return {
+            inSheet: !!(active && (active === heading || active === close)),
+            tag: active ? active.tagName : '',
+            text: active ? (active.textContent || '').trim() : '',
+          };
+        }"""
+    )
+
+
+def _country_focused(page, iso):
+    return page.evaluate(
+        """(iso) => {
+          const active = document.activeElement;
+          const path = active && active.querySelector ? active.querySelector('path[data-country]') : null;
+          return !!(path && path.getAttribute('data-country') === iso);
+        }""",
+        iso,
+    )
+
+
+def test_sheet_moves_focus_and_returns_it_on_close(live_app):
+    with playwright_sync.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 721, "height": 900})
+        page.goto(live_app + "/map?problem=cervical-cancer", wait_until="networkidle")
+        page.locator('.map path[data-country="NGA"]').click()
+        page.wait_for_url("**/map?**country=NGA**")
+        page.locator("#country-panel").wait_for(state="visible")
+        opened = _sheet_focus(page)
+        assert opened["inSheet"] is True
+
+        page.keyboard.press("Escape")
+        page.wait_for_url(lambda url: "country=" not in url)
+        page.locator("#country-panel").wait_for(state="detached")
+        assert _country_focused(page, "NGA") is True
+
+        page.locator('.map path[data-country="NGA"]').click()
+        page.wait_for_url("**/map?**country=NGA**")
+        page.locator("#country-panel").wait_for(state="visible")
+        assert _sheet_focus(page)["inSheet"] is True
+        page.locator("#country-panel .close").click()
+        page.wait_for_url(lambda url: "country=" not in url)
+        page.locator("#country-panel").wait_for(state="detached")
+        assert _country_focused(page, "NGA") is True
+        browser.close()
+
+
+def test_desktop_share_buttons_are_equal_width(live_app):
+    with playwright_sync.sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.goto(live_app + "/map?problem=cervical-cancer&country=NGA", wait_until="networkidle")
+        page.locator("[data-share-open]").click()
+        page.locator("#share-dialog").wait_for(state="visible")
+        widths = page.evaluate(
+            """() => ['share-download', 'share-copy', 'share-x'].map((id) => {
+              const box = document.getElementById(id).getBoundingClientRect();
+              const style = getComputedStyle(document.getElementById(id));
+              return { w: box.width, h: box.height, fontSize: style.fontSize, fontWeight: style.fontWeight };
+            })"""
+        )
+        assert max(item["w"] for item in widths) - min(item["w"] for item in widths) < 1
+        assert all(item["h"] == widths[0]["h"] for item in widths)
+        assert all(item["fontSize"] == widths[0]["fontSize"] and item["fontWeight"] == widths[0]["fontWeight"] for item in widths)
+        browser.close()
+
+
 def test_desktop_map_stays_visible_while_the_panel_scrolls(live_app):
     with playwright_sync.sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)

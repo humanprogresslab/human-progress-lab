@@ -95,7 +95,7 @@
       <div class="handle" aria-hidden="true"></div>
       <a class="close" href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view) }}" aria-label="Close">×</a>
       <div class="p-kicker">{{ meta.name }}</div>
-      <h2>{{ selected.name }}</h2>
+      <h2 tabindex="-1">{{ selected.name }}</h2>
     </div>
     <div class="panel-body">
       {% if not selected.has_any %}

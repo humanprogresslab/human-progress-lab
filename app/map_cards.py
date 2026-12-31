@@ -19,7 +19,7 @@ from .map_geo import projected_countries
 from .og_cards import SANS_FONT_PATH, SERIF_FONT_PATH, _font
 
 WIDTH, HEIGHT = 1200, 675
-CARD_DESIGN_VERSION = "4"
+CARD_DESIGN_VERSION = "5"
 CARD_ENDORSEMENT = "WHO does not endorse this analysis."
 INK = "#111111"
 PAPER = "#FFFFFF"
@@ -439,14 +439,15 @@ def _draw_gap_card(problem: str = "cervical"):
     draw.rectangle((820, y, 852, y + 23), outline=ND_LINE)
     _text((864, y + 18), "No data", _font(20, 400, "sans"), INK)
 
-    draw.line((52, 600, 1148, 600), fill=HAIR, width=1)
-    _text((52, 632), meta["src_b"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
-    _text((1148, 632), "human-progress-lab.com", _font(20, 600, "sans"), INK, anchor="rs")
-    _text((52, 658), meta["src_c"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
+    draw.line((52, 584, 1148, 584), fill=HAIR, width=1)
+    _text((52, 612), meta["src_b"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
+    _text((1148, 612), "human-progress-lab.com", _font(20, 600, "sans"), INK, anchor="rs")
+    _text((52, 636), meta["src_c"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
+    _text((52, 660), CARD_ENDORSEMENT, _font(20, 400, "sans"), SECONDARY, anchor="ls")
 
     buf = io.BytesIO()
     image.save(buf, format="PNG")
-    return buf.getvalue(), {"boxes": boxes, "footer_y": 600}
+    return buf.getvalue(), {"boxes": boxes, "footer_y": 584}
 
 
 def _hash_payload(payload) -> str:
@@ -494,6 +495,7 @@ def _gap_hash_payload(problem):
         "analysis_of": meta["analysis_of"],
         "src_b": meta["src_b"],
         "src_c": meta["src_c"],
+        "endorsement": CARD_ENDORSEMENT,
         "rows": rows,
     }
 

@@ -317,6 +317,27 @@ def _boxes_overlap(a, b):
     return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
+def test_gap_overview_card_footer_includes_who_endorsement(monkeypatch):
+    from PIL import ImageDraw
+
+    from app.map_cards import CARD_ENDORSEMENT, _gap_card_bundle
+
+    drawn = []
+    original = ImageDraw.ImageDraw.text
+
+    def record(self, xy, text, *args, **kwargs):
+        drawn.append(text)
+        return original(self, xy, text, *args, **kwargs)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", record)
+    render_gap_card.cache_clear()
+    _gap_card_bundle.cache_clear()
+    png = render_gap_card("cervical")
+    assert png
+    assert CARD_ENDORSEMENT in drawn
+    assert CARD_ENDORSEMENT == "WHO does not endorse this analysis."
+
+
 def test_country_share_card_footer_includes_who_endorsement(monkeypatch):
     from PIL import ImageDraw
 
