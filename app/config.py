@@ -32,8 +32,27 @@ TMP_SECRET_KEY_PATH = Path("/tmp/.hpl_secret_key")
 TMP_DB_PATH = Path("/tmp/hpl.db")
 PREVIEW_SQLITE_PATH = "/tmp/hpl-preview.db"
 PREVIEW_SQLITE_LOG = "preview: using ephemeral SQLite, production database not used"
+DEFAULT_SITE_URL = "https://human-progress-lab.com"
+LEGACY_PRODUCTION_HOST = "human-progress-lab.vercel.app"
 
 log = logging.getLogger("hpl.config")
+
+
+def site_url_from_env() -> str:
+    """Public origin for canonical URLs and the legacy-host redirect target.
+
+    ``SITE_URL`` wins when it is set. ``PUBLIC_BASE_URL`` remains a fallback
+    alias. An explicit empty value means "use the request host". When neither
+    variable is set, the custom domain is the default.
+    """
+    if "SITE_URL" in os.environ:
+        return (os.environ.get("SITE_URL") or "").strip()
+    public = os.environ.get("PUBLIC_BASE_URL")
+    if public is not None and str(public).strip():
+        return str(public).strip()
+    if public is not None:
+        return ""
+    return DEFAULT_SITE_URL
 
 
 def env_flag(name: str, default: bool) -> bool:
@@ -390,9 +409,11 @@ class Config:
     # Optional gate for GET /api/metrics. Empty means the aggregate counts are public.
     METRICS_TOKEN = (os.environ.get("METRICS_TOKEN") or "").strip()
 
-    # Public origin used for canonical, Open Graph, sitemap and robots URLs,
-    # e.g. https://human-progress-lab.vercel.app. Empty: use the request's own root.
-    PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or "").strip()
+    # Public origin used for canonical, Open Graph, sitemap, robots, share,
+    # and citation URLs. SITE_URL defaults to https://human-progress-lab.com.
+    # Empty: use the request's own root. PUBLIC_BASE_URL is kept as an alias.
+    SITE_URL = site_url_from_env()
+    PUBLIC_BASE_URL = SITE_URL
 
     # Optional PostHog product analytics. Empty POSTHOG_KEY disables the SDK,
     # script tags, and CSP changes. POSTHOG_HOST defaults to US cloud ingest.
@@ -445,6 +466,9 @@ class TestConfig(Config):
     OPEN_ROLES_PAGE_BUDGET = 2.5
     OPEN_ROLES_CRON_TIMEOUT = 10
     CRON_SECRET = ""
+    # Tests stay on the request host unless a case sets SITE_URL / PUBLIC_BASE_URL.
+    SITE_URL = ""
+    PUBLIC_BASE_URL = ""
 
 
 # ---------------------------------------------------------------------------

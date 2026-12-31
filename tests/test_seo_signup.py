@@ -10,12 +10,12 @@ from app import create_app
 from app.config import TestConfig
 from conftest import query
 
-BASE = "https://human-progress-lab.vercel.app"
+BASE = "https://human-progress-lab.com"
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def default_og_image_url(db_path, base=BASE):
-    app = create_app(TestConfig, DATABASE=str(db_path), PUBLIC_BASE_URL=base)
+    app = create_app(TestConfig, DATABASE=str(db_path), SITE_URL=base)
     with app.test_request_context("/", base_url=(base or "http://localhost") + "/"):
         from app.seo import default_og_image_url as live_default_og_image_url
 
@@ -59,7 +59,7 @@ def add_media(db_path, pid, media_type, url, caption="", order=0):
 
 
 def public_client(db_path, base=BASE, **overrides):
-    app = create_app(TestConfig, DATABASE=str(db_path), PUBLIC_BASE_URL=base, **overrides)
+    app = create_app(TestConfig, DATABASE=str(db_path), SITE_URL=base, **overrides)
     return app.test_client()
 
 
@@ -121,7 +121,7 @@ def test_other_pages_get_clean_defaults(db_path):
 def test_base_url_falls_back_to_request_root(client, db_path):
     html = client.get("/", base_url="http://localhost:5000/").data.decode()
     expected = default_og_image_url(db_path, base="")
-    # Empty PUBLIC_BASE_URL uses the request root from the live page request.
+    # Empty SITE_URL uses the request root from the live page request.
     assert meta(html, "property", "og:image").startswith("http://localhost:5000/og/default.png?v=")
     assert meta(html, "property", "og:image").split("?v=", 1)[1] == expected.split("?v=", 1)[1]
     assert canonical(html) == "http://localhost:5000/"
@@ -136,6 +136,12 @@ def test_invalid_public_base_url_falls_back(db_path):
 def test_public_base_url_trailing_slash_is_normalized(db_path):
     c = public_client(db_path, base=BASE + "/")
     assert canonical(c.get("/").data.decode()) == f"{BASE}/"
+
+
+def test_site_url_alias_public_base_url_still_sets_canonical(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), PUBLIC_BASE_URL=BASE)
+    html = app.test_client().get("/").data.decode()
+    assert canonical(html) == f"{BASE}/"
 
 
 def test_problem_share_tags_with_remote_image(db_path):

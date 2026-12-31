@@ -9,7 +9,7 @@ from app import create_app
 from app.config import TestConfig
 from app.cite import build_cite_embed, citation_text, embed_snippet, fetch_top_bottleneck, format_day
 
-BASE = "https://human-progress-lab.vercel.app"
+BASE = "https://human-progress-lab.com"
 
 
 # The default test app starts empty; seed the catalog so problems and notes exist.
@@ -49,6 +49,7 @@ def _textarea(block, ident):
 
 
 def test_detail_page_shows_cite_block(client, db_path):
+    client.application.config["SITE_URL"] = BASE
     client.application.config["PUBLIC_BASE_URL"] = BASE
     page = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     block = _block(page)
@@ -71,6 +72,7 @@ def test_detail_page_shows_cite_block(client, db_path):
 
 
 def test_canonical_link_uses_slug_when_opened_by_id(client, db_path):
+    client.application.config["SITE_URL"] = BASE
     client.application.config["PUBLIC_BASE_URL"] = BASE
     problem = _problem(db_path, "antimicrobial-resistance")
     page = client.get(f"/problems/{problem['id']}").get_data(as_text=True)

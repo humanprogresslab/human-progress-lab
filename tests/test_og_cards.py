@@ -94,7 +94,7 @@ def test_generated_card_contains_brand_and_problem_data(drawn):
     assert "Safe drinking water" in text and "sanitation access" in text
     assert "WATER & SANITATION" in joined
     assert "Stage: Field pilot" in text
-    assert "human-progress-lab.vercel.app" in drawn
+    assert "human-progress-lab.com" in drawn
     assert "PROBLEMS WORTH SOLVING" not in joined
     assert "A place to start contributing." not in drawn
     assert "open call" not in text.lower()
@@ -310,7 +310,7 @@ def test_long_custom_domain_does_not_overlap_title(drawn):
 
 
 def test_every_seeded_catalog_problem_has_a_card(db_path):
-    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, PUBLIC_BASE_URL=BASE)
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SITE_URL=BASE)
     client = app.test_client()
     rows = query(db_path, "SELECT * FROM problems ORDER BY id")
     assert len(rows) >= 61
@@ -336,8 +336,10 @@ def test_default_card_is_field_atlas_homepage(db_path, drawn):
     assert image.convert("RGB").tobytes() == rendered.convert("RGB").tobytes()
     text = " ".join(drawn)
     assert "Human Progress Lab" in drawn
-    assert "Aiming AI, science, and builders at real" in text
-    assert "human-progress-lab.vercel.app" in drawn
+    assert "AI on humanity's hardest problems" in text
+    assert "Real progress, tracked in the open" in text
+    assert "Aiming AI, science, and builders at real" not in text
+    assert "human-progress-lab.com" in drawn
     assert "A field atlas of real human problems" not in text
     assert "Cataloging and accelerating" not in text
     assert "open call" not in text.lower()
@@ -730,7 +732,7 @@ def test_homepage_card_render_failure_falls_back_to_static(db_path, monkeypatch)
 
 
 def test_homepage_card_matches_static_fallback_for_current_count(db_path, drawn):
-    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, PUBLIC_BASE_URL=BASE)
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SITE_URL=BASE)
     client = app.test_client()
     static = assert_png((ROOT / "app/static/og-default.png").read_bytes())
     url = image_url(client, "/")

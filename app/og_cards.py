@@ -21,13 +21,10 @@ from flask import current_app, has_app_context, url_for
 
 WIDTH, HEIGHT = 1200, 630
 DESIGN_VERSION = "3"
-SITE_DOMAIN = "human-progress-lab.vercel.app"
+SITE_DOMAIN = "human-progress-lab.com"
 WORDMARK = "Human Progress Lab"
 HOME_KICKER = "Public problem catalog"
-HOME_HEADLINE = (
-    "Aiming AI, science, and builders at real human problems — "
-    "tracking bottlenecks, breakthroughs, and where help is needed."
-)
+HOME_HEADLINE = "AI on humanity's hardest problems. Real progress, tracked in the open."
 HOME_DECK = (
     "A free, public map of real human problems "
     "and the open questions that still need answers."

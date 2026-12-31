@@ -1,9 +1,9 @@
 """Share metadata: canonical URLs, Open Graph / Twitter cards, sitemap helpers.
 
-Absolute URLs use ``PUBLIC_BASE_URL`` (for example
-``https://human-progress-lab.vercel.app``) when it is configured. Otherwise they
-fall back to the current request's root, so local development and tests still
-produce valid absolute URLs.
+Absolute URLs use ``SITE_URL`` (default ``https://human-progress-lab.com``)
+when it is configured. ``PUBLIC_BASE_URL`` is accepted as an alias. Otherwise
+they fall back to the current request's root, so local development and tests
+still produce valid absolute URLs.
 """
 from __future__ import annotations
 
@@ -40,7 +40,9 @@ def normalize_base_url(value) -> str:
 
 
 def public_base_url() -> str:
-    configured = normalize_base_url(current_app.config.get("PUBLIC_BASE_URL"))
+    configured = normalize_base_url(
+        current_app.config.get("SITE_URL") or current_app.config.get("PUBLIC_BASE_URL")
+    )
     if configured:
         return configured
     if has_request_context():
