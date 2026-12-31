@@ -232,10 +232,10 @@ def test_pilot_page_shows_top_five_and_see_all(db_path):
     assert "See all jobs at Form Energy" in html
     assert "See all 6 roles" not in html
     assert "https://formenergy.com/careers/open-jobs/" in html
-    assert 'id="roles-signup-copy">Sign up for occasional updates from Human Progress Lab, including new roles. You\'ll finish subscribing on Substack. See <a href="/privacy">Privacy</a>.</p>' in html
-    assert 'aria-labelledby="roles-signup-copy"' in html
+    assert "Sign up for occasional updates from Human Progress Lab" not in html
+    assert 'id="roles-signup-copy"' not in html
     assert "Get occasional updates" not in html
-    assert "Sign up" in html
+    assert 'id="progress-brief"' in html
     assert "We'll email you" not in html
     assert "we'll email you" not in html
     assert "weekly" not in html.lower()

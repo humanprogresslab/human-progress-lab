@@ -153,7 +153,7 @@ def test_csrf_required_on_post(db_path):
     page = c.get("/login").data.decode()
     token = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
     r = c.post("/subscribe", data={"email": "x@example.org", "csrf_token": token})
-    assert r.status_code == 302
+    assert r.status_code == 303
     # every POST form in the rendered pages carries a token
     signup_page = c.get("/signup").data.decode()
     for form in re.findall(r'<form method="post".*?</form>', signup_page, flags=re.S):
@@ -345,14 +345,15 @@ def test_upvote_toggle_and_no_double_vote(client, db_path):
 # ------------------------------------------------------------------ newsletter
 
 def test_newsletter_capture(client, db_path):
-    r = client.post("/subscribe", data={"email": "  News@Example.com ", "role_type": "funder"}, follow_redirects=True)
-    assert b"Thanks for subscribing" in r.data
+    r = client.post("/subscribe", data={"email": "  News@Example.com ", "role_type": "funder"})
+    assert r.status_code == 303
+    assert r.headers["Location"].startswith("https://humanprogresslab.substack.com/subscribe?email=")
     rows = query(db_path, "SELECT email, role_type FROM email_subscribers")
     assert [tuple(x) for x in rows] == [("news@example.com", "funder")]
 
-    r = client.post("/subscribe", data={"email": "news@example.com"}, follow_redirects=True)
-    assert r.status_code == 200 and b"already subscribed" in r.data
-    r = client.post("/subscribe", data={"email": "bad-email"}, follow_redirects=True)
+    r = client.post("/subscribe", data={"email": "news@example.com"})
+    assert r.status_code == 303
+    r = client.post("/subscribe", data={"email": "bad-email", "next": "/"}, follow_redirects=True)
     assert b"valid email" in r.data
     assert query(db_path, "SELECT COUNT(*) AS c FROM email_subscribers")[0]["c"] == 1
     assert b'action="/subscribe"' in client.get("/").data

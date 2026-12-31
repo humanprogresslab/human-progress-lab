@@ -57,9 +57,9 @@
     {% if problem.priority in ['Critical', 'High'] %}
       <span class="crit priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
     {% endif %}
-    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} · Estimated progress: {{ problem.progress or 0 }}%
+    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} <span class="progress-meta">Estimated progress: {{ problem.progress or 0 }}%
       <span class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ problem.progress or 0 }}" aria-label="Estimated progress"><i class="progress-fill" style="width: {{ problem.progress or 0 }}%"></i></span>
-    </span>
+    </span></span>
   </div>
   <h1 class="detail-title">{{ problem.title }}</h1>
   {% if overview %}
@@ -180,22 +180,9 @@
       <h2 id="open-calls-heading">Open questions on this problem</h2>
       <p class="guide muted small section-intro">Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you.{% if open_calls %} {{ open_call_open_count }} open of {{ open_calls|length }}.{% endif %} <a href="{{ url_for('open_calls.open_calls_index') }}">See open questions across all problems →</a></p>
       {% if open_calls %}
-      <ol class="open-call-list">
+      <ol class="q-list q-list-problem" aria-label="Open questions on this problem">
         {% for c in open_calls %}
-        <li class="open-call open-call-{{ c.status }} call" id="question-{{ c.id }}">
-          <div class="open-call-body">
-            <p class="open-call-status"><span class="status-dot status-dot-{{ c.status }}" aria-hidden="true"></span>{{ c.status_label }}</p>
-            <h3 class="open-call-title">{{ c.title }}</h3>
-            {% if c.brief_hint %}<p class="open-call-hint">{{ c.brief_hint }}</p>{% endif %}
-          </div>
-          <div class="open-call-action">
-            {% if c.status == 'answered' %}
-              {% if c.read_url %}<a class="text-link" href="{{ c.read_url }}">Read note <span aria-hidden="true">→</span></a>{% else %}<span class="muted small">Note removed</span>{% endif %}
-            {% else %}
-              <a class="write" href="{{ c.write_url }}" data-event="open_question_clicked" data-slug="{{ problem.slug or problem.id }}" data-question-id="{{ c.id }}">Answer this question</a>
-            {% endif %}
-          </div>
-        </li>
+        {{ m.question_row(c, problem_page=true, problem=problem) }}
         {% endfor %}
       </ol>
       {% else %}
@@ -240,8 +227,10 @@
           {% set chart = finding_charts.get(n.id) %}
           {% include "_finding_chart.html" %}
           {% set link = n.source_url|safe_url %}
-          {% if link %}
-            <p class="small src"><a href="{{ link }}" target="_blank" rel="noopener noreferrer">Source: {{ link }} ↗</a></p>
+          {% set chart_href = chart.source_url|safe_url if chart else none %}
+          {% if link and not (chart_href and (chart_href == link or chart_href == (link|source_link).href)) %}
+            {% set src = link|source_link(author=n.author) %}
+            <p class="small src"><a href="{{ src.href }}" target="_blank" rel="noopener noreferrer">Source: {{ src.label }} ↗</a></p>
           {% endif %}
           <p class="note-correct">
             <a href="{{ url_for('corrections.suggest_correction', problem=problem.slug or problem.id, note=n.id) }}">Suggest a correction</a>
@@ -307,7 +296,7 @@
           <div class="cite-fact cite-fact-title"><dt>Problem</dt><dd>{{ cite.title }}</dd></div>
           <div class="cite-fact"><dt>Stage</dt><dd>{% if cite.stage_missing %}<span class="muted">{{ cite.stage_missing_label }}</span>{% else %}{{ cite.stage_label }}{% endif %}</dd></div>
           <div class="cite-fact"><dt>Top bottleneck</dt><dd>{% if cite.bottleneck_missing %}<span class="muted">{{ cite.bottleneck_missing_label }}</span>{% else %}{% if cite.bottleneck_note_id %}<a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='Bottleneck', _anchor='note-' ~ cite.bottleneck_note_id) }}">{{ cite.bottleneck }}</a>{% else %}{{ cite.bottleneck }}{% endif %}{% endif %}</dd></div>
-          <div class="cite-fact cite-fact-url"><dt>Canonical link</dt><dd><a href="{{ cite.url }}">{{ cite.url }}</a></dd></div>
+          <div class="cite-fact cite-fact-url"><dt>Link to this problem</dt><dd><a href="{{ cite.url }}">{% for part in cite.display_url.split('/') %}{{ part }}{% if not loop.last %}/<wbr>{% endif %}{% endfor %}</a></dd></div>
         </dl>
         <div class="cite-preview">
           <p class="cite-preview-label" id="cite-preview-label">Embed preview</p>
@@ -385,7 +374,8 @@
   </aside>
 </div>
 
-<div class="detail-layout" id="discussions">
+{% set show_composer = current_user or total_threads or active_call or active_ai_task %}
+<div class="detail-layout{% if not show_composer %} discussions-solo{% endif %}" id="discussions">
   <section class="threads" aria-labelledby="threads-heading">
     <div class="section-head">
       <h2 id="threads-heading">Community posts</h2>
@@ -439,26 +429,28 @@
         </div>
       </article>
     {% else %}
-      <div class="card empty">
+      <div class="card empty"{% if not show_composer %} id="new-thread"{% endif %}>
         {% if active_thread_type %}
           <h3>No “{{ m.thread_label(active_thread_type) }}” posts yet</h3>
           <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
           <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">See all community posts</a>
-        {% else %}
+        {% elif current_user %}
           <h3>No community posts yet. The notes above were added by Human Progress Lab editors. Be the first researcher, builder, or funder to add yours.</h3>
-          {% if current_user %}
           <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
-          {% else %}
-          <a class="btn btn-primary btn-small" href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a>
+        {% else %}
+          <p class="empty-posts-copy">No community posts yet. The notes above were added by Human Progress Lab editors. Be the first researcher, builder, or funder to add yours.</p>
+          {% if not active_call and not active_ai_task %}
+          {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id)) }}
           {% endif %}
         {% endif %}
       </div>
     {% endfor %}
   </section>
 
+  {% if show_composer %}
   <aside class="side">
     <section class="card form-card" id="new-thread">
-      <h2>Add a post</h2>
+      <h2>Your post</h2>
       {% if current_user %}
         {% if active_call %}
         <div class="call-banner" role="note">
@@ -511,27 +503,10 @@
       {% endif %}
     </section>
   </aside>
+  {% endif %}
 </div>
 
-{% set nl = newsletter|default({'mode': 'local'}) %}
-<section class="problem-newsletter" id="problem-newsletter" aria-labelledby="problem-newsletter-heading">
-  <h2 id="problem-newsletter-heading">Follow progress on problems like this</h2>
-  <p class="muted">Occasional updates on new problems, meaningful progress, and open blockers.</p>
-  {% if nl.mode == 'link' and nl.subscribe_url %}
-    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
-  {% elif nl.mode == 'embed' and nl.subscribe_url %}
-    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
-  {% else %}
-    <form class="problem-newsletter-form" method="post" action="{{ url_for('newsletter.subscribe') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="source_page" value="{{ request.path }}">
-      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-      <label class="sr-only" for="problem-subscribe-email">Email</label>
-      <input id="problem-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-      <button class="btn btn-primary btn-small" type="submit">Keep me posted</button>
-    </form>
-  {% endif %}
-</section>
+{% include "_brief.html" %}
 
 {% endblock %}
 

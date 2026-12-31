@@ -1,0 +1,38 @@
+{% set pid = brief_placement|default('footer') %}
+{% set subscribe_url = brief_subscribe_url|default('https://humanprogresslab.substack.com/subscribe') %}
+<section class="brief" id="progress-brief" aria-labelledby="brief-heading-{{ pid }}">
+  <div class="brief-grid">
+    <div class="brief-copy">
+      <p class="brief-kicker">Newsletter</p>
+      <h2 class="subscribe-heading" id="brief-heading-{{ pid }}">Progress Brief</h2>
+      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
+    </div>
+    <form class="brief-form" method="post" action="{{ url_for('newsletter.subscribe') }}" novalidate data-brief-form data-subscribe-url="{{ subscribe_url }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="source_page" value="{{ request.path }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}#progress-brief">
+      <div class="brief-fields">
+        <div class="brief-field">
+          <label for="brief-email-{{ pid }}">Email</label>
+          <input id="brief-email-{{ pid }}" type="email" name="email" autocomplete="email" inputmode="email"
+                 placeholder="you@example.com" required maxlength="254" aria-describedby="brief-error-{{ pid }}">
+        </div>
+        <div class="brief-field">
+          <label for="brief-role-{{ pid }}">Which best describes you? <span class="opt">(optional)</span></label>
+          <select id="brief-role-{{ pid }}" name="role_type">
+            <option value="">Choose one</option>
+            <option value="researcher">Researcher</option>
+            <option value="builder">Builder</option>
+            <option value="funder">Funder</option>
+            <option value="curious">Curious</option>
+            <option value="journalist">Journalist</option>
+          </select>
+        </div>
+        <button class="btn btn-primary brief-submit" type="submit">Subscribe</button>
+      </div>
+      <p class="brief-error" id="brief-error-{{ pid }}" hidden>Enter a valid email address, like name@example.com.</p>
+      <p class="brief-privacy">You’ll finish subscribing on Substack. We use your email only for the Progress Brief. <a href="{{ url_for('main.privacy') }}">Privacy</a></p>
+      <div class="brief-status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>

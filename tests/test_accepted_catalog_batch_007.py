@@ -119,8 +119,8 @@ def _note_titles_from_html(html: str) -> list[str]:
 def _open_question_titles(html: str) -> list[str]:
     section = html.split('id="open-calls"', 1)[1].split('id="existing-work"', 1)[0]
     return [
-        html_lib.unescape(title)
-        for title in re.findall(r'<h3 class="open-call-title">(.*?)</h3>', section, re.S)
+        html_lib.unescape(re.sub(r"<[^>]+>", "", title)).strip()
+        for title in re.findall(r'<h3 class="q-title">(.*?)</h3>', section, re.S)
     ]
 
 

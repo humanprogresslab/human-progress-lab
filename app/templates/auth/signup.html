@@ -5,13 +5,13 @@
 <div class="split signup-split">
   <aside class="callside">
     <div class="kicker">Join the lab</div>
-    <h1>Create a free account to join Human Progress Lab</h1>
+    <h1>Join Human Progress Lab</h1>
     {% if open_call %}
     <p class="signup-problem-context">Create a free account to post your answer on {{ open_call.problem_title }}</p>
     {% elif next_problem %}
     <p class="signup-problem-context">You’re joining to contribute to: {{ next_problem.title }}</p>
     {% endif %}
-    <h2>Why join Human Progress Lab</h2>
+    <h2 class="signup-why">What you can do</h2>
     <div class="why-join">
       <ol>
         <li>Answer an open question with a sourced note, credited to you.</li>
@@ -22,7 +22,6 @@
     </div>
   </aside>
   <form method="post" action="{{ url_for('auth.signup') }}" class="stack" data-signup-form>
-    <h2>Create an account</h2>
     <p class="sub muted">{% if open_call %}Join to answer this question. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Create an account to write a credited, sourced note, share work already underway, or flag a blocker.{% endif %}</p>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
@@ -54,7 +53,6 @@
       <p>After you create your account, notes and posts are reviewed before they appear publicly. Your display name is shown; your email is never shown.</p>
       {% endif %}
     </div>
-    <p class="signup-substack">Don’t want an account? Subscribe to the Progress Brief on <a href="https://humanprogresslab.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>.</p>
   </form>
 </div>
 {% endblock %}

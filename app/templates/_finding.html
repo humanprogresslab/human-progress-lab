@@ -13,19 +13,5 @@
     <a href="{{ finding.problem_track_url }}">Read more on {{ finding.problem_title }}</a>
     {% endif %}
   </p>
-  <div class="opportunity-signup finding-signup">
-    <h3>Get occasional updates</h3>
-    <p class="muted small" id="finding-signup-copy">Get new findings like this one from time to time. You'll finish subscribing on Substack. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
-    <form method="post" action="{{ finding.signup_action }}" class="opportunity-signup-form finding-signup-form" aria-labelledby="finding-signup-copy">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="suggest-honeypot" aria-hidden="true">
-        <label for="finding-contact-website">Leave this field empty</label>
-        <input id="finding-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
-      </div>
-      <label class="sr-only" for="finding-subscribe-email">Email</label>
-      <input id="finding-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-      <button class="btn btn-primary btn-small" type="submit">Sign up</button>
-    </form>
-  </div>
 </section>
 {% endif %}

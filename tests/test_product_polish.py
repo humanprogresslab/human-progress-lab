@@ -27,13 +27,13 @@ def test_mission_hero_and_progress_framing_render(db_path):
     assert b"How to use the lab" in home.data
     assert b"Recently updated problems" in home.data
     assert b"Why it matters" in home.data
-    assert b"Progress toward solving this" in home.data
+    assert b"Estimated progress toward solving this" in home.data
     assert b'role="progressbar"' in home.data
     assert b"thread" in home.data  # thread_count is supplied by the listing query
 
     detail = client.get("/problems/1")
     assert detail.status_code == 200
-    assert b"Progress toward solving this" in detail.data
+    assert b"Estimated progress toward solving this" in detail.data
     assert b"Community posts" in detail.data
     assert b"I&#39;m working on this" in detail.data
 

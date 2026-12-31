@@ -147,7 +147,7 @@ def test_detail_page_renders_open_calls(db_path):
     for r in calls_for(db_path, "antimicrobial-resistance"):
         assert r["title"] in html
         assert r["brief_hint"] in html
-    assert "Answer this question" in html
+    assert "Answer this" in html
 
 
 def test_signed_in_composer_prefills_from_call(db_path):
@@ -212,7 +212,7 @@ def test_submitting_thread_answers_call_and_links_thread(db_path):
     assert row["linked_thread_id"] == thread["id"]
     assert row["claimed_by_user_id"] == thread["user_id"]
     html = client.get("/problems/antimicrobial-resistance").data.decode()
-    assert "Read note" in html
+    assert "Read the answer" in html
 
     # A second answer is rejected and does not create another thread.
     before = query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"]
@@ -256,7 +256,7 @@ def test_signed_out_write_links_go_to_signup_with_next(db_path):
     app = make_app(db_path)
     client = app.test_client()
     html = client.get("/problems/antimicrobial-resistance").data.decode()
-    links = re.findall(r'href="([^"]+)"[^>]*>Answer this question', html)
+    links = re.findall(r'class="q-action" href="([^"]+)"', html)
     assert links
     for link in links:
         parsed = urlparse(link.replace("&amp;", "&"))
@@ -359,7 +359,7 @@ def test_open_calls_index_and_filters(db_path):
     health = query(db_path, "SELECT COUNT(*) AS c FROM open_calls oc JOIN problems p ON p.id = oc.problem_id WHERE p.domain = 'Health'")[0]["c"]
     html = client.get("/open-questions", query_string={"domain": "Health", "status": "all"}).data.decode()
     assert f"{health} question" in html
-    shown = set(re.findall(r'<span class="eyebrow-domain">([^<]+)</span>', html))
+    shown = set(re.findall(r'<p class="q-domain">([^<]+)</p>', html))
     assert shown == {"Health"}
 
     call = calls_for(db_path, "antimicrobial-resistance")[0]

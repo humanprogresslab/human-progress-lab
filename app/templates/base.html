@@ -144,46 +144,11 @@
     {% block content %}{% endblock %}
   </main>
 
-  {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL. #}
   {% set nl = newsletter|default({'mode': 'local'}) %}
   <footer class="site-footer">
-  {% if not (request.path or '').startswith('/admin/') %}
-  <div class="container brief" aria-labelledby="subscribe-heading">
-    {% if nl.mode == 'link' %}
-    <div class="subscribe subscribe-card subscribe-link">
-      <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
-      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
-      <div class="subscribe-actions">
-        <a class="btn btn-primary subscribe-cta" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-      </div>
-      <p class="subscribe-note">Free, delivered by Substack. {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a> to add your role and contribute to problems.{% else %}Thanks for being part of the lab.{% endif %}</p>
-    </div>
-    {% elif nl.mode == 'embed' %}
-    <div class="subscribe subscribe-card subscribe-embed-card">
-      <h2 class="subscribe-heading" id="subscribe-heading">Progress Brief</h2>
-      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
-      <div class="subscribe-embed">
-        <iframe src="{{ nl.embed_url }}" title="Subscribe to the Human Progress Lab newsletter on Substack" width="480" height="180" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" scrolling="no"></iframe>
-      </div>
-      <p class="subscribe-note">Form not loading? <a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>{% if not current_user %} · Or <a href="{{ url_for('auth.signup') }}">join the lab</a> to write credited notes{% endif %}</p>
-    </div>
-    {% else %}
-    <form class="subscribe subscribe-card" method="post" action="{{ url_for('newsletter.subscribe') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="source_page" value="{{ request.path }}">
-      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-      <label class="subscribe-heading" for="subscribe-email">Progress Brief</label>
-      <p class="subscribe-pitch">Occasional email updates on new problems, real progress, and where help is needed. The first issue is coming soon.</p>
-      <div class="subscribe-row">
-        <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-        <select name="role_type" aria-label="Which best describes you?">
-          <option value="">Which best describes you?</option>
-          {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
-        </select>
-        <button class="btn btn-primary" type="submit">Keep me posted</button>
-      </div>
-    </form>
-    {% endif %}
+  {% if not (request.path or '').startswith('/admin/') and brief_placement|default('footer') == 'footer' %}
+  <div class="container">
+    {% include "_brief.html" %}
   </div>
   {% endif %}
 
@@ -200,13 +165,16 @@
         <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
         <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
         <a href="{{ url_for('ai_help.ai_opportunities') }}">AI opportunities</a>
-        {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
+        <a href="{{ brief_subscribe_url|default('https://humanprogresslab.substack.com/subscribe') }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>
         <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
         {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}
       </nav>
     </div>
   </footer>
   {% block scripts %}{% endblock %}
+  {% if brief_placement|default('footer') != 'none' %}
+  <script src="{{ url_for('static', filename='brief.js') }}" defer></script>
+  {% endif %}
   {% if analytics_signup_completed %}
   <span hidden data-event-load="signup_completed"></span>
   {% endif %}

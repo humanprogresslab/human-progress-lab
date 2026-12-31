@@ -1,10 +1,12 @@
-"""Newsletter footer: local form vs Substack link / embed modes."""
-import pytest
+"""Progress Brief form, Substack handoff, and placement."""
+from urllib.parse import quote
 
 from app import create_app
 from app.config import TestConfig, newsletter_settings, normalize_substack_url
+from conftest import query
 
 SUBSTACK = "https://humanprogresslab.substack.com"
+SUBSCRIBE = SUBSTACK + "/subscribe"
 
 
 def make_client(db_path, **overrides):
@@ -16,115 +18,188 @@ def footer(html: str) -> str:
     return html[html.index('<footer class="site-footer">'):]
 
 
-def test_test_config_keeps_local_form_for_isolated_tests(client):
-    # TestConfig pins local mode so the rest of the suite is independent of the live default.
-    html = footer(client.get("/").data.decode())
-    assert 'action="/subscribe"' in html
-    assert 'name="email"' in html
-    assert 'name="role_type"' in html
-    assert "substack.com" not in html
+def test_home_renders_progress_brief_form(client):
+    html = client.get("/").data.decode()
+    band = footer(html)
+    assert 'id="progress-brief"' in band
+    assert 'action="/subscribe"' in band
+    assert 'name="role_type"' in band
+    assert "You’ll finish subscribing on Substack." in band
+    assert "Newsletter on Substack ↗" in band
     assert "<iframe" not in html
-
-
-def test_substack_url_alone_keeps_local_form(db_path):
-    # Setting the URL without choosing link/embed must not change the footer.
-    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK)
-    html = footer(c.get("/").data.decode())
-    assert 'action="/subscribe"' in html
-
-
-def test_link_mode_renders_substack_subscribe_cta(db_path):
-    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK + "/", SUBSTACK_MODE="link")
-    html = footer(c.get("/").data.decode())
-    assert f'href="{SUBSTACK}/subscribe"' in html
-    assert 'target="_blank"' in html
-    assert 'rel="noopener noreferrer"' in html
-    assert "Subscribe on Substack" in html
-    assert 'action="/subscribe"' not in html
-    assert "<iframe" not in html
-
-
-def test_embed_mode_renders_iframe_and_fallback_link(db_path):
-    app, c = make_client(db_path, SUBSTACK_URL=SUBSTACK, SUBSTACK_MODE="embed")
-    r = c.get("/")
-    html = footer(r.data.decode())
-    assert f'<iframe src="{SUBSTACK}/embed"' in html
-    assert 'loading="lazy"' in html
-    assert f'href="{SUBSTACK}/subscribe"' in html
-    assert 'action="/subscribe"' not in html
-    csp = r.headers.get("Content-Security-Policy")
-    if csp is not None:  # deploy repo sets a CSP
-        assert "https://*.substack.com" in csp
-        assert "https://www.youtube-nocookie.com" in csp
-
-
-def test_embed_mode_custom_domain_is_allowed_in_csp(db_path):
-    _, c = make_client(db_path, SUBSTACK_URL="https://newsletter.example.org", SUBSTACK_MODE="embed")
-    r = c.get("/")
-    assert 'src="https://newsletter.example.org/embed"' in r.data.decode()
-    csp = r.headers.get("Content-Security-Policy")
-    if csp is not None:
-        assert "https://newsletter.example.org" in csp.split("frame-src", 1)[1].split(";", 1)[0]
-
-
-@pytest.mark.parametrize("bad_url", [
-    "javascript:alert(1)",
-    "http://humanprogresslab.substack.com",
-    "https://user:pw@humanprogresslab.substack.com",
-    'https://humanprogresslab.substack.com" onload="alert(1)',
-    "not a url",
-])
-@pytest.mark.parametrize("mode", ["link", "embed"])
-def test_invalid_substack_url_falls_back_to_local(db_path, bad_url, mode):
-    app, c = make_client(db_path, SUBSTACK_URL=bad_url, SUBSTACK_MODE=mode)
-    assert app.config["NEWSLETTER"]["mode"] == "local"
-    html = footer(c.get("/").data.decode())
-    assert 'action="/subscribe"' in html
-    assert 'name="role_type"' in html
-    assert "<iframe" not in html
-    assert "javascript:" not in html
-
-
-def test_link_or_embed_without_url_falls_back_to_local(db_path):
-    for mode in ("link", "embed"):
-        _, c = make_client(db_path, SUBSTACK_URL="", SUBSTACK_MODE=mode)
-        assert 'action="/subscribe"' in footer(c.get("/").data.decode())
-
-
-def test_unknown_mode_falls_back_to_local(db_path):
-    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK, SUBSTACK_MODE="iframe")
-    assert 'action="/subscribe"' in footer(c.get("/").data.decode())
+    assert "Form not loading?" not in html
+    assert "Keep me posted" not in html
 
 
 def test_mode_is_case_insensitive_and_pasted_suffix_is_tolerated():
     s = newsletter_settings("HTTPS://HumanProgressLab.substack.com/subscribe/", " Embed ")
     assert s["mode"] == "embed"
     assert s["embed_url"] == SUBSTACK + "/embed"
-    assert s["subscribe_url"] == SUBSTACK + "/subscribe"
+    assert s["subscribe_url"] == SUBSCRIBE
     assert normalize_substack_url("https://news.example.org/") == "https://news.example.org"
 
 
 def test_local_subscribe_still_stores_role(client, db_path):
-    from conftest import query
-    r = client.post("/subscribe", data={"email": "builder@example.org", "role_type": "builder"}, follow_redirects=True)
-    assert r.status_code == 200
-    rows = query(db_path, "SELECT role_type FROM email_subscribers WHERE email = 'builder@example.org'")
+    r = client.post(
+        "/subscribe",
+        data={"email": "builder@example.org", "role_type": "builder", "source_page": "/about"},
+    )
+    assert r.status_code == 303
+    assert r.headers["Location"] == SUBSCRIBE + "?email=" + quote("builder@example.org", safe="")
+    rows = query(db_path, "SELECT role_type, source_page FROM email_subscribers WHERE email = 'builder@example.org'")
     assert rows and rows[0]["role_type"] == "builder"
+    assert rows[0]["source_page"] == "/about"
 
 
-def test_substack_modes_render_on_problem_pages_too(db_path):
-    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK, SUBSTACK_MODE="link")
-    r = c.get("/problems/1")
-    if r.status_code == 200:
-        assert f'href="{SUBSTACK}/subscribe"' in footer(r.data.decode())
+def test_json_subscribe_returns_prefilled_redirect(client, db_path):
+    r = client.post(
+        "/subscribe",
+        data={"email": "maya.chen+lab@example.com", "role_type": "researcher", "source_page": "/"},
+        headers={"Accept": "application/json"},
+    )
+    assert r.status_code == 200
+    payload = r.get_json()
+    assert payload["ok"] is True
+    assert payload["status"] == "subscribed"
+    assert payload["redirect"] == SUBSCRIBE + "?email=" + quote("maya.chen+lab@example.com", safe="")
+    rows = query(db_path, "SELECT email FROM email_subscribers WHERE email = 'maya.chen+lab@example.com'")
+    assert rows
 
-def test_production_defaults_use_live_substack_embed(db_path, monkeypatch):
+
+def test_json_already_subscribed_still_returns_prefilled_url(client):
+    headers = {"Accept": "application/json"}
+    client.post("/subscribe", data={"email": "again@example.org"}, headers=headers)
+    r = client.post("/subscribe", data={"email": "again@example.org"}, headers=headers)
+    payload = r.get_json()
+    assert payload["ok"] is True
+    assert payload["status"] == "already"
+    assert "email=again%40example.org" in payload["redirect"]
+
+
+def test_json_invalid_email_returns_invalid(client):
+    r = client.post(
+        "/subscribe",
+        data={"email": "maya.chen@"},
+        headers={"Accept": "application/json"},
+    )
+    assert r.status_code == 400
+    assert r.get_json() == {"ok": False, "status": "invalid"}
+
+
+def _assert_invalid_subscribe(client, email, *, json_request=True):
+    headers = {"Accept": "application/json"} if json_request else {}
+    r = client.post(
+        "/subscribe",
+        data={"email": email, "next": "/about"},
+        headers=headers,
+        follow_redirects=False,
+    )
+    body = r.get_data(as_text=True)
+    assert email not in body
+    if json_request:
+        assert r.status_code == 400
+        assert r.get_json() == {"ok": False, "status": "invalid"}
+    else:
+        assert r.status_code in (302, 303)
+        followed = client.post(
+            "/subscribe",
+            data={"email": email, "next": "/about"},
+            follow_redirects=True,
+        )
+        page = followed.get_data(as_text=True)
+        assert email not in page
+        if "<" in email:
+            assert email.replace("<", "&lt;").replace(">", "&gt;") not in page
+        assert "Enter a valid email address, like name@example.com." in page
+    return r
+
+
+def test_subscribe_rejects_strict_invalid_and_script_like_emails(client, db_path):
+    too_long = ("a" * 64) + "@" + ("b" * 63 + ".") * 3 + "example.com"
+    assert len(too_long) > 254
+    payloads = [
+        "maya.chen@",
+        "not-an-email",
+        "missing-domain@localhost",
+        "spaces in@example.com",
+        "double..dot@example.com",
+        ".leading@example.com",
+        "trailing.@example.com",
+        too_long,
+        "<script>alert(1)</script>@example.com",
+        '"><img src=x onerror=alert(1)>@example.com',
+        "javascript:alert(1)@example.com",
+        "user@example.com<script>",
+    ]
+    for email in payloads:
+        _assert_invalid_subscribe(client, email, json_request=True)
+        _assert_invalid_subscribe(client, email, json_request=False)
+    rows = query(db_path, "SELECT email FROM email_subscribers")
+    stored = {row["email"] for row in rows}
+    for email in payloads:
+        assert email.lower() not in stored
+        assert email not in stored
+
+
+def test_subscribe_accepts_plus_address_and_does_not_echo_it_on_invalid(client):
+    ok = client.post(
+        "/subscribe",
+        data={"email": "maya.chen+lab@example.com"},
+        headers={"Accept": "application/json"},
+    )
+    assert ok.status_code == 200
+    assert ok.get_json()["ok"] is True
+    bad = "<script>alert(1)</script>"
+    r = client.post(
+        "/subscribe",
+        data={"email": bad, "next": "/"},
+        headers={"Accept": "application/json"},
+    )
+    assert r.status_code == 400
+    assert bad not in r.get_data(as_text=True)
+    assert r.get_json() == {"ok": False, "status": "invalid"}
+
+
+def test_problem_page_has_inline_brief_and_no_footer_band(db_path):
+    _, client = make_client(db_path, SEED_SAMPLE_DATA=True)
+    html = client.get("/problems/antimicrobial-resistance").data.decode()
+    assert html.count('id="progress-brief"') == 1
+    assert "Follow progress on problems like this" not in html
+    footer_html = footer(html)
+    assert 'id="progress-brief"' not in footer_html
+    assert "Newsletter on Substack ↗" in footer_html
+    # Inline brief sits after Community posts.
+    assert html.index("Community posts") < html.index('id="progress-brief"')
+
+
+def test_account_and_contribution_pages_hide_the_brief(db_path):
+    _, client = make_client(db_path, SEED_SAMPLE_DATA=True)
+    for path in ("/login", "/signup", "/suggest", "/partner", "/suggest-correction"):
+        html = client.get(path).data.decode()
+        assert 'id="progress-brief"' not in html, path
+        assert "Newsletter on Substack ↗" in html, path
+
+
+def test_thanks_and_admin_pages_hide_the_brief(db_path):
+    app, client = make_client(db_path, SEED_SAMPLE_DATA=True)
+    for path in ("/suggest/thanks", "/partner/thanks", "/finding/thanks"):
+        html = client.get(path).data.decode()
+        assert 'id="progress-brief"' not in html, path
+
+
+def test_embed_mode_no_longer_renders_an_iframe(db_path):
+    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK, SUBSTACK_MODE="embed")
+    html = c.get("/").data.decode()
+    assert "<iframe" not in html
+    assert 'action="/subscribe"' in html
+    assert "Form not loading?" not in html
+
+
+def test_production_defaults_use_the_progress_brief_form(db_path, monkeypatch):
     from app.config import Config
 
     monkeypatch.delenv("SUBSTACK_URL", raising=False)
     monkeypatch.delenv("SUBSTACK_MODE", raising=False)
-    assert Config.SUBSTACK_URL == SUBSTACK
-    assert Config.SUBSTACK_MODE == "embed"
 
     class LiveDefault(Config):
         TESTING = True
@@ -139,21 +214,7 @@ def test_production_defaults_use_live_substack_embed(db_path, monkeypatch):
         SUBSTACK_MODE = Config.SUBSTACK_MODE
 
     app = create_app(LiveDefault, DATABASE=str(db_path))
-    r = app.test_client().get("/")
-    assert r.status_code == 200
-    html = footer(r.data.decode())
-    assert f'<iframe src="{SUBSTACK}/embed"' in html
-    assert f'href="{SUBSTACK}/subscribe"' in html
-    assert 'action="/subscribe"' not in html
-    csp = r.headers.get("Content-Security-Policy", "")
-    if csp:
-        frame = csp.split("frame-src", 1)[1].split(";", 1)[0]
-        assert "https://*.substack.com" in frame
-
-
-def test_explicit_local_mode_overrides_live_default(db_path):
-    _, c = make_client(db_path, SUBSTACK_URL=SUBSTACK, SUBSTACK_MODE="local")
-    html = footer(c.get("/").data.decode())
+    html = app.test_client().get("/").data.decode()
     assert 'action="/subscribe"' in html
-    assert 'name="role_type"' in html
     assert "<iframe" not in html
+    assert "Newsletter on Substack ↗" in html

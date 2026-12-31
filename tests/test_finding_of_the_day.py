@@ -24,7 +24,7 @@ BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
     "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; "
-    "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+    "object-src 'none'; form-action 'self' https://humanprogresslab.substack.com; frame-ancestors 'none'; base-uri 'self'"
 )
 TODAY_HEADLINE = "Heat pumps cut home heating fuel use in a large field trial"
 EARLIER_HEADLINE = "A cheaper test found more hidden tuberculosis cases in clinics"
@@ -235,11 +235,9 @@ def test_homepage_shows_today_or_falls_back(db_path, monkeypatch):
     assert "Source: International Energy Agency" in html
     assert 'rel="noopener noreferrer"' in html
     assert "Read more on Antimicrobial resistance" in html
-    assert SIGNUP_COPY in html
-    assert 'id="finding-signup-copy"' in html
-    assert 'aria-labelledby="finding-signup-copy"' in html
-    assert 'id="finding-signup-copy">Get new findings like this one from time to time. You\'ll finish subscribing on Substack. See <a href="/privacy">Privacy</a>.</p>' in html
-    assert "Sign up" in html
+    assert SIGNUP_COPY not in html
+    assert 'id="finding-signup-copy"' not in html
+    assert 'id="progress-brief"' in html
     assert "daily" not in html.lower()
     assert "weekly" not in html.lower()
     assert "/go/finding/2026-12-30" in html
@@ -577,7 +575,9 @@ def test_cubot_views_and_clicks_are_counted(db_path, monkeypatch):
 
 def test_privacy_mentions_finding_consent_version(db_path):
     html = _app(db_path).test_client().get("/privacy").get_data(as_text=True)
-    assert "consent version" in html
+    assert "Progress Brief" in html
+    assert "confirm the subscription" in html
+    assert "You’ll finish subscribing on Substack" in html
 
 
 def test_no_findings_homepage_matches_main_spacing(db_path):

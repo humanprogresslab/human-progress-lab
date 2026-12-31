@@ -30,11 +30,17 @@
     <a class="chip {% if skill == s %}active{% endif %}" href="{{ filter_url(domain=domain or none, skill=s, dataset=dataset or none) }}" {% if skill == s %}aria-current="page"{% endif %}>{{ s }}</a>
   {% endfor %}
 </div>
-<ul class="ai-skill-help">
-  {% for s in skills %}
-  <li>{{ skill_help[s] }}</li>
-  {% endfor %}
-</ul>
+<div class="ai-skill-glossary">
+  <h2 class="ai-skill-glossary-heading">Skills these tasks need</h2>
+  <dl class="ai-skill-help">
+    {% for s in skills %}
+    <div>
+      <dt>{{ s }}</dt>
+      <dd>{{ skill_help[s] }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</div>
 <div class="filters-atlas ai-filters-desktop">
   <span class="fl">Dataset</span>
   <a class="chip {% if not dataset %}active{% endif %}" href="{{ filter_url(domain=domain or none, skill=skill or none) }}" {% if not dataset %}aria-current="page"{% endif %}>Any</a>

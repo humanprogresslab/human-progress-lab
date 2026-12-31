@@ -41,7 +41,7 @@
     ],
     "datasets": [
       {
-        "name": "OpenNeuro ds004504: recordings of electrical brain activity from people with Alzheimer's disease, frontotemporal dementia and healthy subjects",
+        "name": "EEG recordings from people with dementia and healthy subjects (OpenNeuro)",
         "url": "https://openneuro.org/datasets/ds004504",
         "license": "CC0",
         "access_notes": "The dataset description file in the OpenNeuro GitHub mirror states License: CC0, so anyone may use it. It has recordings from 88 people in Thessaloniki, Greece."

@@ -537,7 +537,8 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     html = author.get(f"/problems/{pid}").get_data(as_text=True)
     headings = re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", html)
     assert headings == ['<h2 id="threads-heading">Community posts</h2>']
-    assert "<h2>Add a post</h2>" in html
+    assert "<h2>Your post</h2>" in html
+    assert "<h2>Add a post</h2>" not in html
     form = html.split('id="new-thread"', 1)[1].split("</form>", 1)[0]
     assert 'class="req"' not in form
     assert "All fields are required unless marked optional." in form

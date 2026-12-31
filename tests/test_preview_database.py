@@ -96,7 +96,7 @@ def test_preview_boots_sqlite_catalog_and_writes(monkeypatch, tmp_path, caplog):
         "default-src 'self'; img-src 'self' data: https:; "
         "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
         "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; "
-        "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+        "object-src 'none'; form-action 'self' https://humanprogresslab.substack.com; frame-ancestors 'none'; base-uri 'self'"
     )
 
     metrics = client.get("/api/metrics")

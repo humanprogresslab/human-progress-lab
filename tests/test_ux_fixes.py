@@ -47,7 +47,7 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     html = client.get("/open-questions").get_data(as_text=True)
     assert "Starter questions across domains" in html
     starter_block = html.split('aria-label="Starter open questions"', 1)[1].split("</ol>", 1)[0]
-    starter_domains = re.findall(r'<span class="eyebrow-domain">([^<]+)</span>', starter_block)
+    starter_domains = re.findall(r'<p class="q-domain">([^<]+)</p>', starter_block)
     assert 4 <= len(starter_domains) <= 6
     assert len(set(starter_domains)) == len(starter_domains)
     assert "150–400 words" in html or "150-400 words" in html
@@ -58,12 +58,12 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     assert 'aria-label="Filter open questions by status"' in html
     assert "<select name=\"status\">" not in html
     page_cards = html.split('aria-label="Open questions"', 1)[1]
-    assert page_cards.count('class="open-call open-call-') <= 20
+    assert page_cards.count('class="q-row"') <= 20
     total_open = query(db_path, "SELECT COUNT(*) AS c FROM open_calls WHERE status = 'open'")[0]["c"]
     assert total_open > 20
     assert f"{total_open} open question" in html
     assert "Page 1 of" in html
-    title_re = r'<h3 class="open-call-title">(?:<a href="[^"]+"[^>]*>)?([^<]+)'
+    title_re = r'<h3 class="q-title">(?:<a href="[^"]+"[^>]*>)?([^<]+)'
     starter_titles = set(re.findall(title_re, starter_block))
     listed_titles = set(re.findall(title_re, page_cards))
     assert starter_titles.isdisjoint(listed_titles)
@@ -81,7 +81,7 @@ def test_open_calls_starters_search_pagination_and_single_status_control(db_path
     search = client.get("/open-questions", query_string={"q": "antibiotic"}).get_data(as_text=True)
     assert "antibiotic" in search.lower()
     assert "Starter questions across domains" not in search
-    assert search.count('class="open-call open-call-') <= 20
+    assert search.count('class="q-row"') <= 20
 
 
 def test_homepage_role_links_pagination_open_call_counts_and_catalog_anchor(db_path):
@@ -156,8 +156,9 @@ def test_problem_page_related_breadcrumb_empty_discussion_and_newsletter(db_path
     links = re.findall(r'<a href="/problems/[^"]+">', related)
     assert len(links) == 3
     assert 'href="/?domain=Health#catalog"' in html
-    assert 'id="problem-newsletter"' in html
-    assert "Follow progress on problems like this" in html
+    assert 'id="progress-brief"' in html
+    assert "Follow progress on problems like this" not in html
+    assert "You’ll finish subscribing on Substack." in html
     assert ".progress-note" in CSS
 
     ensure_signed_in(client)

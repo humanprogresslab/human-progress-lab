@@ -158,6 +158,7 @@ def create_app(config_object=Config, **overrides):
     analytics.init_app(app)
 
     configure_newsletter(app)
+    configure_brief_placement(app)
 
     register_share_metadata(app)
     register_atlas_context(app)
@@ -199,7 +200,45 @@ def configure_newsletter(app):
 
     @app.context_processor
     def inject_newsletter():
-        return {"newsletter": app.config["NEWSLETTER"]}
+        settings = app.config["NEWSLETTER"]
+        subscribe = (settings.get("subscribe_url") or "").strip() or "https://humanprogresslab.substack.com/subscribe"
+        return {"newsletter": settings, "brief_subscribe_url": subscribe}
+
+
+BRIEF_NONE_ENDPOINTS = {
+    "auth.login",
+    "auth.signup",
+    "submissions.suggest",
+    "submissions.thanks",
+    "corrections.suggest_correction",
+    "corrections.thanks",
+    "inquiries.inquire",
+    "inquiries.thanks",
+    "inquiries.review_queue",
+    "submissions.review_queue",
+    "findings.thanks",
+    "open_roles.roles_thanks",
+}
+
+
+def brief_placement_for(endpoint: str | None, path: str) -> str:
+    """One Progress Brief ask per page: inline on problems, footer elsewhere, none on account and contribution flows."""
+    if endpoint == "main.problem_detail":
+        return "inline"
+    if endpoint in BRIEF_NONE_ENDPOINTS:
+        return "none"
+    if endpoint and (endpoint.startswith("admin.") or endpoint.startswith("review.")):
+        return "none"
+    lowered = (path or "").lower()
+    if lowered.startswith("/admin") or lowered.startswith("/review"):
+        return "none"
+    return "footer"
+
+
+def configure_brief_placement(app):
+    @app.context_processor
+    def inject_brief_placement():
+        return {"brief_placement": brief_placement_for(request.endpoint, request.path)}
 
 
 def content_security_policy(app) -> str:
@@ -217,7 +256,9 @@ def content_security_policy(app) -> str:
     csp = (
         "default-src 'self'; img-src 'self' data: https:; frame-src " + " ".join(frame_sources) + "; "
         "style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; "
-        "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+        "object-src 'none'; form-action 'self' https://humanprogresslab.substack.com"
+        + ((" " + origin) if origin and origin != "https://humanprogresslab.substack.com" else "")
+        + "; frame-ancestors 'none'; base-uri 'self'"
     )
     from .analytics import posthog_connect_sources, posthog_settings
 
