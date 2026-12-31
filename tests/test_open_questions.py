@@ -59,7 +59,7 @@ def test_open_question_rows_use_the_shared_pattern(db_path):
     assert "A good answer:" in html
     assert "Answer this" in html
     assert "Answer question →" not in html
-    assert 'class="q-problem">On ' in html
+    assert 'class="q-problem"><span class="q-on">On ' in html
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     assert 'class="q-list q-list-problem"' in detail
     assert 'class="q-domain"' not in detail.split('id="open-calls"', 1)[1].split('id="existing-work"', 1)[0]

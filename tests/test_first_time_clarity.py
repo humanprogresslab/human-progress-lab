@@ -160,7 +160,8 @@ def test_p0_estimated_progress_and_stage_phrases(db_path):
         html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)
         label = STAGE_LABELS.get(row["stage"], row["stage"])
         pct = row["progress"] or 0
-        assert f"Stage: {label} · " in html, row["slug"]
+        assert f"Stage: {label}" in html, row["slug"]
+        assert f"Stage: {label} · " not in html, row["slug"]
         assert f"Estimated progress: {pct}%" in html, row["slug"]
         phrase = STAGE_PHRASES.get(row["stage"])
         if phrase:
@@ -186,6 +187,7 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert "Community posts" in detail
     assert len(COMMUNITY_HEADING_RE.findall(detail)) == 1
     assert "<h2>Add a post</h2>" not in detail
+    assert "<h2>Your post</h2>" not in detail
     assert "Add a post (log in needed)" not in detail
     assert "Log in to post or comment." in detail
     assert "Discussion threads" not in detail
@@ -210,7 +212,8 @@ def test_p0_community_posts_and_logged_out_notice(db_path):
     assert LOGGED_OUT_NOTICE not in signed_home
     assert LOGGED_OUT_NOTICE not in signed_questions
     assert f"<h3>{EMPTY_POSTS}</h3>" in signed_detail
-    assert "<h2>Add a post</h2>" in signed_detail
+    assert "<h2>Your post</h2>" in signed_detail
+    assert "<h2>Add a post</h2>" not in signed_detail
     assert 'href="#new-thread">Add a post</a>' in signed_detail
     assert "Add a post (log in needed)" not in signed_detail
     assert "Log in to post or comment." not in signed_detail

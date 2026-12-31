@@ -140,7 +140,7 @@
   {% if not problem_page %}<p class="q-domain">{{ c.problem_domain }}</p>{% endif %}
   <div class="q-main">
     <h3 class="q-title">{% if answered %}{{ c.title }}{% else %}<a href="{{ title_href }}" data-event="open_question_clicked" data-slug="{{ slug }}" data-question-id="{{ c.id }}">{{ c.title }}</a>{% endif %}</h3>
-    {% if not problem_page %}<p class="q-problem">On <a href="{{ c.problem_url }}">{{ c.problem_title }}</a></p>{% endif %}
+    {% if not problem_page %}<p class="q-problem"><span class="q-on">On <a href="{{ c.problem_url }}">{{ c.problem_title }}</a></span></p>{% endif %}
     {% if c.brief_hint %}<p class="q-hint"><span class="q-hint-label">A good answer:</span>{{ c.brief_hint }}</p>{% endif %}
   </div>
   <div class="q-side">

@@ -212,7 +212,7 @@ def test_submitting_thread_answers_call_and_links_thread(db_path):
     assert row["linked_thread_id"] == thread["id"]
     assert row["claimed_by_user_id"] == thread["user_id"]
     html = client.get("/problems/antimicrobial-resistance").data.decode()
-    assert "Read note" in html
+    assert "Read the answer" in html
 
     # A second answer is rejected and does not create another thread.
     before = query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"]

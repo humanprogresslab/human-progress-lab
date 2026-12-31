@@ -57,7 +57,7 @@
     {% if problem.priority in ['Critical', 'High'] %}
       <span class="crit priority-text priority-text-{{ problem.priority|css_key }}">{{ problem.priority }} priority</span>
     {% endif %}
-    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} · <span class="progress-meta">Estimated progress: {{ problem.progress or 0 }}%
+    <span class="stagebox">Stage: {{ m.stage_label(problem.stage) }} <span class="progress-meta">Estimated progress: {{ problem.progress or 0 }}%
       <span class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ problem.progress or 0 }}" aria-label="Estimated progress"><i class="progress-fill" style="width: {{ problem.progress or 0 }}%"></i></span>
     </span></span>
   </div>
@@ -450,7 +450,7 @@
   {% if show_composer %}
   <aside class="side">
     <section class="card form-card" id="new-thread">
-      <h2>Add a post</h2>
+      <h2>Your post</h2>
       {% if current_user %}
         {% if active_call %}
         <div class="call-banner" role="note">

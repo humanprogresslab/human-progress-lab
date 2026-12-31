@@ -1,5 +1,5 @@
 """Unit tests for readable source-link labels."""
-from app.sources import format_source, public_source_href, source_label
+from app.sources import format_source, is_cdn_or_redirect_host, public_source_href, source_label
 
 
 EUROPE_PMC_API = (
@@ -20,7 +20,7 @@ def test_source_label_falls_back_to_publisher_then_domain():
     assert source_label("https://www.who.int/news/item/example", "https://www.who.int/news/item/example") == (
         "World Health Organization"
     )
-    assert source_label("https://doi.org/10.1016/S0140-6736(26)00918-9") == "DOI"
+    assert source_label("https://doi.org/10.1016/S0140-6736(26)00918-9") == "The Lancet"
     assert source_label("https://carb-x.org/") == (
         "Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X)"
     )
@@ -50,7 +50,7 @@ def test_plain_https_href_is_unchanged():
     url = "https://doi.org/10.1016/S0140-6736(26)00918-9"
     formatted = format_source(url)
     assert formatted["href"] == url
-    assert formatted["label"] == "DOI"
+    assert formatted["label"] == "The Lancet"
 
 
 def test_source_label_priority_title_then_author_then_publisher():
@@ -67,7 +67,7 @@ def test_source_label_priority_title_then_author_then_publisher():
     ) == "Kevin Outterson"
     assert source_label(
         "https://doi.org/10.1377/hlthaff.2021.00688", None, "Human Progress Lab"
-    ) == "DOI"
+    ) == "Health Affairs"
 
 
 def test_cdn_and_redirect_hosts_are_never_labels():
@@ -78,6 +78,43 @@ def test_cdn_and_redirect_hosts_are_never_labels():
     assert source_label("https://d111111abcdef8.cloudfront.net/report.pdf") != (
         "d111111abcdef8.cloudfront.net"
     )
-    assert source_label("https://files.example.amazonaws.com/report.pdf") == "Source"
+    amazon = source_label("https://files.example.amazonaws.com/report.pdf")
+    assert amazon != "Source"
+    assert "amazonaws" not in amazon
     assert source_label("https://assets.refed.org/report.pdf") == "ReFED"
     assert source_label("https://documents1.worldbank.org/report.pdf") == "World Bank"
+
+
+def test_cnevpost_is_not_matched_as_t_co():
+    assert is_cdn_or_redirect_host("cnevpost.com") is False
+    assert is_cdn_or_redirect_host("news.cnevpost.com") is False
+    url = "https://cnevpost.com/2026/12/10/catl-begins-batch-production-sodium-energy-storage-systems/"
+    label = source_label(url, None, "Human Progress Lab")
+    assert label == "cnevpost.com"
+    assert label != "Source"
+    assert label != "t.co"
+
+
+def test_t_co_matches_only_the_exact_host_or_a_subdomain():
+    assert is_cdn_or_redirect_host("t.co") is True
+    assert is_cdn_or_redirect_host("www.t.co") is True
+    assert is_cdn_or_redirect_host("mobile.t.co") is True
+    assert is_cdn_or_redirect_host("cnevpost.com") is False
+    label = source_label("https://t.co/abc123")
+    assert label != "t.co"
+    assert label != "Source"
+    assert "t.co" not in label
+
+
+def test_journal_and_publisher_names_replace_doi_and_bare_hosts():
+    assert source_label("https://doi.org/10.1016/j.soisec.2022.100061", None, "Human Progress Lab") == "Soil Security"
+    assert source_label("https://doi.org/10.1016/j.esr.2024.101294", None, "Human Progress Lab") == "Energy Strategy Reviews"
+    assert source_label(
+        "https://doi.org/10.1016/s0140-6736%2824%2901296-0", None, "Human Progress Lab"
+    ) == "The Lancet"
+    assert source_label("https://nfb.org/resources/example", None, "Human Progress Lab") == (
+        "National Federation of the Blind"
+    )
+    assert source_label("https://proceedings.mlr.press/v362/hu26a.html", None, "Human Progress Lab") == (
+        "Proceedings of Machine Learning Research"
+    )

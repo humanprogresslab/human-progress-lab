@@ -24,9 +24,11 @@ def test_problem_pages_have_exactly_one_community_posts_heading(db_path):
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
         assert len(HEADING_RE.findall(html)) == 1, slug
         if "No community posts yet." in html:
+            assert "<h2>Your post</h2>" not in html, slug
             assert "<h2>Add a post</h2>" not in html, slug
         else:
-            assert "<h2>Add a post</h2>" in html, slug
+            assert "<h2>Your post</h2>" in html, slug
+            assert "<h2>Add a post</h2>" not in html, slug
 
 
 def test_signed_out_empty_problem_pages_have_one_login_ask(db_path):
@@ -54,6 +56,7 @@ def test_signed_out_empty_problem_pages_have_one_login_ask(db_path):
         assert discussions.count('class="signin-prompt"') == 1, slug
         assert "Add a post (log in needed)" not in html, slug
         assert "<h2>Add a post</h2>" not in html, slug
+        assert "<h2>Your post</h2>" not in html, slug
         assert "Log in or create an account to add a community post." not in html, slug
         login_hrefs = re.findall(r'href="(/login\?next=[^"]+)"', discussions)
         signup_hrefs = re.findall(r'href="(/signup\?next=[^"]+)"', discussions)
@@ -172,6 +175,7 @@ def test_problem_source_labels_are_not_human_progress_lab_unless_own_site(db_pat
                 )
             elif host not in own_hosts and not host.endswith(".human-progress-lab.com"):
                 assert shown != "Human Progress Lab", f"{slug}: {href}"
+            assert shown not in {"Source", "DOI"}, f"{slug}: generic label {shown!r} -> {href}"
             assert not _is_cdn_host_label(shown), f"{slug}: CDN label {shown!r} -> {href}"
         remaining = list(notes_by_slug.get(slug, []))
         for href, label in note_source_re.findall(html):

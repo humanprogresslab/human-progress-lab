@@ -1,8 +1,9 @@
 """Readable labels for outbound source links.
 
 Visible text prefers a stored source title, then a readable author or source
-name, then a known publisher, then the registrable domain. CDN, asset,
-redirect, and doi.org hosts are never shown. The href stays the original
+name, then a known publisher or journal, then the registrable domain. CDN,
+asset, redirect, and doi.org hosts are never shown, and the label never falls
+back to the generic words "Source" or "DOI". The href stays the original
 http(s) URL unless a Europe PMC search API URL can be rewritten to the
 matching article page.
 """
@@ -46,11 +47,21 @@ HOST_TITLES = {
     "cepi.net": "Coalition for Epidemic Preparedness Innovations (CEPI)",
     "carb-x.org": "Combating Antibiotic-Resistant Bacteria Biopharmaceutical Accelerator (CARB-X)",
     "refed.org": "ReFED",
+    "nfb.org": "National Federation of the Blind",
+    "mlr.press": "Proceedings of Machine Learning Research",
 }
 OWN_SITE_LABEL = "Human Progress Lab"
 OWN_HOSTS = {"human-progress-lab.com"}
 DOI_HOSTS = {"doi.org", "dx.doi.org"}
-DOI_LABEL = "DOI"
+# Journal names only. Years stay off the label.
+DOI_JOURNALS = (
+    ("10.1016/s0140-6736", "The Lancet"),
+    ("10.1016/j.soisec", "Soil Security"),
+    ("10.1016/j.esr", "Energy Strategy Reviews"),
+    ("10.1016/j.resconrec", "Resources, Conservation and Recycling"),
+    ("10.1377/hlthaff", "Health Affairs"),
+    ("10.3934/har", "Health Affairs Review"),
+)
 _MULTI_PART_SUFFIXES = {
     "ac.uk",
     "co.uk",
@@ -154,9 +165,37 @@ def is_cdn_or_redirect_host(host: str) -> bool:
     if host.startswith("cdn.") or ".cdn." in host:
         return True
     for marker in _CDN_OR_REDIRECT_MARKERS:
-        if host == marker or host.endswith("." + marker) or marker in host:
+        if host == marker or host.endswith("." + marker):
             return True
     return False
+
+
+def _doi_from_url(url: str) -> str:
+    href = public_source_href(url) or (url or "").strip()
+    host = _hostname(href)
+    if host not in DOI_HOSTS and not host.endswith(".doi.org"):
+        return ""
+    return unquote(urlparse(href).path or "").lstrip("/").lower()
+
+
+def _journal_for_doi(url: str) -> str:
+    doi = _doi_from_url(url)
+    if not doi:
+        return ""
+    for prefix, name in DOI_JOURNALS:
+        if doi == prefix or doi.startswith(prefix + ".") or doi.startswith(prefix + "/") or doi.startswith(prefix + "("):
+            return name
+    return ""
+
+
+def _path_label(url: str) -> str:
+    path = unquote(urlparse(url).path or "").rstrip("/")
+    name = path.rsplit("/", 1)[-1].strip()
+    if not name or name.casefold() in {"source", "doi"} or _HOSTISH_RE.match(name):
+        return ""
+    if is_cdn_or_redirect_host(name):
+        return ""
+    return name
 
 
 def _publisher_for_host(host: str) -> str:
@@ -188,7 +227,8 @@ def source_label(url: str, title: str | None = None, author: str | None = None) 
     """Stored title, then readable author, then publisher, then registrable domain.
 
     "Human Progress Lab" is reserved for links on our own site. CDN, asset,
-    redirect, and doi.org hosts are never used as the visible label.
+    redirect, and doi.org hosts are never used as the visible label, and the
+    label never falls back to the generic word "Source".
     """
     href = public_source_href(url) or (url or "").strip()
     host = _hostname(href)
@@ -204,13 +244,23 @@ def source_label(url: str, title: str | None = None, author: str | None = None) 
     publisher = _publisher_for_host(host)
     if publisher:
         return publisher
+    journal = _journal_for_doi(href) or _journal_for_doi(url)
+    if journal:
+        return journal
     if "europepmc" in (url or "").lower() or "europepmc" in href.lower():
         return "Europe PMC"
-    if host in DOI_HOSTS or host.endswith(".doi.org"):
-        return DOI_LABEL
-    if is_cdn_or_redirect_host(host):
-        return DOI_LABEL if "doi.org" in host else "Source"
-    return registrable_domain(host) or host or href
+    if host in DOI_HOSTS or host.endswith(".doi.org") or is_cdn_or_redirect_host(host):
+        path_label = _path_label(href) or _path_label(url)
+        if path_label:
+            return path_label
+        registrable = registrable_domain(host)
+        if registrable and registrable not in DOI_HOSTS and not is_cdn_or_redirect_host(registrable):
+            return registrable
+        return path_label or "Linked page"
+    label = registrable_domain(host) or host or href
+    if label.casefold() in {"source", "doi"} or is_cdn_or_redirect_host(label):
+        return _path_label(href) or "Linked page"
+    return label
 
 
 def format_source(url: str, title: str | None = None, author: str | None = None) -> dict:
