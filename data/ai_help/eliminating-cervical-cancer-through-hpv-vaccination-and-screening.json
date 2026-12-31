@@ -7,7 +7,7 @@
     {
       "who": "African AVE Collaborative, led by the Clinton Health Access Initiative and Global Health Labs",
       "what": "Tested AVE, an AI tool that reads photos of the cervix, in government health facilities from March 2022 to January 2023. The facilities were in Malawi, Rwanda, Senegal, Zambia and Zimbabwe.",
-      "result": "In an observational study that tested women as they came in, AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer. Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
+      "result": "In an observational study testing how accurately it found disease, automated visual evaluation (AVE), an AI tool that reads photos of the cervix, found 60.1% of women with confirmed cancer or cell changes that can become cancer. Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-ave-africa"
@@ -15,7 +15,7 @@
     },
     {
       "who": "HPV–Automated Visual Evaluation Consortium, a joint research group",
-      "what": "Combined these HPV tests with AI reading of cervix photos at 9 clinics. The clinics were in Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria and Tanzania.",
+      "what": "Combined HPV genotyping, which sorts HPV infections by cancer risk, with AI reading of cervix photos at 9 clinics. The clinics were in Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria and Tanzania.",
       "result": "Among 1,832 people who tested positive for HPV, both the HPV group and the AI reading strongly predicted cell changes that can become cancer. The authors say projects should first show how this works in practice, so this is not yet routine use.",
       "evidence_label": "Shown in studies",
       "source_ids": [

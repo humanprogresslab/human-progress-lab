@@ -49,7 +49,7 @@ DISPLAY_CUTS = {
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
         "results": [
             [
-                "In an observational study that tested women as they came in, AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
+                "In an observational study testing how accurately it found disease, automated visual evaluation (AVE), an AI tool that reads photos of the cervix, found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
                 "Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
             ],
             [
@@ -80,7 +80,7 @@ DISPLAY_CUTS = {
                 "This was a research experiment on one machine.",
             ],
             [
-                "On the DIII-D fusion machine, the AI kept the estimated chance of these disturbances under a set limit, including in less favourable conditions.",
+                "On the DIII-D fusion machine, the AI kept the estimated chance of tearing instability under a set limit, including in less favourable conditions.",
             ],
         ],
         "limits": [
@@ -102,7 +102,7 @@ DISPLAY_CUTS = {
                 "It reported up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and over 200 million pounds of food waste prevented, though these are the company's own figures.",
             ],
             [
-                "ReFED says AI predictions of what shoppers will buy have reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
+                "ReFED says AI predictions of what shoppers will buy, for retailers, have reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
                 "It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
             ],
             [
@@ -111,7 +111,7 @@ DISPLAY_CUTS = {
             ],
         ],
         "limits": [
-            "ReFED says getting data ready for AI is the main first obstacle and that grocery data is notoriously messy.",
+            "ReFED says getting data ready is the most basic obstacle and that grocery data is notoriously messy.",
             "It also describes stores that put keeping shelves full first, training managers to avoid empty shelves.",
             "It says measures of managers' work often reward keeping products in stock more visibly than reducing waste.",
             "ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy.",
@@ -155,7 +155,7 @@ DISPLAY_CUTS = {
             ],
             [
                 "A retrospective study of past data from three hospitals tested the model.",
-                "It scored 0.927, 0.805 and 0.920 at the first, second and third hospitals, but was much less accurate at telling dementia types apart.",
+                "It scored 0.927, 0.805 and 0.920 at telling healthy people from people with dementia at the first, second and third hospitals, but was much less accurate at telling dementia types apart.",
             ],
         ],
         "limits": [

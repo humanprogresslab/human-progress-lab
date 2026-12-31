@@ -15,7 +15,7 @@ VERBATIM_RESEARCH = (
     "US Department of Energy Fusion Data Platform (data from DIII-D and MAST/MAST-U fusion machines)",
     "U.S. Department of Energy, DOE news",
     "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering.",
-    "In an observational study that tested women as they came in, AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
+    "In an observational study testing how accurately it found disease, automated visual evaluation (AVE), an AI tool that reads photos of the cervix, found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
     "Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
     "Among 1,832 people who tested positive for HPV, both the HPV group and the AI reading strongly predicted cell changes that can become cancer.",
     "Within each HPV group, the AI reading gave a more detailed prediction of cell changes that can become cancer.",

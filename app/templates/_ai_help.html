@@ -1,13 +1,12 @@
 {% if ai_help %}
 <section class="ai-help detail-section" id="ai-help" aria-labelledby="ai-help-heading">
-  <p class="ai-help-expand muted small">This section is about artificial intelligence (AI).</p>
   <div class="section-head ai-help-head">
     <h2 id="ai-help-heading">Where AI can help</h2>
     {% if ai_help.last_reviewed %}
     <span class="ai-help-reviewed">Last reviewed {{ ai_help.last_reviewed|date }}</span>
     {% endif %}
   </div>
-  <p class="ai-help-lead">What AI already does on this problem, what builders can take on, and where AI won't help.</p>
+  <p class="ai-help-lead">What artificial intelligence (AI) already does on this problem, what builders can take on, and where AI won't help.</p>
   <p class="ai-help-attrib muted small">Our summary of the sources listed below.</p>
   <nav class="ai-help-jumps" aria-label="Where AI can help sections">
     <a href="#ai-working">Where AI is used or tested</a>

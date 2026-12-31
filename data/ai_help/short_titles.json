@@ -40,5 +40,12 @@
       "Test if AI reading of cervix photos works on everyday clinic phones, by country.",
       "Build tools that help health workers explain positive results and track follow-up care."
     ]
+  },
+  "screening-for-dementia-early-and-cheaply": {
+    "uses": [],
+    "tasks": [
+      "Test AI dementia screening in more countries and groups than studied so far.",
+      "Test whether AI dementia screening helps patients, not just raises diagnosis counts."
+    ]
   }
 }

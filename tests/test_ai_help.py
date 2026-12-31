@@ -63,15 +63,15 @@ def test_display_cuts_are_whole_research_sentences():
 def test_research_files_match_the_revised_hashes():
     expected = {
         "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json":
-            "a574882c73947d83f85b42001a412aad1a0aef59fd6f5184101396465d15fd1f",
+            "6a73c3057e661e5a23a5756b4c3d32c32c9b6ed7011d1951dc061ec05875185f",
         "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json":
             "00c3033273377f52023e9de7a7c32213c284de41899d8dd238596b80cce86f8d",
         "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json":
-            "1b46d07f053435e158dfccbb17cb8ee3af8958ac884ceb79c7ce95215d4572ce",
+            "459961d78056d3b0aafd85c7e83d7d3d1cfe1750867cc48bc408fe12d527e261",
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
-            "c1065c7825ce2f6faadc0444240d98df6de3adcf52fc6c39d2cf749bb5ad6e57",
+            "4208b0c776cb776fb84a0bade5d5fba6cabffb971417c3fb677d5c6f2f8d468b",
         "screening-for-dementia-early-and-cheaply.json":
-            "21519207385b476f2745f795f0db42abe47982a7e2f74f11b8d990a9ebb28983",
+            "ce80b8f851a96e6262938c244188afabb406ec2b337299d7f3959597f29c5414",
         "ledger.yml":
             "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
     }
@@ -98,7 +98,7 @@ def test_section_renders_on_the_live_pages(db_path):
         assert "Open for builders" in html, slug
         assert "Where AI won't help" in html, slug
         assert "Our summary of the sources listed below." in html, slug
-        assert "What AI already does on this problem, what builders can take on, and where AI won't help." in html, slug
+        assert "What artificial intelligence (AI) already does on this problem, what builders can take on, and where AI won't help." in html, slug
         assert "Already working" not in html, slug
         section = load_section(slug)
         for item in section["already_working"]:
@@ -157,9 +157,9 @@ def test_dementia_section_renders_now_that_the_page_exists(db_path):
     text = unescape(html)
     assert 'id="ai-help"' in html
     assert "Where AI can help" in html
-    assert "frontotemporal dementia (a type of dementia)" in text
+    assert "frontotemporal dementia" in text
     assert "A retrospective study of past data from three hospitals tested the model." in text
-    assert "It scored 0.927, 0.805 and 0.920 at the first, second and third hospitals" in text
+    assert "It scored 0.927, 0.805 and 0.920 at telling healthy people from people with dementia at the first, second and third hospitals" in text
     assert "weighted both groups equally" not in text
     index = client.get("/ai-opportunities").get_data(as_text=True)
     assert f"/problems/{DEMENTIA_SLUG}" in index
@@ -311,6 +311,13 @@ def test_short_titles_follow_problem_order_and_keep_research_sentences():
             assert len(task["prefill_title"]) <= 200
             mapped += 1
     assert mapped == 18
+    dementia = load_section(DEMENTIA_SLUG)
+    assert titles[DEMENTIA_SLUG]["tasks"] == [
+        task["short_title"] for task in dementia["builder_tasks"]
+    ]
+    assert len(dementia["builder_tasks"]) == 2
+    for task in dementia["builder_tasks"]:
+        assert len(task["short_title"]) <= 90
     cervical_tasks = titles[
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
     ]["tasks"]

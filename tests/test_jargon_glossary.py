@@ -159,6 +159,15 @@ def _first_use_spelled_out(text: str, acronym: str, expansion: str) -> bool:
         break
     if match is None:
         return True
+    # The "Where AI can help" section heading precedes the intro, which expands AI.
+    if acronym == "AI" and text[:match.start()].endswith("Where "):
+        if re.match(
+            r"AI can help\s+(?:Last reviewed\s+[A-Za-z]{3,9}\.?\s+\d{1,2},\s+\d{4}\s+)?"
+            r"What artificial intelligence \(AI\) already does on this problem, "
+            r"what builders can take on, and where AI won't help\.",
+            text[match.start():],
+        ):
+            return True
     nearby = text[
         max(0, match.start() - len(expansion) - 8) : match.end() + max(len(expansion), 8) + 48
     ]
