@@ -1038,13 +1038,14 @@ body:has(.map-wrap) { overflow-x: visible; }
 .table-expand:focus-visible { outline: 3px solid #9E3F24; outline-offset: 2px; }
 .table-sec.is-collapsed .data-table tbody tr:nth-child(n+11),
 .table-sec.is-collapsed .country-list .country-row:nth-child(n+11) { display: none; }
-.share-dialog { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: min(720px, calc(100% - 24px)); padding: 18px; }
+.share-dialog { border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: min(720px, calc(100% - 24px)); padding: 18px 18px 28px; }
 .share-dialog::backdrop { background: rgba(22, 22, 20, 0.45); }
 .share-dialog-close { position: absolute; top: 8px; right: 8px; }
 .share-dialog-close button { background: none; border: 0; font-size: 24px; min-width: 44px; min-height: 44px; cursor: pointer; }
 .share-dialog img { width: 100%; height: auto; display: block; margin: 12px 0; background: #fff; }
 .share-dialog-actions { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 16px; align-items: stretch; }
-.btn-share { min-height: 44px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #161614; background: #F8F5EE; color: #161614; font-family: var(--sans); cursor: pointer; }
+.btn-share { min-height: 44px; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #161614; background: #F8F5EE; color: #161614; font-family: var(--sans); font-size: 16px; font-weight: 500; line-height: 1.2; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.share-helper { margin: 12px 0 0; font-family: var(--sans); font-size: 13.5px; line-height: 1.4; color: var(--secondary); }
 .btn-share.primary { background: #161614; color: #F8F5EE; }
 .btn-share:hover { text-decoration: none; }
 .share-copy-status { margin: 0; min-height: 0; font-family: var(--sans); font-size: 14px; }

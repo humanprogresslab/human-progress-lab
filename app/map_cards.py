@@ -19,7 +19,8 @@ from .map_geo import projected_countries
 from .og_cards import SANS_FONT_PATH, SERIF_FONT_PATH, _font
 
 WIDTH, HEIGHT = 1200, 675
-CARD_DESIGN_VERSION = "3"
+CARD_DESIGN_VERSION = "4"
+CARD_ENDORSEMENT = "WHO does not endorse this analysis."
 INK = "#111111"
 PAPER = "#FFFFFF"
 SECONDARY = "#3D3D3D"
@@ -312,16 +313,18 @@ def _draw_country_card(problem: str, iso3: str):
         draw.text((638, source_y + i * 24), line, font=src_font, fill=SECONDARY)
         source_boxes.append(draw.textbbox((638, source_y + i * 24), line, font=src_font))
 
-    draw.line((52, 620, 1148, 620), fill=HAIR, width=1)
-    draw.text((52, 650), meta["card_gap"], font=_font(20, 400, "sans"), fill=SECONDARY, anchor="ls")
-    draw.text((1148, 650), "human-progress-lab.com", font=_font(20, 600, "sans"), fill=INK, anchor="rs")
+    footer_font = _font(20, 400, "sans")
+    draw.line((52, 612, 1148, 612), fill=HAIR, width=1)
+    draw.text((52, 638), meta["card_gap"], font=footer_font, fill=SECONDARY, anchor="ls")
+    draw.text((1148, 638), "human-progress-lab.com", font=_font(20, 600, "sans"), fill=INK, anchor="rs")
+    draw.text((52, 662), CARD_ENDORSEMENT, font=footer_font, fill=SECONDARY, anchor="ls")
 
     layout = {
         "left": left_box,
         "right": right_box,
         "labels": label_boxes,
         "sources": source_boxes,
-        "footer_y": 620,
+        "footer_y": 612,
     }
     buf = io.BytesIO()
     image.save(buf, format="PNG")
@@ -471,6 +474,7 @@ def _country_hash_payload(problem, row):
         "src_c": meta["src_c"],
         "card_gap": meta["card_gap"],
         "card_tag": meta["card_tag"],
+        "endorsement": CARD_ENDORSEMENT,
     }
 
 

@@ -317,6 +317,26 @@ def _boxes_overlap(a, b):
     return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
+def test_country_share_card_footer_includes_who_endorsement(monkeypatch):
+    from PIL import ImageDraw
+
+    from app.map_cards import CARD_ENDORSEMENT, _country_card_bundle
+
+    drawn = []
+    original = ImageDraw.ImageDraw.text
+
+    def record(self, xy, text, *args, **kwargs):
+        drawn.append(text)
+        return original(self, xy, text, *args, **kwargs)
+
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", record)
+    _country_card_bundle.cache_clear()
+    png = render_country_card("cervical", "NGA")
+    assert png
+    assert CARD_ENDORSEMENT in drawn
+    assert CARD_ENDORSEMENT == "WHO does not endorse this analysis."
+
+
 def test_every_country_card_keeps_values_inside_their_columns():
     widest = {}
     for problem in ("cervical", "tb", "water"):
