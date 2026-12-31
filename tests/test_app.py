@@ -3,7 +3,7 @@ import sqlite3
 from app import create_app
 from app.config import TestConfig
 from app.db import init_db
-from conftest import ensure_signed_in, query
+from conftest import ensure_signed_in, query, without_jsonld
 
 
 def create_problem(client, title="Test problem", **extra):
@@ -181,7 +181,8 @@ def test_add_and_view_notes(client, db_path):
     assert b"2 research notes" in client.get("/").data
 
     filtered = client.get(f"/problems/{pid}?type=Bottleneck")
-    assert b"Market bottleneck" in filtered.data and b"CARB-X portfolio" not in filtered.data
+    filtered_html = without_jsonld(filtered.data.decode())
+    assert "Market bottleneck" in filtered_html and "CARB-X portfolio" not in filtered_html
 
 
 def test_note_validation(client, db_path):

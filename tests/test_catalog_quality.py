@@ -29,7 +29,7 @@ from app.seed_catalog_updates import (
     biosecurity_description,
 )
 from app.seed_data import SAMPLE_PROBLEMS
-from conftest import query, strip_accepted_catalog_seed
+from conftest import query, strip_accepted_catalog_seed, without_jsonld
 
 STATIC_MEDIA_DIR = Path(__file__).resolve().parent.parent / "app" / "static" / "media"
 BIOSECURITY_SLUGS = [p["slug"] for p in BIOSECURITY_EXPANSION_5]
@@ -188,7 +188,7 @@ def test_fresh_db_has_95_problems_with_media_and_local_images(db_path):
         assert "Existing work:" in row["description"]
         detail = client.get(f"/problems/{problem['slug']}")
         assert detail.status_code == 200
-        html = detail.get_data(as_text=True)
+        html = without_jsonld(detail.get_data(as_text=True))
         from plain_copy import shown_problem_title
 
         assert shown_problem_title(problem["title"]) in html

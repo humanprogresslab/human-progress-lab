@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -39,6 +40,17 @@ def app(db_path):
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+_LD_JSON_RE = re.compile(
+    r'<script type="application/ld\+json">.*?</script>',
+    flags=re.S,
+)
+
+
+def without_jsonld(html: str) -> str:
+    """Drop JSON-LD blocks so page-copy assertions ignore machine metadata."""
+    return _LD_JSON_RE.sub("", html)
 
 
 def query(db_path, sql, params=()):
