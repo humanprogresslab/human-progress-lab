@@ -36,8 +36,8 @@
   "already_working_summary": "AI and digital tools for finding dementia have been tested in studies, with mixed results. A voice-based screener and a deep learning model reading brain-wave recordings did well in studies. In a randomized clinical trial in Indianapolis, a machine learning tool that uses health records did not raise recorded dementia diagnoses when used alone. We found no source showing these AI tools in routine screening.",
   "open_for_builders": {
     "tasks": [
-      "Test AI screening tools for dementia in more countries and groups than studied so far. Report how accurately they work compared with a diagnosis by a health professional.",
-      "Test whether AI dementia screening helps patients, not just raises diagnosis counts. The Indianapolis trial reported new dementia diagnoses."
+      "Test AI screening tools for dementia in more countries and groups than these studies covered. Report how accurately they work compared with a diagnosis by a health professional.",
+      "Test whether AI dementia screening leads to better care for patients. The Indianapolis trial reported new dementia diagnoses."
     ],
     "datasets": [
       {

@@ -6,8 +6,8 @@
   "already_working": [
     {
       "who": "African AVE Collaborative, led by the Clinton Health Access Initiative and Global Health Labs",
-      "what": "Tested AVE, an AI tool that reads photos of the cervix, in government health facilities from March 2022 to January 2023. The facilities were in Malawi, Rwanda, Senegal, Zambia and Zimbabwe.",
-      "result": "In an observational study testing how accurately it found disease, automated visual evaluation (AVE), an AI tool that reads photos of the cervix, found 60.1% of women with confirmed cancer or cell changes that can become cancer. Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
+      "what": "Tested automated visual evaluation (AVE), an AI tool that reads photos of the cervix, in government health facilities from March 2022 to January 2023. The facilities were in Malawi, Rwanda, Senegal, Zambia and Zimbabwe.",
+      "result": "This was an observational study of how accurately AVE found disease. AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer. Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-ave-africa"

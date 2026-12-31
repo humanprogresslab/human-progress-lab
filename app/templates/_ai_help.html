@@ -6,7 +6,11 @@
     <span class="ai-help-reviewed">Last reviewed {{ ai_help.last_reviewed|date }}</span>
     {% endif %}
   </div>
+  {% if ai_help.ai_expanded_earlier %}
+  <p class="ai-help-lead">What AI already does on this problem, what builders can take on, and where AI won't help.</p>
+  {% else %}
   <p class="ai-help-lead">What artificial intelligence (AI) already does on this problem, what builders can take on, and where AI won't help.</p>
+  {% endif %}
   <p class="ai-help-attrib muted small">Our summary of the sources listed below.</p>
   <nav class="ai-help-jumps" aria-label="Where AI can help sections">
     <a href="#ai-working">Where AI is used or tested</a>

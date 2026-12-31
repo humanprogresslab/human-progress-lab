@@ -16,7 +16,7 @@
     {
       "who": "ReFED, a US nonprofit focused on food waste",
       "what": "Reviewed how AI is being deployed across the food system in its May 2026 report.",
-      "result": "ReFED says AI predictions of what shoppers will buy, for retailers, have reportedly prevented an estimated 200 million pounds of food loss across 26 countries. It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
+      "result": "ReFED says that, in retail, AI predictions of what shoppers will buy have reportedly prevented an estimated 200 million pounds of food loss across 26 countries. It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
       "evidence_label": "In use today",
       "source_ids": [
         "groc-refed"

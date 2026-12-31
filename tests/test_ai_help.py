@@ -8,7 +8,7 @@ from pathlib import Path
 from html import unescape
 
 from app import create_app
-from app.ai_help import DISPLAY_CUTS, load_section
+from app.ai_help import AI_EXPANDED_EARLIER, DISPLAY_CUTS, load_section
 from app.config import TestConfig
 from conftest import query
 
@@ -63,15 +63,15 @@ def test_display_cuts_are_whole_research_sentences():
 def test_research_files_match_the_revised_hashes():
     expected = {
         "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json":
-            "6a73c3057e661e5a23a5756b4c3d32c32c9b6ed7011d1951dc061ec05875185f",
+            "50e80b37a5b9cff7c08090bc64cbfe5e9aa6ad73541538a0fe506eebe07eb8bd",
         "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json":
             "00c3033273377f52023e9de7a7c32213c284de41899d8dd238596b80cce86f8d",
         "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json":
-            "459961d78056d3b0aafd85c7e83d7d3d1cfe1750867cc48bc408fe12d527e261",
+            "fe23ced58e2adb95e33fb2446671bc6b4935d4401f784acf680d39caed38df71",
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
-            "4208b0c776cb776fb84a0bade5d5fba6cabffb971417c3fb677d5c6f2f8d468b",
+            "37fc06eed5c77648780e9889608cdc770b41d19855c53857f885fafebd3b0f5d",
         "screening-for-dementia-early-and-cheaply.json":
-            "ce80b8f851a96e6262938c244188afabb406ec2b337299d7f3959597f29c5414",
+            "a54416ea42a6db20eaef47eb333903ca587b723150165518d64709c1d7dc6367",
         "ledger.yml":
             "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
     }
@@ -98,7 +98,11 @@ def test_section_renders_on_the_live_pages(db_path):
         assert "Open for builders" in html, slug
         assert "Where AI won't help" in html, slug
         assert "Our summary of the sources listed below." in html, slug
-        assert "What artificial intelligence (AI) already does on this problem, what builders can take on, and where AI won't help." in html, slug
+        if slug in AI_EXPANDED_EARLIER:
+            assert "What AI already does on this problem, what builders can take on, and where AI won't help." in html, slug
+            assert "What artificial intelligence (AI) already does" not in html, slug
+        else:
+            assert "What artificial intelligence (AI) already does on this problem, what builders can take on, and where AI won't help." in html, slug
         assert "Already working" not in html, slug
         section = load_section(slug)
         for item in section["already_working"]:

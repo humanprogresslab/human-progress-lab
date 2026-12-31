@@ -6,7 +6,7 @@
   "already_working": [
     {
       "who": "DeepMind and the Swiss Plasma Center at EPFL",
-      "what": "Trained an AI that learns by trial and error to control the magnetic coils that shape and hold the plasma in Switzerland's TCV experimental fusion machine.",
+      "what": "Trained an AI to control the magnetic coils that shape and hold the plasma in Switzerland's TCV experimental fusion machine.",
       "result": "The AI created and controlled several plasma shapes in the TCV fusion machine, including two separate plasmas held at the same time. This was a research experiment on one machine.",
       "evidence_label": "Shown in studies",
       "source_ids": [
@@ -15,7 +15,7 @@
     },
     {
       "who": "Seo and colleagues, working on the DIII-D fusion research machine in the United States",
-      "what": "Trained an AI that learns by trial and error to keep the plasma away from tearing instability. Tearing instability often ends plasma operations and is the leading cause of disruptions.",
+      "what": "Trained an AI that learns by trial and error to keep the plasma away from tearing instability. Tearing instability is the leading cause of disruptions.",
       "result": "On the DIII-D fusion machine, the AI kept the estimated chance of tearing instability under a set limit, including in less favourable conditions. The authors describe it as a path toward stable operation for future use in ITER, the large international fusion experiment.",
       "evidence_label": "Shown in studies",
       "source_ids": [

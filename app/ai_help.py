@@ -39,6 +39,12 @@ SKILL_HELP = {
     "Computer vision": "Computer vision: AI that reads images or video.",
     "Language models": "Language models: AI that reads and writes text.",
 }
+# Problem pages whose text already spells out "artificial intelligence (AI)"
+# above the AI section, so the section intro uses the short form there.
+AI_EXPANDED_EARLIER = {
+    "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
+    "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
+}
 PRIORITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -49,7 +55,7 @@ DISPLAY_CUTS = {
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
         "results": [
             [
-                "In an observational study testing how accurately it found disease, automated visual evaluation (AVE), an AI tool that reads photos of the cervix, found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
+                "This was an observational study of how accurately AVE found disease. AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
                 "Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
             ],
             [
@@ -102,7 +108,7 @@ DISPLAY_CUTS = {
                 "It reported up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and over 200 million pounds of food waste prevented, though these are the company's own figures.",
             ],
             [
-                "ReFED says AI predictions of what shoppers will buy, for retailers, have reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
+                "ReFED says that, in retail, AI predictions of what shoppers will buy have reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
                 "It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
             ],
             [
@@ -345,6 +351,7 @@ def load_section(slug: str) -> dict | None:
         return None
     return {
         "problem_slug": slug,
+        "ai_expanded_earlier": slug in AI_EXPANDED_EARLIER,
         "problem_title": raw.get("problem_title") or "",
         "last_reviewed": raw.get("last_reviewed") or "",
         "already_working": already,
