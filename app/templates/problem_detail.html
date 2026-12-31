@@ -24,7 +24,7 @@
 
 {% if posted_confirmation %}
 <section class="growth-confirm" role="status" aria-live="polite">
-  <p class="growth-confirm-copy">Thanks — your contribution is on this problem’s public record.</p>
+  <p class="growth-confirm-copy">Thanks. A reviewer checks notes before they appear, usually within a day.</p>
   {{ share_prompt_card('post-submit') }}
 </section>
 {% endif %}
@@ -396,10 +396,13 @@
         <div class="thread-main">
           <div class="note-head">
             <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
+            {% if t.review_status == 'pending' %}<span class="badge">Pending review</span>{% endif %}
+            {% if t.review_status == 'rejected' %}<span class="badge">Rejected</span>{% endif %}
             <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
           </div>
           <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
           <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
+          {% if t.review_status == 'rejected' and t.review_reason %}<p class="muted small">Review note: {{ t.review_reason }}</p>{% endif %}
           <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
         </div>
       </article>

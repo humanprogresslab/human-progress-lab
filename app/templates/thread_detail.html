@@ -18,6 +18,11 @@
           · {{ thread.created_at|datetime }}
         </span>
       </div>
+      {% if thread.review_status == 'pending' %}<p class="badge">Pending review</p>{% endif %}
+      {% if thread.review_status == 'rejected' %}
+        <p class="badge">Rejected</p>
+        {% if thread.review_reason %}<p class="muted small">Review note: {{ thread.review_reason }}</p>{% endif %}
+      {% endif %}
       <h1>{{ thread.title }}</h1>
       <div class="description">{{ thread.body }}</div>
       {% set link = thread.source_url|safe_url %}
@@ -51,6 +56,11 @@
         <span><strong>{{ c.author_name }}</strong> <span class="muted small">@{{ c.author_handle }}</span> {{ m.role_badge(c.author_role) }}</span>
         <span class="muted small">{{ c.created_at|datetime }}</span>
       </div>
+      {% if c.review_status == 'pending' %}<p class="badge">Pending review</p>{% endif %}
+      {% if c.review_status == 'rejected' %}
+        <p class="badge">Rejected</p>
+        {% if c.review_reason %}<p class="muted small">Review note: {{ c.review_reason }}</p>{% endif %}
+      {% endif %}
       <p class="note-content">{{ c.body }}</p>
       {% if current_user %}
         <details class="reply-box">
@@ -69,6 +79,11 @@
             <span><strong>{{ r.author_name }}</strong> <span class="muted small">@{{ r.author_handle }}</span> {{ m.role_badge(r.author_role) }}</span>
             <span class="muted small">{{ r.created_at|datetime }}</span>
           </div>
+          {% if r.review_status == 'pending' %}<p class="badge">Pending review</p>{% endif %}
+          {% if r.review_status == 'rejected' %}
+            <p class="badge">Rejected</p>
+            {% if r.review_reason %}<p class="muted small">Review note: {{ r.review_reason }}</p>{% endif %}
+          {% endif %}
           <p class="note-content">{{ r.body }}</p>
         </article>
       {% endfor %}

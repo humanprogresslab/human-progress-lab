@@ -217,8 +217,8 @@ def collect_metrics(db) -> dict:
         "dau_7d_avg": round(last_7 / 7.0, 1),
         "registered_users": _count(db, "SELECT COUNT(*) FROM users"),
         "signup_roles": signup_role_counts(db),
-        "total_threads": _count(db, "SELECT COUNT(*) FROM threads"),
-        "total_comments": _count(db, "SELECT COUNT(*) FROM comments"),
+        "total_threads": _count(db, "SELECT COUNT(*) FROM threads WHERE deleted_at IS NULL AND review_status = 'published'"),
+        "total_comments": _count(db, "SELECT COUNT(*) FROM comments WHERE deleted_at IS NULL AND review_status = 'published'"),
         "total_upvotes": _count(
             db,
             "SELECT COUNT(*) FROM reactions WHERE reaction_type = ?",

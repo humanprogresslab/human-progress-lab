@@ -241,6 +241,12 @@ def resolve_call_for_thread(db, problem_id: int, raw_call_id: str | None):
         return None, "That open question could not be found on this problem."
     if row["status"] == "answered":
         return None, "That open question has already been answered. Your note was not posted; you can still contribute without answering the open question."
+    pending = db.execute(
+        "SELECT 1 FROM threads WHERE open_call_id = ? AND deleted_at IS NULL AND review_status = 'pending'",
+        (row["id"],),
+    ).fetchone()
+    if pending:
+        return None, "That open question already has an answer waiting for review. Your note was not posted."
     return row["id"], None
 
 

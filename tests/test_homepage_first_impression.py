@@ -252,6 +252,17 @@ def test_social_proof_shows_registered_outside_contributor(db_path):
         "SELECT id FROM threads WHERE title = ?",
         ("Clinic diagnostics still decide who gets the right antibiotic",),
     )[0]
+    import sqlite3
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute("UPDATE threads SET review_status = 'published' WHERE id = ?", (thread["id"],))
+        conn.execute(
+            "UPDATE community_reviews SET status = 'approved' WHERE item_type = 'thread' AND item_id = ?",
+            (thread["id"],),
+        )
+        conn.commit()
+    finally:
+        conn.close()
     html = client.get("/").get_data(as_text=True)
     assert 'class="voice"' in html
     assert "Credited contribution" in html

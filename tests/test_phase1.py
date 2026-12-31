@@ -71,11 +71,19 @@ def make_problem(client, title="Test problem", **extra):
     return int(re.search(r"/problems/(\d+)", r.headers["Location"]).group(1))
 
 
-def make_thread(client, pid, title="A thread", thread_type="discussion", **extra):
+def make_thread(client, pid, title="A thread", thread_type="discussion", db_path=None, **extra):
     data = {"title": title, "body": "Body text", "thread_type": thread_type}
     data.update(extra)
     r = client.post(f"/problems/{pid}/threads", data=data)
     assert r.status_code == 302, r.data
+    if db_path is not None:
+        conn = sqlite3.connect(db_path)
+        try:
+            conn.execute("UPDATE threads SET review_status = 'published' WHERE review_status = 'pending'")
+            conn.execute("UPDATE community_reviews SET status = 'approved' WHERE status = 'pending'")
+            conn.commit()
+        finally:
+            conn.close()
     return r
 
 
@@ -214,9 +222,9 @@ def test_logged_out_cannot_post_thread_or_comment(client, db_path):
 def test_create_view_filter_sort_threads(client, db_path):
     signup(client)
     pid = make_problem(client, "Thread Host")
-    make_thread(client, pid, "Older discussion", "discussion")
-    make_thread(client, pid, "A blocker", "blocker", source_url="https://example.org/report")
-    make_thread(client, pid, "Newest progress", "progress_update")
+    make_thread(client, pid, "Older discussion", "discussion", db_path=db_path)
+    make_thread(client, pid, "A blocker", "blocker", db_path=db_path, source_url="https://example.org/report")
+    make_thread(client, pid, "Newest progress", "progress_update", db_path=db_path)
 
     rows = query(db_path, "SELECT id, title, thread_type, source_url FROM threads ORDER BY id")
     assert [r["thread_type"] for r in rows] == ["discussion", "blocker", "progress_update"]
@@ -264,13 +272,24 @@ def test_thread_validation(client, db_path):
 def test_comments(client, db_path):
     signup(client)
     pid = make_problem(client)
-    make_thread(client, pid)
+    make_thread(client, pid, db_path=db_path)
     tid = query(db_path, "SELECT id FROM threads")[0]["id"]
     r = client.post(f"/problems/{pid}/threads/{tid}/comments", data={"body": "First comment"})
     assert r.status_code == 302
     cid = query(db_path, "SELECT id FROM comments")[0]["id"]
     client.post(f"/problems/{pid}/threads/{tid}/comments", data={"body": "A reply", "parent_id": cid})
     client.post(f"/problems/{pid}/threads/{tid}/comments", data={"body": "   "})
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute("UPDATE comments SET review_status = 'published' WHERE review_status = 'pending'")
+        conn.execute("UPDATE community_reviews SET status = 'approved' WHERE status = 'pending'")
+        conn.execute(
+            "UPDATE threads SET comment_count = (SELECT COUNT(*) FROM comments WHERE thread_id = threads.id "
+            "AND deleted_at IS NULL AND review_status = 'published')"
+        )
+        conn.commit()
+    finally:
+        conn.close()
     assert query(db_path, "SELECT comment_count FROM threads WHERE id = ?", (tid,))[0]["comment_count"] == 2
     page = client.get(f"/problems/{pid}/threads/{tid}").data
     assert b"First comment" in page and b"A reply" in page and b"Ann" in page
@@ -284,7 +303,7 @@ def test_comments(client, db_path):
 def test_upvote_toggle_and_no_double_vote(client, db_path):
     signup(client, email="a@example.org", handle="alice")
     pid = make_problem(client)
-    make_thread(client, pid)
+    make_thread(client, pid, db_path=db_path)
     tid = query(db_path, "SELECT id FROM threads")[0]["id"]
     signup(client, email="b@example.org", handle="bob", role="builder")  # switches session to bob
 

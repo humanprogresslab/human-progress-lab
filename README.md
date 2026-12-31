@@ -148,6 +148,7 @@ flask --app wsgi init-db
 | `HPL_CSRF` | `1` | Set to `0` only to debug CSRF locally. Production always keeps CSRF on. |
 | `RATELIMIT_ENABLED` | `1` | DB-backed rate limiting. Tests disable it unless a case turns it on. |
 | `METRICS_TOKEN` | empty | Optional gate for `GET /api/metrics`. Empty serves aggregate counts publicly. When set, require `Authorization: Bearer <token>` or `X-Metrics-Token: <token>`. |
+| `REVIEW_API_TOKEN` | empty | Bearer token for the community review API. Empty disables the API with HTTP 503. Never commit a real token. |
 | `LOG_LEVEL` | `INFO` | Logging level. |
 | `LOG_FORMAT` | `text` in dev, `json` in production | Log format. |
 | `HOST` / `PORT` | `127.0.0.1` / `5000` | Dev server bind address. |
@@ -157,6 +158,16 @@ flask --app wsgi init-db
 | `POSTHOG_KEY` | unset | PostHog project token. When unset or empty, analytics stays off: no script tags, no PostHog network calls, and the Content-Security-Policy is unchanged. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog ingest origin. Used only when `POSTHOG_KEY` is set. EU cloud is `https://eu.i.posthog.com`. |
 | `SITE_URL` | `https://human-progress-lab.com` | Public origin for canonical, Open Graph, Twitter, sitemap, robots, share, and citation URLs. Empty uses the request host. `PUBLIC_BASE_URL` is accepted as an alias. |
+
+## Community review API
+
+New notes, open-question answers, comments, and replies stay hidden until a curator approves them. Curators use `/admin/notes`. A review agent can use the JSON API with `Authorization: Bearer $REVIEW_API_TOKEN`. If `REVIEW_API_TOKEN` is unset, every review API route returns 503.
+
+- `GET /api/review/pending` returns `{ "count": N, "items": [...] }`. Each item has `id`, `type`, `problem_slug`, `problem_title`, `author_display_name`, `title`, `body`, `source_url`, and `created_at`.
+- `POST /api/review/<id>/approve` takes JSON `{ "reviewer": "agent-name" }`.
+- `POST /api/review/<id>/reject` takes JSON `{ "reason": "optional one line", "reviewer": "agent-name" }`.
+
+These API posts do not use a browser CSRF token. Other routes still require CSRF. Approve and reject actions from the admin page or the API write an audit row.
 
 ## Deploy on Vercel
 
@@ -170,6 +181,7 @@ Vercel runs the Flask app as a Python serverless function. The project filesyste
    - `HPL_ADMIN_HANDLES` — curator handles
    - `HPL_SEED_DEMO_USERS=0`
    - `METRICS_TOKEN` — optional, gates `/api/metrics`
+   - `REVIEW_API_TOKEN` — optional, enables the community review API
    - `POSTHOG_KEY` — optional; leave unset until the PostHog project exists
    - `POSTHOG_HOST` — optional, defaults to `https://us.i.posthog.com`
    - `SITE_URL` — optional, defaults to `https://human-progress-lab.com`

@@ -86,8 +86,8 @@ def test_schema_includes_finding_tables(db_path):
     _app(db_path)
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"findings", "finding_subscriptions", "finding_metrics"} <= tables
-    assert SCHEMA_VERSION == 14
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "14"
+    assert SCHEMA_VERSION == 15
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
 
 
 def test_committed_finding_files_are_valid():

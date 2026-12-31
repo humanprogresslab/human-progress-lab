@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Community notes review{% endblock %}
+{% block content %}
+<div class="review-page">
+  <section class="page-intro">
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Curator review</p>
+    <h1>Community notes</h1>
+    <p class="lede">Notes, answers, and comments stay hidden until a reviewer approves them. <a href="{{ url_for('submissions.review_queue') }}">Problem suggestions</a></p>
+  </section>
+
+  <nav class="type-filters" aria-label="Filter notes by review status">
+    {% for s in ['pending', 'approved', 'rejected'] %}
+      <a class="chip {% if status == s %}active{% endif %}" href="{{ url_for('review.queue', status=s) }}" {% if status == s %}aria-current="page"{% endif %}>{{ s|capitalize }} <span class="chip-count">{{ counts[s] }}</span></a>
+    {% endfor %}
+  </nav>
+
+  <div class="review-list">
+    {% if status == 'pending' %}
+      {% for item in pending %}
+      <article class="card review-card" id="review-{{ item.review_id }}">
+        <div class="review-meta">
+          <span class="badge">{{ item.type }}</span>
+          <span class="muted small">#{{ item.review_id }} · {{ item.created_at|datetime }}</span>
+        </div>
+        <h2 class="review-title">{{ item.title }}</h2>
+        <p class="small"><span class="muted">Problem</span> {{ item.problem_title }}{% if item.problem_slug %} · {{ item.problem_slug }}{% endif %}</p>
+        <p class="small"><span class="muted">Author</span> {{ item.author_name }}</p>
+        <div class="review-text">{{ item.body }}</div>
+        {% if item.source_url %}
+          <p class="small">{% if item.source_url|safe_url %}<a href="{{ item.source_url|safe_url }}" target="_blank" rel="noopener noreferrer nofollow ugc">{{ item.source_url }}</a>{% else %}{{ item.source_url }}{% endif %}</p>
+        {% endif %}
+        <form method="post" action="{{ url_for('review.decide_form', review_id=item.review_id) }}" class="stack review-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label><span>Reject reason <span class="muted small">(optional, one line)</span></span>
+            <input name="reason" maxlength="200">
+          </label>
+          <div class="review-primary-actions">
+            <button class="btn btn-primary" type="submit" name="action" value="approve">Approve</button>
+            <button class="btn btn-secondary review-reject" type="submit" name="action" value="reject">Reject</button>
+          </div>
+        </form>
+      </article>
+      {% else %}
+        <div class="card empty">
+          <h3>No community notes waiting for review</h3>
+          <p>New notes, answers, and comments will appear here.</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for item in reviewed %}
+      <article class="card review-card" id="review-{{ item.id }}">
+        <div class="review-meta">
+          <span class="badge">{{ item.status|capitalize }}</span>
+          <span class="muted small">#{{ item.id }} · {{ item.item_type }}</span>
+        </div>
+        <h2 class="review-title">{{ item.title }}</h2>
+        <p class="small"><span class="muted">Problem</span> {{ item.problem_title }}</p>
+        <p class="small"><span class="muted">Author</span> {{ item.author_name }}</p>
+        <div class="review-text">{{ item.body }}</div>
+        {% if item.reason %}<p class="review-text"><span class="muted">Reason:</span> {{ item.reason }}</p>{% endif %}
+        <p class="muted small">
+          {% if item.status == 'approved' %}Approved by{% else %}Rejected by{% endif %}
+          {{ item.reviewed_by_actor }} · {{ item.reviewed_at|datetime }}
+        </p>
+      </article>
+      {% else %}
+        <div class="card empty">
+          <h3>No {{ status }} community notes</h3>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
