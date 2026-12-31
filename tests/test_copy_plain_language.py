@@ -1345,3 +1345,62 @@ def test_batch4_review_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_pa
         == "done"
     )
 
+
+def test_batch4_qa_upgrade_rewrites_previous_descriptions_and_keeps_timestamps(db_path):
+    from app.copy_plain_language import COPY_PLAIN_LANGUAGE_B4V3_KEY
+
+    rewrites_b4 = json.loads(
+        (Path(__file__).resolve().parent.parent / "app" / "copy_plain_language_rewrites_b4.json").read_text()
+    )
+    slugs = (
+        "phasing-down-super-polluting-hfc-refrigerants-with-low-gwp-and-efficient-cooling",
+        "expanding-access-to-sickle-cell-screening-pediatric-hydroxyurea-and-curative-therapies",
+        "diagnosing-and-curing-hepatitis-c-with-direct-acting-antivirals",
+    )
+    samples = [item for item in rewrites_b4["problems"] if item["slug"] in slugs]
+    _seeded(db_path)
+    before = {
+        row["slug"]: row["updated_at"]
+        for row in query(
+            db_path,
+            "SELECT slug, updated_at FROM problems WHERE slug IN (?, ?, ?)",
+            slugs,
+        )
+    }
+    conn = sqlite3.connect(db_path)
+    for sample in samples:
+        conn.execute(
+            "UPDATE problems SET description = ? WHERE slug = ?",
+            (sample["prev_new_description"], sample["slug"]),
+        )
+    conn.execute(
+        "UPDATE problems SET description = ? WHERE slug = ?",
+        (
+            "Curator kept this overview.",
+            "replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",
+        ),
+    )
+    conn.execute("DELETE FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B4V3_KEY,))
+    conn.commit()
+    conn.close()
+
+    _seeded(db_path)
+    for sample in samples:
+        row = query(
+            db_path,
+            "SELECT description, updated_at FROM problems WHERE slug = ?",
+            (sample["slug"],),
+        )[0]
+        assert row["description"] == sample["new_description"]
+        assert row["updated_at"] == before[sample["slug"]]
+    curator = query(
+        db_path,
+        "SELECT description FROM problems WHERE slug = ?",
+        ("replacing-lead-drinking-water-pipes-faster-with-predictive-mapping-and-lower-cost-removal",),
+    )[0]
+    assert curator["description"] == "Curator kept this overview."
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B4V3_KEY,))[0][0]
+        == "done"
+    )
+
