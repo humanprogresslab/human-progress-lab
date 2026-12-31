@@ -14,8 +14,12 @@ from app.map_cards import (
     LEFT_COLUMN_END,
     RIGHT_COLUMN_END,
     RIGHT_VALUE_X,
+    _country_card_bundle,
+    country_card_layout,
     country_card_value_boxes,
+    gap_card_layout,
     render_country_card,
+    render_gap_card,
 )
 from app.map_data import (
     DATA,
@@ -80,6 +84,9 @@ def test_gap_rule_uses_published_values_and_class_breaks():
     assert uzbekistan["gap"] is True
     assert format_burden("cervical", country_values("cervical", "NGA")["burden"]) == "22.5"
     assert format_coverage("cervical", country_values("cervical", "NGA")["coverage"]) == "13%"
+    assert format_burden("water", country_values("water", "NGA")["burden"]) == "163.1 million"
+    assert format_burden("water", 0) == "0"
+    assert format_burden("water", 0.002348859180268688) == "2,349"
     cervical = gap_countries("cervical")
     tb = gap_countries("tb")
     water = gap_countries("water")
@@ -142,6 +149,14 @@ def test_country_panel_table_and_share_flow(db_path):
     tb = client.get("/map", query_string={"problem": "tuberculosis", "country": "NGA"}).get_data(as_text=True)
     assert "Related problem" in tb
     assert "Case detection rate" in tb
+    assert "share of estimated new TB cases that were found and reported, 2024" in tb
+    assert ">TB</a>" in html
+    assert "Tuberculosis (TB)." not in html
+    assert "What these terms mean" in html
+    assert "The map opens on <b>The gap</b>. Tap a country to see its numbers." in html
+    assert "age-standardized (adjusted for differences in age between countries)" in html
+    assert "primary target cohort (the girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14)" in html
+    assert "Also reported" in html
     missing = client.get("/map", query_string={"country": "ESH"}).get_data(as_text=True)
     assert "No data reported for Western Sahara." in missing
     assert "Share Western Sahara" not in missing
@@ -170,6 +185,15 @@ def test_share_cards_are_bw_pngs(db_path):
     unknown_country = client.get("/map/card/not-a-problem/NGA.png")
     assert unknown_gap.status_code == 404
     assert unknown_country.status_code == 404
+    _country_card_bundle.cache_clear()
+    before = _country_card_bundle.cache_info()
+    invalid = client.get("/map/card/cervical-cancer/ZZZ.png")
+    junk = client.get("/map/card/cervical-cancer/not-a-code.png")
+    assert invalid.status_code == 404
+    assert junk.status_code == 404
+    after = _country_card_bundle.cache_info()
+    assert after.currsize == before.currsize
+    assert after.misses == before.misses
     fallback = client.get("/map", query_string={"problem": "not-a-problem"})
     assert fallback.status_code == 200
     assert "Cervical cancer" in fallback.get_data(as_text=True)
@@ -224,21 +248,21 @@ def test_map_share_metadata_versions_cards_and_keeps_problem_canonical(db_path):
 
 TERM_EXPLANATIONS = {
     "cervical-cancer": (
-        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
-        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
-        ("<b>Age-standardized:</b>", "Adjusted for differences in age, so countries with older or younger populations can be compared fairly."),
-        ("<b>Primary target cohort:</b>", "The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule."),
+        ("Burden", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("Coverage", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("Age-standardized", "Adjusted for differences in age, so countries with older or younger populations can be compared fairly."),
+        ("Primary target cohort", "The girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule."),
     ),
     "tuberculosis": (
-        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
-        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
-        ("<b>TB incidence:</b>", "The estimated number of new and returning TB cases in a year, per 100,000 people."),
-        ("<b>Case detection rate:</b>", "The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened."),
+        ("Burden", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("Coverage", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("Tuberculosis (TB) incidence", "The estimated number of new and returning TB cases in a year, per 100,000 people."),
+        ("Case detection rate", "The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened."),
     ),
     "safe-water": (
-        ("<b>Burden:</b>", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
-        ("<b>Coverage:</b>", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
-        ("<b>Safely managed drinking water:</b>", "Water from a protected source at home that is there when needed and free from feces and harmful chemicals."),
+        ("Burden", "How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected."),
+        ("Coverage", "How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it."),
+        ("Safely managed drinking water", "Water from a protected source at home that is there when needed and free from feces and harmful chemicals."),
     ),
 }
 
@@ -247,31 +271,47 @@ def test_map_term_explanations_appear_once_per_problem(db_path):
     client = _seeded(db_path).test_client()
     for problem, items in TERM_EXPLANATIONS.items():
         html = client.get("/map", query_string={"problem": problem}).get_data(as_text=True)
-        guide = html.split('class="guide"', 1)[1].split("</div>", 1)[0]
+        terms = html.split('class="terms"', 1)[1].split("</details>", 1)[0]
         methods = html.split('id="methods"', 1)[1]
+        assert "<details class=\"terms\">" in html
+        assert "What these terms mean" in html
+        assert "Tuberculosis (TB)." not in html
         for label, sentence in items:
-            assert html.count(sentence) == 1, (problem, sentence)
-            assert label in guide
-            assert sentence in guide
+            assert f"<dt>{label}</dt>" in terms
+            assert sentence in terms
             assert sentence not in methods
-            first_term = label.replace("<b>", "").replace(":</b>", "")
-            labeled = f"{label} {sentence}"
-            assert labeled in html
-            later = html.lower().split(labeled.lower(), 1)[1]
-            assert first_term.lower() not in later or html.lower().index(labeled.lower()) <= html.lower().index(first_term.lower())
         with_country = client.get(
             "/map", query_string={"problem": problem, "country": "NGA"}
         ).get_data(as_text=True)
         for _label, sentence in items:
-            assert with_country.count(sentence) == 1, (problem, "NGA", sentence)
-        assert html.lower().count("tuberculosis (tb)") == 1
+            assert sentence in with_country
     cervical = client.get("/map").get_data(as_text=True)
     cervical_country = client.get("/map", query_string={"country": "NGA"}).get_data(as_text=True)
-    assert cervical.lower().count("human papillomavirus (hpv)") == 1
-    assert cervical_country.lower().count("human papillomavirus (hpv)") == 1
+    western = client.get("/map", query_string={"country": "ESH"}).get_data(as_text=True)
+    assert "Human papillomavirus (HPV)" in cervical.split('id="methods"', 1)[1]
+    assert "Human papillomavirus (HPV)" in western.split('id="methods"', 1)[1]
+    assert "Human papillomavirus (HPV)" in cervical_country
+    assert "HPV, in country panels only" in cervical_country.split('id="methods"', 1)[1]
     tb = client.get("/map", query_string={"problem": "tuberculosis"}).get_data(as_text=True)
-    assert "Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain." in tb
+    assert "Case detection is only as good as WHO’s incidence estimates, so it is less reliable where those are uncertain." in tb
+    assert "WHO's" not in tb
+    assert "country's" not in cervical
     assert tb.split('id="methods"', 1)[1].count("The estimated number of new and returning TB cases") == 0
+    assert "Tuberculosis (TB) incidence: new and returning cases per 100,000 people, 2024" in client.get(
+        "/map", query_string={"problem": "tuberculosis", "view": "burden"}
+    ).get_data(as_text=True)
+    water = client.get("/map", query_string={"problem": "safe-water", "country": "NGA"}).get_data(as_text=True)
+    assert "million people, 2024. Safely managed drinking water: water from a protected source at home, there when needed, and free from feces and harmful chemicals." in water
+    table = client.get("/map").get_data(as_text=True)
+    assert "All countries, sorted by burden." in table
+    assert "Deaths are age-standardized (adjusted for differences in age between countries)." in table
+    assert "“In the gap” is Human Progress Lab analysis." in table
+    assert "Human Progress Lab analysis</span>" not in table.split("<table", 1)[1].split("</table>", 1)[0]
+    assert 'class="country-list"' in table
+
+
+def _boxes_overlap(a, b):
+    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
 
 
 def test_every_country_card_keeps_values_inside_their_columns():
@@ -284,6 +324,9 @@ def test_every_country_card_keeps_values_inside_their_columns():
                 continue
             png = render_country_card(problem, row["iso3"])
             assert png, (problem, row["iso3"])
+            image = Image.open(io.BytesIO(png))
+            assert image.size == (1200, 675)
+            layout = country_card_layout(problem, row["iso3"])
             boxes = country_card_value_boxes(problem, row["iso3"])
             left = boxes["left"]["bbox"]
             right = boxes["right"]["bbox"]
@@ -293,11 +336,51 @@ def test_every_country_card_keeps_values_inside_their_columns():
             assert right[0] >= RIGHT_VALUE_X
             assert right[2] <= RIGHT_COLUMN_END
             assert right[2] - right[0] <= 520
+            stacked = [left, right, *layout["labels"], *layout["sources"]]
+            for upper, lower in zip(stacked, stacked[1:]):
+                if upper[0] < 600 and lower[0] < 600 or upper[0] >= 600 and lower[0] >= 600:
+                    assert upper[3] <= lower[1] or not _boxes_overlap(upper, lower)
+            assert left[3] <= min(box[1] for box in layout["labels"] if box[0] < 600)
+            assert right[3] <= min(box[1] for box in layout["labels"] if box[0] >= 600)
+            assert max(box[3] for box in layout["labels"]) <= min(box[1] for box in layout["sources"])
+            assert max(box[3] for box in layout["sources"]) <= layout["footer_y"]
+            if problem == "water" and (boxes["left"]["unit"] or boxes["right"]["unit"]):
+                unit_bottom = max(
+                    boxes["left"]["bbox"][3] if boxes["left"]["unit"] else 0,
+                    boxes["right"]["bbox"][3] if boxes["right"]["unit"] else 0,
+                )
+                label_top = min(box[1] for box in layout["labels"])
+                assert label_top - unit_bottom >= 28, (row["iso3"], unit_bottom, label_top)
             max_width = max(max_width, left[2] - left[0], right[2] - right[0])
             rendered += 1
         assert rendered > 0
         widest[problem] = max_width
+        gap_png = render_gap_card(problem)
+        gap_image = Image.open(io.BytesIO(gap_png))
+        assert gap_image.size == (1200, 675)
+        gap_boxes = gap_card_layout(problem)["boxes"]
+        for i, box in enumerate(gap_boxes):
+            assert 0 <= box[0] < box[2] <= 1200
+            assert 0 <= box[1] < box[3] <= 675
+            for other in gap_boxes[i + 1 :]:
+                assert not _boxes_overlap(box, other), (problem, box, other)
     assert widest["water"] <= 520
+
+
+def test_map_share_hash_does_not_render_a_card(db_path, monkeypatch):
+    client = _seeded(db_path).test_client()
+
+    def boom(*_args, **_kwargs):
+        raise AssertionError("share metadata must not render a card")
+
+    monkeypatch.setattr("app.world_map.render_country_card", boom)
+    monkeypatch.setattr("app.world_map.render_gap_card", boom)
+    monkeypatch.setattr("app.map_cards.render_country_card", boom)
+    monkeypatch.setattr("app.map_cards.render_gap_card", boom)
+    page = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"})
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "/map/card/cervical-cancer/NGA.png?v=" in html
 
 
 def test_map_country_links_have_one_tab_stop(db_path):

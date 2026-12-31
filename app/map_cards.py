@@ -1,7 +1,9 @@
 """Black-and-white 1200×675 map share cards, rendered with Pillow."""
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import re
 from functools import lru_cache
 
@@ -10,12 +12,14 @@ from .map_data import (
     find_country,
     format_burden,
     format_coverage,
+    known_iso3,
     problem_rows,
 )
 from .map_geo import projected_countries
 from .og_cards import SANS_FONT_PATH, SERIF_FONT_PATH, _font
 
 WIDTH, HEIGHT = 1200, 675
+CARD_DESIGN_VERSION = "3"
 INK = "#111111"
 PAPER = "#FFFFFF"
 SECONDARY = "#3D3D3D"
@@ -157,41 +161,44 @@ def _draw_card_value(draw, text, x, baseline, max_width):
     }
 
 
-def country_card_value_boxes(problem: str, iso3: str):
-    """Return the fitted value boxes drawn on a country card."""
-    from PIL import Image, ImageDraw
-
-    country = find_country(iso3)
-    if country is None:
-        return None
-    row = _row_for(problem, country["iso3"])
-    if row is None or not row["has_any"]:
-        return None
-    image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
-    draw = ImageDraw.Draw(image)
-    left_val = format_burden(problem, row["v"]["burden"]) or "No data"
-    right_val = format_coverage(problem, row["v"]["coverage"]) or "No data"
-    left = _draw_card_value(draw, left_val, LEFT_VALUE_X, 400, VALUE_MAX_WIDTH)
-    right = _draw_card_value(
-        draw, right_val, RIGHT_VALUE_X, 400, min(VALUE_MAX_WIDTH, RIGHT_COLUMN_END - RIGHT_VALUE_X)
-    )
-    return {"left": left, "right": right}
-
-
 def render_country_card(problem: str, iso3: str) -> bytes | None:
-    return _render_country_card(problem, (iso3 or "").upper())
+    code = known_iso3(iso3)
+    if code is None or problem not in PROBLEMS:
+        return None
+    return _country_card_bundle(problem, code)[0]
+
+
+def country_card_layout(problem: str, iso3: str):
+    code = known_iso3(iso3)
+    if code is None or problem not in PROBLEMS:
+        return None
+    bundle = _country_card_bundle(problem, code)
+    return bundle[1] if bundle[0] else None
+
+
+def country_card_value_boxes(problem: str, iso3: str):
+    """Return the fitted value boxes drawn on the production country card."""
+    layout = country_card_layout(problem, iso3)
+    if not layout:
+        return None
+    return {"left": layout["left"], "right": layout["right"]}
 
 
 @lru_cache(maxsize=256)
-def _render_country_card(problem: str, iso3: str) -> bytes | None:
+def _country_card_bundle(problem: str, iso3: str):
+    png, layout = _draw_country_card(problem, iso3)
+    return png, layout
+
+
+def _draw_country_card(problem: str, iso3: str):
     from PIL import Image, ImageDraw
 
     country = find_country(iso3)
     if country is None:
-        return None
+        return None, None
     row = _row_for(problem, country["iso3"])
     if row is None or not row["has_any"]:
-        return None
+        return None, None
     meta = PROBLEMS[problem]
     image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(image)
@@ -252,8 +259,14 @@ def _render_country_card(problem: str, iso3: str) -> bytes | None:
     right_box = _draw_card_value(
         draw, right_val, RIGHT_VALUE_X, 400, min(VALUE_MAX_WIDTH, RIGHT_COLUMN_END - RIGHT_VALUE_X)
     )
-    label_y = 448 if left_box["unit"] or right_box["unit"] else 430
-    source_y = 522 if left_box["unit"] or right_box["unit"] else 500
+    if left_box["unit"] or right_box["unit"]:
+        unit_bottom = max(left_box["bbox"][3], right_box["bbox"][3])
+        # Match the cervical/TB gap from the value block to the label.
+        label_y = unit_bottom + 28
+        source_y = label_y + 74
+    else:
+        label_y = 430
+        source_y = 500
     def _wrap(text, font, max_width):
         words = text.split()
         lines, current = [], ""
@@ -269,10 +282,13 @@ def _render_country_card(problem: str, iso3: str) -> bytes | None:
             lines.append(current)
         return lines
 
+    label_boxes = []
     for i, line in enumerate(_wrap(f"{meta['burden_label']} ({meta['burden_year']})", unit_font, 520)):
         draw.text((52, label_y + i * 28), line, font=unit_font, fill=INK)
+        label_boxes.append(draw.textbbox((52, label_y + i * 28), line, font=unit_font))
     for i, line in enumerate(_wrap(f"{meta['coverage_label']} ({meta['coverage_year']})", unit_font, 500)):
         draw.text((638, label_y + i * 28), line, font=unit_font, fill=INK)
+        label_boxes.append(draw.textbbox((638, label_y + i * 28), line, font=unit_font))
     def _src_lines(text, max_width):
         words = text.split()
         lines, current = [], ""
@@ -288,29 +304,62 @@ def _render_country_card(problem: str, iso3: str) -> bytes | None:
             lines.append(current)
         return lines[:3]
 
+    source_boxes = []
     for i, line in enumerate(_src_lines(meta["src_b"], 520)):
         draw.text((52, source_y + i * 24), line, font=src_font, fill=SECONDARY)
+        source_boxes.append(draw.textbbox((52, source_y + i * 24), line, font=src_font))
     for i, line in enumerate(_src_lines(meta["src_c"], 500)):
         draw.text((638, source_y + i * 24), line, font=src_font, fill=SECONDARY)
+        source_boxes.append(draw.textbbox((638, source_y + i * 24), line, font=src_font))
 
     draw.line((52, 620, 1148, 620), fill=HAIR, width=1)
     draw.text((52, 650), meta["card_gap"], font=_font(20, 400, "sans"), fill=SECONDARY, anchor="ls")
     draw.text((1148, 650), "human-progress-lab.com", font=_font(20, 600, "sans"), fill=INK, anchor="rs")
 
+    layout = {
+        "left": left_box,
+        "right": right_box,
+        "labels": label_boxes,
+        "sources": source_boxes,
+        "footer_y": 620,
+    }
     buf = io.BytesIO()
     image.save(buf, format="PNG")
-    return buf.getvalue()
+    return buf.getvalue(), layout
 
 
 @lru_cache(maxsize=8)
 def render_gap_card(problem: str = "cervical") -> bytes:
+    return _gap_card_bundle(problem)[0]
+
+
+def gap_card_layout(problem: str = "cervical"):
+    return _gap_card_bundle(problem)[1]
+
+
+@lru_cache(maxsize=8)
+def _gap_card_bundle(problem: str = "cervical"):
+    return _draw_gap_card(problem)
+
+
+def _draw_gap_card(problem: str = "cervical"):
     from PIL import Image, ImageDraw
 
     meta = PROBLEMS[problem]
     image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(image)
-    draw.text((52, 48), "Human Progress Lab", font=_font(30, 500, "serif"), fill=INK, anchor="ls")
-    draw.text((1148, 48), f"WHERE THE GAP IS · {meta['card_tag']}", font=_font(18, 600, "sans"), fill=SECONDARY, anchor="rs")
+    boxes = []
+
+    def _text(xy, text, font, fill, anchor=None):
+        if anchor:
+            draw.text(xy, text, font=font, fill=fill, anchor=anchor)
+            boxes.append(draw.textbbox(xy, text, font=font, anchor=anchor))
+        else:
+            draw.text(xy, text, font=font, fill=fill)
+            boxes.append(draw.textbbox(xy, text, font=font))
+
+    _text((52, 48), "Human Progress Lab", _font(30, 500, "serif"), INK, anchor="ls")
+    _text((1148, 48), f"WHERE THE GAP IS · {meta['card_tag']}", _font(18, 600, "sans"), SECONDARY, anchor="rs")
     draw.rectangle((52, 62, 1148, 64), fill=INK)
     headline = meta["share_headline"]
     headline_font = _font(48, 500, "serif")
@@ -324,9 +373,9 @@ def render_gap_card(problem: str = "cervical") -> bytes:
             mid += 1
             line1 = " ".join(words[:mid])
             line2 = " ".join(words[mid:])
-    draw.text((52, 128), line1, font=headline_font, fill=INK)
+    _text((52, 128), line1, headline_font, INK)
     if line2:
-        draw.text((52, 184), line2, font=headline_font, fill=INK)
+        _text((52, 184), line2, headline_font, INK)
 
     mapped = {row["atlas_name"]: row for row in problem_rows(problem)}
     ox, oy = 28, 248
@@ -359,25 +408,25 @@ def render_gap_card(problem: str = "cervical") -> bytes:
         return lines
 
     key_font = _font(18, 400, "sans")
-    draw.text((820, 250), "MAP KEY", font=_font(16, 700, "sans"), fill=SECONDARY)
+    _text((820, 250), "MAP KEY", _font(16, 700, "sans"), SECONDARY)
     gap_swatch = Image.new("RGB", (32, 23), GAP_FILL)
     sd = ImageDraw.Draw(gap_swatch)
     for x in range(-23, 40, 6):
         sd.line([(x, 23), (x + 23, 0)], fill="#FFFFFF", width=1)
     image.paste(gap_swatch, (820, 275))
     draw.rectangle((820, 275, 852, 298), outline=INK)
-    draw.text((864, 294), "In the gap", font=_font(20, 700, "sans"), fill=INK)
+    _text((864, 294), "In the gap", _font(20, 700, "sans"), INK)
     y = 322
     for line in _wrap_key(meta["card_gap"].replace("Gap: ", ""), key_font, 300):
-        draw.text((864, y), line, font=key_font, fill=SECONDARY)
+        _text((864, y), line, key_font, SECONDARY)
         y += 22
     y += 8
     for line in _wrap_key("Gap: Human Progress Lab analysis of " + meta["analysis_of"], _font(18, 600, "sans"), 300):
-        draw.text((864, y), line, font=_font(18, 600, "sans"), fill=INK)
+        _text((864, y), line, _font(18, 600, "sans"), INK)
         y += 22
     y += 10
     draw.rectangle((820, y, 852, y + 23), fill=OTHER, outline="#9A9A9A")
-    draw.text((864, y + 18), "Other countries with data", font=_font(20, 400, "sans"), fill=INK)
+    _text((864, y + 18), "Other countries with data", _font(20, 400, "sans"), INK)
     y += 40
     nd_swatch = Image.new("RGB", (32, 23), ND_FILL)
     nd = ImageDraw.Draw(nd_swatch)
@@ -385,37 +434,90 @@ def render_gap_card(problem: str = "cervical") -> bytes:
         nd.line([(x, 23), (x + 23, 0)], fill=ND_LINE, width=1)
     image.paste(nd_swatch, (820, y))
     draw.rectangle((820, y, 852, y + 23), outline=ND_LINE)
-    draw.text((864, y + 18), "No data", font=_font(20, 400, "sans"), fill=INK)
+    _text((864, y + 18), "No data", _font(20, 400, "sans"), INK)
 
     draw.line((52, 600, 1148, 600), fill=HAIR, width=1)
-    draw.text((52, 632), meta["src_b"], font=_font(20, 400, "sans"), fill=SECONDARY, anchor="ls")
-    draw.text((1148, 632), "human-progress-lab.com", font=_font(20, 600, "sans"), fill=INK, anchor="rs")
-    draw.text((52, 658), meta["src_c"], font=_font(20, 400, "sans"), fill=SECONDARY, anchor="ls")
+    _text((52, 632), meta["src_b"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
+    _text((1148, 632), "human-progress-lab.com", _font(20, 600, "sans"), INK, anchor="rs")
+    _text((52, 658), meta["src_c"], _font(20, 400, "sans"), SECONDARY, anchor="ls")
 
     buf = io.BytesIO()
     image.save(buf, format="PNG")
-    return buf.getvalue()
+    return buf.getvalue(), {"boxes": boxes, "footer_y": 600}
+
+
+def _hash_payload(payload) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:20]
+
+
+def _country_hash_payload(problem, row):
+    meta = PROBLEMS[problem]
+    return {
+        "design": CARD_DESIGN_VERSION,
+        "kind": "country",
+        "problem": problem,
+        "iso3": row["iso3"],
+        "name": row["name"],
+        "burden": format_burden(problem, row["v"]["burden"]),
+        "coverage": format_coverage(problem, row["v"]["coverage"]),
+        "gap": row["gap"],
+        "complete": row["complete"],
+        "burden_label": meta["burden_label"],
+        "coverage_label": meta["coverage_label"],
+        "burden_year": meta["burden_year"],
+        "coverage_year": meta["coverage_year"],
+        "src_b": meta["src_b"],
+        "src_c": meta["src_c"],
+        "card_gap": meta["card_gap"],
+        "card_tag": meta["card_tag"],
+    }
+
+
+def _gap_hash_payload(problem):
+    meta = PROBLEMS[problem]
+    rows = [
+        (row["iso3"], row["gap"], row["complete"], row["has_any"])
+        for row in problem_rows(problem)
+    ]
+    return {
+        "design": CARD_DESIGN_VERSION,
+        "kind": "gap",
+        "problem": problem,
+        "headline": meta["share_headline"],
+        "card_gap": meta["card_gap"],
+        "card_tag": meta["card_tag"],
+        "analysis_of": meta["analysis_of"],
+        "src_b": meta["src_b"],
+        "src_c": meta["src_c"],
+        "rows": rows,
+    }
+
+
+@lru_cache(maxsize=1)
+def _precomputed_card_versions():
+    country = {}
+    gap = {}
+    for problem in PROBLEMS:
+        gap[problem] = _hash_payload(_gap_hash_payload(problem))
+        for row in problem_rows(problem):
+            if row["iso3"] and row["has_any"]:
+                country[(problem, row["iso3"])] = _hash_payload(_country_hash_payload(problem, row))
+    return country, gap
 
 
 def country_card_version(problem: str, iso3: str) -> str | None:
-    return _country_card_version(problem, (iso3 or "").upper())
-
-
-@lru_cache(maxsize=256)
-def _country_card_version(problem: str, iso3: str) -> str | None:
-    png = render_country_card(problem, iso3)
-    if not png:
+    code = known_iso3(iso3)
+    if code is None or problem not in PROBLEMS:
         return None
-    import hashlib
-
-    return hashlib.sha256(png).hexdigest()[:20]
+    return _precomputed_card_versions()[0].get((problem, code))
 
 
-@lru_cache(maxsize=8)
 def gap_card_version(problem: str = "cervical") -> str:
-    import hashlib
+    return _precomputed_card_versions()[1][problem]
 
-    return hashlib.sha256(render_gap_card(problem)).hexdigest()[:20]
+
+_precomputed_card_versions()
 
 
 def card_filename(problem: str, iso3: str) -> str:

@@ -20,6 +20,7 @@ from .map_data import (
     format_burden,
     format_coverage,
     gap_countries,
+    known_iso3,
     known_problem,
     legend_labels,
     problem_rows,
@@ -89,6 +90,80 @@ def _svg(problem, view, selected=None, width=1000, height=520, id_prefix="map"):
     parts.append(selected_overlay)
     parts.append("</svg>")
     return Markup("".join(parts))
+
+
+def panel_stat_label(problem, kind):
+    labels = {
+        "cervical": {"burden": "Deaths", "coverage": "Screening rate"},
+        "tb": {"burden": "New cases", "coverage": "Case detection rate"},
+        "water": {"burden": "People without safe water", "coverage": "Safe water coverage"},
+    }
+    return labels[problem][kind]
+
+
+def panel_stat_value(problem, kind, raw, formatted):
+    if formatted is None:
+        return "No data"
+    if problem == "water" and kind == "burden" and formatted.endswith(" million"):
+        return formatted[: -len(" million")]
+    return formatted
+
+
+def panel_stat_unit(problem, kind, raw, formatted):
+    if problem == "cervical" and kind == "burden":
+        return "per 100,000 women, age-standardized (adjusted for differences in age between countries), 2023"
+    if problem == "cervical" and kind == "coverage":
+        return "women aged 30–49 screened in the last 5 years, 2022"
+    if problem == "tb" and kind == "burden":
+        return "new and returning cases per 100,000 people, 2024"
+    if problem == "tb" and kind == "coverage":
+        return "share of estimated new TB cases that were found and reported, 2024"
+    if problem == "water" and kind == "coverage":
+        return "with safely managed drinking water, 2024"
+    water_def = (
+        "Safely managed drinking water: water from a protected source at home, "
+        "there when needed, and free from feces and harmful chemicals."
+    )
+    if formatted and formatted.endswith(" million"):
+        return f"million people, 2024. {water_def}"
+    return f"people, 2024. {water_def}"
+
+
+def list_burden_text(problem, raw):
+    formatted = format_burden(problem, raw)
+    if formatted is None:
+        return "No data"
+    if problem == "cervical":
+        return f"{formatted} deaths per 100,000 women"
+    if problem == "tb":
+        return f"{formatted} new cases per 100,000"
+    if formatted == "0":
+        return "0"
+    if formatted.endswith(" million"):
+        return f"{formatted} people"
+    return f"{formatted} people"
+
+
+def list_coverage_text(problem, raw):
+    formatted = format_coverage(problem, raw)
+    if formatted is None:
+        return "No data"
+    if problem == "cervical":
+        return f"{formatted} screened"
+    if problem == "tb":
+        return f"{formatted} case detection"
+    return f"{formatted} with safe water"
+
+
+def table_units_line(problem):
+    if problem == "cervical":
+        return "Deaths are age-standardized (adjusted for differences in age between countries)."
+    if problem == "tb":
+        return "Case detection rate: share of estimated new TB cases that were found and reported."
+    return (
+        "Safely managed drinking water: water from a protected source at home, "
+        "there when needed, and free from feces and harmful chemicals."
+    )
 
 
 def _panel_payload(problem, row):
@@ -176,20 +251,28 @@ def map_page():
         card_height=HEIGHT,
         format_burden=format_burden,
         format_coverage=format_coverage,
+        panel_stat_label=panel_stat_label,
+        panel_stat_value=panel_stat_value,
+        panel_stat_unit=panel_stat_unit,
+        list_burden_text=list_burden_text,
+        list_coverage_text=list_coverage_text,
+        table_units_line=table_units_line(problem),
+        hpv_in_panel=bool(problem == "cervical" and selected_row and selected_row["has_any"]),
     )
 
 
 @bp.get("/map/card/<problem>/<iso3>.png")
 def country_card(problem, iso3):
     key = known_problem(problem)
-    if key is None:
+    code = known_iso3(iso3)
+    if key is None or code is None:
         abort(404)
-    png = render_country_card(key, iso3.upper())
+    png = render_country_card(key, code)
     if not png:
         abort(404)
     response = Response(png, mimetype="image/png")
     response.headers["Cache-Control"] = "public, max-age=86400"
-    response.headers["Content-Disposition"] = f'inline; filename="{card_filename(key, iso3.upper())}"'
+    response.headers["Content-Disposition"] = f'inline; filename="{card_filename(key, code)}"'
     return response
 
 

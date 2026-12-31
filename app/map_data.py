@@ -61,7 +61,7 @@ PROBLEMS = {
         "coverage_year": "2022",
         "src_b": "Source: World Health Organization. Global Health Estimates 2023.",
         "src_c": "Source: World Health Organization. Global Health Observatory: cervical cancer screening, 2022.",
-        "burden_legend": "Cervical cancer deaths per 100,000 women, age-standardized, 2023",
+        "burden_legend": "Cervical cancer deaths per 100,000 women, age-standardized (adjusted for differences in age between countries), 2023",
         "coverage_legend": "Women aged 30–49 screened for cervical cancer in the last 5 years, %, 2022",
         "explain_burden": "Darker countries have a higher cervical cancer death rate.",
         "explain_coverage": "Darker countries have a lower screening rate, so darker means fewer women are screened.",
@@ -86,8 +86,8 @@ PROBLEMS = {
         "coverage_year": "2024",
         "src_b": "Source: World Bank, WHO Global TB Report, 2024",
         "src_c": "Source: World Bank, WHO Global TB Report, 2024",
-        "burden_legend": "New tuberculosis cases per 100,000 people, 2024",
-        "coverage_legend": "Tuberculosis case detection rate, %, 2024",
+        "burden_legend": "Tuberculosis (TB) incidence: new and returning cases per 100,000 people, 2024",
+        "coverage_legend": "TB case detection rate (share of estimated new TB cases that were found and reported), %, 2024",
         "explain_burden": "Darker countries have more new tuberculosis cases per 100,000 people.",
         "explain_coverage": "Darker countries have a lower case detection rate, so darker means fewer estimated cases were found and notified.",
         "gap_rule": "high TB incidence and low case detection",
@@ -111,8 +111,8 @@ PROBLEMS = {
         "coverage_year": "2024",
         "src_b": "Source: World Bank, WHO/UNICEF JMP, 2024",
         "src_c": "Source: World Bank, WHO/UNICEF JMP, 2024",
-        "burden_legend": "People without safely managed drinking water, millions, 2024",
-        "coverage_legend": "People with safely managed drinking water, %, 2024",
+        "burden_legend": "People without safely managed drinking water (water from a protected source at home, there when needed, and free from feces and harmful chemicals), millions, 2024",
+        "coverage_legend": "People with safely managed drinking water (water from a protected source at home, there when needed, and free from feces and harmful chemicals), %, 2024",
         "explain_burden": "Darker countries have more people without safely managed drinking water.",
         "explain_coverage": "Darker countries have lower safe water coverage, so darker means fewer people have safely managed drinking water.",
         "gap_rule": "many people without safe water and low coverage",
@@ -258,10 +258,10 @@ def format_burden(problem, value):
         if value < 10:
             return f"{value:.1f}"
         return f"{int(round(value)):,}"
-    if value >= 10:
-        return f"{int(round(value)):,} million"
+    if value == 0:
+        return "0"
     if value < 0.1:
-        return f"{value:.2f} million"
+        return f"{int(round(value * 1_000_000)):,}"
     return f"{value:.1f} million"
 
 
@@ -316,6 +316,18 @@ def find_country(token: str | None):
             return row
         if row["name"].lower() == needle.lower() or row["atlas_name"].lower() == needle.lower():
             return row
+    return None
+
+
+@lru_cache(maxsize=1)
+def known_iso3_codes():
+    return frozenset(row["iso3"] for row in atlas_countries() if row["iso3"])
+
+
+def known_iso3(token: str | None) -> str | None:
+    code = (token or "").strip().upper()
+    if code in known_iso3_codes():
+        return code
     return None
 
 

@@ -17,22 +17,10 @@
     <div class="kicker">World map pilot</div>
     <h1>Where the gap is</h1>
     <p class="lede">See where each problem is most severe and the services that help, like screening or treatment, reach the fewest people.</p>
-  </div>
-  <div class="guide">
-    <h2>How to read this map</h2>
-    <p class="term-def"><b>Burden:</b> How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.</p>
-    <p class="term-def"><b>Coverage:</b> How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.</p>
-    {% if problem == 'cervical' %}
-    <p class="term-def"><b>Age-standardized:</b> Adjusted for differences in age, so countries with older or younger populations can be compared fairly.</p>
-    <p class="term-def"><b>Primary target cohort:</b> The girls a country's vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.</p>
-    {% elif problem == 'tb' %}
-    <p class="term-def">Tuberculosis (TB).</p>
-    <p class="term-def"><b>TB incidence:</b> The estimated number of new and returning TB cases in a year, per 100,000 people.</p>
-    <p class="term-def"><b>Case detection rate:</b> The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.</p>
-    {% else %}
-    <p class="term-def"><b>Safely managed drinking water:</b> Water from a protected source at home that is there when needed and free from feces and harmful chemicals.</p>
-    {% endif %}
-    <p>The map opens on <b>The gap</b>: countries with both high burden and low coverage, marked with a dark hatch and outline. Switch to <b>Burden</b> or <b>Coverage</b> to see each measure on its own, where darker always means a bigger problem. Tap a country to see both of its numbers and their sources.</p>
+    <div class="guide">
+      <h2>How to read this map</h2>
+      <p>The map opens on <b>The gap</b>. Tap a country to see its numbers.</p>
+    </div>
   </div>
 </section>
 
@@ -41,7 +29,7 @@
     <span class="fl">Problem</span>
     <div class="chips">
       {% for key, item in problems.items() %}
-      <a class="chip{% if key == problem %} active{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[key], view=view) }}"{% if key == problem %} aria-current="true"{% endif %}>{% if key == 'tb' and problem != 'tb' %}Tuberculosis (TB){% else %}{{ item.name }}{% endif %}</a>
+      <a class="chip{% if key == problem %} active{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[key], view=view) }}"{% if key == problem %} aria-current="true"{% endif %}{% if key == 'tb' %} aria-label="Tuberculosis"{% endif %}>{% if key == 'tb' %}TB{% else %}{{ item.name }}{% endif %}</a>
       {% endfor %}
     </div>
   </div>
@@ -61,10 +49,48 @@
   {% else %}Hatched dark countries have {{ meta.gap_rule }}. Other countries are shown in grey.{% endif %}
 </p>
 
+<details class="terms">
+  <summary>What these terms mean</summary>
+  <dl class="term-list">
+    <div>
+      <dt>Burden</dt>
+      <dd>How much harm the problem causes in each country, such as deaths or new cases per 100,000 people, or the share of people affected.</dd>
+    </div>
+    <div>
+      <dt>Coverage</dt>
+      <dd>How many of the people who need a key service, like screening, vaccines, treatment or safe water, actually get it.</dd>
+    </div>
+    {% if problem == 'cervical' %}
+    <div>
+      <dt>Age-standardized</dt>
+      <dd>Adjusted for differences in age, so countries with older or younger populations can be compared fairly.</dd>
+    </div>
+    <div>
+      <dt>Primary target cohort</dt>
+      <dd>The girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14, under its national schedule.</dd>
+    </div>
+    {% elif problem == 'tb' %}
+    <div>
+      <dt>Tuberculosis (TB) incidence</dt>
+      <dd>The estimated number of new and returning TB cases in a year, per 100,000 people.</dd>
+    </div>
+    <div>
+      <dt>Case detection rate</dt>
+      <dd>The TB cases reported to WHO in a year, as a share of the cases WHO estimates actually happened.</dd>
+    </div>
+    {% else %}
+    <div>
+      <dt>Safely managed drinking water</dt>
+      <dd>Water from a protected source at home that is there when needed and free from feces and harmful chemicals.</dd>
+    </div>
+    {% endif %}
+  </dl>
+</details>
+
 <div class="map-wrap{% if selected %} has-panel{% endif %}" data-map-root data-problem="{{ problem_param[problem] }}" data-view="{{ view }}">
   <div class="map">{{ svg }}</div>
   {% if selected %}
-  <aside class="map-panel" id="country-panel" aria-label="{{ selected.name }}">
+  <aside class="map-panel panel" id="country-panel" aria-label="{{ selected.name }}">
     <div class="panel-head">
       <div class="handle" aria-hidden="true"></div>
       <a class="close" href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view) }}" aria-label="Close">×</a>
@@ -77,15 +103,17 @@
         <p class="p-note">The sources we use have no figure for this country. It is shown with a hatch, not as a low value.</p>
       {% else %}
         <dl class="stats">
-          <div>
-            <dt>{{ meta.burden_label }} ({{ meta.burden_year }})</dt>
-            <dd{% if selected.v.burden is none %} class="ndv"{% endif %}>{{ format_burden(problem, selected.v.burden) or 'No data' }}</dd>
-            {% if selected.v.burden is not none %}<dd class="src">{{ meta.src_b }}</dd>{% endif %}
+          <div class="stat">
+            <dt class="stat-label">{{ panel_stat_label(problem, 'burden') }}</dt>
+            <dd class="stat-value{% if selected.v.burden is none %} ndv{% endif %}">{{ panel_stat_value(problem, 'burden', selected.v.burden, format_burden(problem, selected.v.burden)) }}</dd>
+            <dd class="stat-unit">{% if selected.v.burden is not none %}{{ panel_stat_unit(problem, 'burden', selected.v.burden, format_burden(problem, selected.v.burden)) }}{% endif %}</dd>
+            <dd class="src">{% if selected.v.burden is not none %}{{ meta.src_b }}{% endif %}</dd>
           </div>
-          <div>
-            <dt>{{ meta.coverage_name }} ({{ meta.coverage_year }})</dt>
-            <dd{% if selected.v.coverage is none %} class="ndv"{% endif %}>{{ format_coverage(problem, selected.v.coverage) or 'No data' }}</dd>
-            {% if selected.v.coverage is not none %}<dd class="src">{{ meta.src_c }}</dd>{% endif %}
+          <div class="stat">
+            <dt class="stat-label">{{ panel_stat_label(problem, 'coverage') }}</dt>
+            <dd class="stat-value{% if selected.v.coverage is none %} ndv{% endif %}">{{ panel_stat_value(problem, 'coverage', selected.v.coverage, format_coverage(problem, selected.v.coverage)) }}</dd>
+            <dd class="stat-unit">{% if selected.v.coverage is not none %}{{ panel_stat_unit(problem, 'coverage', selected.v.coverage, format_coverage(problem, selected.v.coverage)) }}{% endif %}</dd>
+            <dd class="src">{% if selected.v.coverage is not none %}{{ meta.src_c }}{% endif %}</dd>
           </div>
         </dl>
         {% if selected.complete %}
@@ -98,8 +126,9 @@
         {% endif %}
         {% if problem == 'cervical' %}
         <div class="hpv">
+          <div class="hpv-kicker">Also reported</div>
           <div class="hpv-row">
-            <span class="hpv-label">Human papillomavirus (HPV) vaccination coverage, girls, primary target cohort (2025)</span>
+            <span class="hpv-label">Human papillomavirus (HPV) vaccination coverage, girls, primary target cohort (the girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14), 2025</span>
             <span class="hpv-val">{% if selected.v.hpv %}{{ selected.v.hpv }}%{% else %}No data{% endif %}</span>
           </div>
           <div class="src">{% if selected.v.hpv %}Source: World Health Organization. Global Health Observatory: HPV vaccination, 2025. {% else %}No HPV figure reported. {% endif %}Not used in the gap.</div>
@@ -163,7 +192,7 @@
   <div>
     {% if problem == 'cervical' %}
     <p>Deaths: World Health Organization. Global Health Estimates 2023. WHO derived these cancer death estimates partly from GLOBOCAN, published by the International Agency for Research on Cancer (IARC).</p>
-    <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. {% if not selected %}Human papillomavirus (HPV){% else %}HPV{% endif %}, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
+    <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. {% if hpv_in_panel %}HPV{% else %}Human papillomavirus (HPV){% endif %}, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
     <p>We show WHO values as published. The map classes and gap rule are Human Progress Lab analysis.</p>
     <p>All WHO data accessed 31 December 2026. We acknowledge the countries that provided the underlying data. WHO does not endorse this map or its analysis.</p>
     {% else %}
@@ -178,7 +207,7 @@
       {% endif %}
       Gap status and map classes are Human Progress Lab analysis. Data accessed 31 December 2026.</p>
     {% if problem == 'tb' %}
-    <p>Case detection is only as good as WHO's incidence estimates, so it is less reliable where those are uncertain.</p>
+    <p>Case detection is only as good as WHO’s incidence estimates, so it is less reliable where those are uncertain.</p>
     {% endif %}
     {% endif %}
   </div>
@@ -197,29 +226,44 @@
 <section class="table-sec" id="table">
   <div class="table-head">
     <h2>View as table</h2>
-    <span class="muted">All countries, sorted by burden. Every figure is also listed here for screen readers and keyboard users.</span>
+    <span class="muted">All countries, sorted by burden.</span>
   </div>
-  <p class="analysis-label">“In the gap” column: Human Progress Lab analysis</p>
-  <table>
+  <p class="table-units">{{ table_units_line }}</p>
+  <p class="analysis-label">“In the gap” is Human Progress Lab analysis.</p>
+  <table class="data-table">
     <thead>
       <tr>
         <th scope="col"><button type="button" class="sort-btn" data-sort="name">Country</button></th>
-        <th scope="col"><button type="button" class="sort-btn" data-sort="burden">{{ meta.burden_label }} ({{ meta.burden_year }})</button></th>
-        <th scope="col"><button type="button" class="sort-btn" data-sort="coverage">{{ meta.coverage_name }} ({{ meta.coverage_year }})</button></th>
-        <th scope="col">In the gap<span class="th-analysis">Human Progress Lab analysis</span></th>
+        <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="burden">{{ meta.burden_label }} ({{ meta.burden_year }})</button></th>
+        <th scope="col" class="num"><button type="button" class="sort-btn" data-sort="coverage">{{ meta.coverage_name }} ({{ meta.coverage_year }})</button></th>
+        <th scope="col">In the gap</th>
       </tr>
     </thead>
     <tbody>
       {% for row in table %}
       <tr>
         <th scope="row">{% if row.iso3 %}<a href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view, country=row.iso3) }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</th>
-        <td{% if row.v.burden is none %} class="muted"{% endif %} data-value="{{ row.v.burden if row.v.burden is not none else '' }}">{{ format_burden(problem, row.v.burden) or 'No data' }}</td>
-        <td{% if row.v.coverage is none %} class="muted"{% endif %} data-value="{{ row.v.coverage if row.v.coverage is not none else '' }}">{{ format_coverage(problem, row.v.coverage) or 'No data' }}</td>
+        <td class="num{% if row.v.burden is none %} muted{% endif %}" data-value="{{ row.v.burden if row.v.burden is not none else '' }}">{{ format_burden(problem, row.v.burden) or 'No data' }}</td>
+        <td class="num{% if row.v.coverage is none %} muted{% endif %}" data-value="{{ row.v.coverage if row.v.coverage is not none else '' }}">{{ format_coverage(problem, row.v.coverage) or 'No data' }}</td>
         <td{% if not row.complete %} class="muted"{% endif %}>{% if row.complete %}{{ 'Yes' if row.gap else 'No' }}{% else %}No data{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  <ol class="country-list">
+    {% for row in table %}
+    <li class="country-row">
+      <div class="cr-top">
+        <span class="cr-name">{% if row.iso3 %}<a href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view, country=row.iso3) }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</span>
+        <span class="gap-mark{% if row.gap %} yes{% endif %}">{% if row.complete %}{{ 'In the gap' if row.gap else 'Not in the gap' }}{% else %}No data{% endif %}</span>
+      </div>
+      <div class="cr-vals">
+        <span>{{ list_burden_text(problem, row.v.burden) }}</span>
+        <span>{{ list_coverage_text(problem, row.v.coverage) }}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
   <p class="table-more"><span class="src">{{ meta.foot_src }}</span></p>
 </section>
 
@@ -228,9 +272,9 @@
   <h2 id="share-dialog-title">Share these numbers</h2>
   <img id="share-card-preview" alt="Share card preview" width="1200" height="675">
   <div class="share-dialog-actions">
-    <a class="btn btn-primary" id="share-download" href="#" download>Download image</a>
-    <button type="button" class="btn" id="share-copy">Copy link</button>
-    <a class="btn" id="share-x" href="#" target="_blank" rel="noopener noreferrer">Share on X</a>
+    <a class="btn-share primary" id="share-download" href="#" download>Download image</a>
+    <button type="button" class="btn-share" id="share-copy">Copy link</button>
+    <a class="btn-share" id="share-x" href="#" target="_blank" rel="noopener noreferrer">Share on X</a>
   </div>
   <p class="share-copy-status" id="share-copy-status" role="status"></p>
   <label class="share-url-fallback" id="share-url-fallback" hidden>Link
