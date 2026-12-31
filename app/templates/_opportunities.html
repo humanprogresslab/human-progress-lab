@@ -22,18 +22,5 @@
     {% endfor %}
   </ul>
   {% endif %}
-  <div class="opportunity-signup">
-    <p class="muted small" id="roles-signup-copy">Sign up for occasional updates from Human Progress Lab, including new roles. You'll finish subscribing on Substack. See <a href="{{ url_for('main.privacy') }}">Privacy</a>.</p>
-    <form method="post" action="{{ opportunities.signup_action }}" class="opportunity-signup-form" aria-labelledby="roles-signup-copy">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="suggest-honeypot" aria-hidden="true">
-        <label for="roles-contact-website">Leave this field empty</label>
-        <input id="roles-contact-website" type="text" name="contact_website" value="" tabindex="-1" autocomplete="off">
-      </div>
-      <label class="sr-only" for="roles-subscribe-email">Email</label>
-      <input id="roles-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-      <button class="btn btn-primary btn-small" type="submit">Sign up</button>
-    </form>
-  </div>
 </section>
 {% endif %}

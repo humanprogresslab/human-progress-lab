@@ -245,12 +245,9 @@ def test_p1_sourced_note_signup_login_and_open_questions(db_path):
     assert "Add your work or a sourced answer, with your name on it" in signup
     assert "Follow the problems you care about through the Progress Brief on Substack" not in signup
     assert "(Shown next to your name on your notes, so readers know your perspective.)" in signup
-    assert "Don’t want an account? Subscribe to the Progress Brief on" in signup
-    assert 'href="https://humanprogresslab.substack.com"' in signup
+    assert "Don’t want an account? Subscribe to the Progress Brief on" not in signup
+    assert "Progress Brief" not in signup
     assert "After you create your account, notes and posts are reviewed before they appear publicly." in signup
-    form_at = signup.index("<form")
-    substack_at = signup.index("Don’t want an account?")
-    assert substack_at > form_at
 
     problem = query(
         db_path,

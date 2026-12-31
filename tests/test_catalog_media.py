@@ -251,12 +251,14 @@ def test_problem_pages_render_media_and_footer_substack_embed(db_path, monkeypat
             else:
                 assert f"https://www.youtube-nocookie.com/embed/{youtube_id(e['url'])}" in html, slug
                 checked_video += 1
-        assert '<iframe src="https://humanprogresslab.substack.com/embed"' in html
+        assert 'id="progress-brief"' in html
+        assert "<iframe" not in html.split("<footer", 1)[-1]
     assert checked_img == 35 and checked_video == 32
 
     home = client.get("/")
     assert home.status_code == 200
-    assert '<iframe src="https://humanprogresslab.substack.com/embed"' in home.data.decode()
+    assert 'id="progress-brief"' in home.data.decode()
+    assert "substack.com/embed" not in home.data.decode()
     csp = home.headers["Content-Security-Policy"]
     assert "img-src 'self' data: https:" in csp
     frame = csp.split("frame-src", 1)[1].split(";", 1)[0]

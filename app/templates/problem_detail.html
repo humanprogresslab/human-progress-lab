@@ -515,25 +515,7 @@
   </aside>
 </div>
 
-{% set nl = newsletter|default({'mode': 'local'}) %}
-<section class="problem-newsletter" id="problem-newsletter" aria-labelledby="problem-newsletter-heading">
-  <h2 id="problem-newsletter-heading">Follow progress on problems like this</h2>
-  <p class="muted">Occasional updates on new problems, meaningful progress, and open blockers.</p>
-  {% if nl.mode == 'link' and nl.subscribe_url %}
-    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
-  {% elif nl.mode == 'embed' and nl.subscribe_url %}
-    <a class="btn btn-primary btn-small" href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Subscribe on Substack</a>
-  {% else %}
-    <form class="problem-newsletter-form" method="post" action="{{ url_for('newsletter.subscribe') }}">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="source_page" value="{{ request.path }}">
-      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
-      <label class="sr-only" for="problem-subscribe-email">Email</label>
-      <input id="problem-subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
-      <button class="btn btn-primary btn-small" type="submit">Keep me posted</button>
-    </form>
-  {% endif %}
-</section>
+{% include "_brief.html" %}
 
 {% endblock %}
 

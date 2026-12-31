@@ -156,8 +156,9 @@ def test_problem_page_related_breadcrumb_empty_discussion_and_newsletter(db_path
     links = re.findall(r'<a href="/problems/[^"]+">', related)
     assert len(links) == 3
     assert 'href="/?domain=Health#catalog"' in html
-    assert 'id="problem-newsletter"' in html
-    assert "Follow progress on problems like this" in html
+    assert 'id="progress-brief"' in html
+    assert "Follow progress on problems like this" not in html
+    assert "You’ll finish subscribing on Substack." in html
     assert ".progress-note" in CSS
 
     ensure_signed_in(client)

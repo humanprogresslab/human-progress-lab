@@ -108,10 +108,10 @@ def test_p0_signup_about_homepage_footer_and_problem_join(db_path):
         SUBSTACK_MODE="embed",
     ).test_client().get("/").get_data(as_text=True)
     assert "Progress Brief" in embed
-    assert "Form not loading? " in embed
-    assert "Subscribe on Substack" in embed
-    assert "Or <a href=\"/signup\">join the lab</a> to write credited notes" in embed
-    assert "Join the lab</a> to add your role" not in embed
+    assert "Form not loading?" not in embed
+    assert 'action="/subscribe"' in embed
+    assert "<iframe" not in embed
+    assert "You’ll finish subscribing on Substack." in embed
 
     slug = "antimicrobial-resistance"
     detail = client.get(f"/problems/{slug}").get_data(as_text=True)

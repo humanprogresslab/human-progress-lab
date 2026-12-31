@@ -206,7 +206,7 @@ def test_subscribe_rate_limit_returns_429(db_path, freeze_rate_limit_clock):
     client = app.test_client()
     for i in range(5):
         response = client.post("/subscribe", data={"email": f"reader{i}@example.org"})
-        assert response.status_code == 302
+        assert response.status_code == 303
     blocked = client.post("/subscribe", data={"email": "readerx@example.org"})
     assert blocked.status_code == 429
     assert "Retry-After" in blocked.headers
@@ -358,7 +358,7 @@ def test_postgres_schema_v6_rate_limits_and_429(freeze_rate_limit_clock):
         conn.close()
 
     for i in range(5):
-        assert client.post("/subscribe", data={"email": f"pg{i}@example.org"}).status_code == 302
+        assert client.post("/subscribe", data={"email": f"pg{i}@example.org"}).status_code == 303
     blocked = client.post("/subscribe", data={"email": "pgx@example.org"})
     assert blocked.status_code == 429
     assert "Retry-After" in blocked.headers

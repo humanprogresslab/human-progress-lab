@@ -150,7 +150,7 @@ def test_p0_2_signup_context_is_one_plain_line(db_path):
     assert "What you can do" in plain
     assert "What happens next" in plain
     assert "(Shown next to your name on your notes, so readers know your perspective.)" in plain
-    assert "Don’t want an account? Subscribe to the Progress Brief on" in plain
+    assert "Don’t want an account? Subscribe to the Progress Brief on" not in plain
 
     question_next = f"/problems/{call['slug']}?question_id={call['id']}#new-thread"
     from_question = client.get("/signup", query_string={"next": question_next}).get_data(as_text=True)
