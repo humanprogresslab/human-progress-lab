@@ -5,7 +5,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 
 from .db import THREAD_TYPE_LABELS, THREAD_TYPES, get_db, utcnow
 from .rate_limit import enforce_rate_limit
-from .review import PENDING_MESSAGE, enqueue_review
+from .review import enqueue_review
 from .security import login_redirect, safe_next
 
 bp = Blueprint("threads", __name__)
@@ -49,18 +49,24 @@ def fetch_threads(problem_id, thread_type="", sort="top", viewer_id=None):
     if thread_type:
         sql += " AND t.thread_type = ?"
         params.append(thread_type)
-    sql += " ORDER BY " + ("t.score DESC, t.created_at DESC, t.id DESC" if sort == "top"
-                           else "t.created_at DESC, t.id DESC")
+    # The author's own pending notes sit first so they are easy to find.
+    sql += (
+        " ORDER BY CASE WHEN t.review_status = 'pending' AND t.user_id = ? THEN 0 ELSE 1 END, "
+        + ("t.score DESC, t.created_at DESC, t.id DESC" if sort == "top"
+           else "t.created_at DESC, t.id DESC")
+    )
+    params.append(viewer_id or -1)
     return get_db().execute(sql, params).fetchall(), thread_type, sort
 
 
-def thread_counts(problem_id):
+def thread_counts(problem_id, viewer_id=None):
     counts = {t: 0 for t in THREAD_TYPES}
     for r in get_db().execute(
         "SELECT thread_type, COUNT(*) AS c FROM threads "
-        "WHERE problem_id = ? AND deleted_at IS NULL AND review_status = 'published' "
+        "WHERE problem_id = ? AND deleted_at IS NULL "
+        "AND (review_status = 'published' OR (user_id = ? AND review_status IN ('pending', 'rejected'))) "
         "GROUP BY thread_type",
-        (problem_id,),
+        (problem_id, viewer_id or -1),
     ):
         counts[r["thread_type"]] = r["c"]
     return counts, sum(counts.values())
@@ -144,7 +150,6 @@ def create_thread(problem_ref):
     thread_id = cur.lastrowid
     enqueue_review(db, "thread", thread_id, now)
     db.commit()
-    flash(PENDING_MESSAGE, "success")
     return redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions"))
 
 
@@ -182,6 +187,8 @@ def add_comment(problem_ref, thread_id):
     viewer = g.user["id"] if g.user else None
     thread = get_thread_or_404(problem["id"], thread_id, viewer)
     dest = url_for("threads.thread_detail", problem_ref=problem["id"], thread_id=thread_id, _anchor="comments")
+    if thread["review_status"] != "published":
+        abort(404)
     if g.user is None:
         return login_redirect("Log in or create an account to comment.")
     limited = enforce_rate_limit("write")
@@ -214,7 +221,7 @@ def add_comment(problem_ref, thread_id):
     )
     enqueue_review(db, "comment", cur.lastrowid, now)
     db.commit()
-    flash(PENDING_MESSAGE, "success")
+    flash("Thanks. A reviewer checks comments before they appear.", "success")
     return redirect(dest)
 
 

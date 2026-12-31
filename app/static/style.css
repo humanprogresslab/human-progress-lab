@@ -369,6 +369,8 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
 .bn h4, .note h3, .note h4, .open-call-title { font-size: 19px; font-weight: 500; line-height: 1.28; }
 .src { margin-top: 6px; font-family: var(--sans); font-size: 13px; color: var(--olive); }
 .kind, .note-head { font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--olive); font-weight: 650; }
+.note-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.note-date { white-space: nowrap; }
 .cite-bar, .cite {
   border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
   padding: 12px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px;
@@ -834,4 +836,83 @@ form.inline { display: inline; margin: 0; }
   .ai-filters-mobile { display: block; }
   .ai-filters-mobile summary { cursor: pointer; font-family: var(--sans); font-size: 14px; min-height: 44px; display: flex; align-items: center; gap: 8px; }
   .ai-filters-change { margin-left: auto; color: var(--terra); border-bottom: 1px solid var(--terra); }
+}
+
+/* Note review design pass — Field Atlas additions */
+.nr-pill { display: inline-flex; align-items: center; font-family: var(--sans); font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1px solid var(--rule); color: var(--secondary); background: transparent; white-space: nowrap; }
+.nr-pill-pending { border-style: dashed; border-color: #B9B09F; }
+.nr-pill-rejected { border-color: var(--terra); color: var(--terra); }
+
+.sent-card { margin: 22px 0 10px; padding: 26px 28px 24px; background: var(--field); border: 1px solid var(--rule); border-top: 2px solid var(--ink); max-width: 760px; }
+.sent-card .eyebrow { margin-bottom: 10px; }
+.sent-card h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 34px; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 18px; }
+.sent-note { padding: 12px 0 12px 16px; border-left: 2px solid var(--rule); margin: 0 0 20px; }
+.sent-note-title { font-family: "Newsreader", Georgia, serif; font-size: 21px; line-height: 1.25; margin: 0 0 4px; color: var(--ink); }
+.sent-note-excerpt { font-size: 15.5px; line-height: 1.5; color: var(--secondary); margin: 0; }
+.sent-next-label { font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); margin: 0 0 8px; }
+.sent-steps { list-style: none; margin: 0 0 22px; padding: 0; counter-reset: s; display: grid; gap: 8px; }
+.sent-steps li { counter-increment: s; position: relative; padding-left: 28px; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); }
+.sent-steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 19px; height: 19px; border: 1px solid var(--rule); border-radius: 50%; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; color: var(--secondary); }
+.sent-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.sent-actions .btn { min-height: 44px; }
+
+.thread-card.note-pending { display: block; margin: 6px 0 10px; padding: 16px 18px 14px; border: 1px dashed #B9B09F; background: #F3EFE6; }
+.note-pending .note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.note-pending h3 { margin-top: 8px; }
+.note-visibility { font-family: var(--sans); font-size: 13.5px; line-height: 1.45; color: var(--secondary); margin: 8px 0 0; }
+.thread-detail.note-pending .thread-card { display: block; }
+
+.nr-banner { margin: 0 0 22px; padding: 18px 20px 18px; background: #F3EFE6; border: 1px solid var(--rule); border-left: 3px solid var(--terra); }
+.nr-banner-label { font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--terra); margin: 0 0 8px; }
+.nr-banner-title { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 26px; line-height: 1.15; margin: 0 0 6px; color: var(--ink); }
+.nr-banner-copy { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 0 14px; }
+.nr-reason { margin: 0 0 16px; padding: 10px 0 10px 14px; border-left: 1px solid #B9B09F; }
+.nr-reason-label { display: block; font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); margin-bottom: 4px; }
+.nr-reason p { font-family: "Newsreader", Georgia, serif; font-size: 18px; line-height: 1.4; margin: 0; color: var(--ink); }
+.nr-banner-next { font-family: var(--sans); font-size: 14.5px; line-height: 1.5; color: var(--secondary); margin: 0 0 12px; }
+.nr-banner .btn { min-height: 44px; }
+.thread-detail.note-rejected .thread-card { display: block; }
+.note-rejected h1 { margin-top: 8px; }
+.comments-closed { font-family: var(--sans); font-size: 14px; color: var(--secondary); margin: 0 0 14px; }
+
+.rq-count { font-family: var(--sans); font-size: 14px; color: var(--ink); margin: 14px 0 0; }
+.rq-count strong { font-weight: 650; }
+.review-page .review-card { padding: 26px 0 28px; border-bottom: 1px solid var(--rule); }
+.review-page .review-list { border-top: 2px solid var(--ink); margin-top: 14px; }
+.rq-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; font-family: var(--sans); font-size: 13px; color: var(--secondary); }
+.rq-problem-label { font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); margin: 0 0 2px; }
+.rq-problem { font-family: var(--sans); font-size: 15px; margin: 0 0 14px; }
+.rq-problem a { color: var(--ink); border-bottom: 1px solid var(--rule); }
+.review-page .review-title { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+.rq-author { font-family: var(--sans); font-size: 13.5px; color: var(--secondary); margin: 0 0 10px; }
+.review-page .review-text { font-size: 16.5px; line-height: 1.55; max-width: 70ch; margin: 0 0 10px; }
+.rq-source { font-family: var(--sans); font-size: 14px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.rq-source .rq-source-label { color: var(--secondary); margin-right: 6px; }
+.rq-source-none { color: var(--secondary); }
+.rq-form { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--rule); display: block; }
+.rq-form label.rq-reason-label { display: block; margin: 0 0 4px; font-size: 14px; }
+.rq-form label.rq-reason-label .req { font-weight: 400; color: var(--secondary); }
+.rq-help { font-family: var(--sans); font-size: 13px; color: var(--secondary); margin: 0 0 8px; }
+.rq-form textarea { min-height: 72px; font-size: 15px; max-width: 640px; }
+.rq-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 16px; }
+.rq-actions .btn { min-height: 44px; min-width: 120px; }
+.btn-reject { background: transparent; border: 1px solid var(--terra); color: var(--terra); }
+.btn-reject:hover { background: #F3E7E1; color: var(--terra); }
+.rq-error { font-family: var(--sans); font-size: 13.5px; color: var(--terra); margin: 6px 0 0; }
+.rq-empty { padding: 36px 0 28px; border-bottom: 1px solid var(--rule); }
+.rq-empty h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 26px; margin: 0 0 6px; }
+.rq-empty p { font-family: var(--sans); font-size: 15px; color: var(--secondary); margin: 0; }
+
+@media (max-width: 720px) {
+  .sent-card { padding: 20px 18px 20px; margin-top: 18px; }
+  .sent-card h2 { font-size: 30px; }
+  .sent-actions { flex-direction: column; align-items: stretch; }
+  .sent-actions .btn { width: 100%; }
+  .thread-card.note-pending { padding: 14px 14px 12px; }
+  .nr-banner { padding: 16px 16px 16px; }
+  .nr-banner-title { font-size: 23px; }
+  .nr-banner .btn { width: 100%; }
+  .review-page .review-title { font-size: 23px; }
+  .rq-actions { gap: 12px 16px; }
+  .rq-actions .btn { flex: 1 1 0; min-width: 0; }
 }

@@ -138,7 +138,8 @@ def test_event_hooks_present_on_relevant_elements(db_path):
     assert 'data-event="open_question_clicked"' in detail
 
     posted = client.get("/problems/antimicrobial-resistance?posted=1").get_data(as_text=True)
-    assert 'data-source="post-submit"' in posted
+    assert "Sent for review" not in posted
+    assert 'data-source="post-submit"' not in posted
 
     signup = client.get("/signup").get_data(as_text=True)
     assert "data-signup-form" in signup

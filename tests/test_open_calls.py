@@ -198,7 +198,8 @@ def test_submitting_thread_answers_call_and_links_thread(db_path):
 
     html = client.get("/problems/antimicrobial-resistance").data.decode()
     assert "Pending review" in html
-    assert f'/problems/{pid}/threads/{thread["id"]}' in html
+    assert f'/problems/antimicrobial-resistance/threads/{thread["id"]}' in html
+    assert "Only you can see this until a reviewer approves it." in html
 
     review_id = query(db_path, "SELECT id FROM community_reviews WHERE item_type = 'thread' AND item_id = ?", (thread["id"],))[0]["id"]
     from app.review import decide

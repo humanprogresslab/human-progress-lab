@@ -6,7 +6,8 @@ from app.config import TestConfig
 from conftest import query
 
 TOKEN = "review-test-token"
-PENDING = "Thanks. A reviewer checks notes before they appear, usually within a day."
+SENT = "Sent for review"
+COMMENT_PENDING = "Thanks. A reviewer checks comments before they appear."
 
 
 def make_app(db_path, **kw):
@@ -86,9 +87,17 @@ def test_pending_note_is_hidden_on_public_surfaces_and_visible_to_author(db_path
     before = app.test_client().get("/api/metrics").get_json()
     posted = post_note(author, pid)
     html = posted.get_data(as_text=True)
-    assert PENDING in html
+    assert html.count(SENT) == 1
+    assert "growth-confirm" not in html
+    assert "usually within a day" in html
     assert "Pending review" in html
     assert "Pending clinic note" in html
+    assert "Only you can see this until a reviewer approves it." in html
+    card = html.split('class="sent-card"', 1)[1].split("</section>", 1)[0]
+    assert SENT in card
+    assert "Help put this bottleneck on more people's radar." not in card
+    assert "Post to X" not in card
+    assert "All (" in html
 
     thread = query(db_path, "SELECT id, review_status FROM threads WHERE title = ?", ("Pending clinic note",))[0]
     assert thread["review_status"] == "pending"
@@ -123,6 +132,14 @@ def test_pending_note_is_hidden_on_public_surfaces_and_visible_to_author(db_path
     own = author.get(f"/problems/{pid}/threads/{tid}").get_data(as_text=True)
     assert "Pending review" in own
     assert "Pending clinic note" in own
+    assert "Comments open after a reviewer approves this note." in own
+    assert "Post comment" not in own
+    blocked = author.post(
+        f"/problems/{pid}/threads/{tid}/comments",
+        data={"body": "Should not land on a pending thread."},
+    )
+    assert blocked.status_code == 404
+    assert query(db_path, "SELECT COUNT(*) AS c FROM comments WHERE body = ?", ("Should not land on a pending thread.",))[0]["c"] == 0
 
     other = app.test_client()
     signup(other, "othertwo")
@@ -158,6 +175,11 @@ def test_approve_publishes_and_reject_keeps_hidden(db_path):
     author_page = author.get(f"/problems/{pid}").get_data(as_text=True)
     assert "Reject me" in author_page
     assert "Needs a source" in author_page
+    assert "Not published" in author_page
+    rejected_thread = author.get(f"/problems/{pid}/threads/{rejected}").get_data(as_text=True)
+    assert "A reviewer did not publish this note" in rejected_thread
+    assert "Write a new note" in rejected_thread
+    assert "Comments are closed on notes that were not published." in rejected_thread
 
     reviewed = editor.get("/admin/notes?status=approved").get_data(as_text=True)
     assert "Approved by" in reviewed
@@ -249,7 +271,7 @@ def test_pending_comment_is_hidden_until_approved(db_path):
         data={"body": "A pending reply with evidence."},
         follow_redirects=True,
     )
-    assert PENDING in posted.get_data(as_text=True)
+    assert COMMENT_PENDING in posted.get_data(as_text=True)
     assert "Pending review" in posted.get_data(as_text=True)
     assert "A pending reply with evidence." in posted.get_data(as_text=True)
     assert "A pending reply with evidence." not in app.test_client().get(
@@ -321,6 +343,202 @@ def test_existing_published_rows_survive_migration(tmp_path):
     assert "Already published note" in html
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False, SEED_DEMO_USERS=False)
     assert query(db_path, "SELECT review_status FROM threads WHERE title = ?", ("Already published note",))[0]["review_status"] == "published"
+
+
+def test_comment_approve_waits_until_its_thread_is_published(db_path):
+    app = make_app(db_path, REVIEW_API_TOKEN=TOKEN)
+    author = app.test_client()
+    signup(author, "authorone")
+    pid = problem_id(db_path)
+    post_note(author, pid, title="Pending host", body="Host note still waiting.")
+    tid = query(db_path, "SELECT id FROM threads WHERE title = ?", ("Pending host",))[0]["id"]
+    refused = author.post(
+        f"/problems/{pid}/threads/{tid}/comments",
+        data={"body": "Comment on a pending thread."},
+    )
+    assert refused.status_code == 404
+    assert query(db_path, "SELECT COUNT(*) AS c FROM comments WHERE body = ?", ("Comment on a pending thread.",))[0]["c"] == 0
+
+    from app.db import utcnow
+    from app.review import enqueue_review
+
+    now = utcnow()
+    with app.app_context():
+        from app.db import get_db
+
+        db = get_db()
+        author_id = query(db_path, "SELECT user_id FROM threads WHERE id = ?", (tid,))[0]["user_id"]
+        cur = db.execute(
+            "INSERT INTO comments (thread_id, user_id, parent_id, body, created_at, updated_at, review_status) "
+            "VALUES (?, ?, NULL, ?, ?, ?, 'pending')",
+            (tid, author_id, "Comment on a pending thread.", now, now),
+        )
+        cid = cur.lastrowid
+        enqueue_review(db, "comment", cid, now)
+        db.commit()
+    comment_review = review_id_for(db_path, "comment", cid)
+    thread_review = review_id_for(db_path, "thread", tid)
+
+    editor = sign_in_handle(app, "editor")
+    blocked = editor.post(
+        f"/admin/notes/{comment_review}/review",
+        data={"action": "approve"},
+        follow_redirects=True,
+    )
+    assert "This comment stays hidden until its thread is approved." in blocked.get_data(as_text=True)
+    assert query(db_path, "SELECT status FROM community_reviews WHERE id = ?", (comment_review,))[0]["status"] == "pending"
+    assert query(db_path, "SELECT review_status FROM comments WHERE id = ?", (cid,))[0]["review_status"] == "pending"
+
+    api = app.test_client()
+    refused = api.post(
+        f"/api/review/{comment_review}/approve",
+        headers=auth_header(),
+        json={"reviewer": "review-agent"},
+    )
+    assert refused.status_code == 409
+    assert refused.get_json()["error"] == "This comment stays hidden until its thread is approved."
+
+    editor.post(f"/admin/notes/{thread_review}/review", data={"action": "reject", "reason": "Not ready"})
+    still_blocked = editor.post(
+        f"/admin/notes/{comment_review}/review",
+        data={"action": "approve"},
+        follow_redirects=True,
+    )
+    assert "This comment stays hidden until its thread is approved." in still_blocked.get_data(as_text=True)
+
+    post_note(author, pid, title="Published host", body="Host note.")
+    published = query(db_path, "SELECT id FROM threads WHERE title = ?", ("Published host",))[0]["id"]
+    editor.post(f"/admin/notes/{review_id_for(db_path, 'thread', published)}/review", data={"action": "approve"})
+    commenter = app.test_client()
+    signup(commenter, "commenter")
+    commenter.post(
+        f"/problems/{pid}/threads/{published}/comments",
+        data={"body": "Comment on a published thread."},
+    )
+    ready = query(db_path, "SELECT id FROM comments WHERE body = ?", ("Comment on a published thread.",))[0]["id"]
+    approved = editor.post(
+        f"/admin/notes/{review_id_for(db_path, 'comment', ready)}/review",
+        data={"action": "approve"},
+        follow_redirects=True,
+    )
+    assert "Approved. The note is now public." in approved.get_data(as_text=True)
+    assert "Comment on a published thread." in app.test_client().get(
+        f"/problems/{pid}/threads/{published}"
+    ).get_data(as_text=True)
+
+
+def test_rejected_thread_hides_comment_form_from_author(db_path):
+    app = make_app(db_path)
+    author = app.test_client()
+    signup(author, "authorone")
+    pid = problem_id(db_path)
+    post_note(author, pid, title="Reject this host", body="Host note.")
+    tid = query(db_path, "SELECT id FROM threads WHERE title = ?", ("Reject this host",))[0]["id"]
+    editor = sign_in_handle(app, "editor")
+    editor.post(
+        f"/admin/notes/{review_id_for(db_path, 'thread', tid)}/review",
+        data={"action": "reject", "reason": "Needs a source"},
+    )
+    page = author.get(f"/problems/{pid}/threads/{tid}")
+    html = page.get_data(as_text=True)
+    assert page.status_code == 200
+    assert "Reject this host" in html
+    assert "Needs a source" in html
+    assert "Post comment" not in html
+    assert 'class="comment-form"' not in html
+    blocked = author.post(
+        f"/problems/{pid}/threads/{tid}/comments",
+        data={"body": "Should not be accepted."},
+    )
+    assert blocked.status_code == 404
+    assert query(db_path, "SELECT COUNT(*) AS c FROM comments WHERE body = ?", ("Should not be accepted.",))[0]["c"] == 0
+
+
+def test_admin_queue_labels_times_as_art(db_path):
+    from datetime import datetime, timezone
+
+    from app.findings import art_zone
+
+    app = make_app(db_path)
+    author = app.test_client()
+    signup(author, "authorone")
+    post_note(author, problem_id(db_path))
+    created = query(db_path, "SELECT created_at FROM threads WHERE title = ?", ("Pending clinic note",))[0]["created_at"]
+    dt = datetime.fromisoformat(created.replace("Z", "+00:00"))
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    local = dt.astimezone(art_zone())
+    hour = local.hour % 12 or 12
+    ampm = "AM" if local.hour < 12 else "PM"
+    stamp = f"{local.strftime('%b')} {local.day}, {local.year}, {hour}:{local.strftime('%M')} {ampm} ART"
+    editor = sign_in_handle(app, "editor")
+    html = editor.get("/admin/notes").get_data(as_text=True)
+    assert stamp in html
+    assert "UTC" not in html
+    assert "Pending clinic note" in html
+    assert "Review queue" in html
+    assert "Reason for rejection" in html
+    assert "required to reject" in html
+    problem_title = query(db_path, "SELECT title FROM problems WHERE slug = ?", ("antimicrobial-resistance",))[0]["title"]
+    assert problem_title in html
+    problem_line = html.split('class="rq-problem"', 1)[1].split("</p>", 1)[0]
+    assert problem_title in problem_line
+    assert "researcher" in html
+    assert "Progress Brief" not in html
+    assert 'class="btn btn-reject' in html
+
+
+def test_reject_requires_a_reason_in_admin_and_api(db_path):
+    app = make_app(db_path, REVIEW_API_TOKEN=TOKEN)
+    author = app.test_client()
+    signup(author, "authorone")
+    pid = problem_id(db_path)
+    post_note(author, pid, title="Needs a reason", body="Reject without a reason.")
+    tid = query(db_path, "SELECT id FROM threads WHERE title = ?", ("Needs a reason",))[0]["id"]
+    review_id = review_id_for(db_path, "thread", tid)
+    editor = sign_in_handle(app, "editor")
+    empty = editor.post(f"/admin/notes/{review_id}/review", data={"action": "reject", "reason": "   "})
+    assert empty.status_code == 400
+    html = empty.get_data(as_text=True)
+    assert "Add a reason so the author knows what to change." in html
+    assert query(db_path, "SELECT review_status FROM threads WHERE id = ?", (tid,))[0]["review_status"] == "pending"
+
+    api = app.test_client()
+    missing = api.post(
+        f"/api/review/{review_id}/reject",
+        headers=auth_header(),
+        json={"reviewer": "review-agent"},
+    )
+    assert missing.status_code == 400
+    blank = api.post(
+        f"/api/review/{review_id}/reject",
+        headers=auth_header(),
+        json={"reviewer": "review-agent", "reason": "  "},
+    )
+    assert blank.status_code == 400
+    assert query(db_path, "SELECT status FROM community_reviews WHERE id = ?", (review_id,))[0]["status"] == "pending"
+
+
+def test_author_pending_notes_count_in_filter_tabs(db_path):
+    app = make_app(db_path)
+    author = app.test_client()
+    signup(author, "authorone")
+    pid = problem_id(db_path)
+    before = author.get(f"/problems/{pid}").get_data(as_text=True)
+    post_note(author, pid, title="Counted pending note", body="This pending note should count.")
+    html = author.get(f"/problems/{pid}").get_data(as_text=True)
+    public = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
+    assert "Counted pending note" in html
+    assert "Counted pending note" not in public
+    import re
+
+    def all_count(page):
+        match = re.search(r"All \((\d+)\)", page.split("Filter threads by type", 1)[1])
+        assert match
+        return int(match.group(1))
+
+    assert all_count(html) == all_count(before) + 1
+    assert all_count(public) == all_count(before)
 
 
 def test_review_api_csrf_exemption_does_not_cover_other_posts(db_path):

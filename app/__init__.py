@@ -332,6 +332,38 @@ def register_template_helpers(app):
         except ValueError:
             return str(value)
 
+    @app.template_filter("art")
+    def format_art(value):
+        if not value:
+            return "—"
+        try:
+            from .findings import art_zone
+
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local = dt.astimezone(art_zone())
+            hour = local.hour % 12 or 12
+            ampm = "AM" if local.hour < 12 else "PM"
+            return f"{local.strftime('%b')} {local.day}, {local.year}, {hour}:{local.strftime('%M')} {ampm} ART"
+        except ValueError:
+            return str(value)
+
+    @app.template_filter("source_label")
+    def format_source_label(value):
+        from urllib.parse import urlsplit
+
+        raw = (value or "").strip()
+        if not raw:
+            return ""
+        parts = urlsplit(raw)
+        host = (parts.netloc or "").removeprefix("www.")
+        path = parts.path or ""
+        if path == "/":
+            path = ""
+        label = f"{host}{path}".rstrip("/")
+        return label or raw
+
     from .cite import embed_preview
 
     app.jinja_env.filters["cite_preview"] = embed_preview

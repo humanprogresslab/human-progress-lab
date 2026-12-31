@@ -37,8 +37,7 @@ def enqueue_review(db, item_type: str, item_id: int, created_at: str) -> int:
 
 def _clean_reason(value: str) -> str:
     text = (value or "").replace("\r\n", "\n").replace("\r", "\n").strip()
-    if "\n" in text:
-        text = text.split("\n", 1)[0].strip()
+    text = " ".join(text.split())
     return text[:MAX_REASON]
 
 
@@ -58,6 +57,15 @@ def decide(review_id: int, action: str, actor: str, reason: str = "") -> tuple[b
         return False, "That item was not found."
     if row["status"] != "pending":
         return False, "This item has already been reviewed. No changes were made."
+    if action == "reject" and not _clean_reason(reason):
+        return False, "Add a reason so the author knows what to change."
+    if action == "approve" and row["item_type"] == "comment":
+        parent = db.execute(
+            "SELECT t.review_status FROM comments c JOIN threads t ON t.id = c.thread_id WHERE c.id = ?",
+            (row["item_id"],),
+        ).fetchone()
+        if parent is None or parent["review_status"] != "published":
+            return False, "This comment stays hidden until its thread is approved."
 
     reason = _clean_reason(reason) if action == "reject" else ""
     now = utcnow()
@@ -113,8 +121,8 @@ def decide(review_id: int, action: str, actor: str, reason: str = "") -> tuple[b
     )
     db.commit()
     if action == "approve":
-        return True, "Approved. The item is now public."
-    return True, "Rejected. The item stays hidden."
+        return True, "Approved. The note is now public."
+    return True, "Rejected. The author can see the reason."
 
 
 def _pending_items(db):
@@ -122,7 +130,7 @@ def _pending_items(db):
         """
         SELECT r.id AS review_id, r.created_at, t.id AS item_id, t.title, t.body, t.source_url,
                t.thread_type, t.open_call_id, p.slug AS problem_slug, p.title AS problem_title,
-               u.display_name AS author_name, u.handle AS author_handle
+               u.display_name AS author_name, u.handle AS author_handle, u.role_type AS author_role
         FROM community_reviews r
         JOIN threads t ON t.id = r.item_id
         JOIN problems p ON p.id = t.problem_id
@@ -134,7 +142,7 @@ def _pending_items(db):
         """
         SELECT r.id AS review_id, r.created_at, c.id AS item_id, c.body, c.parent_id,
                t.title AS thread_title, p.slug AS problem_slug, p.title AS problem_title,
-               u.display_name AS author_name, u.handle AS author_handle
+               u.display_name AS author_name, u.handle AS author_handle, u.role_type AS author_role
         FROM community_reviews r
         JOIN comments c ON c.id = r.item_id
         JOIN threads t ON t.id = c.thread_id
@@ -154,6 +162,7 @@ def _pending_items(db):
             "problem_title": row["problem_title"],
             "author_name": row["author_name"],
             "author_handle": row["author_handle"],
+            "author_role": row["author_role"],
             "title": row["title"],
             "body": row["body"],
             "source_url": row["source_url"] or "",
@@ -168,6 +177,7 @@ def _pending_items(db):
             "problem_title": row["problem_title"],
             "author_name": row["author_name"],
             "author_handle": row["author_handle"],
+            "author_role": row["author_role"],
             "title": row["thread_title"],
             "body": row["body"],
             "source_url": "",
@@ -185,7 +195,7 @@ def _reviewed_items(db, status: str):
                CASE WHEN r.item_type = 'thread' THEN t.body ELSE c.body END AS body,
                CASE WHEN r.item_type = 'thread' THEN t.source_url ELSE NULL END AS source_url,
                p.title AS problem_title, p.slug AS problem_slug,
-               u.display_name AS author_name
+               u.display_name AS author_name, u.role_type AS author_role
         FROM community_reviews r
         LEFT JOIN threads t ON r.item_type = 'thread' AND t.id = r.item_id
         LEFT JOIN comments c ON r.item_type = 'comment' AND c.id = r.item_id
@@ -239,6 +249,8 @@ def queue():
         pending=pending,
         reviewed=reviewed,
         counts=counts,
+        reason_error_id=None,
+        reason_draft="",
     )
 
 
@@ -247,6 +259,22 @@ def queue():
 def decide_form(review_id: int):
     action = (request.form.get("action") or "").strip()
     reason = request.form.get("reason") or ""
+    if action == "reject" and not _clean_reason(reason):
+        db = get_db()
+        pending = _pending_items(db)
+        counts = {"pending": 0, "approved": 0, "rejected": 0}
+        for row in db.execute("SELECT status, COUNT(*) AS c FROM community_reviews GROUP BY status"):
+            if row["status"] in counts:
+                counts[row["status"]] = row["c"]
+        return render_template(
+            "admin_notes.html",
+            status="pending",
+            pending=pending,
+            reviewed=[],
+            counts=counts,
+            reason_error_id=review_id,
+            reason_draft=reason,
+        ), 400
     ok, message = decide(review_id, action, _actor_for_user(), reason)
     flash(message, "success" if ok else "error")
     return redirect(url_for("review.queue"), code=303)
@@ -360,6 +388,8 @@ def api_reject(review_id: int):
     reason = data.get("reason") or ""
     if not isinstance(reason, str):
         return jsonify({"error": "reason must be a string."}), 400
+    if not _clean_reason(reason):
+        return jsonify({"error": "Add a reason so the author knows what to change."}), 400
     ok, message = decide(review_id, "reject", actor, reason)
     if not ok:
         status = 404 if "not found" in message else 409

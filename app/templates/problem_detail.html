@@ -22,10 +22,28 @@
 </aside>
 {% endmacro %}
 
-{% if posted_confirmation %}
-<section class="growth-confirm" role="status" aria-live="polite">
-  <p class="growth-confirm-copy">Thanks. A reviewer checks notes before they appear, usually within a day.</p>
-  {{ share_prompt_card('post-submit') }}
+{% if posted_thread %}
+<section class="sent-card" role="status" aria-live="polite" aria-labelledby="sent-heading" tabindex="-1" id="sent">
+  <p class="eyebrow">Your note</p>
+  <h2 id="sent-heading">Sent for review</h2>
+  <div class="sent-note">
+    <p class="sent-note-title">{{ posted_thread.title }}</p>
+    <p class="sent-note-excerpt">{{ posted_thread.body|truncate(140) }}</p>
+  </div>
+  <p class="sent-next-label">What happens next</p>
+  <ol class="sent-steps">
+    <li>A reviewer checks your note before anyone else can see it, usually within a day.</li>
+    {% if posted_thread.open_call_id %}
+    <li>If it is approved, it is published as the answer to this open question.</li>
+    {% else %}
+    <li>If it is approved, it is published on this page with your name.</li>
+    {% endif %}
+    <li>Until then, only you can see it, marked “Pending review”, under Community posts below.</li>
+  </ol>
+  <div class="sent-actions">
+    <a class="btn btn-primary" href="#discussions">Back to the problem</a>
+    <a class="btn" href="{{ url_for('open_calls.open_calls_index') }}">Read other open questions</a>
+  </div>
 </section>
 {% endif %}
 
@@ -58,7 +76,7 @@
     </form>
     <a class="btn share-x-btn" href="{{ x_share.intent_url }}" target="_blank" rel="noopener noreferrer" data-event="post_to_x_clicked" data-source="action bar">Share on X</a>
   </div>
-  {% if not posted_confirmation %}
+  {% if not posted_confirmation and not posted_thread %}
   {{ share_prompt_card() }}
   {% endif %}
 </article>
@@ -211,8 +229,9 @@
           <div class="note-head">
             <span class="badge type type-{{ n.note_type|css_key }}">{{ m.note_type_label(n.note_type) }}</span>
             <span class="muted small">
-              {% if n.author %}{{ n.author }} · {% endif %}{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}
+              {% if n.author %}{{ n.author }}{% endif %}
             </span>
+            <span class="muted small note-date">{{ n.created_at|date }}{% if n.updated_at != n.created_at %} · edited {{ n.updated_at|date }}{% endif %}</span>
           </div>
           <h3>{{ n.title }}</h3>
           {% set note_body = (n.content or '')|trim %}
@@ -391,19 +410,32 @@
 
     {% set list_url = request.full_path.rstrip('?') ~ '#discussions' %}
     {% for t in threads %}
-      <article class="card thread-card">
+      {% set pending = t.review_status == 'pending' %}
+      {% set rejected = t.review_status == 'rejected' %}
+      <article class="card thread-card{% if pending %} note-pending{% endif %}{% if rejected %} note-rejected{% endif %}">
+        {% if not pending and not rejected %}
         {{ m.upvote(problem, t, list_url) }}
+        {% endif %}
         <div class="thread-main">
           <div class="note-head">
             <span class="badge thread-type tt-{{ t.thread_type }}">{{ m.thread_label(t.thread_type) }}</span>
-            {% if t.review_status == 'pending' %}<span class="badge">Pending review</span>{% endif %}
-            {% if t.review_status == 'rejected' %}<span class="badge">Rejected</span>{% endif %}
-            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }} · {{ t.created_at|date }}</span>
+            {% if pending %}<span class="nr-pill nr-pill-pending">Pending review</span>{% endif %}
+            {% if rejected %}<span class="nr-pill nr-pill-rejected">Not published</span>{% endif %}
+            <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }}</span>
+            <span class="muted small note-date">{{ t.created_at|date }}</span>
           </div>
           <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
           <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
-          {% if t.review_status == 'rejected' and t.review_reason %}<p class="muted small">Review note: {{ t.review_reason }}</p>{% endif %}
-          <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+          {% if pending %}
+            <p class="note-visibility">Only you can see this until a reviewer approves it.</p>
+          {% elif rejected %}
+            {% if t.review_reason %}
+              <p class="nr-reason-label">Reviewer’s reason</p>
+              <p class="thread-excerpt">“{{ t.review_reason }}”</p>
+            {% endif %}
+          {% else %}
+            <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+          {% endif %}
         </div>
       </article>
     {% else %}
@@ -545,4 +577,9 @@
 <script src="{{ url_for('static', filename='anchors.js') }}" defer></script>
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
+{% if posted_thread %}
+<script>
+  document.getElementById("sent")?.focus();
+</script>
+{% endif %}
 {% endblock %}
