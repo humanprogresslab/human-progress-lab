@@ -167,10 +167,10 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
             affected.append(row)
             assert heading == "Existing work"
             assert ">Existing work</h2>" in html
-            assert "Existing work:" not in html
             assert body
             assert body[:40] in unescape(html)
             framing = html.split('class="framing-title">', 1)[1].split("</section>", 1)[0]
+            assert "Existing work:" not in framing
             assert "Why it matters" not in framing
         elif why:
             assert heading == "Why it matters"
@@ -246,8 +246,9 @@ def test_terminology_core_meta_and_edition_line(db_path):
         "ORDER BY p.id LIMIT 1",
     )[0]["slug"]
     empty = client.get(f"/problems/{empty_slug}").get_data(as_text=True)
-    assert "Log in to post" in empty
+    assert "Add a post" in empty
     assert "Add a post (log in needed)" not in empty
+    assert 'name="title"' in empty
     assert ">Contribute to this problem</a>" not in empty
     assert "Community posts" in empty
 

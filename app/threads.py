@@ -1,12 +1,16 @@
 """Typed discussion threads, comments, and upvotes."""
 from __future__ import annotations
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+import secrets
+
+from flask import Blueprint, abort, flash, g, make_response, redirect, render_template, request, url_for
 
 from .db import THREAD_TYPE_LABELS, THREAD_TYPES, get_db, utcnow
 from .rate_limit import enforce_rate_limit
 from .review import enqueue_review
 from .security import login_redirect, safe_next
+
+DRAFT_COOKIE = "hpl_thread_draft"
 
 bp = Blueprint("threads", __name__)
 
@@ -117,11 +121,85 @@ def validate_thread(form):
     return data, errors
 
 
+def _draft_token():
+    return (request.cookies.get(DRAFT_COOKIE) or "").strip()
+
+
+def load_thread_draft(problem_id):
+    token = _draft_token()
+    if not token:
+        return None
+    row = get_db().execute(
+        "SELECT * FROM thread_drafts WHERE token = ? AND problem_id = ?",
+        (token, problem_id),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def save_thread_draft(problem_id, form, country=""):
+    token = _draft_token() or secrets.token_urlsafe(24)
+    db = get_db()
+    db.execute("DELETE FROM thread_drafts WHERE token = ?", (token,))
+    db.execute(
+        "INSERT INTO thread_drafts (token, problem_id, thread_type, title, body, source_url, "
+        "open_call_id, ai_task, country, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            token, problem_id,
+            (form.get("thread_type") or "").strip(),
+            (form.get("title") or "").strip(),
+            (form.get("body") or "").strip(),
+            (form.get("source_url") or "").strip(),
+            (form.get("open_call_id") or "").strip(),
+            (form.get("ai_task") or "").strip(),
+            (country or form.get("country") or "").strip()[:80],
+            utcnow(),
+        ),
+    )
+    db.commit()
+    return token
+
+
+def clear_thread_draft():
+    token = _draft_token()
+    if token:
+        db = get_db()
+        db.execute("DELETE FROM thread_drafts WHERE token = ?", (token,))
+        db.commit()
+
+
+def _with_draft_cookie(response, token):
+    response.set_cookie(
+        DRAFT_COOKIE, token, max_age=7 * 24 * 60 * 60, httponly=True, samesite="Lax",
+        secure=request.is_secure,
+    )
+    return response
+
+
 @bp.post("/problems/<problem_ref>/threads")
 def create_thread(problem_ref):
     problem = resolve_problem_or_404(problem_ref)
     if g.user is None:
-        return login_redirect("Log in or create an account to start a thread.")
+        data, errors = validate_thread(request.form)
+        token = save_thread_draft(problem["id"], request.form, request.form.get("country"))
+        nxt_kw = {"_anchor": "new-thread"}
+        country = (request.form.get("country") or "").strip()
+        if country:
+            nxt_kw["country"] = country
+        call_id = (request.form.get("open_call_id") or "").strip()
+        if call_id.isdigit():
+            nxt_kw["question_id"] = int(call_id)
+        ai_task = (request.form.get("ai_task") or "").strip()
+        if ai_task:
+            nxt_kw["ai_task"] = ai_task
+        nxt = problem_url(problem, **nxt_kw)
+        if errors:
+            for e in errors:
+                flash(e, "error")
+            response = make_response(redirect(nxt))
+            return _with_draft_cookie(response, token)
+        flash("Create an account so your note is credited to you.", "error")
+        response = make_response(redirect(url_for("auth.login", next=safe_next(nxt, ""))))
+        return _with_draft_cookie(response, token)
     limited = enforce_rate_limit("write")
     if limited is not None:
         return limited
@@ -150,7 +228,10 @@ def create_thread(problem_ref):
     thread_id = cur.lastrowid
     enqueue_review(db, "thread", thread_id, now)
     db.commit()
-    return redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions"))
+    clear_thread_draft()
+    response = make_response(redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions")))
+    response.delete_cookie(DRAFT_COOKIE)
+    return response
 
 
 @bp.get("/problems/<problem_ref>/threads/<int:thread_id>")

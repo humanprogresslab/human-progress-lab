@@ -1,0 +1,196 @@
+"""World map pilot: vendored data, gap rule, page, cards, and entry links."""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+from pathlib import Path
+
+from PIL import Image
+
+from app import create_app
+from app.config import TestConfig
+from app.map_data import (
+    DATA,
+    classify,
+    country_values,
+    format_burden,
+    format_coverage,
+    gap_countries,
+    problem_rows,
+)
+from conftest import query
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = json.loads((DATA / "manifest.json").read_text(encoding="utf-8"))
+REQUIRED_META = ("source_name", "indicator_code", "year", "url", "access_date", "license_note")
+DATA_FILES = (
+    "cervical_deaths.json",
+    "cervical_screening.json",
+    "hpv_coverage.json",
+    "tb_incidence.json",
+    "tb_detection.json",
+    "water_safely_managed.json",
+    "population.json",
+)
+
+
+def _seeded(db_path):
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
+    return app
+
+
+def test_vendored_files_match_manifest_hashes():
+    for name, expected in MANIFEST["files"].items():
+        digest = hashlib.sha256((DATA / name).read_bytes()).hexdigest()
+        assert digest == expected, name
+
+
+def test_data_files_carry_source_metadata_and_published_who_values():
+    for name in DATA_FILES:
+        payload = json.loads((DATA / name).read_text(encoding="utf-8"))
+        for key in REQUIRED_META:
+            assert payload.get(key), (name, key)
+        assert payload["access_date"] == "31 December 2026"
+    deaths = json.loads((DATA / "cervical_deaths.json").read_text(encoding="utf-8"))
+    assert deaths["values"]["NGA"] == 22.5367155592056
+    assert deaths["published"]["NGA"] == 22.5
+    assert deaths["published"]["ZMB"] == 79.2
+    assert deaths["published"]["UZB"] == 13.0
+    screen = json.loads((DATA / "cervical_screening.json").read_text(encoding="utf-8"))
+    assert screen["values"]["NGA"]["v"] == 13.0
+    assert screen["values"]["ZMB"]["v"] == 27.0
+    hpv = json.loads((DATA / "hpv_coverage.json").read_text(encoding="utf-8"))
+    assert hpv["values"]["NGA"]["display"] == "60"
+
+
+def test_gap_rule_uses_published_values_and_class_breaks():
+    nigeria = classify("cervical", country_values("cervical", "NGA"))
+    zambia = classify("cervical", country_values("cervical", "ZMB"))
+    uzbekistan = classify("cervical", country_values("cervical", "UZB"))
+    assert nigeria["gap"] is True
+    assert zambia["gap"] is False
+    assert uzbekistan["gap"] is True
+    assert format_burden("cervical", country_values("cervical", "NGA")["burden"]) == "22.5"
+    assert format_coverage("cervical", country_values("cervical", "NGA")["coverage"]) == "13%"
+    cervical = gap_countries("cervical")
+    tb = gap_countries("tb")
+    water = gap_countries("water")
+    assert len(cervical) == 39
+    assert len(tb) == 34
+    assert len(water) == 35
+    assert "Nigeria" in cervical
+    assert "Uzbekistan" in cervical
+    assert "Zambia" not in cervical
+    assert format_coverage("tb", 140) == "100%+"
+
+
+def test_map_page_opens_on_the_gap_and_renders_all_views(db_path):
+    client = _seeded(db_path).test_client()
+    home = client.get("/map")
+    assert home.status_code == 200
+    html = home.get_data(as_text=True)
+    assert "Where the gap is" in html
+    assert 'aria-pressed="true"' in html
+    assert ">The gap</a>" in html
+    assert html.index(">The gap</a>") < html.index(">Burden</a>") < html.index(">Coverage</a>")
+    assert "Human Progress Lab analysis" in html
+    assert "A country is in the gap with 13 or more deaths per 100,000 women and under 20% of women screened." in html
+    assert "Zambia has 79.2 deaths per 100,000 women and 27% screening, so it is not in the gap." in html
+    assert "WHO derived these cancer death estimates partly from GLOBOCAN" in html
+    assert "WHO does not endorse this map or its analysis." in html
+    assert "Source: World Health Organization. Global Health Estimates 2023." in html
+    assert "View as table" in html
+    assert "Nigeria" in html
+    assert "22.5" in html
+    for view in ("gap", "burden", "coverage"):
+        page = client.get("/map", query_string={"problem": "cervical-cancer", "view": view})
+        assert page.status_code == 200
+        assert b"<svg" in page.data
+    for alias, canonical in (("cervical", "cervical-cancer"), ("tb", "tuberculosis"), ("water", "safe-water")):
+        page = client.get("/map", query_string={"problem": alias})
+        assert page.status_code == 200
+        assert canonical.encode() in page.data or alias.encode() in page.data
+
+
+def test_country_panel_table_and_share_flow(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get("/map", query_string={"problem": "cervical-cancer", "country": "NGA"}).get_data(as_text=True)
+    assert "Nigeria" in html
+    assert "22.5" in html
+    assert "13%" in html
+    assert "60%" in html
+    assert "Share Nigeria" in html
+    assert "See the problem page" in html
+    assert "Working on this in Nigeria? Add your work" in html
+    assert "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening" in html
+    assert "#new-thread" in html
+    assert "You’ll see what to include first. Sign in only when you submit." in html
+    assert 'id="share-dialog"' in html
+    assert "Download image" in html
+    assert "Copy link" in html
+    assert "Share on X" in html
+    assert "human-progress-lab-cervical-cancer-NGA.png" in html
+    tb = client.get("/map", query_string={"problem": "tuberculosis", "country": "NGA"}).get_data(as_text=True)
+    assert "Related problem" in tb
+    assert "Case detection rate" in tb
+    missing = client.get("/map", query_string={"country": "ESH"}).get_data(as_text=True)
+    assert "No data reported for Western Sahara." in missing
+    assert "Share Western Sahara" not in missing
+    table = client.get("/map").get_data(as_text=True)
+    assert "In the gap" in table
+    assert "No data" in table
+
+
+def test_share_cards_are_bw_pngs(db_path):
+    client = _seeded(db_path).test_client()
+    country = client.get("/map/card/cervical-cancer/NGA.png")
+    assert country.status_code == 200
+    assert country.mimetype == "image/png"
+    image = Image.open(io.BytesIO(country.data))
+    assert image.size == (1200, 675)
+    assert image.mode == "RGB"
+    colors = image.getcolors(maxcolors=500000)
+    assert colors
+    assert all(r == g == b for _, (r, g, b) in colors)
+    gap = client.get("/map/card/cervical-cancer.png")
+    gap_image = Image.open(io.BytesIO(gap.data))
+    assert gap_image.size == (1200, 675)
+    missing = client.get("/map/card/cervical-cancer/ESH.png")
+    assert missing.status_code == 404
+
+
+def test_entry_links_and_no_runtime_fetches(db_path):
+    client = _seeded(db_path).test_client()
+    home = client.get("/").get_data(as_text=True)
+    assert "Where the gap is: see the map →" in home
+    assert 'href="/map"' in home
+    cervical = client.get("/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening").get_data(as_text=True)
+    tb = client.get("/problems/finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays").get_data(as_text=True)
+    water = client.get("/problems/safe-drinking-water-and-sanitation-access").get_data(as_text=True)
+    assert "See where the gap is on the map →" in cervical
+    assert "/map?problem=cervical-cancer" in cervical
+    assert "/map?problem=tuberculosis" in tb
+    assert "/map?problem=safe-water" in water
+    sitemap = client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/map" not in sitemap
+    nav = client.get("/map").get_data(as_text=True)
+    assert 'href="/map"' not in nav.split("<main", 1)[0]
+    runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
+    assert "fetch(" not in runtime
+    assert "cdn." not in runtime
+    page = client.get("/map").get_data(as_text=True)
+    assert "https://ghoapi" not in page
+    assert "api.worldbank.org" not in page
+    assert "cdn.who.int" not in page
+
+
+def test_map_country_prefill_on_problem_page(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get(
+        "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
+        query_string={"country": "Nigeria"},
+    ).get_data(as_text=True)
+    assert "Working on this in Nigeria" in html
+    assert 'name="country" value="Nigeria"' in html
+    assert "Create an account so your note is credited to you." in html

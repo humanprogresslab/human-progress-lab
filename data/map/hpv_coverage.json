@@ -1,0 +1,659 @@
+{
+  "access_date": "31 December 2026",
+  "indicator_code": "SDGHPVRECEIVED",
+  "license_note": "WHO data terms: show the published display value unchanged; panel only; not used in the gap.",
+  "source_name": "World Health Organization. Global Health Observatory: HPV vaccination",
+  "unit": "HPV immunization coverage among the primary target cohort",
+  "url": "https://ghoapi.azureedge.net/api/SDGHPVRECEIVED",
+  "values": {
+    "AGO": {
+      "display": "61",
+      "v": 61.0
+    },
+    "ALB": {
+      "display": "50",
+      "v": 50.0
+    },
+    "AND": {
+      "display": "90",
+      "v": 90.0
+    },
+    "ARE": {
+      "display": "37",
+      "v": 37.0
+    },
+    "ARG": {
+      "display": "61",
+      "v": 61.0
+    },
+    "ARM": {
+      "display": "47",
+      "v": 47.0
+    },
+    "ATG": {
+      "display": "2",
+      "v": 2.0
+    },
+    "AUS": {
+      "display": "75",
+      "v": 75.0
+    },
+    "AUT": {
+      "display": "50",
+      "v": 50.0
+    },
+    "BEL": {
+      "display": "80",
+      "v": 80.0
+    },
+    "BEN": {
+      "display": "66",
+      "v": 66.0
+    },
+    "BFA": {
+      "display": "95",
+      "v": 95.0
+    },
+    "BGD": {
+      "display": "3",
+      "v": 3.0
+    },
+    "BGR": {
+      "display": "14",
+      "v": 14.0
+    },
+    "BHR": {
+      "display": "71",
+      "v": 71.0
+    },
+    "BHS": {
+      "display": "33",
+      "v": 33.0
+    },
+    "BIH": {
+      "display": "4",
+      "v": 4.0
+    },
+    "BLR": {
+      "display": "75",
+      "v": 75.0
+    },
+    "BLZ": {
+      "display": "69",
+      "v": 69.0
+    },
+    "BOL": {
+      "display": "67",
+      "v": 67.0
+    },
+    "BRA": {
+      "display": "86",
+      "v": 86.0
+    },
+    "BRB": {
+      "display": "58",
+      "v": 58.0
+    },
+    "BRN": {
+      "display": "89",
+      "v": 89.0
+    },
+    "BTN": {
+      "display": "98",
+      "v": 98.0
+    },
+    "BWA": {
+      "display": null,
+      "v": null
+    },
+    "CAN": {
+      "display": "86",
+      "v": 86.0
+    },
+    "CHE": {
+      "display": "77",
+      "v": 77.0
+    },
+    "CHL": {
+      "display": "92",
+      "v": 92.0
+    },
+    "CHN": {
+      "display": null,
+      "v": null
+    },
+    "CIV": {
+      "display": "90",
+      "v": 90.0
+    },
+    "CMR": {
+      "display": "30",
+      "v": 30.0
+    },
+    "COK": {
+      "display": "84",
+      "v": 84.0
+    },
+    "COL": {
+      "display": "57",
+      "v": 57.0
+    },
+    "COM": {
+      "display": "26",
+      "v": 26.0
+    },
+    "CPV": {
+      "display": "99",
+      "v": 99.0
+    },
+    "CRI": {
+      "display": "89",
+      "v": 89.0
+    },
+    "CUB": {
+      "display": "94",
+      "v": 94.0
+    },
+    "CYP": {
+      "display": "71",
+      "v": 71.0
+    },
+    "CZE": {
+      "display": "70",
+      "v": 70.0
+    },
+    "DEU": {
+      "display": "68",
+      "v": 68.0
+    },
+    "DJI": {
+      "display": "10",
+      "v": 10.0
+    },
+    "DMA": {
+      "display": "73",
+      "v": 73.0
+    },
+    "DNK": {
+      "display": "90",
+      "v": 90.0
+    },
+    "DOM": {
+      "display": "56",
+      "v": 56.0
+    },
+    "ECU": {
+      "display": "68",
+      "v": 68.0
+    },
+    "ERI": {
+      "display": "49",
+      "v": 49.0
+    },
+    "ESP": {
+      "display": "91",
+      "v": 91.0
+    },
+    "EST": {
+      "display": "65",
+      "v": 65.0
+    },
+    "ETH": {
+      "display": "51",
+      "v": 51.0
+    },
+    "FIN": {
+      "display": "80",
+      "v": 80.0
+    },
+    "FJI": {
+      "display": "88",
+      "v": 88.0
+    },
+    "FRA": {
+      "display": "62",
+      "v": 62.0
+    },
+    "FSM": {
+      "display": "42",
+      "v": 42.0
+    },
+    "GBR": {
+      "display": "70",
+      "v": 70.0
+    },
+    "GEO": {
+      "display": "55",
+      "v": 55.0
+    },
+    "GHA": {
+      "display": "79",
+      "v": 79.0
+    },
+    "GMB": {
+      "display": "33",
+      "v": 33.0
+    },
+    "GRC": {
+      "display": "63",
+      "v": 63.0
+    },
+    "GRD": {
+      "display": "3",
+      "v": 3.0
+    },
+    "GTM": {
+      "display": "63",
+      "v": 63.0
+    },
+    "GUY": {
+      "display": "71",
+      "v": 71.0
+    },
+    "HND": {
+      "display": "73",
+      "v": 73.0
+    },
+    "HRV": {
+      "display": "53",
+      "v": 53.0
+    },
+    "HUN": {
+      "display": "76",
+      "v": 76.0
+    },
+    "IDN": {
+      "display": "83",
+      "v": 83.0
+    },
+    "IRL": {
+      "display": "76",
+      "v": 76.0
+    },
+    "ISL": {
+      "display": "94",
+      "v": 94.0
+    },
+    "ISR": {
+      "display": "51",
+      "v": 51.0
+    },
+    "ITA": {
+      "display": "66",
+      "v": 66.0
+    },
+    "JAM": {
+      "display": "30",
+      "v": 30.0
+    },
+    "JPN": {
+      "display": "49",
+      "v": 49.0
+    },
+    "KAZ": {
+      "display": "47",
+      "v": 47.0
+    },
+    "KEN": {
+      "display": "69",
+      "v": 69.0
+    },
+    "KGZ": {
+      "display": "91",
+      "v": 91.0
+    },
+    "KHM": {
+      "display": "85",
+      "v": 85.0
+    },
+    "KIR": {
+      "display": "91",
+      "v": 91.0
+    },
+    "KNA": {
+      "display": "72",
+      "v": 72.0
+    },
+    "KOR": {
+      "display": "77",
+      "v": 77.0
+    },
+    "KWT": {
+      "display": null,
+      "v": null
+    },
+    "LAO": {
+      "display": "96",
+      "v": 96.0
+    },
+    "LBR": {
+      "display": "34",
+      "v": 34.0
+    },
+    "LBY": {
+      "display": "51",
+      "v": 51.0
+    },
+    "LCA": {
+      "display": "89",
+      "v": 89.0
+    },
+    "LKA": {
+      "display": "96",
+      "v": 96.0
+    },
+    "LSO": {
+      "display": "30",
+      "v": 30.0
+    },
+    "LTU": {
+      "display": "61",
+      "v": 61.0
+    },
+    "LUX": {
+      "display": "87",
+      "v": 87.0
+    },
+    "LVA": {
+      "display": "66",
+      "v": 66.0
+    },
+    "MAR": {
+      "display": "3",
+      "v": 3.0
+    },
+    "MCO": {
+      "display": "19",
+      "v": 19.0
+    },
+    "MDA": {
+      "display": "43",
+      "v": 43.0
+    },
+    "MDG": {
+      "display": "77",
+      "v": 77.0
+    },
+    "MDV": {
+      "display": "84",
+      "v": 84.0
+    },
+    "MEX": {
+      "display": "75",
+      "v": 75.0
+    },
+    "MHL": {
+      "display": "70",
+      "v": 70.0
+    },
+    "MKD": {
+      "display": "58",
+      "v": 58.0
+    },
+    "MLI": {
+      "display": "64",
+      "v": 64.0
+    },
+    "MLT": {
+      "display": "95",
+      "v": 95.0
+    },
+    "MMR": {
+      "display": "94",
+      "v": 94.0
+    },
+    "MNE": {
+      "display": "27",
+      "v": 27.0
+    },
+    "MNG": {
+      "display": "53",
+      "v": 53.0
+    },
+    "MOZ": {
+      "display": "74",
+      "v": 74.0
+    },
+    "MRT": {
+      "display": "54",
+      "v": 54.0
+    },
+    "MUS": {
+      "display": "87",
+      "v": 87.0
+    },
+    "MWI": {
+      "display": "82",
+      "v": 82.0
+    },
+    "MYS": {
+      "display": "81",
+      "v": 81.0
+    },
+    "NAM": {
+      "display": "34",
+      "v": 34.0
+    },
+    "NGA": {
+      "display": "60",
+      "v": 60.0
+    },
+    "NIC": {
+      "display": "73",
+      "v": 73.0
+    },
+    "NIU": {
+      "display": "99",
+      "v": 99.0
+    },
+    "NLD": {
+      "display": "65",
+      "v": 65.0
+    },
+    "NOR": {
+      "display": "91",
+      "v": 91.0
+    },
+    "NPL": {
+      "display": "94",
+      "v": 94.0
+    },
+    "NRU": {
+      "display": "14",
+      "v": 14.0
+    },
+    "NZL": {
+      "display": "70",
+      "v": 70.0
+    },
+    "OMN": {
+      "display": "10",
+      "v": 10.0
+    },
+    "PAK": {
+      "display": "40",
+      "v": 40.0
+    },
+    "PAN": {
+      "display": "81",
+      "v": 81.0
+    },
+    "PER": {
+      "display": "80",
+      "v": 80.0
+    },
+    "PHL": {
+      "display": "22",
+      "v": 22.0
+    },
+    "PLW": {
+      "display": "49",
+      "v": 49.0
+    },
+    "POL": {
+      "display": "41",
+      "v": 41.0
+    },
+    "PRT": {
+      "display": "97",
+      "v": 97.0
+    },
+    "PRY": {
+      "display": "42",
+      "v": 42.0
+    },
+    "QAT": {
+      "display": "7",
+      "v": 7.0
+    },
+    "ROU": {
+      "display": "18",
+      "v": 18.0
+    },
+    "RWA": {
+      "display": "90",
+      "v": 90.0
+    },
+    "SAU": {
+      "display": "62",
+      "v": 62.0
+    },
+    "SEN": {
+      "display": "69",
+      "v": 69.0
+    },
+    "SGP": {
+      "display": "78",
+      "v": 78.0
+    },
+    "SLB": {
+      "display": "79",
+      "v": 79.0
+    },
+    "SLE": {
+      "display": "77",
+      "v": 77.0
+    },
+    "SLV": {
+      "display": "77",
+      "v": 77.0
+    },
+    "SMR": {
+      "display": "62",
+      "v": 62.0
+    },
+    "SRB": {
+      "display": "3",
+      "v": 3.0
+    },
+    "STP": {
+      "display": "97",
+      "v": 97.0
+    },
+    "SUR": {
+      "display": "21",
+      "v": 21.0
+    },
+    "SVK": {
+      "display": "36",
+      "v": 36.0
+    },
+    "SVN": {
+      "display": "42",
+      "v": 42.0
+    },
+    "SWE": {
+      "display": "92",
+      "v": 92.0
+    },
+    "SWZ": {
+      "display": "13",
+      "v": 13.0
+    },
+    "SYC": {
+      "display": "70",
+      "v": 70.0
+    },
+    "TGO": {
+      "display": "87",
+      "v": 87.0
+    },
+    "THA": {
+      "display": "68",
+      "v": 68.0
+    },
+    "TJK": {
+      "display": "84",
+      "v": 84.0
+    },
+    "TKM": {
+      "display": "95",
+      "v": 95.0
+    },
+    "TLS": {
+      "display": "40",
+      "v": 40.0
+    },
+    "TON": {
+      "display": "25",
+      "v": 25.0
+    },
+    "TTO": {
+      "display": "41",
+      "v": 41.0
+    },
+    "TUN": {
+      "display": "3",
+      "v": 3.0
+    },
+    "TUV": {
+      "display": "78",
+      "v": 78.0
+    },
+    "TZA": {
+      "display": "99",
+      "v": 99.0
+    },
+    "UGA": {
+      "display": "69",
+      "v": 69.0
+    },
+    "URY": {
+      "display": "78",
+      "v": 78.0
+    },
+    "USA": {
+      "display": "73",
+      "v": 73.0
+    },
+    "UZB": {
+      "display": "94",
+      "v": 94.0
+    },
+    "VCT": {
+      "display": "18",
+      "v": 18.0
+    },
+    "VUT": {
+      "display": "80",
+      "v": 80.0
+    },
+    "WSM": {
+      "display": "87",
+      "v": 87.0
+    },
+    "ZAF": {
+      "display": "79",
+      "v": 79.0
+    },
+    "ZMB": {
+      "display": "52",
+      "v": 52.0
+    },
+    "ZWE": {
+      "display": "90",
+      "v": 90.0
+    }
+  },
+  "year": 2025
+}

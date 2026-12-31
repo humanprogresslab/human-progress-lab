@@ -62,6 +62,14 @@
     </span>
   </div>
   <h1 class="detail-title">{{ problem.title }}</h1>
+  {% set map_problem = {
+    'eliminating-cervical-cancer-through-hpv-vaccination-and-screening': 'cervical-cancer',
+    'finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays': 'tuberculosis',
+    'safe-drinking-water-and-sanitation-access': 'safe-water',
+  }.get(problem.slug) %}
+  {% if map_problem %}
+  <p class="map-entry"><a href="{{ url_for('world_map.map_page', problem=map_problem) }}">See where the gap is on the map →</a></p>
+  {% endif %}
   {% if overview %}
     <p class="overview description">{{ overview }}</p>
   {% else %}
@@ -449,7 +457,7 @@
           {% if current_user %}
           <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
           {% else %}
-          <a class="btn btn-primary btn-small" href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a>
+          <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
           {% endif %}
         {% endif %}
       </div>
@@ -458,24 +466,28 @@
 
   <aside class="side">
     <section class="card form-card" id="new-thread">
-      <h2>Add a post</h2>
-      {% if current_user %}
-        {% if active_call %}
+      <h2>Community posts</h2>
+      {% set draft = thread_draft or {} %}
+      {% if active_call %}
         <div class="call-banner" role="note">
           <p class="call-banner-label">Answering open question</p>
           <p class="call-banner-title">{{ active_call.title }}</p>
           {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
-          <a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>
+          {% if current_user %}<a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>{% endif %}
         </div>
-        {% endif %}
-        <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
+      {% endif %}
+      {% if map_country %}
+        <p class="muted small">Adding work from {{ map_country }}.</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack" data-draft-form data-draft-key="hpl-draft-{{ problem.slug or problem.id }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if map_country %}<input type="hidden" name="country" value="{{ map_country }}">{% endif %}
           {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
           {% if active_ai_task %}<input type="hidden" name="ai_task" value="{{ active_ai_task.id }}">{% endif %}
           <p class="muted small">All fields are required unless marked optional.</p>
           <label>What kind of contribution?
             <select name="thread_type" id="thread-type-select">
-              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if active_call and active_call.thread_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
+              {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if (draft.thread_type or (active_call and active_call.thread_type) or ('working_on_it' if map_country else '')) == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
             </select>
           </label>
           <ul class="type-guide small muted">
@@ -483,32 +495,20 @@
               <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
             {% endfor %}
           </ul>
-          <label>Title
-            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% elif active_ai_task %} value="{{ active_ai_task.prefill_title }}"{% endif %}>
+          <label>Title <span class="req">*</span>
+            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line" value="{{ draft.title or (active_call.prefill_title if active_call else '') or (active_ai_task.prefill_title if active_ai_task else '') or (('Working on this in ' ~ map_country) if map_country else '') }}">
           </label>
-          <label>Details
-            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
+          <label>Details <span class="req">*</span>
+            <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act.">{{ draft.body or '' }}</textarea>
           </label>
-          <label><span>Source URL <span class="muted">(optional)</span></span>
-            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
+          <label>Source URL <span class="muted">(optional)</span>
+            <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report" value="{{ draft.source_url or '' }}">
           </label>
+          {% if not current_user %}
+          <p class="muted small">Create an account so your note is credited to you.</p>
+          {% endif %}
           <div><button class="btn btn-primary" type="submit">Add a post</button></div>
         </form>
-      {% else %}
-        {% if active_call %}
-        <div class="call-banner" role="note">
-          <p class="call-banner-label">Answering open question</p>
-          <p class="call-banner-title">{{ active_call.title }}</p>
-          {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
-        </div>
-        {{ m.signin_prompt("Create an account or log in to answer this question. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
-        {% elif active_ai_task %}
-        <p class="muted small">Create an account so your note is credited to you.</p>
-        {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
-        {% else %}
-        {{ m.signin_prompt("Log in to post or comment.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
-        {% endif %}
-      {% endif %}
     </section>
   </aside>
 </div>
@@ -577,6 +577,7 @@
 <script src="{{ url_for('static', filename='anchors.js') }}" defer></script>
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
+<script src="{{ url_for('static', filename='draft.js') }}" defer></script>
 {% if posted_thread %}
 <script src="{{ url_for('static', filename='sent_card.js') }}" defer></script>
 {% endif %}

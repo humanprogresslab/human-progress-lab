@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Where the gap is · Map{% endblock %}
+{% block meta_description %}See where cervical cancer, tuberculosis, and safe drinking water are most severe and where services reach the fewest people.{% endblock %}
+{% block canonical %}{{ canonical }}{% endblock %}
+{% block og_image %}{{ share_image }}{% endblock %}
+{% block og_image_dimensions %}<meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="{{ card_width }}">
+  <meta property="og:image:height" content="{{ card_height }}">{% endblock %}
+{% block content %}
+<nav class="crumb map-crumb" aria-label="Breadcrumb">
+  <span class="crumb-path"><a href="{{ url_for('main.index') }}">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Map</span></span>
+  <span class="crumb-url">human-progress-lab.com/map</span>
+</nav>
+
+<section class="page-head map-head">
+  <div>
+    <div class="kicker">World map pilot</div>
+    <h1>Where the gap is</h1>
+    <p class="lede">See where each problem is most severe and the services that help, like screening or treatment, reach the fewest people.</p>
+  </div>
+  <div class="guide">
+    <h2>How to read this map</h2>
+    <p>The map opens on <b>The gap</b>: countries with both high burden and low coverage, marked with a dark hatch and outline. Switch to <b>Burden</b> or <b>Coverage</b> to see each measure on its own, where darker always means a bigger problem. Tap a country to see both of its numbers and their sources.</p>
+  </div>
+</section>
+
+<div class="map-controls">
+  <div class="picker">
+    <span class="fl">Problem</span>
+    <div class="chips">
+      {% for key, item in problems.items() %}
+      <a class="chip{% if key == problem %} active{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[key], view=view) }}"{% if key == problem %} aria-current="true"{% endif %}>{{ item.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="viewer">
+    <span class="fl">Show</span>
+    <div class="segs" role="group" aria-label="Map view">
+      {% for key, label in [('gap', 'The gap'), ('burden', 'Burden'), ('coverage', 'Coverage')] %}
+      <a class="seg{% if key == view %} on{% endif %}" href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=key, country=selected.iso3 if selected else none) }}"{% if key == view %} aria-pressed="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<p class="map-explain">
+  {% if view == 'burden' %}{{ meta.explain_burden }}
+  {% elif view == 'coverage' %}{{ meta.explain_coverage }}
+  {% else %}Hatched dark countries have {{ meta.gap_rule }}. Other countries are shown in grey.{% endif %}
+</p>
+
+<div class="map-wrap{% if selected %} has-panel{% endif %}" data-map-root data-problem="{{ problem_param[problem] }}" data-view="{{ view }}">
+  <div class="map">{{ svg }}</div>
+  {% if selected %}
+  <aside class="map-panel" id="country-panel" aria-label="{{ selected.name }}">
+    <div class="panel-head">
+      <div class="handle" aria-hidden="true"></div>
+      <a class="close" href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view) }}" aria-label="Close">×</a>
+      <div class="p-kicker">{{ meta.name }}</div>
+      <h2>{{ selected.name }}</h2>
+    </div>
+    <div class="panel-body">
+      {% if not selected.has_any %}
+        <p class="nodata-msg"><span class="sw nd"></span>No data reported for {{ selected.name }}.</p>
+        <p class="p-note">The sources we use have no figure for this country. It is shown with a hatch, not as a low value.</p>
+      {% else %}
+        <dl class="stats">
+          <div>
+            <dt>{{ meta.burden_label }} ({{ meta.burden_year }})</dt>
+            <dd{% if selected.v.burden is none %} class="ndv"{% endif %}>{{ format_burden(problem, selected.v.burden) or 'No data' }}</dd>
+            {% if selected.v.burden is not none %}<dd class="src">{{ meta.src_b }}</dd>{% endif %}
+          </div>
+          <div>
+            <dt>{{ meta.coverage_name }} ({{ meta.coverage_year }})</dt>
+            <dd{% if selected.v.coverage is none %} class="ndv"{% endif %}>{{ format_coverage(problem, selected.v.coverage) or 'No data' }}</dd>
+            {% if selected.v.coverage is not none %}<dd class="src">{{ meta.src_c }}</dd>{% endif %}
+          </div>
+        </dl>
+        {% if selected.complete %}
+        <div class="gap-status">
+          <p class="gap-flag"><span class="sw{% if selected.gap %} gap{% else %} other{% endif %}"></span><span>{% if selected.gap %}In the gap: {{ meta.gap_rule }}.{% else %}Not in the gap.{% endif %}</span></p>
+          <p class="analysis-label">Human Progress Lab analysis of {{ meta.analysis_of }}</p>
+        </div>
+        {% else %}
+        <p class="p-note">One figure is missing, so this country is hatched as no data in The gap view.</p>
+        {% endif %}
+        {% if problem == 'cervical' %}
+        <div class="hpv">
+          <div class="hpv-row">
+            <span class="hpv-label">HPV vaccination coverage, girls, primary target cohort (2025)</span>
+            <span class="hpv-val">{% if selected.v.hpv %}{{ selected.v.hpv }}%{% else %}No data{% endif %}</span>
+          </div>
+          <div class="src">{% if selected.v.hpv %}Source: World Health Organization. Global Health Observatory: HPV vaccination, 2025. {% else %}No HPV figure reported. {% endif %}Not used in the gap.</div>
+        </div>
+        {% endif %}
+        {% if problem == 'tb' and selected.v.coverage is not none and selected.v.coverage > 100 %}
+        <p class="p-note">Case detection above 100% is shown as 100%+. It can happen when notified cases include people diagnosed in earlier years or from outside the country.</p>
+        {% endif %}
+      {% endif %}
+      <div class="panel-actions">
+        {% if selected.has_any %}
+        <button type="button" class="share-btn" data-share-open
+                data-card="{{ selected_payload.card_url }}"
+                data-share-url="{{ selected_payload.share_url }}"
+                data-download="{{ selected_payload.download_name }}"
+                data-country="{{ selected.name }}"
+                data-problem="{{ meta.name }}">
+          Share {{ selected.name }}’s numbers
+        </button>
+        {% endif %}
+        <a class="plink problem-link" href="{{ url_for('main.problem_detail', problem_ref=meta.slug) }}">{{ meta.link_label }}</a>
+        {% if not selected.has_any or not selected.complete %}
+        <a class="plink" href="{{ url_for('submissions.suggest', problem=meta.slug, country=selected.name) }}">Suggest a source →</a>
+        {% endif %}
+        <div class="contribute">
+          <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ selected.name }}? Add your work →</a>
+          <p>You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it and credits you.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+</div>
+
+{% if view == 'gap' %}
+<div class="legend">
+  <div class="legend-title">Countries where the need is greatest and coverage is lowest<span class="legend-note">{{ meta.legend_gap_note }}</span></div>
+  <ul class="legend-list gap">
+    <li><span class="sw gap"></span><span>{{ meta.gap_legend }}</span></li>
+    <li><span class="sw other"></span><span>Other countries with data</span></li>
+    <li><span class="sw nd"></span><span>No data</span></li>
+  </ul>
+</div>
+{% else %}
+<div class="legend">
+  <div class="legend-title">{{ meta.coverage_legend if view == 'coverage' else meta.burden_legend }}
+    <span class="legend-note">{% if view == 'coverage' %}Darker = lower coverage{% else %}Darker = more affected{% endif %}</span>
+  </div>
+  <ol class="legend-list steps">
+    {% set ramp = ['#F6E3D3', '#E9BFA3', '#D6916B', '#B8613F', '#85301B'] %}
+    {% for label in legend_labels %}
+    <li><span class="sw" style="background:{{ ramp[loop.index0] }}"></span><span>{{ label }}</span></li>
+    {% endfor %}
+    <li class="nd"><span class="sw nd"></span><span>No data</span></li>
+  </ol>
+</div>
+{% endif %}
+
+<div class="methods" id="methods">
+  <h2>Methods and sources</h2>
+  <div>
+    {% if problem == 'cervical' %}
+    <p>Deaths: World Health Organization. Global Health Estimates 2023. WHO derived these cancer death estimates partly from GLOBOCAN, published by the International Agency for Research on Cancer (IARC).</p>
+    <p>Screening: World Health Organization. Global Health Observatory: cervical cancer screening, 2022. HPV, in country panels only: World Health Organization. Global Health Observatory: HPV vaccination, 2025.</p>
+    <p>We show WHO values as published. The map classes and gap rule are Human Progress Lab analysis.</p>
+    <p>All WHO data accessed 31 December 2026. We acknowledge the countries that provided the underlying data. WHO does not endorse this map or its analysis.</p>
+    {% else %}
+    <p>{{ meta.foot_src }}
+      {% if problem == 'tb' %}
+      Indicator: Incidence of tuberculosis (per 100,000 people), SH.TBS.INCD, 2024, https://data.worldbank.org/indicator/SH.TBS.INCD.
+      Indicator: Tuberculosis case detection rate (%, all forms), SH.TBS.DTEC.ZS, 2024, https://data.worldbank.org/indicator/SH.TBS.DTEC.ZS.
+      {% else %}
+      Indicator: People using safely managed drinking water services (% of population), SH.H2O.SMDW.ZS, 2024, https://data.worldbank.org/indicator/SH.H2O.SMDW.ZS.
+      Indicator: Population, total, SP.POP.TOTL, 2024, https://data.worldbank.org/indicator/SP.POP.TOTL.
+      We calculate the number of people without safely managed water from population and coverage.
+      {% endif %}
+      Gap status and map classes are Human Progress Lab analysis. Data accessed 31 December 2026.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="gap-definition">
+  <span class="analysis-label">Human Progress Lab analysis</span>
+  <p>{{ meta.gap_definition }}{% if problem == 'cervical' %} Zambia has {{ zambia_burden }} deaths per 100,000 women and {{ zambia_coverage }} screening, so it is not in the gap.{% endif %}</p>
+</div>
+
+<p class="map-foot">
+  <span class="src">{{ meta.foot_src }}</span>
+  <a href="#table">View as table ↓</a>
+</p>
+
+<section class="table-sec" id="table">
+  <div class="table-head">
+    <h2>View as table</h2>
+    <span class="muted">All countries, sorted by burden. Every figure is also listed here for screen readers and keyboard users.</span>
+  </div>
+  <p class="analysis-label">“In the gap” column: Human Progress Lab analysis</p>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col"><button type="button" class="sort-btn" data-sort="name">Country</button></th>
+        <th scope="col"><button type="button" class="sort-btn" data-sort="burden">{{ meta.burden_label }} ({{ meta.burden_year }})</button></th>
+        <th scope="col"><button type="button" class="sort-btn" data-sort="coverage">{{ meta.coverage_name }} ({{ meta.coverage_year }})</button></th>
+        <th scope="col">In the gap<span class="th-analysis">Human Progress Lab analysis</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in table %}
+      <tr>
+        <th scope="row">{% if row.iso3 %}<a href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view, country=row.iso3) }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</th>
+        <td{% if row.v.burden is none %} class="muted"{% endif %} data-value="{{ row.v.burden if row.v.burden is not none else '' }}">{{ format_burden(problem, row.v.burden) or 'No data' }}</td>
+        <td{% if row.v.coverage is none %} class="muted"{% endif %} data-value="{{ row.v.coverage if row.v.coverage is not none else '' }}">{{ format_coverage(problem, row.v.coverage) or 'No data' }}</td>
+        <td{% if not row.complete %} class="muted"{% endif %}>{% if row.complete %}{{ 'Yes' if row.gap else 'No' }}{% else %}No data{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="table-more"><span class="src">{{ meta.foot_src }}</span></p>
+</section>
+
+<dialog class="share-dialog" id="share-dialog" aria-labelledby="share-dialog-title">
+  <form method="dialog" class="share-dialog-close"><button type="submit" aria-label="Close">×</button></form>
+  <h2 id="share-dialog-title">Share these numbers</h2>
+  <img id="share-card-preview" alt="Share card preview" width="1200" height="675">
+  <div class="share-dialog-actions">
+    <a class="btn btn-primary" id="share-download" href="#" download>Download image</a>
+    <button type="button" class="btn" id="share-copy">Copy link</button>
+    <a class="btn" id="share-x" href="#" target="_blank" rel="noopener noreferrer">Share on X</a>
+  </div>
+  <p class="share-copy-status" id="share-copy-status" role="status"></p>
+  <label class="share-url-fallback" id="share-url-fallback" hidden>Link
+    <input id="share-url-input" type="text" readonly>
+  </label>
+  <p class="p-note">Share on X opens the X composer. You review the post and decide whether to publish it. You can attach the downloaded image.</p>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+{% endblock %}
