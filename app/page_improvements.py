@@ -867,6 +867,9 @@ def rewind_page_improvements(conn) -> None:
     tables = _tables(conn)
     if "problems" not in tables:
         return
+    from .mustfix_copy import rewind_mustfix_copy
+
+    rewind_mustfix_copy(conn)
     for slug, old in OLD_DESCRIPTIONS.items():
         conn.execute(
             "UPDATE problems SET description = ? WHERE slug = ? AND description = ?",

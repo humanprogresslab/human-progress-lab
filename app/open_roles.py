@@ -44,6 +44,19 @@ CACHE_STALE_HOURS = 48
 RETRY_AFTER_FAILURE_MINUTES = 30
 LEASE_SECONDS = 20
 DISPLAY_LIMIT = 5
+ROLE_TITLE_EXPANSIONS = (
+    ("SRO", "Senior Reactor Operator (SRO)"),
+    ("FEA", "Finite Element Analysis (FEA)"),
+    ("ASME", "American Society of Mechanical Engineers (ASME)"),
+    ("FPGA", "Field-Programmable Gate Array (FPGA)"),
+)
+ROLE_TITLE_DISPLAY = {
+    "Senior Structural FEA Engineer": "Senior Structural Engineer (finite element analysis)",
+    "Senior Structural Finite Element Analysis (FEA) Engineer": (
+        "Senior Structural Engineer (finite element analysis)"
+    ),
+}
+_KEMMERER_WA_RE = re.compile(r"\bKemmerer,\s*WA\b")
 PAGE_BUDGET_SECONDS = 2.5
 PAGE_FETCH_TIMEOUT = 1.8
 CRON_FETCH_TIMEOUT = 10.0
@@ -225,6 +238,30 @@ def posting_url_allowed(url: str) -> bool:
     if host in POSTING_HOSTS:
         return True
     return host.endswith(".greenhouse.io") or host.endswith(".lever.co") or host.endswith(".ashbyhq.com")
+
+
+def expand_role_title(title: str) -> str:
+    """Spell out mapped role acronyms once, whole-word and case-sensitive."""
+    text = title or ""
+    mapped = ROLE_TITLE_DISPLAY.get(text)
+    if mapped is not None:
+        return mapped
+    for acronym, expansion in ROLE_TITLE_EXPANSIONS:
+        if expansion in text:
+            continue
+        text = re.sub(
+            rf"(?<![A-Za-z0-9]){re.escape(acronym)}(?![A-Za-z0-9])",
+            expansion,
+            text,
+            count=1,
+        )
+    return text
+
+
+def normalize_role_location(location: str) -> str:
+    """Correct Kemmerer, WA to Kemmerer, WY. Other locations stay unchanged."""
+    text = (location or "").strip()
+    return _KEMMERER_WA_RE.sub("Kemmerer, WY", text)
 
 
 def parse_greenhouse(payload) -> list[dict]:
@@ -670,6 +707,8 @@ def _store_snapshot(db, source, jobs: list[dict], now_s: str) -> None:
         if not posting_url_allowed(job["url"]):
             continue
         seen.add(job["external_id"])
+        title = expand_role_title(job["title"])
+        location = normalize_role_location(job.get("location") or "")
         existing = db.execute(
             "SELECT id FROM opportunities WHERE source_id = ? AND external_id = ?",
             (source["id"], job["external_id"]),
@@ -680,8 +719,8 @@ def _store_snapshot(db, source, jobs: list[dict], now_s: str) -> None:
                 "location, url, department, published_at, first_seen_at, last_seen_at, status, extra_json) "
                 "VALUES (?, ?, 'role', ?, ?, ?, ?, ?, ?, ?, ?, 'open', '{}')",
                 (
-                    source["id"], job["external_id"], job["title"], source["organization"],
-                    job.get("location") or "", job["url"], job.get("department") or "",
+                    source["id"], job["external_id"], title, source["organization"],
+                    location, job["url"], job.get("department") or "",
                     job.get("published_at"), now_s, now_s,
                 ),
             )
@@ -690,7 +729,7 @@ def _store_snapshot(db, source, jobs: list[dict], now_s: str) -> None:
                 "UPDATE opportunities SET title = ?, organization = ?, location = ?, url = ?, "
                 "department = ?, published_at = ?, last_seen_at = ?, status = 'open' WHERE id = ?",
                 (
-                    job["title"], source["organization"], job.get("location") or "", job["url"],
+                    title, source["organization"], location, job["url"],
                     job.get("department") or "", job.get("published_at"), now_s, existing[0],
                 ),
             )
@@ -1024,6 +1063,8 @@ def relevant_roles_for_problem(db, problem_id: int) -> dict:
             role["organization"] = mapping["organization"]
             role["board_url"] = mapping["board_url"]
             role["source_id"] = mapping["source_id"]
+            role["title"] = expand_role_title(role.get("title") or "")
+            role["location"] = normalize_role_location(role.get("location") or "")
             roles.append(role)
     selected = _pick_display_roles(roles, DISPLAY_LIMIT)
     shown_by_org = {}

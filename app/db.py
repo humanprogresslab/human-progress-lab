@@ -2266,6 +2266,8 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_copy_plain_language(conn)
         from .page_improvements import apply_page_improvements
         actions += apply_page_improvements(conn)
+        from .mustfix_copy import apply_mustfix_copy
+        actions += apply_mustfix_copy(conn)
         from .open_roles import seed_open_roles_pilot
         actions += seed_open_roles_pilot(conn)
         from .findings import load_findings
@@ -2307,6 +2309,8 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += apply_copy_plain_language(conn)
         from .page_improvements import apply_page_improvements
         actions += apply_page_improvements(conn)
+        from .mustfix_copy import apply_mustfix_copy
+        actions += apply_mustfix_copy(conn)
         from .open_roles import seed_open_roles_pilot
         actions += seed_open_roles_pilot(conn)
         from .findings import load_findings

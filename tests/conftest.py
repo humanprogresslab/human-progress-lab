@@ -58,6 +58,9 @@ def strip_accepted_catalog_seed(db_path):
     rewind_plain_language(db_path)
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
+    from app.mustfix_copy import rewind_mustfix_copy
+
+    rewind_mustfix_copy(conn)
     rewind_page_improvements(conn)
     conn.commit()
     conn.close()

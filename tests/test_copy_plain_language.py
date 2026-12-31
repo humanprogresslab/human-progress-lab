@@ -927,7 +927,11 @@ def test_batch3_migration_leaves_pages_outside_the_batch_unchanged(db_path):
     )[0]["description"]
     assert ITEM6_TEXT in grid
     assert ITEM6_GLOSS in grid
-    assert ITEM2_TEXT in malaria
+    from app.mustfix_copy import MALARIA_NEW_DESCRIPTION, MALARIA_STUDY_PARENTHETICAL
+
+    assert malaria == MALARIA_NEW_DESCRIPTION
+    assert MALARIA_STUDY_PARENTHETICAL in malaria
+    assert ITEM2_TEXT not in malaria
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_B3_KEY,))[0][0]
         == "done"
