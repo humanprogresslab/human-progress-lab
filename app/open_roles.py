@@ -50,6 +50,12 @@ ROLE_TITLE_EXPANSIONS = (
     ("ASME", "American Society of Mechanical Engineers (ASME)"),
     ("FPGA", "Field-Programmable Gate Array (FPGA)"),
 )
+ROLE_TITLE_DISPLAY = {
+    "Senior Structural FEA Engineer": "Senior Structural Engineer (finite element analysis)",
+    "Senior Structural Finite Element Analysis (FEA) Engineer": (
+        "Senior Structural Engineer (finite element analysis)"
+    ),
+}
 _KEMMERER_WA_RE = re.compile(r"\bKemmerer,\s*WA\b")
 PAGE_BUDGET_SECONDS = 2.5
 PAGE_FETCH_TIMEOUT = 1.8
@@ -237,6 +243,9 @@ def posting_url_allowed(url: str) -> bool:
 def expand_role_title(title: str) -> str:
     """Spell out mapped role acronyms once, whole-word and case-sensitive."""
     text = title or ""
+    mapped = ROLE_TITLE_DISPLAY.get(text)
+    if mapped is not None:
+        return mapped
     for acronym, expansion in ROLE_TITLE_EXPANSIONS:
         if expansion in text:
             continue

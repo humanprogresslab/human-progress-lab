@@ -11,7 +11,11 @@ def test_expand_role_title_maps_known_acronyms_once():
     assert expand_role_title("SRO") == "Senior Reactor Operator (SRO)"
     assert (
         expand_role_title("Senior Structural FEA Engineer")
-        == "Senior Structural Finite Element Analysis (FEA) Engineer"
+        == "Senior Structural Engineer (finite element analysis)"
+    )
+    assert (
+        expand_role_title("Senior Structural Finite Element Analysis (FEA) Engineer")
+        == "Senior Structural Engineer (finite element analysis)"
     )
     assert (
         expand_role_title("ASME Code Quality Program Lead")
@@ -62,7 +66,8 @@ def test_nuclear_roles_box_expands_sro_and_fixes_kemmerer_state(db_path):
     assert ">SRO</a>" not in html
     assert "Kemmerer, WY" in html
     assert "Kemmerer, WA" not in html
-    assert "Senior Structural Finite Element Analysis (FEA) Engineer" in html
+    assert "Senior Structural Engineer (finite element analysis)" in html
+    assert "Senior Structural Finite Element Analysis (FEA) Engineer" not in html
 
 
 def test_refresh_stores_expanded_titles_and_corrected_kemmerer_location(db_path):
