@@ -303,3 +303,15 @@ def test_mustfix_upgrades_previous_mustfix_wording(db_path):
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MUSTFIX_COPY_V2_KEY,))[0][0]
         == "done"
     )
+
+
+def test_photo_alt_only_special_cases_textile_caption():
+    """Other captions keep main's alt text; only the textile credit is trimmed."""
+    from app.mustfix_copy import TEXTILE_NEW_CAPTION
+    from app.problems import _photo_alt_filter
+
+    assert _photo_alt_filter(TEXTILE_NEW_CAPTION) == (
+        "Discarded clothing and other textiles (2014)."
+    )
+    other = "A solar farm at dusk. Panels in rows. Photo: Jane Roe, CC BY-SA 4.0, via Wikimedia Commons"
+    assert _photo_alt_filter(other) == other

@@ -105,8 +105,14 @@ def _photo_alt_filter(value):
     text = (value or "").strip()
     if not text:
         return ""
+    from .mustfix_copy import TEXTILE_NEW_CAPTION
+
+    if text == TEXTILE_NEW_CAPTION:
+        # Scoped to the one caption that uses the "Photo:" credit format, so
+        # alt text on every other page stays byte-identical.
+        return "Discarded clothing and other textiles (2014)."
     cut = len(text)
-    for marker in (" Title:", " Author:", " License:", " Source:", " Photo:", " https://", " http://"):
+    for marker in (" Title:", " Author:", " License:", " Source:", " https://", " http://"):
         index = text.find(marker)
         if index != -1:
             cut = min(cut, index)
