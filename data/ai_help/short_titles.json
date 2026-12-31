@@ -1,0 +1,51 @@
+{
+  "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting": {
+    "uses": [
+      "Runs an AI platform that tells stores how much fresh food to order.",
+      "Reviewed how AI is used across the food system in its May 2026 report.",
+      "Tested AI forecasts of fresh food sales with data from three Austrian food businesses."
+    ],
+    "tasks": [
+      "Measure real food waste before and after stores start using AI ordering tools.",
+      "Build simple tools that estimate fresh stock and freshness from sales and deliveries."
+    ]
+  },
+  "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": {
+    "uses": [
+      "Used AI, satellite and street view images to find high-risk provinces and school zones."
+    ],
+    "tasks": [
+      "Build automated road safety data collection for low- and middle-income countries.",
+      "Train models to spot missing crossings and road hazards in street images, by country.",
+      "Build open tools that turn road safety ratings into a ranked list of local road fixes."
+    ]
+  },
+  "demonstrating-net-energy-fusion-power-for-clean-firm-electricity": {
+    "uses": [
+      "Trained an AI that learns by trial and error to shape plasma in a Swiss fusion machine.",
+      "Trained an AI to steer fusion plasma away from the main cause of sudden plasma losses."
+    ],
+    "tasks": [
+      "Predict plasma failures from sensor data, and test if a model works on another machine.",
+      "Use shared data from several fusion machines to estimate the plasma's shape and state."
+    ]
+  },
+  "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
+    "uses": [
+      "Tested AI reading of cervix photos in government clinics in five African countries.",
+      "Sorted HPV infections by cancer risk and used AI at 9 clinics in 9 countries.",
+      "Added checks of HPV type and AI reading of phone photos of the cervix as research only."
+    ],
+    "tasks": [
+      "Test if AI reading of cervix photos works on everyday clinic phones, by country.",
+      "Build tools that help health workers explain positive results and track follow-up care."
+    ]
+  },
+  "screening-for-dementia-early-and-cheaply": {
+    "uses": [],
+    "tasks": [
+      "Test AI dementia screening in more countries and groups than these studies covered.",
+      "Test whether AI dementia screening leads to better care for patients."
+    ]
+  }
+}

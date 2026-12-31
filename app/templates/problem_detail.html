@@ -156,6 +156,8 @@
       {% endfor %}
     </section>
 
+    {% include "_ai_help.html" %}
+
     <section class="open-calls-section detail-section" id="open-calls" aria-labelledby="open-calls-heading">
       <h2 id="open-calls-heading">Open questions on this problem</h2>
       <p class="guide muted small section-intro">Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you.{% if open_calls %} {{ open_call_open_count }} open of {{ open_calls|length }}.{% endif %} <a href="{{ url_for('open_calls.open_calls_index') }}">See open questions across all problems →</a></p>
@@ -434,6 +436,7 @@
         <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
+          {% if active_ai_task %}<input type="hidden" name="ai_task" value="{{ active_ai_task.id }}">{% endif %}
           <label>What kind of contribution?
             <select name="thread_type" id="thread-type-select">
               {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if active_call and active_call.thread_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
@@ -445,7 +448,7 @@
             {% endfor %}
           </ul>
           <label>Title <span class="req">*</span>
-            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% endif %}>
+            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% elif active_ai_task %} value="{{ active_ai_task.prefill_title }}"{% endif %}>
           </label>
           <label>Details <span class="req">*</span>
             <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
@@ -463,6 +466,9 @@
           {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
         </div>
         {{ m.signin_prompt("Create an account or log in to answer this question. We'll bring you straight back to this pre-filled composer.", active_call_next) }}
+        {% elif active_ai_task %}
+        <p class="muted small">Create an account so your note is credited to you.</p>
+        {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
         {% else %}
         <p class="muted small">Add a post (log in needed)</p>
         {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
@@ -533,6 +539,7 @@
 {% endmacro %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='anchors.js') }}" defer></script>
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 {% endblock %}

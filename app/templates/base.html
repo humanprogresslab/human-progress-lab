@@ -54,6 +54,7 @@
         <nav class="desk" aria-label="Main">
           <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
           <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
+          <a href="{{ url_for('ai_help.ai_opportunities') }}">AI opportunities</a>
           <a href="{{ url_for('main.about') }}">About</a>
           <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
           <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
@@ -76,6 +77,7 @@
           <nav class="menu-panel" aria-label="Mobile">
             <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
             <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
+            <a href="{{ url_for('ai_help.ai_opportunities') }}">AI opportunities</a>
             <a href="{{ url_for('main.about') }}">About</a>
             <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
             <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
@@ -114,6 +116,7 @@
   {% set inner_intro_endpoints = [
     'main.problem_detail',
     'open_calls.open_calls_index',
+    'ai_help.ai_opportunities',
     'submissions.suggest',
     'inquiries.inquire',
     'auth.signup',
@@ -194,6 +197,7 @@
         <a href="{{ url_for('submissions.suggest') }}">Suggest a problem</a>
         <a href="{{ url_for('inquiries.inquire') }}">Partner with the lab</a>
         <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
+        <a href="{{ url_for('ai_help.ai_opportunities') }}">AI opportunities</a>
         {% if nl.subscribe_url %}<a href="{{ nl.subscribe_url }}" target="_blank" rel="noopener noreferrer">Newsletter on Substack ↗</a>{% endif %}
         <a href="https://x.com/1000problemsai" target="_blank" rel="noopener noreferrer">Follow on X</a>
         {% if not current_user %}<a href="{{ url_for('auth.signup') }}">Join the lab</a>{% endif %}

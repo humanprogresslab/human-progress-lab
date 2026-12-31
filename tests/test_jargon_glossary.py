@@ -9,6 +9,7 @@ from pathlib import Path
 from app import create_app
 from app.config import TestConfig
 from conftest import query
+from verbatim_research import strip_verbatim_research
 
 GLOSSARY_PATH = Path(__file__).with_name("jargon_glossary.yml")
 CREDIT_RE = re.compile(
@@ -126,12 +127,16 @@ def visible_text(html: str) -> str:
     # Related titles belong to other catalog pages. Later batches clean those
     # pages; this check covers only the page's own copy.
     html = RELATED_RE.sub(" ", html)
+    html = strip_verbatim_research(html)
     parser = _VisibleText()
     parser.feed(html)
     text = html_lib.unescape(" ".join(parser.parts))
     text = URL_RE.sub(" ", text)
     text = CREDIT_RE.sub(" ", text)
     text = PHOTO_CREDIT_RE.sub(" ", text)
+    # Exception: the nav label "AI opportunities" contains AI.
+    # reason: site-wide navigation label
+    text = text.replace("AI opportunities", " ")
     return text
 
 
@@ -154,6 +159,15 @@ def _first_use_spelled_out(text: str, acronym: str, expansion: str) -> bool:
         break
     if match is None:
         return True
+    # The "Where AI can help" section heading precedes the intro, which expands AI.
+    if acronym == "AI" and text[:match.start()].endswith("Where "):
+        if re.match(
+            r"AI can help\s+(?:Last reviewed\s+[A-Za-z]{3,9}\.?\s+\d{1,2},\s+\d{4}\s+)?"
+            r"What artificial intelligence \(AI\) already does on this problem, "
+            r"what builders can take on, and where AI won't help\.",
+            text[match.start():],
+        ):
+            return True
     nearby = text[
         max(0, match.start() - len(expansion) - 8) : match.end() + max(len(expansion), 8) + 48
     ]

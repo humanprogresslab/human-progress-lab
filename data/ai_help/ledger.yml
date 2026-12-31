@@ -1,0 +1,356 @@
+ledger: hpl-ai-sections-samples
+status: draft
+last_reviewed: "2026-12-31"
+note: "Quoted passages are copied word for word from the source abstract or page text. Study-design wording is kept as the source states it."
+claims:
+  # Cervical cancer
+  - id: C1
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "AVE was tested in government health facilities in Malawi, Rwanda, Senegal, Zambia and Zimbabwe between March 2022 and January 2023, in a prospective diagnostic accuracy study."
+    source_id: cerv-ave-africa
+    quote: "This prospective diagnostic accuracy study took place in government health facilities in Malawi, Rwanda, Senegal, Zambia, and Zimbabwe convenience-sampled between March 17, 2022, and Jan 13, 2023."
+  - id: C2
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for looking by eye, while the HPV test found 90.4%."
+    source_id: cerv-ave-africa
+    quote: "AVE was found to have sensitivity of 60·1% (95% CI 55·5-64·5) for CIN2 + and specificity of 81·9% (81·3-82·5) for less than CIN2. VIA was found to have sensitivity of 36·6% (32·2-41·1) and specificity of 94·2% (93·8-94·5)."
+  - id: C3
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "The HPV test found 90.4% of precancers."
+    source_id: cerv-ave-africa
+    quote: "HPV sensitivity was 90·4% (87·4-92·9) and specificity was 80·1% (79·5-80·7)."
+  - id: C4
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "AVE wrongly flagged more women than looking by eye."
+    source_id: cerv-ave-africa
+    quote: "AVE showed increased sensitivity compared to VIA, with moderate loss in specificity."
+  - id: C5
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "The HPV–AVE Consortium analysed data from 9 sites in Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria and Tanzania."
+    source_id: cerv-pave-jnci
+    quote: "We analyzed CIN3+ yield for each HPV-Automated Visual Evaluation risk level (HPV genotype crossed by automated cervical visual evaluation classification) from 9 clinical sites (Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria, and Tanzania)."
+  - id: C6
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "Among 1,832 HPV-positive participants, HPV group and AI reading strongly predicted precancer, and the authors say the results warrant pre-implementation demonstration projects."
+    source_id: cerv-pave-jnci
+    quote: "Data from 1832 HPV-positive participants confirmed that HPV genotype and automated cervical visual evaluation classification strongly and independently predict risk of histologic CIN3+. The combination of these low-cost tests provided excellent risk stratification, warranting pre-implementation demonstration projects."
+  - id: C7
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "In Lusaka, Zambia, HPV typing and AI reading of smartphone photos were added as research elements that did not influence clinical care."
+    source_id: cerv-zambia
+    quote: "We added research elements (which did not influence clinical care) including collection of HPV specimens for testing and typing with BD Onclarity™ with a five channel output (HPV16, HPV18/45, HPV31/33/52/58, HPV35/39/51/56/59/66/68, human DNA control), and collection of triplicate cervical images with a Samsung Galaxy J8 smartphone camera™ that were analyzed using AVE, an AI-based algorithm pre-trained on a large NCI cervical image archive."
+  - id: C8
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "The AI reading added finer prediction within each HPV group; the authors say results support theoretical efficacy."
+    source_id: cerv-zambia
+    quote: "The AVE classification showed good reproducibility between replicates, and added finer predictive accuracy to each HPV type group."
+  - id: C9
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "The Zambia authors say the results support the theoretical efficacy of the approach."
+    source_id: cerv-zambia
+    quote: "These results support the theoretical efficacy of HPV-AVE-based risk estimation for cervical screening."
+  - id: C10
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "A review of seven studies in sub-Saharan Africa found the most frequent barriers were lack of trained staff, lack of screening services, and long distances; high consultation costs were also reported."
+    source_id: cerv-barriers
+    quote: "The most frequent barriers preventing women from getting screened for cervical cancer were those related to the health workforce (lack of appropriate personnel trained in cervical cancer screening), and the health service delivery (lack of screening services in health facilities and long travel distance to screening centres)"
+  - id: C11
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "The review included seven qualitative studies and noted high consultation costs."
+    source_id: cerv-barriers
+    quote: "This review concluded that key health system barriers, such as a lack of properly trained personnel in cervical cancer screening, screening centers, qualified health professionals, and a high cost of consultation, hindered women from accessing screening for cervical cancer in SSA."
+  - id: C12
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "WHO reported that three in five women aged 30–49 have never been screened."
+    source_id: cerv-who-2026
+    quote: "three in five women aged 30–49 have never been screened for cervical cancer"
+    quote_note: "Taken from the live HPL cervical cancer page text saved this run, which quotes the WHO November 2026 report; the WHO page itself splits the age range across lines."
+  - id: C13
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "WHO urges timely treatment after a positive result."
+    source_id: cerv-who-2026
+    quote: "The World Health Organization urged countries to reach unscreened women and ensure timely treatment after a positive result."
+    quote_note: "Taken from the live HPL cervical cancer page research note saved this run."
+  - id: C14
+    slug: eliminating-cervical-cancer-through-hpv-vaccination-and-screening
+    claim: "IARC launched the image bank to support AI algorithm development, evaluation and validation."
+    source_id: cerv-iarc
+    quote: "The goal of this image bank of cervical epithelium, which includes normal features, benign changes, precancers, and cancers, is to facilitate the development, evaluation, and validation of artificial intelligence (AI) image interpretation algorithms for the early detection of cervical cancer and precancer."
+
+  # Fusion
+  - id: F1
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "DeepMind and EPFL's controller produced and controlled several plasma shapes on TCV, including two separate plasmas at once."
+    source_id: fus-degrave
+    quote: "We successfully produce and control a diverse set of plasma configurations on the Tokamak à Configuration Variable1,2, including elongated, conventional shapes, as well as advanced configurations, such as negative triangularity and 'snowflake' configurations."
+  - id: F2
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "Two separate plasmas were held at the same time on TCV."
+    source_id: fus-degrave
+    quote: "We also demonstrate sustained 'droplets' on TCV, in which two separate plasmas are maintained simultaneously within the vessel."
+  - id: F3
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "The controller uses reinforcement learning to command the magnetic coils."
+    source_id: fus-degrave
+    quote: "In this work, we introduce a previously undescribed architecture for tokamak magnetic controller design that autonomously learns to command the full set of control coils."
+  - id: F4
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "Seo and colleagues showed AI control lowering the chance of tearing instabilities on DIII-D."
+    source_id: fus-seo
+    quote: "We demonstrate artificial intelligence control to lower the possibility of disruptive tearing instabilities in DIII-D6, the largest magnetic fusion facility in the United States."
+  - id: F5
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "The controller kept tearing likelihood under a set threshold, even in less favourable conditions."
+    source_id: fus-seo
+    quote: "The controller maintained the tearing likelihood under a given threshold, even under relatively unfavourable conditions of low safety factor and low torque."
+  - id: F6
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "Tearing instability is the leading cause of disruptions."
+    source_id: fus-seo
+    quote: "Therefore, it is necessary to actively control the tokamak based on the observed plasma state, to manoeuvre high-pressure plasma while avoiding tearing instability, the leading cause of disruptions."
+  - id: F7
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "The authors describe a path toward scenarios for future use in ITER."
+    source_id: fus-seo
+    quote: "This controller paves the path to developing stable high-performance operational scenarios for future use in ITER."
+  - id: F8
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "DOE lists remaining gaps spanning materials, plasma systems, fuel cycles and plant engineering, and six core areas including structural materials, plasma-facing components, fuel cycle and blankets."
+    source_id: fus-doe-roadmap
+    quote: "With more than $9 billion in private investment already advancing burning-plasma demonstrations and prototype reactor designs, DOE is coordinating a national effort to close the remaining technical gaps—spanning materials, plasma systems, fuel cycles, and plant engineering."
+  - id: F9
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "DOE's six core areas include structural materials, plasma-facing components, fuel cycle and blankets."
+    source_id: fus-doe-roadmap
+    quote: "The Roadmap outlines DOE’s plan to address these challenges through coordinated investments in six core fusion science and technology areas: structural materials, plasma-facing components, confinement systems, fuel cycle, blankets, and plant engineering and integration."
+  - id: F10
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "DOE names artificial intelligence as one way to innovate."
+    source_id: fus-doe-roadmap
+    quote: "Innovate through advanced research, high-performance computing, and artificial intelligence; and"
+  - id: F11
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "The Fusion Equilibrium Challenge dataset is CC BY 4.0 and holds 7,915 DIII-D shots and 1,206 MAST shots."
+    source_id: fus-fec
+    quote: "Dataset released under CC BY 4.0 for open research."
+  - id: F12
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "The dataset holds 7,915 DIII-D shots and 1,206 MAST shots."
+    source_id: fus-fec
+    quote: "7,915 DIII-D shots"
+  - id: F13
+    slug: demonstrating-net-energy-fusion-power-for-clean-firm-electricity
+    claim: "DIII-D access through the DOE Fusion Data Platform requires being a DIII-D User; MAST/MAST-U needs no token."
+    source_id: fus-fdp
+    quote: "DIII-D access requires being a DIII-D User."
+
+  # Grocery
+  - id: G1
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "In April 2026 Afresh said its platform was live in more than 12,500 departments across 40 states."
+    source_id: groc-afresh
+    quote: "Afresh is live in more than 12,500 departments across 40 states, partnering with leading grocery retailers including Albertsons Companies, Meijer, and Wakefern."
+  - id: G2
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Afresh reported up to a 25% reduction in shrink."
+    source_id: groc-afresh
+    quote: "Its platform supports merchandising, store operations, and supply chain teams in improving in-stock rates, reducing waste, and strengthening margins, enabling retailers to achieve measurable results, including up to a 25% reduction in shrink, a 3% sales lift, and a 7% improvement in inventory turns."
+  - id: G3
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Afresh said it helped prevent more than 200 million pounds of food waste."
+    source_id: groc-afresh
+    quote: "To date, Afresh has helped prevent more than 200 million pounds of food waste."
+  - id: G4
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "The Afresh release is dated April 21, 2026."
+    source_id: groc-afresh
+    quote: "SAN FRANCISCO, April 21, 2026 — Afresh, the AI platform for grocery, today announced $34 million in new funding to accelerate its expansion."
+  - id: G5
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "ReFED says retail AI demand forecasting has reportedly prevented an estimated 200 million pounds of food loss across 26 countries."
+    source_id: groc-refed
+    quote: "In retail, AI-driven demand forecasting has reportedly"
+  - id: G6
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "ReFED's figure is an estimated 200 million pounds across 26 countries."
+    source_id: groc-refed
+    quote: "prevented an estimated 200 million pounds of food loss"
+  - id: G7
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Much of the evidence on AI's impact on food waste is vendor-reported."
+    source_id: groc-refed
+    quote: "on AI’s impact on food waste is vendor-reported."
+  - id: G8
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Vendor-reported claims have not been independently verified."
+    source_id: groc-refed
+    quote: "Vendor-reported capabilities and performance claims have not been independently verified."
+  - id: G9
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "ReFED calls data readiness the foundational bottleneck and says grocery data is notoriously messy."
+    source_id: groc-refed
+    quote: "Data readiness is the foundational bottleneck."
+  - id: G10
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Grocery data is notoriously messy."
+    source_id: groc-refed
+    quote: "on, and grocery data is notoriously messy. Retail"
+  - id: G11
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Managers are trained to avoid empty shelves, and metrics often reward in-stock rates more than waste reduction."
+    source_id: groc-refed
+    quote: "often reward in-stock rates more visibly than waste"
+  - id: G12
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "ReFED describes a full-shelf culture."
+    source_id: groc-refed
+    quote: "The full-shelf culture. Grocery retail prioritizes"
+  - id: G13
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "AI recommendations are frequently overridden by store managers regardless of accuracy."
+    source_id: groc-refed
+    quote: "food waste are frequently overridden by store managers"
+  - id: G14
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Overrides happen regardless of technical accuracy."
+    source_id: groc-refed
+    quote: "and operators, regardless of their technical accuracy."
+  - id: G15
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Grasmann and Musliu used real-world data from three Austrian retailers and wholesalers and improved forecast performance."
+    source_id: groc-grasmann
+    quote: "We collaborate with three large Austrian retailers and wholesalers who provide real-world data and insights into their business processes."
+  - id: G16
+    slug: cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting
+    claim: "Their evaluations show improved forecast performance."
+    source_id: groc-grasmann
+    quote: "Our evaluations show that combining extensive datasets with state-of-the-art algorithms improves our forecast performance to help generate more accurate orders."
+
+  # Road
+  - id: R1
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "AiRAP captures road safety data using automatic methods, including AI and machine learning."
+    source_id: road-airap
+    quote: "The AiRAP initiative was conceived by iRAP in 2019 to help improve access to, and application of, existing and emerging data sources globally, including advances in artificial intelligence, machine learning, vision systems, LIDAR, telematics and other data sources."
+  - id: R2
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "AiRAP is being piloted in research and innovation projects globally."
+    source_id: road-airap
+    quote: "AiRAP is being piloted as part of a number of research and innovation projects globally."
+  - id: R3
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "One listed project covers road safety data collection in LMICs."
+    source_id: road-airap
+    quote: "Regional Road Safety Observatories (RRSOs) Road Safety data collection in LMICs project"
+  - id: R4
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "In Vietnam, a nationwide screening combined AI, satellite imagery and street view analysis and helped guide selection of focus provinces."
+    source_id: road-aime
+    quote: "This combined AI, satellite imagery, and 360-degree street view analysis to identify high-risk provinces and school zones across Vietnam, helping guide the selection of Vinh Long and An Giang as focus provinces."
+  - id: R5
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "Local authorities developed infrastructure improvement plans for 18 schools."
+    source_id: road-aime
+    quote: "Drawing on the combined YEA and SR4S findings, local authorities developed infrastructure improvement plans for 18 targeted schools."
+  - id: R6
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "There is little systematic application of road safety audits in LMICs; audits mostly cover about 5% of the network funded by international financial institutions, and recommendations are not always implemented."
+    source_id: road-guide
+    quote: "Unfortunately, there is little systematic application or acceptance of RSA at present in Low and Middle"
+  - id: R7
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "Audits relate to only about 5% of the network."
+    source_id: road-guide
+    quote: "the 5% or so of the road network funded by IFIs. Even when such RSAs are undertaken, the resulting RSA"
+  - id: R8
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "Recommendations are not always implemented, and audits are usually not done on the 95% funded domestically."
+    source_id: road-guide
+    quote: "recommendations are not always implemented by the road authorities. RSAs are usually not undertaken"
+  - id: R9
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "Audits are usually not undertaken on the 95% funded domestically."
+    source_id: road-guide
+    quote: "at all on the 95% of the network funded domestically. Some recent IFI projects have attempted to develop"
+  - id: R10
+    slug: cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits
+    claim: "BD-ARSA is licensed CC BY 4.0 and does not redistribute street-view images."
+    source_id: road-bdarsa
+    quote: "this dataset does not redistribute the street-view images."
+
+  # Dementia
+  - id: D1
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "The Indianapolis trial ran July 2022 to July 2024 in nine clinics, with 5,325 patients."
+    source_id: dem-boustani
+    quote: "This randomized clinical trial was performed between July 2, 2022, and July 1, 2024. Nine federally qualified primary health care clinics in Indianapolis, Indiana, were randomized to usual care (no routine screening for ADRD), PDM only, or QDRS plus PDM."
+  - id: D2
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "The Passive Digital Marker is a machine learning algorithm that uses electronic health record data."
+    source_id: dem-boustani
+    quote: "The QDRS is a patient-reported outcome measure, while the PDM is a machine learning algorithm that uses electronic health record (EHR) data."
+  - id: D3
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "New diagnoses were 15.4% with questionnaire plus machine learning tool vs 12.4% usual care; the machine learning tool alone was 10.3%, not higher."
+    source_id: dem-boustani
+    quote: "Compared with the usual care clinics (12-month incidence, 213 of 1724 [12.4%]), the odds of an incident ADRD diagnosis were higher in the clinics randomized to QDRS plus PDM (12-month incidence, 355 of 2301 [15.4%]; adjusted odds ratio [AOR], 1.31; 95% CI, 1.05-1.64) but not the clinics randomized to PDM only (12-month incidence, 134 of 1300 [10.3%]; AOR, 0.84; 95% CI, 0.63-1.11])."
+  - id: D4
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "The trial included 5325 patients."
+    source_id: dem-boustani
+    quote: "The study included 5325 patients (mean [SD] age, 71.1 [5.9] years), 3312 (62.2%) of whom were female."
+  - id: D5
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "Zhao and colleagues tested a voice recognition-based digital cognitive screener."
+    source_id: dem-zhao
+    quote: "We investigated the validity, feasibility, and effectiveness of a voice recognition-based digital cognitive screener (DCS), for detecting dementia and mild cognitive impairment (MCI) in a large-scale community of elderly participants."
+  - id: D6
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "Among 11,186 participants, completion was 97.5% and administration took 5.9 minutes."
+    source_id: dem-zhao
+    quote: "Among the 11,186 participants, the DCS showed high completion rates (97.5%) and a short administration time (5.9 min) across gender, age, and education groups."
+  - id: D7
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "In the validation phase with 328 participants, AUCs were 0.95 for dementia and 0.83 for MCI."
+    source_id: dem-zhao
+    quote: "The DCS demonstrated areas under the receiver operating characteristics curve (AUCs) of 0.95 and 0.83 for dementia and MCI detection, respectively, among 328 participants in the validation phase."
+  - id: D8
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "The screener uses conversational AI."
+    source_id: dem-zhao
+    quote: "To our best knowledge, this is the first cognitive screening tool based on voice recognition and utilizing conversational AI that has been assessed in a large population of Chinese community-dwelling elderly."
+  - id: D9
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "Watanabe and colleagues evaluated a deep learning model on EEG across hospitals, in a retrospective multicentre study."
+    source_id: dem-watanabe
+    quote: "For data from Hospital #1, the DCNN achieved a balanced accuracy (bACC) of 0.927 in classifying individuals as healthy (n = 69) or as having AD, DLB, or iNPH (n = 188). The model demonstrated robustness across institutions, maintaining bACCs of 0.805 for data from Hospital #2 (n = 73) and 0.920 at Hospital #3 (n = 139)."
+  - id: D10
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "The model was much less accurate at telling dementia types apart."
+    source_id: dem-watanabe
+    quote: "Additionally, the model could differentiate AD, DLB, and iNPH cases with bACCs of 0.572 for data from Hospital #1 (n = 188), 0.619 for Hospital #2 (n = 70), and 0.508 for Hospital #3 (n = 139)."
+  - id: D11
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "ADI said diagnosis often needs expensive scans or spinal fluid tests, and resources and specialists are in limited supply."
+    source_id: dem-adi
+    quote: "Current dementia diagnostic methods are notoriously complex, involving expensive PET or MRI scans, or spinal fluid tests. The resources for these diagnostic methods, and the specialist healthcare professionals trained to provide these services, are in limited supply around the world."
+  - id: D12
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "USPSTF found evidence insufficient on screening older adults for cognitive impairment."
+    source_id: dem-uspstf
+    quote: "The USPSTF concludes that the current evidence is insufficient to assess the balance of benefits and harms of screening for cognitive impairment in older adults."
+  - id: D13
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "Most DementiaBank data is controlled access for registered established researchers."
+    source_id: dem-dementiabank
+    quote: "Access to most data in DementiaBank is limited to registered established"
+  - id: D14
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "ADNI data use is limited to scientific investigation, teaching, or planning clinical research studies, and redistribution is prohibited."
+    source_id: dem-adni
+    quote: "the purpose of scientific investigation, teaching, or the planning of clinical research studies."
+  - id: D15
+    slug: screening-for-dementia-early-and-cheaply
+    claim: "OpenNeuro ds004504 is CC0 and has 88 subjects."
+    source_id: dem-ds004504
+    quote: "License\": \"CC0\""

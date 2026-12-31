@@ -190,6 +190,7 @@ def sitemap_xml(problems) -> str:
         home += f"<lastmod>{latest}</lastmod>"
     lines.append(home + "</url>")
     lines.append(f"  <url><loc>{escape(base + '/open-questions')}</loc></url>")
+    lines.append(f"  <url><loc>{escape(base + '/ai-opportunities')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/about')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/privacy')}</loc></url>")
     lines.append(f"  <url><loc>{escape(base + '/suggest')}</loc></url>")
