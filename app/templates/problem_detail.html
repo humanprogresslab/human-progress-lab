@@ -422,7 +422,7 @@
             {% if pending %}<span class="nr-pill nr-pill-pending">Pending review</span>{% endif %}
             {% if rejected %}<span class="nr-pill nr-pill-rejected">Not published</span>{% endif %}
             <span class="muted small">{{ t.author_name }} {{ m.role_badge(t.author_role) }}</span>
-            <span class="muted small note-date">{{ t.created_at|date }}</span>
+            {{ m.art_stamp(t.created_at) }}
           </div>
           <h3><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id) }}">{{ t.title }}</a></h3>
           <p class="thread-excerpt">{{ t.body|truncate(240) }}</p>
@@ -449,7 +449,7 @@
           {% if current_user %}
           <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
           {% else %}
-          <a class="btn btn-primary btn-small" href="#new-thread">Add a post (log in needed)</a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a>
           {% endif %}
         {% endif %}
       </div>
@@ -482,13 +482,13 @@
               <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
             {% endfor %}
           </ul>
-          <label>Title <span class="req">*</span>
+          <label>Title
             <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% elif active_ai_task %} value="{{ active_ai_task.prefill_title }}"{% endif %}>
           </label>
-          <label>Details <span class="req">*</span>
+          <label>Details
             <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
           </label>
-          <label>Source URL <span class="muted">(optional)</span>
+          <label><span>Source URL <span class="muted">(optional)</span></span>
             <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report">
           </label>
           <div><button class="btn btn-primary" type="submit">Add a post</button></div>
@@ -505,7 +505,7 @@
         <p class="muted small">Create an account so your note is credited to you.</p>
         {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
         {% else %}
-        <p class="muted small">Add a post (log in needed)</p>
+        <p class="muted small"><a href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a></p>
         {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
         {% endif %}
       {% endif %}
@@ -578,8 +578,6 @@
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 {% if posted_thread %}
-<script>
-  document.getElementById("sent")?.focus();
-</script>
+<script src="{{ url_for('static', filename='sent_card.js') }}" defer></script>
 {% endif %}
 {% endblock %}

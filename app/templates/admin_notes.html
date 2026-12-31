@@ -65,7 +65,7 @@
             {% endif %}
             <div class="rq-actions rq-reject-actions">
               <button class="btn btn-danger" type="submit" name="action" value="reject">Confirm rejection</button>
-              <button class="btn" type="button" data-reject-cancel>Cancel</button>
+              <button class="btn" type="button" data-reject-cancel hidden>Cancel</button>
             </div>
           </div>
         </form>
@@ -80,7 +80,7 @@
       {% for item in reviewed %}
       <article class="card review-card" id="review-{{ item.id }}">
         <div class="rq-meta">
-          <span class="nr-pill">{{ item.item_type }}</span>
+          <span class="nr-pill">{{ item.type }}</span>
           <span>{{ item.status|capitalize }}</span>
         </div>
         <p class="rq-problem-label">Problem</p>

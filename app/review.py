@@ -190,10 +190,12 @@ def _pending_items(db):
 def _reviewed_items(db, status: str):
     rows = db.execute(
         """
-        SELECT r.*, 
+        SELECT r.*,
                CASE WHEN r.item_type = 'thread' THEN t.title ELSE c.body END AS title,
                CASE WHEN r.item_type = 'thread' THEN t.body ELSE c.body END AS body,
                CASE WHEN r.item_type = 'thread' THEN t.source_url ELSE NULL END AS source_url,
+               CASE WHEN r.item_type = 'thread' THEN t.open_call_id ELSE NULL END AS open_call_id,
+               CASE WHEN r.item_type = 'comment' THEN c.parent_id ELSE NULL END AS parent_id,
                p.title AS problem_title, p.slug AS problem_slug,
                u.display_name AS author_name, u.role_type AS author_role
         FROM community_reviews r
@@ -208,7 +210,17 @@ def _reviewed_items(db, status: str):
         """,
         (status,),
     ).fetchall()
-    return [dict(row) for row in rows]
+    items = []
+    for row in rows:
+        item = dict(row)
+        if item["item_type"] == "thread":
+            item["type"] = "answer" if item.get("open_call_id") else "note"
+        elif item.get("parent_id"):
+            item["type"] = "reply"
+        else:
+            item["type"] = "comment"
+        items.append(item)
+    return items
 
 
 @bp.after_request

@@ -184,8 +184,12 @@ def test_approve_publishes_and_reject_keeps_hidden(db_path):
     reviewed = editor.get("/admin/notes?status=approved").get_data(as_text=True)
     assert "Approved by" in reviewed
     assert "editor" in reviewed
+    assert 'class="nr-pill">note</span>' in reviewed
+    assert 'class="nr-pill">thread</span>' not in reviewed
     rejected_page = editor.get("/admin/notes?status=rejected").get_data(as_text=True)
     assert "Rejected by" in rejected_page
+    assert 'class="nr-pill">note</span>' in rejected_page
+    assert 'class="nr-pill">thread</span>' not in rejected_page
 
     audit = query(db_path, "SELECT action, actor, reason FROM review_audit ORDER BY id")
     assert [row["action"] for row in audit] == ["approve", "reject"]
@@ -492,6 +496,7 @@ def test_admin_queue_labels_times_as_art(db_path):
     assert "Confirm rejection" in form
     assert ">Cancel<" in form
     assert "review_queue.js" in html
+    assert "data-reject-cancel hidden" in html
 
 
 def test_problem_page_renders_community_posts_heading_once(db_path):
@@ -501,13 +506,27 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     author = app.test_client()
     signup(author, "authorone")
     pid = problem_id(db_path)
-    post_note(author, pid)
+    posted = post_note(author, pid)
+    sent_html = posted.get_data(as_text=True)
+    assert "sent_card.js" in sent_html
+    assert 'document.getElementById("sent")' not in sent_html
     html = author.get(f"/problems/{pid}").get_data(as_text=True)
     headings = re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", html)
     assert headings == ['<h2 id="threads-heading">Community posts</h2>']
     assert "<h2>Add a post</h2>" in html
+    form = html.split('id="new-thread"', 1)[1].split("</form>", 1)[0]
+    assert 'class="req"' not in form
+    assert 'name="title" required' in form
+    assert 'name="body" rows="5" required' in form
+    assert "Source URL <span class=\"muted\">(optional)</span>" in form
     logged_out = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
     assert re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", logged_out) == headings
+    assert "Log in to post" in logged_out
+    assert "/login?next=" in logged_out
+    thread_page = author.get(f"/problems/{pid}/threads/{query(db_path, 'SELECT id FROM threads WHERE title = ?', ('Pending clinic note',))[0]['id']}").get_data(as_text=True)
+    assert 'class="note-date-day"' in thread_page
+    assert 'class="note-date-time"' in thread_page
+    assert "ART" in thread_page
 
 
 def test_reject_requires_a_reason_in_admin_and_api(db_path):

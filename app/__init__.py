@@ -332,22 +332,47 @@ def register_template_helpers(app):
         except ValueError:
             return str(value)
 
+    def _art_local(value):
+        from .findings import art_zone
+
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(art_zone())
+
     @app.template_filter("art")
     def format_art(value):
         if not value:
             return "—"
         try:
-            from .findings import art_zone
-
-            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-            if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
-            local = dt.astimezone(art_zone())
+            local = _art_local(value)
             hour = local.hour % 12 or 12
             ampm = "AM" if local.hour < 12 else "PM"
             return f"{local.strftime('%b')} {local.day}, {local.year}, {hour}:{local.strftime('%M')} {ampm} ART"
         except ValueError:
             return str(value)
+
+    @app.template_filter("art_date")
+    def format_art_date(value):
+        if not value:
+            return "—"
+        try:
+            local = _art_local(value)
+            return f"{local.strftime('%b')} {local.day}, {local.year}"
+        except ValueError:
+            return str(value)[:10]
+
+    @app.template_filter("art_time")
+    def format_art_time(value):
+        if not value:
+            return ""
+        try:
+            local = _art_local(value)
+            hour = local.hour % 12 or 12
+            ampm = "AM" if local.hour < 12 else "PM"
+            return f"{hour}:{local.strftime('%M')} {ampm} ART"
+        except ValueError:
+            return ""
 
     @app.template_filter("source_label")
     def format_source_label(value):

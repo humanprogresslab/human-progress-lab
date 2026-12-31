@@ -1,0 +1,122 @@
+"""Note-review pages must not grow wider than a phone viewport."""
+from __future__ import annotations
+
+import threading
+
+import pytest
+from werkzeug.serving import make_server
+
+from app import create_app
+from app.config import TestConfig
+
+playwright_sync = pytest.importorskip("playwright.sync_api")
+
+WIDTHS = (375, 390)
+LONG_SOURCE = (
+    "https://www.who.int/news-room/fact-sheets/detail/"
+    "cervical-cancer-and-a-very-long-unbroken-path-segment-"
+    "abcdefghijklmnopqrstuvwxyz0123456789"
+)
+MEASURE = """() => ({
+  innerWidth: window.innerWidth,
+  scrollWidth: document.documentElement.scrollWidth,
+})"""
+
+
+@pytest.fixture
+def live_app(db_path):
+    app = create_app(
+        TestConfig,
+        DATABASE=str(db_path),
+        SEED_SAMPLE_DATA=True,
+        SEED_DEMO_USERS=True,
+        ADMIN_HANDLES="maya_chen",
+    )
+    server = make_server("127.0.0.1", 0, app)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+
+
+def _engines(playwright):
+    launched = []
+    for name in ("webkit", "chromium"):
+        try:
+            launched.append((name, getattr(playwright, name).launch(headless=True)))
+        except Exception:
+            continue
+    assert launched, "Playwright Chromium or WebKit is required for the overflow check"
+    return launched
+
+
+def _login(page, base, handle):
+    page.goto(f"{base}/login", wait_until="domcontentloaded")
+    page.fill('input[name="email"]', handle)
+    page.fill('input[name="password"]', "hpl-demo-password")
+    page.click('button[type="submit"]')
+    page.wait_for_load_state("domcontentloaded")
+
+
+def _assert_fits(page, label, failures):
+    page.evaluate("() => document.fonts.ready")
+    result = page.evaluate(MEASURE)
+    if result["scrollWidth"] > result["innerWidth"]:
+        failures.append(
+            f"{label}: scrollWidth {result['scrollWidth']} > innerWidth {result['innerWidth']}"
+        )
+
+
+def test_note_review_pages_fit_phone_widths(live_app, db_path):
+    import sqlite3
+
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE threads SET source_url = ? WHERE source_url IS NOT NULL AND source_url != ''",
+        (LONG_SOURCE,),
+    )
+    conn.commit()
+    conn.close()
+
+    base = live_app
+    problem = f"{base}/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
+    with playwright_sync.sync_playwright() as playwright:
+        failures = []
+        for engine, browser in _engines(playwright):
+            page = browser.new_page()
+            try:
+                author = browser.new_page()
+                try:
+                    _login(author, base, "diego_builds")
+                    author.goto(problem, wait_until="domcontentloaded")
+                    author.select_option('select[name="thread_type"]', "discussion")
+                    author.fill('input[name="title"]', "Overflow check note")
+                    author.fill(
+                        'textarea[name="body"]',
+                        "A short note used only to render the sent-for-review card.",
+                    )
+                    author.fill('input[name="source_url"]', LONG_SOURCE)
+                    author.click('#new-thread button[type="submit"]')
+                    author.wait_for_selector(".sent-card")
+                    for width in WIDTHS:
+                        author.set_viewport_size({"width": width, "height": 844})
+                        _assert_fits(author, f"{engine} sent card {width}", failures)
+                        author.goto(problem, wait_until="domcontentloaded")
+                        _assert_fits(author, f"{engine} pending problem {width}", failures)
+                finally:
+                    author.close()
+
+                _login(page, base, "maya_chen")
+                for width in WIDTHS:
+                    page.set_viewport_size({"width": width, "height": 844})
+                    page.goto(f"{base}/admin/notes", wait_until="domcontentloaded")
+                    page.wait_for_selector("[data-reject-open]")
+                    _assert_fits(page, f"{engine} queue closed {width}", failures)
+                    page.locator("[data-reject-open]").first.click()
+                    _assert_fits(page, f"{engine} queue open {width}", failures)
+            finally:
+                browser.close()
+        assert failures == []

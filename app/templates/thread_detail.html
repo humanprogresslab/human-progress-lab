@@ -37,7 +37,7 @@
           Posted by <strong>{{ thread.author_name }}</strong> <span class="muted">@{{ thread.author_handle }}</span>
           {{ m.role_badge(thread.author_role) }}{% if thread.author_affiliation %} · {{ thread.author_affiliation }}{% endif %}
         </span>
-        <span class="muted small note-date">{{ thread.created_at|date }}</span>
+        {{ m.art_stamp(thread.created_at) }}
       </div>
       {% if thread.review_status == 'pending' %}
         <p class="note-visibility">Only you can see this until a reviewer approves it.</p>
@@ -80,7 +80,7 @@
     <article class="card comment" id="comment-{{ c.id }}">
       <div class="note-head">
         <span><strong>{{ c.author_name }}</strong> <span class="muted small">@{{ c.author_handle }}</span> {{ m.role_badge(c.author_role) }}</span>
-        <span class="muted small note-date">{{ c.created_at|date }}</span>
+        {{ m.art_stamp(c.created_at) }}
       </div>
       {% if c.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
       {% if c.review_status == 'rejected' %}
@@ -103,7 +103,7 @@
         <article class="comment reply" id="comment-{{ r.id }}">
           <div class="note-head">
             <span><strong>{{ r.author_name }}</strong> <span class="muted small">@{{ r.author_handle }}</span> {{ m.role_badge(r.author_role) }}</span>
-            <span class="muted small note-date">{{ r.created_at|date }}</span>
+            {{ m.art_stamp(r.created_at) }}
           </div>
           {% if r.review_status == 'pending' %}<p class="nr-pill nr-pill-pending">Pending review</p>{% endif %}
           {% if r.review_status == 'rejected' %}

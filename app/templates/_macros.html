@@ -103,6 +103,10 @@
 <p class="sourced-note-def">A sourced note is a short written answer (about 150–400 words) that links to the evidence behind it.</p>
 {%- endmacro %}
 
+{% macro art_stamp(value) -%}
+<span class="muted small note-date"><span class="note-date-day">{{ value|art_date }}</span><span class="note-date-time">{{ value|art_time }}</span></span>
+{%- endmacro %}
+
 {% macro signin_prompt(message, next_url) -%}
 <div class="signin-prompt">
   <p>{{ message }}</p>
