@@ -6,17 +6,17 @@
   "already_working": [
     {
       "who": "African AVE Collaborative, led by the Clinton Health Access Initiative and Global Health Labs",
-      "what": "Tested automated visual evaluation (AVE), an AI tool that reads photos of the cervix, in government health facilities in Malawi, Rwanda, Senegal, Zambia and Zimbabwe, from March 2022 to January 2023.",
-      "result": "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye and 90.4% for the HPV test. AVE wrongly flagged more women than looking by eye, and this was a study rather than routine program use.",
+      "what": "Tested AVE, an AI tool that reads photos of the cervix, in government health facilities from March 2022 to January 2023. The facilities were in Malawi, Rwanda, Senegal, Zambia and Zimbabwe.",
+      "result": "In an observational study that tested women as they came in, AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer. Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-ave-africa"
       ]
     },
     {
-      "who": "HPV–Automated Visual Evaluation Consortium",
-      "what": "Combined HPV genotyping, which sorts HPV infections into groups by cancer risk, with AI reading of cervix photos, at 9 clinical sites in Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria and Tanzania.",
-      "result": "Among 1,832 HPV-positive participants, both the HPV group and the AI reading strongly predicted precancer. The authors say the results warrant pre-implementation demonstration projects, so this is not yet routine use.",
+      "who": "HPV–Automated Visual Evaluation Consortium, a joint research group",
+      "what": "Combined these HPV tests with AI reading of cervix photos at 9 clinics. The clinics were in Brazil, Cambodia, Dominican Republic, El Salvador, Eswatini, Honduras, Malawi, Nigeria and Tanzania.",
+      "result": "Among 1,832 people who tested positive for HPV, both the HPV group and the AI reading strongly predicted cell changes that can become cancer. The authors say projects should first show how this works in practice, so this is not yet routine use.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-pave-jnci"
@@ -24,8 +24,8 @@
     },
     {
       "who": "Parham and colleagues, in a public screening program in Lusaka, Zambia",
-      "what": "Added HPV typing and AI reading of smartphone photos of the cervix as research elements that did not influence clinical care.",
-      "result": "The AI reading added finer prediction of precancer within each HPV group. The authors say the results support the theoretical efficacy of this approach.",
+      "what": "Added checks of the type of HPV infection and AI reading of smartphone photos of the cervix. Both were added for research and did not affect patient care.",
+      "result": "Within each HPV group, the AI reading gave a more detailed prediction of cell changes that can become cancer. The authors say the results support the idea that this approach could work in theory.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "cerv-zambia"
@@ -36,11 +36,11 @@
   "open_for_builders": {
     "tasks": [
       "Test whether AI reading of cervix photos works as well on phones and cameras used in ordinary clinics as it did in these studies, and publish the results by country.",
-      "Build tools that help health workers explain a positive result and track whether each woman gets follow-up care, since WHO urges timely treatment after a positive result."
+      "Build tools that help health workers explain a positive result and track whether each woman gets follow-up care. The World Health Organization urges timely treatment after a positive result."
     ],
     "datasets": [
       {
-        "name": "IARC Cervical Cancer Image Bank",
+        "name": "Cervical Cancer Image Bank of the International Agency for Research on Cancer",
         "url": "https://screening.iarc.who.int/cervicalimagebank.php",
         "license": "license not confirmed",
         "access_notes": "IARC launched it in November 2021 to support development, evaluation and validation of AI algorithms for detecting cervical precancer and cancer. The image bank page loads its content with JavaScript, so access terms and license could not be read this run."
@@ -49,7 +49,7 @@
   },
   "where_ai_wont_help": {
     "bottleneck": "too few trained staff and screening services",
-    "text": "A 2026 review of seven studies in sub-Saharan Africa found the most frequent barriers to screening were a lack of staff trained in cervical screening, a lack of screening services in health facilities, and long distances to screening centres. High consultation costs were also reported. WHO reported in November 2026 that three in five women aged 30–49 have never been screened. An AI tool can help read a photo, but it cannot train staff, open clinics, or pay for a woman's trip or treatment.",
+    "text": "A 2026 review of seven studies in Africa south of the Sahara found the most frequent barriers to screening. These were a lack of staff trained in cervical screening, a lack of screening services in health facilities, and long distances to screening centres. High costs of seeing a health worker were also reported. WHO reported in November 2026 that three in five women aged 30–49 have never been screened. An AI tool can help read a photo, but it cannot train staff, open clinics, or pay for a woman's trip or treatment.",
     "source_ids": [
       "cerv-barriers",
       "cerv-who-2026"

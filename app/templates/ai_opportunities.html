@@ -84,7 +84,9 @@
     <div class="dom eyebrow-domain">{{ task.domain }}</div>
     <div class="ai-index-body">
       <h3 class="ai-index-title"><a href="{{ task.task_url }}">{{ task.short_title }}</a></h3>
+      {% if task.short_title != task.title %}
       <p class="ai-index-research">{{ task.title }}</p>
+      {% endif %}
       <p class="prob">Problem: <a href="{{ task.problem_url }}">{{ task.problem_title }}</a></p>
       <dl class="ai-task-facts">
         <div>

@@ -13,6 +13,7 @@ playwright_sync = pytest.importorskip("playwright.sync_api")
 
 WIDTHS = (721, 768, 800, 850, 950, 1000, 1025, 1280, 390)
 CERVICAL = "eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
+ROAD = "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits"
 
 
 @pytest.fixture
@@ -86,7 +87,7 @@ def test_header_fits_at_catalog_widths(live_app):
 
 
 def _landing(page, element_id):
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(1800)
     return page.evaluate(
         """(id) => {
           const el = document.getElementById(id);
@@ -144,5 +145,22 @@ def test_task_and_form_anchors_land_at_the_top(live_app):
             missed = _landing(page, "new-thread")
             if not _landed(missed):
                 failures.append(f"{width}: #new-thread landed at {missed}")
+
+        for width in (1280, 390):
+            page.set_viewport_size({"width": width, "height": 900})
+            page.goto(
+                live_app + f"/problems/{ROAD}?ai_task=road-data-capture#new-thread",
+                wait_until="domcontentloaded",
+            )
+            form = _landing(page, "new-thread")
+            if not _landed(form):
+                failures.append(f"{width}: road-data-capture form landed at {form}")
+
+            page.goto(live_app + f"/problems/{ROAD}", wait_until="networkidle")
+            page.locator("#ai-task-road-data-capture a.write").click()
+            page.wait_for_load_state("networkidle")
+            clicked = _landing(page, "new-thread")
+            if not _landed(clicked):
+                failures.append(f"{width}: road-data-capture form link landed at {clicked}")
         browser.close()
     assert failures == []

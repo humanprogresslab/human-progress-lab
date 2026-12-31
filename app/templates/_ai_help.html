@@ -1,5 +1,6 @@
 {% if ai_help %}
 <section class="ai-help detail-section" id="ai-help" aria-labelledby="ai-help-heading">
+  <p class="ai-help-expand muted small">This section is about artificial intelligence (AI).</p>
   <div class="section-head ai-help-head">
     <h2 id="ai-help-heading">Where AI can help</h2>
     {% if ai_help.last_reviewed %}
@@ -28,7 +29,9 @@
         <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
       </p>
       <h4 class="ai-use-title">{{ item.short_title }}</h4>
+      {% if item.short_title != item.title %}
       <p class="ai-use-research">{{ item.title }}</p>
+      {% endif %}
       <p class="ai-use-result">{{ item.result }}</p>
       {% for source in item.sources %}
         {% set link = source.url|safe_url %}
@@ -51,7 +54,9 @@
     <article class="ai-task" id="ai-task-{{ task.id }}">
       <div class="ai-task-body">
         <h4 class="ai-task-title">{{ task.short_title }}</h4>
+        {% if task.short_title != task.title %}
         <p class="ai-task-research">{{ task.title }}</p>
+        {% endif %}
         <dl class="ai-task-facts">
           <div>
             <dt>Datasets</dt>
@@ -94,7 +99,9 @@
         <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
       </p>
       <h4 class="ai-use-title">{{ item.short_title }}</h4>
+      {% if item.short_title != item.title %}
       <p class="ai-use-research">{{ item.title }}</p>
+      {% endif %}
       <p class="ai-use-result">{{ item.result }}</p>
       {% for source in item.sources %}
         {% set link = source.url|safe_url %}

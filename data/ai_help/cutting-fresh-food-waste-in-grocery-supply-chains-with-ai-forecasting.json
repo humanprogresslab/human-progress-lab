@@ -16,7 +16,7 @@
     {
       "who": "ReFED, a US nonprofit focused on food waste",
       "what": "Reviewed how AI is being deployed across the food system in its May 2026 report.",
-      "result": "ReFED says AI-driven demand forecasting in retail has reportedly prevented an estimated 200 million pounds of food loss across 26 countries. It notes that much of the available evidence on AI's impact on food waste is vendor-reported, and that vendor-reported claims have not been independently verified.",
+      "result": "ReFED says AI predictions of what shoppers will buy have reportedly prevented an estimated 200 million pounds of food loss across 26 countries. It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
       "evidence_label": "In use today",
       "source_ids": [
         "groc-refed"
@@ -24,8 +24,8 @@
     },
     {
       "who": "Grasmann and Musliu, TU Wien",
-      "what": "Tested machine learning forecasts of perishable food sales using real data from three large Austrian retailers and wholesalers.",
-      "result": "Combining broad datasets with machine learning improved forecast performance. The study reports forecast accuracy, not measured reductions in food waste.",
+      "what": "Used models that learn patterns from data to predict sales of food that spoils quickly. The test used real data from three large Austrian companies that sell food to shoppers or to other businesses.",
+      "result": "Using a wide range of data with these models improved the predictions. The study reports forecast accuracy, not measured reductions in food waste.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "groc-grasmann"
@@ -36,7 +36,7 @@
   "open_for_builders": {
     "tasks": [
       "Run independent evaluations that measure actual food waste, not only forecast accuracy, before and after AI ordering tools are introduced in stores.",
-      "Build simple tools that estimate store-level fresh inventory and freshness from sales and delivery records, since poor store-level fresh inventory data is part of this page's bottleneck."
+      "Build simple tools that use sales and delivery records to estimate each store's fresh food stock and its freshness. Poor records of this stock are part of what holds stores back."
     ],
     "datasets": [
       {
@@ -49,7 +49,7 @@
   },
   "where_ai_wont_help": {
     "bottleneck": "messy store data and incentives for full shelves",
-    "text": "ReFED calls data readiness the foundational bottleneck and says grocery data is notoriously messy. It also describes a full-shelf culture: managers are trained to avoid empty shelves, and performance metrics often reward in-stock rates more visibly than waste reduction. ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy. Better forecasts cannot fix incentives that reward full shelves, or data that stores have not cleaned up.",
+    "text": "ReFED says getting data ready for AI is the main first obstacle and that grocery data is notoriously messy. It also describes stores that put keeping shelves full first, training managers to avoid empty shelves. It says measures of managers' work often reward keeping products in stock more visibly than reducing waste. ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy. Better forecasts cannot fix incentives that reward full shelves, or data that stores have not cleaned up.",
     "source_ids": [
       "groc-refed"
     ]

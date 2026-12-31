@@ -23,7 +23,7 @@
   "demonstrating-net-energy-fusion-power-for-clean-firm-electricity": {
     "uses": [
       "Trained an AI that learns by trial and error to shape plasma in a Swiss fusion machine.",
-      "Trained an AI controller to steer fusion plasma away from the top cause of sudden losses."
+      "Trained an AI to steer fusion plasma away from the main cause of sudden plasma losses."
     ],
     "tasks": [
       "Predict plasma failures from sensor data, and test if a model works on another machine.",
@@ -33,12 +33,12 @@
   "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
     "uses": [
       "Tested AI reading of cervix photos in government clinics in five African countries.",
-      "Combined HPV typing with AI reading of cervix photos at 9 clinics in 9 countries.",
-      "Added HPV typing and AI reading of phone photos of the cervix as research only."
+      "Sorted HPV infections by cancer risk and used AI at 9 clinics in 9 countries.",
+      "Added checks of HPV type and AI reading of phone photos of the cervix as research only."
     ],
     "tasks": [
       "Test if AI reading of cervix photos works on everyday clinic phones, by country.",
-      "Build tools that help women with a positive result get follow-up care."
+      "Build tools that help health workers explain positive results and track follow-up care."
     ]
   }
 }

@@ -5,9 +5,9 @@
   "last_reviewed": "2026-12-31",
   "already_working": [
     {
-      "who": "iRAP, with Anditi, university partners and AIP Foundation, in the AI&Me program in Vietnam",
-      "what": "Used a nationwide screening that combined AI, satellite imagery and 360-degree street view analysis to identify high-risk provinces and school zones.",
-      "result": "The screening helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools. The December 2026 report does not say the improvements were built or that deaths fell.",
+      "who": "International Road Assessment Programme (iRAP), with Anditi, university partners and AIP Foundation, in the AI&Me program in Vietnam",
+      "what": "Used AI, satellite images and 360-degree street views to check the whole country for high-risk provinces and school zones.",
+      "result": "This check helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools. The December 2026 report does not say the improvements were built or that deaths fell.",
       "evidence_label": "In use today",
       "source_ids": [
         "road-aime"
@@ -17,13 +17,13 @@
   "already_working_summary": "AI is being used to collect road safety data and to find risky roads and school zones. In Vietnam, an AI-assisted screening helped choose focus provinces, and local authorities later drew up improvement plans for 18 schools. The sources found do not report that AI assessments led to fewer deaths.",
   "open_for_builders": {
     "tasks": [
-      "Build and report results for automated road safety data capture in low- and middle-income countries, advancing early pilots such as iRAP's AiRAP initiative whose pilot outcomes have not yet been published.",
-      "Train and test models that label road safety features, such as missing crossings, sidewalks or roadside hazards, from street-level images in low- and middle-income countries, and publish accuracy by country.",
-      "Build open tools that turn road safety ratings into a ranked list of fixes for locally funded roads, which audits rarely cover today."
+      "Build automated ways to collect road safety data in low- and middle-income countries, and report the results. Advance early pilot projects, the first projects to try an idea, such as iRAP's AiRAP project, whose pilot results have not yet been published. AiRAP works to improve access to AI and other data sources for road safety.",
+      "Train and test models to mark road safety features in street images from low- and middle-income countries. Features include missing crossings, sidewalks and roadside hazards. Publish the accuracy for each country.",
+      "Build open tools that turn road safety ratings into a ranked list of fixes for locally funded roads. Road safety checks rarely cover these roads today."
     ],
     "datasets": [
       {
-        "name": "BD-ARSA: Road Safety Visual Audit Dataset (Bangladesh)",
+        "name": "Road safety data from checking street images in Bangladesh (BD-ARSA)",
         "url": "https://huggingface.co/datasets/Thamed-Chowdhury/bd-arsa-road-safety-visual-audit",
         "license": "CC BY 4.0",
         "access_notes": "The Hugging Face page lists CC BY 4.0 and asks users to cite the accompanying paper. The street-view images are Google Street View imagery and are not redistributed; users must fetch them with their own Google Maps Platform API key. The audit annotations and capture metadata are included."
@@ -32,7 +32,7 @@
   },
   "where_ai_wont_help": {
     "bottleneck": "audit fixes not carried out on locally funded roads",
-    "text": "A 2018 practical guide says there is little systematic application or acceptance of road safety audits in low- and middle-income countries. Audits that are done are mostly required by international financial institutions and cover only about 5% of the road network. Even then, road authorities do not always implement the recommendations, and audits are usually not done on the roughly 95% of the network funded domestically. AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
+    "text": "A 2018 practical guide says low- and middle-income countries seldom carry out organized checks of road safety or accept such checks. Most of these checks are required by international organizations that provide funding. The checks cover only about 5% of roads. Even then, road authorities do not always follow the advice. These checks are usually not done on the roughly 95% of roads that countries fund themselves. AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
     "source_ids": [
       "road-guide"
     ]

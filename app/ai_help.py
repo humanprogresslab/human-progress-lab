@@ -17,6 +17,11 @@ from .submissions import DOMAINS
 
 bp = Blueprint("ai_help", __name__)
 
+# First plasma mention on /ai-opportunities only. The fusion problem page
+# already explains plasma above its AI section.
+INDEX_PLASMA = "plasma (the superheated gas inside fusion machines)"
+_PLASMA_RE = re.compile(r"\bplasma\b")
+
 EVIDENCE_LABELS = {
     "In use today": "in_use",
     "Shown in studies": "studies",
@@ -44,21 +49,22 @@ DISPLAY_CUTS = {
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": {
         "results": [
             [
-                "In this prospective, observational diagnostic accuracy study, AVE found 60.1% of women with confirmed precancer or worse, compared with 36.6% for health workers looking by eye and 90.4% for the HPV test.",
-                "AVE wrongly flagged more women than looking by eye, and this was a study rather than routine program use.",
+                "In an observational study that tested women as they came in, AVE found 60.1% of women with confirmed cancer or cell changes that can become cancer.",
+                "Health workers looking by eye found 36.6% and the HPV test 90.4%; AVE wrongly flagged more women than eye checks, and this was research, not routine use.",
             ],
             [
-                "Among 1,832 HPV-positive participants, both the HPV group and the AI reading strongly predicted precancer.",
-                "The authors say the results warrant pre-implementation demonstration projects, so this is not yet routine use.",
+                "Among 1,832 people who tested positive for HPV, both the HPV group and the AI reading strongly predicted cell changes that can become cancer.",
+                "The authors say projects should first show how this works in practice, so this is not yet routine use.",
             ],
             [
-                "The AI reading added finer prediction of precancer within each HPV group.",
-                "The authors say the results support the theoretical efficacy of this approach.",
+                "Within each HPV group, the AI reading gave a more detailed prediction of cell changes that can become cancer.",
+                "The authors say the results support the idea that this approach could work in theory.",
             ],
         ],
         "limits": [
-            "A 2026 review of seven studies in sub-Saharan Africa found the most frequent barriers to screening were a lack of staff trained in cervical screening, a lack of screening services in health facilities, and long distances to screening centres.",
-            "High consultation costs were also reported.",
+            "A 2026 review of seven studies in Africa south of the Sahara found the most frequent barriers to screening.",
+            "These were a lack of staff trained in cervical screening, a lack of screening services in health facilities, and long distances to screening centres.",
+            "High costs of seeing a health worker were also reported.",
             "WHO reported in November 2026 that three in five women aged 30–49 have never been screened.",
             "An AI tool can help read a photo, but it cannot train staff, open clinics, or pay for a woman's trip or treatment.",
         ],
@@ -70,17 +76,18 @@ DISPLAY_CUTS = {
     "demonstrating-net-energy-fusion-power-for-clean-firm-electricity": {
         "results": [
             [
-                "The controller produced and controlled several plasma shapes on TCV, including two separate plasmas held at the same time.",
+                "The AI created and controlled several plasma shapes in the TCV fusion machine, including two separate plasmas held at the same time.",
                 "This was a research experiment on one machine.",
             ],
             [
-                "On DIII-D, the controller kept the estimated chance of the instability under a set limit, including in less favourable conditions.",
+                "On the DIII-D fusion machine, the AI kept the estimated chance of these disturbances under a set limit, including in less favourable conditions.",
             ],
         ],
         "limits": [
             "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering.",
-            "Its six core areas include structural materials, plasma-facing components, the fuel cycle and blankets.",
-            "The roadmap names artificial intelligence as one way to innovate, but AI cannot by itself build and qualify the materials and fuel systems a power plant needs.",
+            "Its six core areas cover materials and other engineering work a power plant still needs.",
+            "The roadmap names AI as one way to develop new solutions.",
+            "AI cannot by itself build the materials and fuel systems a power plant needs, or prove they are suitable.",
             "The AI results found so far come from experiments on research machines.",
         ],
         "skills": [
@@ -95,17 +102,18 @@ DISPLAY_CUTS = {
                 "It reported up to a 25% reduction in shrink, the grocery term for losses such as spoilage, and over 200 million pounds of food waste prevented, though these are the company's own figures.",
             ],
             [
-                "ReFED says AI-driven demand forecasting in retail has reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
-                "It notes that much of the available evidence on AI's impact on food waste is vendor-reported, and that vendor-reported claims have not been independently verified.",
+                "ReFED says AI predictions of what shoppers will buy have reportedly prevented an estimated 200 million pounds of food loss across 26 countries.",
+                "It notes that much evidence on AI and food waste comes from companies selling these tools, and no one independent has checked those claims.",
             ],
             [
-                "Combining broad datasets with machine learning improved forecast performance.",
+                "Using a wide range of data with these models improved the predictions.",
                 "The study reports forecast accuracy, not measured reductions in food waste.",
             ],
         ],
         "limits": [
-            "ReFED calls data readiness the foundational bottleneck and says grocery data is notoriously messy.",
-            "It also describes a full-shelf culture: managers are trained to avoid empty shelves, and performance metrics often reward in-stock rates more visibly than waste reduction.",
+            "ReFED says getting data ready for AI is the main first obstacle and that grocery data is notoriously messy.",
+            "It also describes stores that put keeping shelves full first, training managers to avoid empty shelves.",
+            "It says measures of managers' work often reward keeping products in stock more visibly than reducing waste.",
             "ReFED says AI recommendations are frequently overridden by store managers, regardless of their technical accuracy.",
             "Better forecasts cannot fix incentives that reward full shelves, or data that stores have not cleaned up.",
         ],
@@ -117,14 +125,16 @@ DISPLAY_CUTS = {
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits": {
         "results": [
             [
-                "The screening helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools.",
+                "This check helped guide the choice of Vinh Long and An Giang as focus provinces, where local authorities drew up improvement plans for 18 schools.",
                 "The December 2026 report does not say the improvements were built or that deaths fell.",
             ],
         ],
         "limits": [
-            "A 2018 practical guide says there is little systematic application or acceptance of road safety audits in low- and middle-income countries.",
-            "Audits that are done are mostly required by international financial institutions and cover only about 5% of the road network.",
-            "Even then, road authorities do not always implement the recommendations, and audits are usually not done on the roughly 95% of the network funded domestically.",
+            "A 2018 practical guide says low- and middle-income countries seldom carry out organized checks of road safety or accept such checks.",
+            "Most of these checks are required by international organizations that provide funding.",
+            "The checks cover only about 5% of roads.",
+            "Even then, road authorities do not always follow the advice.",
+            "These checks are usually not done on the roughly 95% of roads that countries fund themselves.",
             "AI can help find dangerous roads, but it cannot fund or carry out the fixes.",
         ],
         "skills": [
@@ -136,23 +146,25 @@ DISPLAY_CUTS = {
     "screening-for-dementia-early-and-cheaply": {
         "results": [
             [
-                "In this randomized clinical trial (July 2022 to July 2024, 5,325 patients), new dementia diagnoses within 12 months were 15.4% in clinics using the questionnaire plus the machine learning tool, compared with 12.4% in usual care.",
-                "Clinics using the machine learning tool alone had 10.3%, which was not higher than usual care.",
+                "From July 2022 to July 2024, a randomized clinical trial of 5,325 patients assigned clinics by chance to different approaches.",
+                "Within 12 months, new dementia diagnoses were 15.4% with questions plus AI and 12.4% with usual care; AI alone had 10.3%, not higher than usual care.",
             ],
             [
-                "Among 11,186 participants, 97.5% completed the screener in 5.9 minutes on average.",
-                "In the 328-participant validation study, it separated people with dementia well but was less accurate for mild cognitive impairment, the mild memory or thinking problems that can come before dementia.",
+                "Among 11,186 participants, 97.5% completed the test in 5.9 minutes on average, and a validation study checked how well it worked with 328 participants.",
+                "It separated people with dementia well, but was less accurate for mild memory or thinking problems that can come before dementia.",
             ],
             [
-                "In this retrospective multicentre study, the model separated healthy people from people with dementia with balanced accuracy of 0.927 at the first hospital, 0.805 at the second and 0.920 at the third.",
-                "It was much less accurate at telling dementia types apart.",
+                "A retrospective study of past data from three hospitals tested the model.",
+                "It scored 0.927, 0.805 and 0.920 at the first, second and third hospitals, but was much less accurate at telling dementia types apart.",
             ],
         ],
         "limits": [
-            "Alzheimer's Disease International said in 2021 that current dementia diagnostic methods are notoriously complex, involving expensive PET or MRI scans, or spinal fluid tests.",
+            "Alzheimer's Disease International said in 2021 that current ways of diagnosing dementia are notoriously complex.",
+            "They involve expensive brain scans of the kinds called PET or MRI, or tests of fluid taken from the spine.",
             "It said the resources for these methods, and the specialists trained to provide them, are in limited supply around the world.",
             "A screening tool can flag people who may need assessment, but confirming a diagnosis and providing care still depend on those scarce services.",
-            "The US Preventive Services Task Force said in 2020 that the evidence is insufficient to assess the balance of benefits and harms of screening older adults for cognitive impairment.",
+            "In 2020, the US Preventive Services Task Force looked at checking older adults for memory or thinking problems.",
+            "It said the evidence was not enough to weigh the benefits and harms of these checks.",
         ],
         "skills": [
             ["Machine learning"],
@@ -402,6 +414,35 @@ def list_index_tasks(db, domain: str = "", skill: str = "", dataset: str = "") -
     return tasks
 
 
+def explain_index_plasma(tasks: list[dict]) -> list[dict]:
+    """Gloss the first plasma mention in the visible index task list."""
+    explained = False
+    shown = []
+    for task in tasks:
+        item = dict(task)
+        if not explained:
+            for key in ("short_title", "title", "problem_title"):
+                value = item.get(key) or ""
+                match = _PLASMA_RE.search(value)
+                if match:
+                    item[key] = value[: match.start()] + INDEX_PLASMA + value[match.end() :]
+                    explained = True
+                    break
+            if not explained:
+                datasets = []
+                for dataset in item.get("datasets") or []:
+                    dataset = dict(dataset)
+                    name = dataset.get("name") or ""
+                    match = _PLASMA_RE.search(name)
+                    if match and not explained:
+                        dataset["name"] = name[: match.start()] + INDEX_PLASMA + name[match.end() :]
+                        explained = True
+                    datasets.append(dataset)
+                item["datasets"] = datasets
+        shown.append(item)
+    return shown
+
+
 def find_task(section: dict | None, task_id: str) -> dict | None:
     if not section or not task_id:
         return None
@@ -428,7 +469,7 @@ def ai_opportunities():
     if dataset not in ("", "linked"):
         dataset = ""
     db = get_db()
-    tasks = list_index_tasks(db, domain=domain, skill=skill, dataset=dataset)
+    tasks = explain_index_plasma(list_index_tasks(db, domain=domain, skill=skill, dataset=dataset))
     all_tasks = list_index_tasks(db)
     domains_with_tasks = []
     seen = set()

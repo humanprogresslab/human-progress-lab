@@ -134,6 +134,9 @@ def visible_text(html: str) -> str:
     text = URL_RE.sub(" ", text)
     text = CREDIT_RE.sub(" ", text)
     text = PHOTO_CREDIT_RE.sub(" ", text)
+    # Exception: the nav label "AI opportunities" contains AI.
+    # reason: site-wide navigation label
+    text = text.replace("AI opportunities", " ")
     return text
 
 

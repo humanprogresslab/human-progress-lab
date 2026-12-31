@@ -6,17 +6,17 @@
   "already_working": [
     {
       "who": "DeepMind and the Swiss Plasma Center at EPFL",
-      "what": "Trained a reinforcement learning controller, an AI that learns by trial and error, to command the magnetic coils that shape and hold the plasma in the TCV experimental fusion machine in Switzerland.",
-      "result": "The controller produced and controlled several plasma shapes on TCV, including two separate plasmas held at the same time. This was a research experiment on one machine.",
+      "what": "Trained an AI to control the magnets that shape and hold the plasma in Switzerland's TCV experimental fusion machine.",
+      "result": "The AI created and controlled several plasma shapes in the TCV fusion machine, including two separate plasmas held at the same time. This was a research experiment on one machine.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "fus-degrave"
       ]
     },
     {
-      "who": "Seo and colleagues, working on the DIII-D fusion facility in the United States",
-      "what": "Trained a reinforcement learning controller to keep the plasma away from tearing instability, a disturbance that is the leading cause of sudden plasma losses called disruptions.",
-      "result": "On DIII-D, the controller kept the estimated chance of the instability under a set limit, including in less favourable conditions. The authors describe it as a path toward stable operation for future use in ITER, the large international fusion experiment.",
+      "who": "Seo and colleagues, working on the DIII-D fusion research machine in the United States",
+      "what": "Trained an AI that learns by trial and error to keep the plasma away from a kind of disturbance. This disturbance is the leading cause of sudden plasma losses.",
+      "result": "On the DIII-D fusion machine, the AI kept the estimated chance of these disturbances under a set limit, including in less favourable conditions. The authors describe it as a path toward stable operation for future use in ITER, the large international fusion experiment.",
       "evidence_label": "Shown in studies",
       "source_ids": [
         "fus-seo"
@@ -26,18 +26,18 @@
   "already_working_summary": "AI has controlled the hot gas, called plasma, inside experimental fusion machines. In two published experiments, AI learned to shape the plasma and to steer it away from an instability that can end a run. These were experiments on research machines, not power plants, and they do not show net energy from a power plant.",
   "open_for_builders": {
     "tasks": [
-      "Build models that predict plasma disruptions or instabilities from machine sensor data, and test whether a model trained on one machine works on another.",
+      "Build models that use machine sensor data to predict sudden losses or disturbances of plasma. Test whether a model trained on one machine works on another.",
       "Use shared data from more than one fusion machine to estimate the plasma's shape and state, so control methods can be compared across machines."
     ],
     "datasets": [
       {
-        "name": "Fusion Equilibrium Challenge dataset (DIII-D and MAST shots)",
+        "name": "Fusion Equilibrium Challenge: data from individual experiments on two fusion machines, DIII-D and MAST (United Kingdom)",
         "url": "https://huggingface.co/datasets/Sophelio/fusion-equilibrium-challenge",
         "license": "CC BY 4.0",
         "access_notes": "The challenge site says the dataset is released under CC BY 4.0 for open research, and the Hugging Face record lists the same license with no access gate. Anyone may use it with attribution. It holds 7,915 DIII-D shots and 1,206 MAST shots."
       },
       {
-        "name": "DOE Fusion Data Platform (DIII-D and MAST/MAST-U data)",
+        "name": "US Department of Energy Fusion Data Platform (data from DIII-D and MAST/MAST-U fusion machines)",
         "url": "https://ga-fdp.github.io/",
         "license": "license not confirmed",
         "access_notes": "DIII-D access requires being a DIII-D User. MAST/MAST-U data is served from the public FAIR MAST archive and needs no token. No data license is stated on the page."
@@ -46,7 +46,7 @@
   },
   "where_ai_wont_help": {
     "bottleneck": "materials and fuel systems for power plants",
-    "text": "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering. Its six core areas include structural materials, plasma-facing components, the fuel cycle and blankets. The roadmap names artificial intelligence as one way to innovate, but AI cannot by itself build and qualify the materials and fuel systems a power plant needs. The AI results found so far come from experiments on research machines.",
+    "text": "The US Department of Energy's fusion roadmap lists remaining technical gaps across materials, plasma systems, fuel cycles and plant engineering. Its six core areas cover materials and other engineering work a power plant still needs. The roadmap names AI as one way to develop new solutions. AI cannot by itself build the materials and fuel systems a power plant needs, or prove they are suitable. The AI results found so far come from experiments on research machines.",
     "source_ids": [
       "fus-doe-roadmap"
     ]

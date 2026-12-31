@@ -16,13 +16,15 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "ai_help"
 CSS = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
 
-LIVE_SLUGS = (
+SHORT_TITLE_SLUGS = (
     "eliminating-cervical-cancer-through-hpv-vaccination-and-screening",
     "demonstrating-net-energy-fusion-power-for-clean-firm-electricity",
     "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting",
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
 )
 DEMENTIA_SLUG = "screening-for-dementia-early-and-cheaply"
+LIVE_SLUGS = SHORT_TITLE_SLUGS + (DEMENTIA_SLUG,)
+INDEX_PLASMA = "plasma (the superheated gas inside fusion machines)"
 OTHER_SLUG = "antimicrobial-resistance"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
@@ -61,15 +63,15 @@ def test_display_cuts_are_whole_research_sentences():
 def test_research_files_match_the_revised_hashes():
     expected = {
         "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json":
-            "dab3c6fdb8f0edcf3a6e26ab87d29243d7ef98ee7478da476afbf297b2afc75d",
+            "a574882c73947d83f85b42001a412aad1a0aef59fd6f5184101396465d15fd1f",
         "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json":
-            "cdc389db6a6b1a00b5c5fa9670bf694b996acbff5ba66eab5266d11513b71066",
+            "00c3033273377f52023e9de7a7c32213c284de41899d8dd238596b80cce86f8d",
         "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json":
-            "bdce7be1e5d3b5befcd461158e066c6d34e97de94fdf6b790ea5b2b7743720a9",
+            "1b46d07f053435e158dfccbb17cb8ee3af8958ac884ceb79c7ce95215d4572ce",
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
-            "4cba03d11a8f15ffec052de58ef3c5d03b5043ff560ebba54c88b391a2ce360e",
+            "c1065c7825ce2f6faadc0444240d98df6de3adcf52fc6c39d2cf749bb5ad6e57",
         "screening-for-dementia-early-and-cheaply.json":
-            "55d05f7565f207773d9cdbb5d59daaf0ae838729edcd37b525f0ab0e1f6a5c16",
+            "21519207385b476f2745f795f0db42abe47982a7e2f74f11b8d990a9ebb28983",
         "ledger.yml":
             "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
     }
@@ -85,7 +87,7 @@ def test_ledger_is_kept_with_the_data():
     assert DEMENTIA_SLUG in ledger
 
 
-def test_section_renders_on_the_four_existing_pages(db_path):
+def test_section_renders_on_the_live_pages(db_path):
     client = _seeded(db_path).test_client()
     for slug in LIVE_SLUGS:
         html = client.get(f"/problems/{slug}").get_data(as_text=True)
@@ -143,20 +145,27 @@ def test_other_pages_show_no_section_and_no_empty_state(db_path):
         assert "Where AI can help" not in page, slug
 
 
-def test_dementia_section_is_stored_by_slug_and_hidden_until_the_page_exists(db_path):
+def test_dementia_section_renders_now_that_the_page_exists(db_path):
     assert (DATA / f"{DEMENTIA_SLUG}.json").is_file()
     section = load_section(DEMENTIA_SLUG)
     assert section is not None
     assert section["builder_tasks"]
     client = _seeded(db_path).test_client()
-    missing = client.get(f"/problems/{DEMENTIA_SLUG}")
-    assert missing.status_code == 404
+    page = client.get(f"/problems/{DEMENTIA_SLUG}")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    text = unescape(html)
+    assert 'id="ai-help"' in html
+    assert "Where AI can help" in html
+    assert "frontotemporal dementia (a type of dementia)" in text
+    assert "A retrospective study of past data from three hospitals tested the model." in text
+    assert "It scored 0.927, 0.805 and 0.920 at the first, second and third hospitals" in text
+    assert "weighted both groups equally" not in text
     index = client.get("/ai-opportunities").get_data(as_text=True)
-    assert DEMENTIA_SLUG not in index
-    assert f"/problems/{DEMENTIA_SLUG}" not in index
+    assert f"/problems/{DEMENTIA_SLUG}" in index
     index_text = unescape(index)
     for task in section["builder_tasks"]:
-        assert task["title"] not in index_text
+        assert task["title"] in index_text
 
 
 def test_index_lists_only_real_tasks_with_working_links(db_path):
@@ -169,8 +178,10 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
         section = load_section(slug)
         for task in section["builder_tasks"]:
             expected.append((slug, task))
-            assert task["title"] in text
-            assert task["short_title"] in text
+            glossed_title = task["title"].replace("plasma", INDEX_PLASMA, 1)
+            glossed_short = task["short_title"].replace("plasma", INDEX_PLASMA, 1)
+            assert task["title"] in text or glossed_title in text
+            assert task["short_title"] in text or glossed_short in text
             task_href = f"/problems/{slug}?ai_task={task['id']}#ai-task-{task['id']}"
             problem_href = f"/problems/{slug}#ai-builders"
             assert task_href in html
@@ -179,8 +190,15 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
             assert task_page.status_code == 200
             assert f'id="ai-task-{task["id"]}"' in task_page.get_data(as_text=True)
     assert html.count("Take this task →") == len(expected)
-    assert DEMENTIA_SLUG not in html
+    assert DEMENTIA_SLUG in html
     assert "Example content" not in html
+    assert INDEX_PLASMA in text
+    assert text.count(INDEX_PLASMA) == 1
+    fusion = client.get(
+        "/problems/demonstrating-net-energy-fusion-power-for-clean-firm-electricity"
+    ).get_data(as_text=True)
+    assert INDEX_PLASMA not in unescape(fusion)
+    assert "Predict plasma failures from sensor data" in unescape(fusion)
     health = client.get("/ai-opportunities?domain=Health").get_data(as_text=True)
     assert "cervical-clinic-phones" in health or "Test whether AI reading of cervix photos" in health
     assert "fusion-disruption-models" not in health
@@ -214,6 +232,7 @@ def test_nav_item_is_present(db_path):
     assert "AI opportunities" in footer
     mobile = html.split('aria-label="Mobile"', 1)[1].split("</nav>", 1)[0]
     assert "AI opportunities" in mobile
+    assert 'class="sr-only">artificial intelligence (AI)' not in html
 
 
 def test_no_example_content_anywhere(db_path):
@@ -273,7 +292,7 @@ def test_init_db_stays_idempotent_with_ai_help_files(db_path):
 def test_short_titles_follow_problem_order_and_keep_research_sentences():
     titles = json.loads((DATA / "short_titles.json").read_text(encoding="utf-8"))
     mapped = 0
-    for slug in LIVE_SLUGS:
+    for slug in SHORT_TITLE_SLUGS:
         section = load_section(slug)
         raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
         uses = [item for item in raw["already_working"] if item.get("evidence_label") != "Early idea"]
@@ -292,6 +311,12 @@ def test_short_titles_follow_problem_order_and_keep_research_sentences():
             assert len(task["prefill_title"]) <= 200
             mapped += 1
     assert mapped == 18
+    cervical_tasks = titles[
+        "eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
+    ]["tasks"]
+    assert cervical_tasks[1] == (
+        "Build tools that help health workers explain positive results and track follow-up care."
+    )
     for name in (
         "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json",
         "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json",
@@ -335,4 +360,4 @@ def test_every_task_prefill_is_short_enough_and_submits(db_path):
                 (prefill,),
             )
             assert saved and saved[0]["title"] == prefill
-    assert len(seen) == 9
+    assert len(seen) == 11
