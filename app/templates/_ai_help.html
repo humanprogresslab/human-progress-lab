@@ -6,17 +6,17 @@
     <span class="ai-help-reviewed">Last reviewed {{ ai_help.last_reviewed|date }}</span>
     {% endif %}
   </div>
-  <p class="ai-help-lead">Where artificial intelligence (AI) already helps with {{ problem.title }}, which tasks builders can take on, and where AI will not help.</p>
-  <p class="ai-help-attrib muted small">Human Progress Lab analysis, sourced below.</p>
+  <p class="ai-help-lead">What AI already does on this problem, what builders can take on, and where AI won't help.</p>
+  <p class="ai-help-attrib muted small">Our summary of the sources listed below.</p>
   <nav class="ai-help-jumps" aria-label="Where AI can help sections">
-    <a href="#ai-working">Already working</a>
+    <a href="#ai-working">Where AI is used or tested</a>
     <a href="#ai-builders">Open for builders</a>
     <a href="#ai-limits">Where AI won't help</a>
   </nav>
 
   <div class="ai-help-part" id="ai-working">
     <div class="section-head">
-      <h3>Already working</h3>
+      <h3>Where AI is used or tested</h3>
       <span class="muted small section-count">{% if ai_help.already_working %}{{ ai_help.already_working|length }} sourced use{{ '' if ai_help.already_working|length == 1 else 's' }}{% else %}None listed yet{% endif %}</span>
     </div>
     {% for item in ai_help.already_working %}
@@ -27,7 +27,8 @@
         </span>
         <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
       </p>
-      <h4 class="ai-use-title">{{ item.title }}</h4>
+      <h4 class="ai-use-title">{{ item.short_title }}</h4>
+      <p class="ai-use-research">{{ item.title }}</p>
       <p class="ai-use-result">{{ item.result }}</p>
       {% for source in item.sources %}
         {% set link = source.url|safe_url %}
@@ -49,7 +50,8 @@
     {% for task in ai_help.builder_tasks %}
     <article class="ai-task" id="ai-task-{{ task.id }}">
       <div class="ai-task-body">
-        <h4 class="ai-task-title">{{ task.title }}</h4>
+        <h4 class="ai-task-title">{{ task.short_title }}</h4>
+        <p class="ai-task-research">{{ task.title }}</p>
         <dl class="ai-task-facts">
           <div>
             <dt>Datasets</dt>
@@ -66,12 +68,17 @@
           </div>
           <div>
             <dt>Skill needed</dt>
-            <dd>{{ task.skills|join(', ') }}</dd>
+            <dd>
+              {{ task.skills|join(', ') }}
+              {% for line in task.skill_help %}
+              <span class="ai-skill-help-line">{{ line }}</span>
+              {% endfor %}
+            </dd>
           </div>
         </dl>
       </div>
       <div class="ai-task-action">
-        <a class="write" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=task.id, _anchor='ai-task-' ~ task.id) }}">Take this task →</a>
+        <a class="write" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=task.id, _anchor='new-thread') }}">Take this task →</a>
       </div>
     </article>
     {% endfor %}
@@ -86,7 +93,8 @@
         </span>
         <span class="ai-use-who">{{ item.who }}{% if item.year %} · {{ item.year }}{% endif %}</span>
       </p>
-      <h4 class="ai-use-title">{{ item.title }}</h4>
+      <h4 class="ai-use-title">{{ item.short_title }}</h4>
+      <p class="ai-use-research">{{ item.title }}</p>
       <p class="ai-use-result">{{ item.result }}</p>
       {% for source in item.sources %}
         {% set link = source.url|safe_url %}
@@ -100,7 +108,7 @@
     {% endfor %}
     {% endif %}
 
-    <p class="ai-help-more"><a href="{{ url_for('ai_help.ai_opportunities', domain=problem.domain) }}">See AI tasks across all {{ problem.domain }} problems →</a></p>
+    <p class="ai-help-more"><a href="{{ url_for('ai_help.ai_opportunities', domain=problem.domain) }}">More {{ problem.domain|lower }} tasks →</a></p>
   </div>
 
   <div class="ai-help-part" id="ai-limits">

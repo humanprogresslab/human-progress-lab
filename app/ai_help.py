@@ -28,6 +28,12 @@ SKILLS = (
     "Computer vision",
     "Language models",
 )
+SKILL_HELP = {
+    "Machine learning": "Machine learning: models that learn patterns from data.",
+    "Data analysis": "Data analysis: cleaning, joining and testing data.",
+    "Computer vision": "Computer vision: AI that reads images or video.",
+    "Language models": "Language models: AI that reads and writes text.",
+}
 PRIORITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -203,6 +209,15 @@ def source_label(source: dict) -> str:
     return ", ".join(parts)
 
 
+def _short_titles() -> dict:
+    path = ai_help_dir() / "short_titles.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def _load_raw(slug: str) -> dict | None:
     if not SLUG_RE.match(slug or ""):
         return None
@@ -278,6 +293,12 @@ def load_section(slug: str) -> dict | None:
             early.append(prepared)
         else:
             already.append(prepared)
+    titles = _short_titles().get(slug) or {}
+    use_titles = titles.get("uses") or []
+    for index, item in enumerate(already):
+        item["short_title"] = use_titles[index] if index < len(use_titles) else item["title"]
+    for item in early:
+        item["short_title"] = item.get("short_title") or item["title"]
     datasets = []
     for dataset in (raw.get("open_for_builders") or {}).get("datasets") or []:
         datasets.append({
@@ -288,15 +309,20 @@ def load_section(slug: str) -> dict | None:
     task_texts = (raw.get("open_for_builders") or {}).get("tasks") or []
     task_ids = TASK_IDS.get(slug) or []
     skill_cuts = cuts.get("skills") or []
+    task_titles = titles.get("tasks") or []
     for index, text in enumerate(task_texts):
         task_id = task_ids[index] if index < len(task_ids) else f"{slug}-task-{index + 1}"
         skills = skill_cuts[index] if index < len(skill_cuts) else []
+        short_title = task_titles[index] if index < len(task_titles) else text
         tasks.append({
             "id": task_id,
             "title": text,
+            "short_title": short_title,
+            "prefill_title": f"Task: {short_title}",
             "description": text,
             "datasets": datasets,
             "skills": skills,
+            "skill_help": [SKILL_HELP[name] for name in skills if name in SKILL_HELP],
             "status": "open",
         })
     limits = cuts.get("limits") or []
@@ -418,8 +444,9 @@ def ai_opportunities():
         domain=domain,
         skill=skill,
         dataset=dataset,
-        domains=DOMAINS,
+        domains=domains_with_tasks,
         skills=SKILLS,
+        skill_help=SKILL_HELP,
         filtered=filtered,
         domains_with_tasks=domains_with_tasks,
         filter_url=_filter_url,

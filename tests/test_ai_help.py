@@ -92,10 +92,12 @@ def test_section_renders_on_the_four_existing_pages(db_path):
         text = unescape(html)
         assert 'id="ai-help"' in html, slug
         assert "Where AI can help" in html, slug
-        assert "Already working" in html, slug
+        assert "Where AI is used or tested" in html, slug
         assert "Open for builders" in html, slug
         assert "Where AI won't help" in html, slug
-        assert "Human Progress Lab analysis, sourced below." in html, slug
+        assert "Our summary of the sources listed below." in html, slug
+        assert "What AI already does on this problem, what builders can take on, and where AI won't help." in html, slug
+        assert "Already working" not in html, slug
         section = load_section(slug)
         for item in section["already_working"]:
             assert item["title"] in text
@@ -168,6 +170,7 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
         for task in section["builder_tasks"]:
             expected.append((slug, task))
             assert task["title"] in text
+            assert task["short_title"] in text
             task_href = f"/problems/{slug}?ai_task={task['id']}#ai-task-{task['id']}"
             problem_href = f"/problems/{slug}#ai-builders"
             assert task_href in html
@@ -184,6 +187,21 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
     empty = client.get("/ai-opportunities?domain=Education").get_data(as_text=True)
     assert "No tasks match these filters." in empty
     assert "Clear filters" in empty
+    index = client.get("/ai-opportunities").get_data(as_text=True)
+    assert "domain=Education" not in index
+    assert ">Clear filters<" not in index
+    assert "Open AI tasks for builders" in index
+    assert "Real problems where AI could help, each with a public dataset to start from. Each task opens on its problem page. You only need an account to share results." in index
+    assert "Pick a task that fits your skills. Open it to read the problem and its dataset. Share what you find as a short note with sources. Reviewed notes are credited to you." in index
+    assert 'content="Open AI tasks with public datasets, drawn from real human problems on Human Progress Lab."' in index
+    assert "Machine learning: models that learn patterns from data." in index
+    assert "Data analysis: cleaning, joining and testing data." in index
+    assert "Computer vision: AI that reads images or video." in index
+    assert "Language models: AI that reads and writes text." in index
+    filtered = client.get("/ai-opportunities?skill=Computer%20vision").get_data(as_text=True)
+    assert "Clear filters" in filtered
+    mobile = client.get("/ai-opportunities?dataset=linked").get_data(as_text=True)
+    assert "Dataset linked" in mobile.split('class="ai-filters-mobile"', 1)[1].split("</summary>", 1)[0]
 
 
 def test_nav_item_is_present(db_path):
@@ -226,6 +244,8 @@ def test_take_this_task_does_not_require_an_account(db_path):
     assert note.status_code == 200
     note_html = note.get_data(as_text=True)
     assert "Create an account so your note is credited to you." in note_html
+    assert f'href="/problems/{slug}?ai_task={task_id}#new-thread"' in html
+    assert "More health tasks →" in html
 
 
 def test_csp_unchanged_on_ai_pages(db_path):
@@ -248,3 +268,71 @@ def test_init_db_stays_idempotent_with_ai_help_files(db_path):
     assert second is not None
     client = app.test_client()
     assert client.get("/ai-opportunities").status_code == 200
+
+
+def test_short_titles_follow_problem_order_and_keep_research_sentences():
+    titles = json.loads((DATA / "short_titles.json").read_text(encoding="utf-8"))
+    mapped = 0
+    for slug in LIVE_SLUGS:
+        section = load_section(slug)
+        raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+        uses = [item for item in raw["already_working"] if item.get("evidence_label") != "Early idea"]
+        assert titles[slug]["uses"] == [item["short_title"] for item in section["already_working"]]
+        assert titles[slug]["tasks"] == [task["short_title"] for task in section["builder_tasks"]]
+        assert len(titles[slug]["uses"]) == len(uses)
+        assert len(titles[slug]["tasks"]) == len(raw["open_for_builders"]["tasks"])
+        for item, source in zip(section["already_working"], uses):
+            assert item["title"] == source["what"]
+            assert len(item["short_title"]) <= 90
+            mapped += 1
+        for task, source in zip(section["builder_tasks"], raw["open_for_builders"]["tasks"]):
+            assert task["title"] == source
+            assert len(task["short_title"]) <= 90
+            assert task["prefill_title"] == f"Task: {task['short_title']}"
+            assert len(task["prefill_title"]) <= 200
+            mapped += 1
+    assert mapped == 18
+    for name in (
+        "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json",
+        "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json",
+        "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json",
+        "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json",
+        "screening-for-dementia-early-and-cheaply.json",
+        "ledger.yml",
+    ):
+        assert (DATA / name).is_file()
+
+
+def test_every_task_prefill_is_short_enough_and_submits(db_path):
+    from conftest import ensure_signed_in
+
+    client = _seeded(db_path).test_client()
+    ensure_signed_in(client, handle="builder")
+    seen = []
+    for slug in LIVE_SLUGS:
+        problem_id = query(db_path, "SELECT id FROM problems WHERE slug = ?", (slug,))[0]["id"]
+        for task in load_section(slug)["builder_tasks"]:
+            html = unescape(
+                client.get(f"/problems/{slug}?ai_task={task['id']}#new-thread").get_data(as_text=True)
+            )
+            prefill = task["prefill_title"]
+            assert f'value="{prefill}"' in html
+            assert len(prefill) <= 200
+            seen.append((task["id"], len(prefill)))
+            posted = client.post(
+                f"/problems/{problem_id}/threads",
+                data={
+                    "thread_type": "progress_update",
+                    "title": prefill,
+                    "body": "Looked at the linked dataset and noted what a first check still needs.",
+                    "source_url": "https://example.com/ai-task-note",
+                },
+            )
+            assert posted.status_code == 302, task["id"]
+            saved = query(
+                db_path,
+                "SELECT title FROM threads WHERE title = ? ORDER BY id DESC LIMIT 1",
+                (prefill,),
+            )
+            assert saved and saved[0]["title"] == prefill
+    assert len(seen) == 9

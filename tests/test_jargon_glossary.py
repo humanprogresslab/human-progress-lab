@@ -9,6 +9,7 @@ from pathlib import Path
 from app import create_app
 from app.config import TestConfig
 from conftest import query
+from verbatim_research import strip_verbatim_research
 
 GLOSSARY_PATH = Path(__file__).with_name("jargon_glossary.yml")
 CREDIT_RE = re.compile(
@@ -22,12 +23,6 @@ PHOTO_CREDIT_RE = re.compile(
 URL_RE = re.compile(r"https?://[^\s\"'<>]+")
 RELATED_RE = re.compile(
     r'<section class="related related-problems".*?</section>',
-    re.S,
-)
-HEADER_RE = re.compile(r"<header\b.*?</header>", re.S | re.I)
-FOOTER_RE = re.compile(r"<footer\b.*?</footer>", re.S | re.I)
-AI_HELP_RE = re.compile(
-    r'<section class="ai-help detail-section".*?</section>',
     re.S,
 )
 # Sitewide footer short line is owner-approved chrome, not problem-page catalog copy.
@@ -132,9 +127,7 @@ def visible_text(html: str) -> str:
     # Related titles belong to other catalog pages. Later batches clean those
     # pages; this check covers only the page's own copy.
     html = RELATED_RE.sub(" ", html)
-    html = HEADER_RE.sub(" ", html)
-    html = FOOTER_RE.sub(" ", html)
-    html = AI_HELP_RE.sub(" ", html)
+    html = strip_verbatim_research(html)
     parser = _VisibleText()
     parser.feed(html)
     text = html_lib.unescape(" ".join(parser.parts))

@@ -147,7 +147,7 @@ main.container { padding: 0 0 12px; min-height: 50vh; }
   font-family: var(--serif); font-weight: 500; font-size: 42px;
   letter-spacing: -0.02em; line-height: 0.95; color: var(--ink);
 }
-.brand { color: var(--ink); }
+.brand, .brand .wordmark, .brand-text { color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .deck, h1.deck { font-style: italic; font-weight: 400; font-size: 16px; letter-spacing: 0; line-height: 1.35; color: #4E4A42; margin: 6px 0 0; font-family: var(--serif); }
 .home-intro { max-width: 72ch; margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: #2A2824; }
@@ -159,6 +159,10 @@ main.container { padding: 0 0 12px; min-height: 50vh; }
 .sourced-note-def, .logged-out-notice, .signup-problem-context, .signup-next, .signup-substack { margin: 10px 0 0; }
 .signup-next h2 { font-size: 18px; margin: 16px 0 6px; }
 nav.desk { display: flex; gap: 18px; align-items: baseline; font-family: var(--sans); font-size: 13.5px; padding-bottom: 4px; white-space: nowrap; flex-wrap: wrap; min-width: 0; }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .mast { gap: 10px; }
+  nav.desk { gap: 6px; font-size: 12.5px; }
+}
 nav.desk a { color: var(--ink); }
 nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
 .menu { display: none; position: relative; }
@@ -796,6 +800,11 @@ form.inline { display: inline; margin: 0; }
 .ai-evidence-studies .ai-evidence-marker { background: linear-gradient(90deg, var(--olive) 50%, transparent 50%); border: 1px solid var(--olive); }
 .ai-evidence-early .ai-evidence-marker { border: 1px dashed var(--olive); background: transparent; }
 .ai-use-title, .ai-task-title, .ai-index-title { font-size: 19px; font-weight: 500; line-height: 1.28; }
+.ai-use-research, .ai-task-research, .ai-index-research { max-width: 68ch; margin: 6px 0 0; }
+.ai-skill-help { margin: 8px 0 0; padding: 0; list-style: none; font-family: var(--sans); font-size: 13px; color: var(--secondary); }
+.ai-skill-help li { margin: 2px 0; }
+.ai-skill-help-line { display: block; margin-top: 2px; color: var(--secondary); font-size: 13px; }
+.ai-clear-filters { margin: 10px 0 0; font-family: var(--sans); font-size: 14px; }
 .ai-use-result { max-width: 68ch; }
 .ai-task, .ai-index-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; }
 .ai-index-row { grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto; }
@@ -814,7 +823,7 @@ form.inline { display: inline; margin: 0; }
 .ai-limits li::before { content: ""; position: absolute; left: 0; top: 16px; width: 10px; height: 2px; background: var(--terra); }
 .ai-filters-mobile { display: none; margin-top: 18px; }
 .ai-index-title a { color: var(--ink); }
-#ai-help, #ai-working, #ai-builders, #ai-limits, .ai-task, .ai-early { scroll-margin-top: 24px; }
+#ai-help, #ai-working, #ai-builders, #ai-limits, .ai-task, .ai-early, #new-thread { scroll-margin-top: 24px; }
 @media (max-width: 720px) {
   .ai-help-head { display: block; }
   .ai-help-reviewed { display: block; margin-top: 4px; }

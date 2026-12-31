@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}AI opportunities{% endblock %}
-{% block meta_description %}Concrete artificial intelligence (AI) tasks builders can take on across Human Progress Lab problem pages.{% endblock %}
+{% block meta_description %}Open AI tasks with public datasets, drawn from real human problems on Human Progress Lab.{% endblock %}
 {% block canonical %}{{ seo.base }}/ai-opportunities{% endblock %}
 {% block content %}
 <section class="page-head">
   <div>
-    <div class="kicker">Tasks builders can take on</div>
+    <div class="kicker">Open AI tasks for builders</div>
     <h1>AI opportunities</h1>
-    <p class="lede">Concrete artificial intelligence (AI) tasks from problem pages in the catalog. Each task opens on its problem page, where you can read the task and its data. An account is needed only to submit a note.</p>
+    <p class="lede">Real problems where AI could help, each with a public dataset to start from. Each task opens on its problem page. You only need an account to share results.</p>
   </div>
   <div class="guide">
     <h2 id="ai-opportunities-guide-heading">How tasks work</h2>
-    <p>Pick a task that fits your skills. Take this task opens the problem page at that task. To share results, write a short sourced note. Reviewed notes are credited to you.</p>
+    <p>Pick a task that fits your skills. Open it to read the problem and its dataset. Share what you find as a short note with sources. Reviewed notes are credited to you.</p>
   </div>
 </section>
 
@@ -30,15 +30,23 @@
     <a class="chip {% if skill == s %}active{% endif %}" href="{{ filter_url(domain=domain or none, skill=s, dataset=dataset or none) }}" {% if skill == s %}aria-current="page"{% endif %}>{{ s }}</a>
   {% endfor %}
 </div>
+<ul class="ai-skill-help">
+  {% for s in skills %}
+  <li>{{ skill_help[s] }}</li>
+  {% endfor %}
+</ul>
 <div class="filters-atlas ai-filters-desktop">
   <span class="fl">Dataset</span>
   <a class="chip {% if not dataset %}active{% endif %}" href="{{ filter_url(domain=domain or none, skill=skill or none) }}" {% if not dataset %}aria-current="page"{% endif %}>Any</a>
   <a class="chip {% if dataset == 'linked' %}active{% endif %}" href="{{ filter_url(domain=domain or none, skill=skill or none, dataset='linked') }}" {% if dataset == 'linked' %}aria-current="page"{% endif %}>Dataset linked</a>
   <span class="status">Sorted by domain, then problem priority</span>
 </div>
+{% if filtered %}
+<p class="ai-clear-filters"><a href="{{ url_for('ai_help.ai_opportunities') }}">Clear filters</a></p>
+{% endif %}
 
 <details class="ai-filters-mobile">
-  <summary>Filters · {{ domain or 'All domains' }} · {{ skill or 'All skills' }} <span class="ai-filters-change">Change</span></summary>
+  <summary>Filters · {{ domain or 'All domains' }} · {{ skill or 'All skills' }} · {% if dataset == 'linked' %}Dataset linked{% else %}Any dataset{% endif %} <span class="ai-filters-change">Change</span></summary>
   <form method="get" action="{{ url_for('ai_help.ai_opportunities') }}" class="stack">
     <label>Domain
       <select name="domain">
@@ -59,6 +67,9 @@
       </select>
     </label>
     <button class="btn" type="submit">Apply filters</button>
+    {% if filtered %}
+    <a href="{{ url_for('ai_help.ai_opportunities') }}">Clear filters</a>
+    {% endif %}
   </form>
 </details>
 
@@ -72,7 +83,8 @@
   <li class="ai-index-row">
     <div class="dom eyebrow-domain">{{ task.domain }}</div>
     <div class="ai-index-body">
-      <h3 class="ai-index-title"><a href="{{ task.task_url }}">{{ task.title }}</a></h3>
+      <h3 class="ai-index-title"><a href="{{ task.task_url }}">{{ task.short_title }}</a></h3>
+      <p class="ai-index-research">{{ task.title }}</p>
       <p class="prob">Problem: <a href="{{ task.problem_url }}">{{ task.problem_title }}</a></p>
       <dl class="ai-task-facts">
         <div>
@@ -90,7 +102,12 @@
         </div>
         <div>
           <dt>Skill needed</dt>
-          <dd>{{ task.skills|join(', ') }}</dd>
+          <dd>
+            {{ task.skills|join(', ') }}
+            {% for line in task.skill_help %}
+            <span class="ai-skill-help-line">{{ line }}</span>
+            {% endfor %}
+          </dd>
         </div>
       </dl>
     </div>

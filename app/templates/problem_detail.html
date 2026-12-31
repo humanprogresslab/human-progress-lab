@@ -448,7 +448,7 @@
             {% endfor %}
           </ul>
           <label>Title <span class="req">*</span>
-            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% elif active_ai_task %} value="Task: {{ active_ai_task.title }}"{% endif %}>
+            <input name="title" required maxlength="200" placeholder="Sum it up in one clear line"{% if active_call %} value="{{ active_call.prefill_title }}"{% elif active_ai_task %} value="{{ active_ai_task.prefill_title }}"{% endif %}>
           </label>
           <label>Details <span class="req">*</span>
             <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act."></textarea>
@@ -539,6 +539,7 @@
 {% endmacro %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='anchors.js') }}" defer></script>
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 {% endblock %}

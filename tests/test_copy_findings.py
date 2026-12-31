@@ -10,6 +10,8 @@ import pytest
 
 from app import create_app
 from app.config import TestConfig, normalize_database_url
+from verbatim_research import strip_verbatim_research
+
 from app.copy_findings import (
     CARE_NEW_NOTE,
     CARE_OLD_NOTES,
@@ -96,19 +98,13 @@ def _seeded(db_path):
     return create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
 
 
-AI_HELP_RE = re.compile(
-    r'<section class="ai-help detail-section".*?</section>',
-    re.S,
-)
-
-
 def _page(client, slug):
     response = client.get(f"/problems/{slug}")
     assert response.status_code == 200
     html = html_lib.unescape(response.get_data(as_text=True))
-    # Copy-findings checks cover the existing catalog copy. The sourced
-    # "Where AI can help" section is tested separately.
-    return AI_HELP_RE.sub(" ", html)
+    # Keep the sourced "Where AI can help" section in scope. Exact Research
+    # sentences that trip a catalog jargon ban are removed one by one.
+    return strip_verbatim_research(html)
 
 
 def _notes(db_path, slug):
