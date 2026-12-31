@@ -937,7 +937,8 @@ form.inline { display: inline; margin: 0; }
   footer a, .chip, a.write, nav.desk a, .menu-panel a, .menu-panel button,
   .menu summary, .problem-card a, .problem-card-meta a, .call a, .open-call a,
   .row-call a, .q-row a, .related-list a, .filters-atlas a, .type-filters a,
-  .list-pagination a, .list-pagination .btn, .cite-source summary {
+  .list-pagination a, .list-pagination .btn, .cite-source summary,
+  .breadcrumb a, .ai-index-row a, .ai-task a, .ai-task-facts a {
     display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
   }
   .footer-links { gap: 4px 10px; }
