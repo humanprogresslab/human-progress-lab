@@ -81,6 +81,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; max-width: 100%; }
 html, body { background: var(--paper); color: var(--ink); }
 body {
@@ -574,7 +575,11 @@ form.inline { display: inline; margin: 0; }
 .problem-newsletter-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .upvote { border: 1px solid var(--rule); background: var(--paper); color: var(--ink); padding: 6px 8px; cursor: pointer; }
 .upvote.voted { border-color: var(--olive); color: var(--olive); }
-.thread-card { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.thread-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.thread-main, .thread-card h3, .thread-card h3 a, .thread-detail h1, .thread-detail .description, .thread-excerpt, .comment .note-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .signin-prompt { border-top: 1px solid var(--rule); padding-top: 12px; }
 .call-banner { border-top: 1px solid var(--ink); padding: 10px 0; }
 .review-card { padding: 16px 0; border-bottom: 1px solid var(--rule); }
@@ -896,7 +901,7 @@ form.inline { display: inline; margin: 0; }
 .rq-help { font-family: var(--sans); font-size: 13px; color: var(--secondary); margin: 0 0 8px; }
 .review-page .review-title, .review-page .review-text, .rq-problem a { overflow-wrap: anywhere; }
 .review-page .review-card, .rq-reject-panel, .rq-form textarea { max-width: 100%; min-width: 0; }
-.rq-form textarea { width: 100%; box-sizing: border-box; min-height: 72px; font-size: 15px; }
+.rq-form textarea { width: 100%; max-width: 640px; box-sizing: border-box; min-height: 72px; font-size: 15px; }
 .rq-actions { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 0; }
 .rq-actions .btn { min-height: 44px; min-width: 120px; }
 .btn-reject { background: transparent; border: 1px solid var(--terra); color: var(--terra); }
@@ -923,4 +928,5 @@ form.inline { display: inline; margin: 0; }
   .review-page .review-title { font-size: 23px; }
   .rq-actions { gap: 12px 16px; }
   .rq-actions .btn { flex: 1 1 0; min-width: 0; }
+  .rq-meta { flex-direction: column; align-items: flex-start; }
 }

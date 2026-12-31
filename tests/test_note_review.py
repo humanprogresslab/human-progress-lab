@@ -186,10 +186,14 @@ def test_approve_publishes_and_reject_keeps_hidden(db_path):
     assert "editor" in reviewed
     assert 'class="nr-pill">note</span>' in reviewed
     assert 'class="nr-pill">thread</span>' not in reviewed
+    approved_card = reviewed.split('class="card review-card"', 1)[1].split("</article>", 1)[0]
+    assert 'class="rq-when"' in approved_card.split("</div>", 1)[0]
     rejected_page = editor.get("/admin/notes?status=rejected").get_data(as_text=True)
     assert "Rejected by" in rejected_page
     assert 'class="nr-pill">note</span>' in rejected_page
     assert 'class="nr-pill">thread</span>' not in rejected_page
+    rejected_card = rejected_page.split('class="card review-card"', 1)[1].split("</article>", 1)[0]
+    assert 'class="rq-when"' in rejected_card.split("</div>", 1)[0]
 
     audit = query(db_path, "SELECT action, actor, reason FROM review_audit ORDER BY id")
     assert [row["action"] for row in audit] == ["approve", "reject"]
@@ -420,6 +424,15 @@ def test_comment_approve_waits_until_its_thread_is_published(db_path):
         data={"body": "Comment on a published thread."},
     )
     ready = query(db_path, "SELECT id FROM comments WHERE body = ?", ("Comment on a published thread.",))[0]["id"]
+    reply = commenter.post(
+        f"/problems/{pid}/threads/{published}/comments",
+        data={"body": "A reply under that comment.", "parent_id": ready},
+    )
+    assert reply.status_code in (302, 303)
+    waiting = editor.get("/admin/notes").get_data(as_text=True)
+    assert "Comment on: Published host" in waiting
+    assert "Reply on: Published host" in waiting
+    assert "A reply under that comment." in waiting
     approved = editor.post(
         f"/admin/notes/{review_id_for(db_path, 'comment', ready)}/review",
         data={"action": "approve"},
@@ -429,6 +442,14 @@ def test_comment_approve_waits_until_its_thread_is_published(db_path):
     assert "Comment on a published thread." in app.test_client().get(
         f"/problems/{pid}/threads/{published}"
     ).get_data(as_text=True)
+    editor.post(
+        f"/admin/notes/{review_id_for(db_path, 'comment', query(db_path, 'SELECT id FROM comments WHERE body = ?', ('A reply under that comment.',))[0]['id'])}/review",
+        data={"action": "approve"},
+    )
+    approved_tab = editor.get("/admin/notes?status=approved").get_data(as_text=True)
+    assert "Comment on: Published host" in approved_tab
+    assert "Reply on: Published host" in approved_tab
+    assert "A reply under that comment." in approved_tab
 
 
 def test_rejected_thread_hides_comment_form_from_author(db_path):
@@ -516,13 +537,24 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     assert "<h2>Add a post</h2>" in html
     form = html.split('id="new-thread"', 1)[1].split("</form>", 1)[0]
     assert 'class="req"' not in form
+    assert "All fields are required unless marked optional." in form
     assert 'name="title" required' in form
     assert 'name="body" rows="5" required' in form
     assert "Source URL <span class=\"muted\">(optional)</span>" in form
     logged_out = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
     assert re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", logged_out) == headings
-    assert "Log in to post" in logged_out
-    assert "/login?next=" in logged_out
+    sidebar = logged_out.split('id="new-thread"', 1)[1].split("</aside>", 1)[0]
+    assert "Log in to post" not in sidebar
+    assert "Log in or create an account to add a community post" in sidebar
+    assert "/login?next=" in sidebar
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    css = (root / "app/static/style.css").read_text(encoding="utf-8")
+    assert "[hidden] { display: none !important; }" in css
+    assert "max-width: 640px" in css
+    script = (root / "app/static/review_queue.js").read_text(encoding="utf-8")
+    assert 'field.setAttribute("aria-describedby", help.id)' in script
     thread_page = author.get(f"/problems/{pid}/threads/{query(db_path, 'SELECT id FROM threads WHERE title = ?', ('Pending clinic note',))[0]['id']}").get_data(as_text=True)
     assert 'class="note-date-day"' in thread_page
     assert 'class="note-date-time"' in thread_page

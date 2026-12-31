@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Review queue{% endblock %}
 {% block content %}
+{% macro review_heading(item) -%}
+{% if item.type == 'reply' %}Reply on: {{ item.title }}{% elif item.type == 'comment' %}Comment on: {{ item.title }}{% else %}{{ item.title }}{% endif %}
+{%- endmacro %}
 <div class="review-page"{% if reason_error_id %} data-reason-error="reason-{{ reason_error_id }}"{% endif %}>
   <section class="page-intro">
     <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Curator review</p>
@@ -30,11 +33,11 @@
       <article class="card review-card" id="review-{{ item.review_id }}">
         <div class="rq-meta">
           <span class="nr-pill">{{ item.type }}</span>
-          <span>Submitted {{ item.created_at|art }}</span>
+          <span class="rq-when">Submitted {{ item.created_at|art }}</span>
         </div>
         <p class="rq-problem-label">Problem</p>
         <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
-        <h2 class="review-title" tabindex="-1">{% if item.type in ['comment', 'reply'] %}Comment on {% endif %}{{ item.title }}</h2>
+        <h2 class="review-title" tabindex="-1">{{ review_heading(item) }}</h2>
         <p class="rq-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</p>
         {% if item.body|length > 600 %}
           <div class="review-text">{{ item.body[:600] }}…</div>
@@ -81,17 +84,18 @@
       <article class="card review-card" id="review-{{ item.id }}">
         <div class="rq-meta">
           <span class="nr-pill">{{ item.type }}</span>
+          <span class="rq-when">{{ item.reviewed_at|art }}</span>
           <span>{{ item.status|capitalize }}</span>
         </div>
         <p class="rq-problem-label">Problem</p>
         <p class="rq-problem"><a href="{{ url_for('main.problem_detail', problem_ref=item.problem_slug or item.problem_title) }}">{{ item.problem_title }}</a></p>
-        <h2 class="review-title">{{ item.title }}</h2>
+        <h2 class="review-title">{{ review_heading(item) }}</h2>
         <p class="rq-author">{{ item.author_name }} {% if item.author_role %}<span class="badge role role-{{ item.author_role }}">{{ item.author_role }}</span>{% endif %}</p>
         <div class="review-text">{{ item.body }}</div>
         {% if item.reason %}<p class="review-text"><span class="nr-reason-label">Reviewer’s reason</span> {{ item.reason }}</p>{% endif %}
         <p class="muted small">
           {% if item.status == 'approved' %}Approved by{% else %}Rejected by{% endif %}
-          {{ item.reviewed_by_actor }} · {{ item.reviewed_at|art }}
+          {{ item.reviewed_by_actor }}
         </p>
       </article>
       {% else %}

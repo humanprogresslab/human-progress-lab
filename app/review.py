@@ -191,7 +191,7 @@ def _reviewed_items(db, status: str):
     rows = db.execute(
         """
         SELECT r.*,
-               CASE WHEN r.item_type = 'thread' THEN t.title ELSE c.body END AS title,
+               CASE WHEN r.item_type = 'thread' THEN t.title ELSE ct.title END AS title,
                CASE WHEN r.item_type = 'thread' THEN t.body ELSE c.body END AS body,
                CASE WHEN r.item_type = 'thread' THEN t.source_url ELSE NULL END AS source_url,
                CASE WHEN r.item_type = 'thread' THEN t.open_call_id ELSE NULL END AS open_call_id,

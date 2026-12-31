@@ -17,6 +17,7 @@ LONG_SOURCE = (
     "cervical-cancer-and-a-very-long-unbroken-path-segment-"
     "abcdefghijklmnopqrstuvwxyz0123456789"
 )
+LONG_TITLE = "Superbug" + ("X" * 180)
 MEASURE = """() => ({
   innerWidth: window.innerWidth,
   scrollWidth: document.documentElement.scrollWidth,
@@ -78,6 +79,25 @@ def test_note_review_pages_fit_phone_widths(live_app, db_path):
         "UPDATE threads SET source_url = ? WHERE source_url IS NOT NULL AND source_url != ''",
         (LONG_SOURCE,),
     )
+    published = conn.execute(
+        "SELECT id FROM threads WHERE review_status = 'published' AND deleted_at IS NULL ORDER BY id LIMIT 1"
+    ).fetchone()
+    thread_path = None
+    if published is not None:
+        conn.execute(
+            "UPDATE threads SET title = ?, body = ? WHERE id = ?",
+            (LONG_TITLE, LONG_TITLE, published[0]),
+        )
+        problem_id, slug = conn.execute(
+            "SELECT p.id, p.slug FROM problems p JOIN threads t ON t.problem_id = p.id WHERE t.id = ?",
+            (published[0],),
+        ).fetchone()
+        conn.execute(
+            "INSERT INTO comments (thread_id, user_id, body, created_at, updated_at, review_status) "
+            "SELECT ?, user_id, ?, created_at, updated_at, 'published' FROM threads WHERE id = ?",
+            (published[0], LONG_TITLE, published[0]),
+        )
+        thread_path = f"/problems/{slug or problem_id}/threads/{published[0]}"
     conn.commit()
     conn.close()
 
@@ -108,6 +128,12 @@ def test_note_review_pages_fit_phone_widths(live_app, db_path):
                         _assert_fits(author, f"{engine} pending problem {width}", failures)
                 finally:
                     author.close()
+
+                if thread_path:
+                    for width in WIDTHS:
+                        page.set_viewport_size({"width": width, "height": 844})
+                        page.goto(f"{base}{thread_path}", wait_until="domcontentloaded")
+                        _assert_fits(page, f"{engine} long title {width}", failures)
 
                 _login(page, base, "maya_chen")
                 for width in WIDTHS:

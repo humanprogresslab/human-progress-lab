@@ -22,6 +22,9 @@
       if (field) {
         field.value = "";
         field.removeAttribute("aria-invalid");
+        var help = panel.querySelector(".rq-help");
+        if (help && help.id) field.setAttribute("aria-describedby", help.id);
+        else field.removeAttribute("aria-describedby");
       }
       var error = panel.querySelector(".rq-error");
       if (error) error.remove();

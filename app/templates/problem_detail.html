@@ -472,6 +472,7 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
           {% if active_ai_task %}<input type="hidden" name="ai_task" value="{{ active_ai_task.id }}">{% endif %}
+          <p class="muted small">All fields are required unless marked optional.</p>
           <label>What kind of contribution?
             <select name="thread_type" id="thread-type-select">
               {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}<option value="{{ t }}" {% if active_call and active_call.thread_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>{% endfor %}
@@ -505,7 +506,6 @@
         <p class="muted small">Create an account so your note is credited to you.</p>
         {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, ai_task=active_ai_task.id, _anchor='new-thread')) }}
         {% else %}
-        <p class="muted small"><a href="{{ url_for('auth.login', next=url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}">Log in to post</a></p>
         {{ m.signin_prompt("Log in or create an account to add a community post. Share a progress update, say you're working on this, flag a blocker, or add existing work.", url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread')) }}
         {% endif %}
       {% endif %}
