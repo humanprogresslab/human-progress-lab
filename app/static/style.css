@@ -374,6 +374,7 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
 .note-head > * { min-width: 0; max-width: 100%; }
 .note-author, .note-handle, .note-org, .rq-author { overflow-wrap: anywhere; }
 .note-author-end { white-space: nowrap; }
+.note-author-end-break { white-space: normal; overflow-wrap: anywhere; }
 .note-date, .rq-when { white-space: nowrap; text-transform: none; letter-spacing: 0; }
 .thread-main .meta { margin-top: 12px; }
 .cite-bar, .cite {

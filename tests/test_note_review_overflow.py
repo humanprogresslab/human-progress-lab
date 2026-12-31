@@ -43,13 +43,21 @@ def live_app(db_path):
         thread.join(timeout=5)
 
 
-def _engines(playwright):
+def _engines(playwright, require_webkit=False):
     launched = []
+    webkit_error = None
     for name in ("webkit", "chromium"):
         try:
             launched.append((name, getattr(playwright, name).launch(headless=True)))
-        except Exception:
+        except Exception as exc:
+            if name == "webkit":
+                webkit_error = exc
             continue
+    if require_webkit and not any(name == "webkit" for name, _browser in launched):
+        raise AssertionError(
+            "Playwright WebKit is required for the long-name overflow check"
+            + (f": {webkit_error}" if webkit_error else "")
+        )
     assert launched, "Playwright Chromium or WebKit is required for the overflow check"
     return launched
 
@@ -206,7 +214,7 @@ def test_long_author_names_fit_phone_widths(live_app, db_path):
     thread = f"{base}/problems/{slug}/threads/{published['id']}"
     with playwright_sync.sync_playwright() as playwright:
         failures = []
-        for engine, browser in _engines(playwright):
+        for engine, browser in _engines(playwright, require_webkit=True):
             page = browser.new_page()
             try:
                 _login(page, base, LONG_HANDLE)
@@ -229,6 +237,60 @@ def test_long_author_names_fit_phone_widths(live_app, db_path):
                         _assert_client_fits(reviewer, f"{engine} long name queue {width}", failures)
                 finally:
                     reviewer.close()
+            finally:
+                page.close()
+                browser.close()
+        assert failures == []
+
+
+NOSPACE_NAME = "AlexandriaMontgomeryFitzgeraldResearchCoordinator"
+
+
+def test_nospace_display_name_fits_phone_width(live_app, db_path):
+    import sqlite3
+
+    from werkzeug.security import generate_password_hash
+
+    assert len(NOSPACE_NAME) == 49
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    published = conn.execute(
+        "SELECT t.id, t.problem_id, p.slug FROM threads t "
+        "JOIN problems p ON p.id = t.problem_id "
+        "WHERE t.review_status = 'published' AND t.deleted_at IS NULL ORDER BY t.id LIMIT 1"
+    ).fetchone()
+    assert published is not None
+    now = conn.execute("SELECT created_at FROM threads WHERE id = ?", (published["id"],)).fetchone()[0]
+    cur = conn.execute(
+        "INSERT INTO users (email, handle, display_name, password_hash, role_type, affiliation, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, 'researcher', ?, ?, ?)",
+        (
+            "nospace@example.org",
+            "nospace_name_author",
+            NOSPACE_NAME,
+            generate_password_hash("hpl-demo-password"),
+            LONG_ORG,
+            now,
+            now,
+        ),
+    )
+    user_id = cur.lastrowid
+    conn.execute("UPDATE threads SET user_id = ? WHERE id = ?", (user_id, published["id"]))
+    conn.commit()
+    conn.close()
+
+    base = live_app
+    slug = published["slug"] or published["problem_id"]
+    thread = f"{base}/problems/{slug}/threads/{published['id']}"
+    with playwright_sync.sync_playwright() as playwright:
+        failures = []
+        for engine, browser in _engines(playwright, require_webkit=True):
+            page = browser.new_page()
+            try:
+                page.set_viewport_size({"width": 375, "height": 844})
+                page.goto(thread, wait_until="domcontentloaded")
+                page.wait_for_selector(".note-author-end-break")
+                _assert_client_fits(page, f"{engine} nospace name thread 375", failures)
             finally:
                 page.close()
                 browser.close()

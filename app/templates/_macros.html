@@ -92,7 +92,13 @@
 {%- set lead = words[:-1]|join(" ") if words|length > 1 else "" -%}
 {%- set last = words[-1] if words else (name or "") -%}
 {%- if lead %}{% if bold %}<strong>{{ lead }}</strong>{% else %}{{ lead }}{% endif %} {% endif -%}
-<span class="note-author-end">{% if bold %}<strong>{{ last }}</strong>{% else %}{{ last }}{% endif %}{% if role %} {{ role_badge(role) }}{% endif %}</span>
+<span class="note-author-end{% if last|length > 20 %} note-author-end-break{% endif %}">{% if bold %}<strong>{{ last }}</strong>{% else %}{{ last }}{% endif %}{% if role %} {{ role_badge(role) }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro breakable_handle(handle) -%}
+{%- for part in ((handle or "")|string).split("_") -%}
+{%- if not loop.first -%}_<wbr>{%- endif -%}{{ part }}
+{%- endfor -%}
 {%- endmacro %}
 
 {% macro upvote(problem, thread, next_url) -%}

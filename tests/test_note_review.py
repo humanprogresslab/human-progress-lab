@@ -595,11 +595,11 @@ def test_author_line_keeps_last_name_word_with_role(db_path):
     thread_page = app.test_client().get(f"/problems/{pid}/threads/{tid}").get_data(as_text=True)
     problem_page = app.test_client().get(f"/problems/{pid}").get_data(as_text=True)
     expected = (
-        '<strong>Alexandria</strong> <span class="note-author-end"><strong>Montgomery-Fitzgerald</strong> '
+        '<strong>Alexandria</strong> <span class="note-author-end note-author-end-break"><strong>Montgomery-Fitzgerald</strong> '
         '<span class="badge role role-researcher">researcher</span></span>'
     )
     expected_plain = (
-        'Alexandria <span class="note-author-end">Montgomery-Fitzgerald '
+        'Alexandria <span class="note-author-end note-author-end-break">Montgomery-Fitzgerald '
         '<span class="badge role role-researcher">researcher</span></span>'
     )
     assert expected in thread_page
