@@ -2,7 +2,6 @@
   "use strict";
 
   var dialog = document.getElementById("share-dialog");
-  var openBtn = document.querySelector("[data-share-open]");
   var preview = document.getElementById("share-card-preview");
   var previewBox = document.getElementById("share-preview");
   var download = document.getElementById("share-download");
@@ -12,6 +11,9 @@
   var fallback = document.getElementById("share-url-fallback");
   var urlInput = document.getElementById("share-url-input");
   var lastFocus = null;
+  var sheetMq = window.matchMedia("(max-width: 1023px)");
+  var lastControl = null;
+  var selecting = 0;
 
   function trap(event) {
     if (!dialog || !dialog.open || event.key !== "Tab") return;
@@ -28,14 +30,15 @@
     }
   }
 
-  if (dialog && openBtn) {
+  function bindShare(openBtn) {
+    if (!dialog || !openBtn || openBtn.getAttribute("data-share-bound") === "1") return;
+    openBtn.setAttribute("data-share-bound", "1");
     openBtn.addEventListener("click", function () {
       lastFocus = openBtn;
       var card = openBtn.getAttribute("data-card");
       var shareUrl = openBtn.getAttribute("data-share-url");
       var filename = openBtn.getAttribute("data-download");
       var country = openBtn.getAttribute("data-country");
-      var problem = openBtn.getAttribute("data-problem");
       if (previewBox) previewBox.classList.add("is-loading");
       preview.onload = function () {
         if (previewBox) previewBox.classList.remove("is-loading");
@@ -64,6 +67,13 @@
       var close = dialog.querySelector("button");
       if (close) close.focus();
     });
+  }
+
+  function bindAllShare() {
+    document.querySelectorAll("[data-share-open]").forEach(bindShare);
+  }
+
+  if (dialog) {
     dialog.addEventListener("close", function () {
       if (lastFocus) lastFocus.focus();
     });
@@ -90,60 +100,362 @@
     });
   }
 
-  (function setupSheet() {
+  function currentParams() {
+    return new URLSearchParams(window.location.search);
+  }
+
+  function mapUrl(iso) {
+    var params = currentParams();
+    if (iso) params.set("country", iso);
+    else params.delete("country");
+    var query = params.toString();
+    return window.location.pathname + (query ? "?" + query : "");
+  }
+
+  function countryPath(iso) {
+    if (!iso) return null;
+    return document.querySelector('.map path[data-country="' + iso + '"]');
+  }
+
+  function countryControl(iso) {
+    var path = countryPath(iso);
+    if (path) return path.closest("a") || path;
+    return document.querySelector('[data-country-link="' + iso + '"]');
+  }
+
+  function announce(text) {
+    var live = document.getElementById("map-live");
+    if (live) live.textContent = text || "";
+  }
+
+  function sheetHeight() {
     var panel = document.getElementById("country-panel");
-    var sheet = window.matchMedia("(max-width: 959px)");
-    var returnKey = "hpl-map-sheet-return";
+    if (!panel || !sheetMq.matches) return 0;
+    return Math.round(panel.getBoundingClientRect().height);
+  }
 
-    function countryLink(iso) {
-      if (!iso) return null;
-      var path = document.querySelector('.map path[data-country="' + iso + '"]');
-      return path ? path.closest("a") : null;
+  function syncSheetPad() {
+    var height = sheetHeight();
+    document.body.style.setProperty("--sheet-h", height ? height + "px" : "0px");
+    document.body.classList.toggle("has-sheet", height > 0);
+  }
+
+  function setExpanded(expanded) {
+    var panel = document.getElementById("country-panel");
+    if (!panel) return;
+    panel.classList.toggle("is-expanded", expanded);
+    var handle = panel.querySelector(".sheet-handle");
+    if (handle) handle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    panel.querySelectorAll(".more-details").forEach(function (btn) {
+      btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+    });
+    var less = panel.querySelector(".less-details");
+    if (less) {
+      if (expanded) less.removeAttribute("hidden");
+      else less.setAttribute("hidden", "hidden");
     }
+    syncSheetPad();
+    if (expanded) scrollMapAboveSheet();
+  }
 
-    if (!panel) {
-      if (!sheet.matches) return;
-      var saved = "";
-      try { saved = sessionStorage.getItem(returnKey) || ""; sessionStorage.removeItem(returnKey); } catch (err) {}
-      var opener = countryLink(saved);
-      if (opener) opener.focus();
-      return;
+  function clearTinyRing() {
+    var layer = document.querySelector(".map svg .selection-layer");
+    if (layer) layer.innerHTML = "";
+  }
+
+  function addTinyRing(path) {
+    if (!path) return;
+    var box;
+    try { box = path.getBBox(); } catch (err) { return; }
+    if (!box || (box.width >= 8 && box.height >= 8)) return;
+    var layer = document.querySelector(".map svg .selection-layer");
+    if (!layer) return;
+    var cx = Number(path.getAttribute("data-cx"));
+    var cy = Number(path.getAttribute("data-cy"));
+    if (!isFinite(cx) || !isFinite(cy)) {
+      cx = box.x + box.width / 2;
+      cy = box.y + box.height / 2;
     }
+    var ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    ring.setAttribute("class", "tiny-ring");
+    ring.setAttribute("cx", String(cx));
+    ring.setAttribute("cy", String(cy));
+    ring.setAttribute("r", "5");
+    ring.setAttribute("fill", "none");
+    ring.setAttribute("stroke", "#161614");
+    ring.setAttribute("stroke-width", "2");
+    ring.setAttribute("vector-effect", "non-scaling-stroke");
+    layer.appendChild(ring);
+  }
 
-    if (!sheet.matches) return;
-    var heading = panel.querySelector("h2");
-    var close = panel.querySelector(".close");
+  function applyMapSelection(iso) {
+    var svg = document.querySelector(".map svg");
+    var group = svg && svg.querySelector(".countries");
+    if (!svg || !group) return;
+    svg.classList.toggle("has-selection", !!iso);
+    clearTinyRing();
+    group.querySelectorAll("path[data-country]").forEach(function (path) {
+      var code = path.getAttribute("data-country") || "";
+      var selected = !!iso && code === iso;
+      path.classList.toggle("is-selected", selected);
+      path.classList.toggle("is-dimmed", !!iso && !!code && !selected);
+      if (selected) {
+        path.setAttribute("stroke", "#161614");
+        path.setAttribute("stroke-width", "2");
+        path.setAttribute("vector-effect", "non-scaling-stroke");
+        var link = path.closest("a") || path;
+        group.appendChild(link);
+        addTinyRing(path);
+      } else {
+        path.setAttribute("stroke", path.getAttribute("data-stroke") || path.getAttribute("stroke"));
+        path.setAttribute("stroke-width", path.getAttribute("data-sw") || "0.6");
+        path.removeAttribute("vector-effect");
+      }
+    });
+  }
+
+  function markListSelection(iso) {
+    document.querySelectorAll("#country-table tbody tr").forEach(function (row) {
+      var link = row.querySelector("[data-country-link]");
+      row.classList.toggle("is-selected", !!(iso && link && link.getAttribute("data-country-link") === iso));
+    });
+    document.querySelectorAll("#country-list .country-row").forEach(function (row) {
+      row.classList.toggle("is-selected", !!(iso && row.getAttribute("data-country") === iso));
+    });
+  }
+
+  function updateViewLinks(iso) {
+    document.querySelectorAll(".segs .seg").forEach(function (link) {
+      var url = new URL(link.getAttribute("href"), window.location.origin);
+      if (iso) url.searchParams.set("country", iso);
+      else url.searchParams.delete("country");
+      link.setAttribute("href", url.pathname + url.search);
+    });
+    var hidden = document.querySelector('.problem-select input[name="country"]');
+    var form = document.querySelector(".problem-select");
+    if (iso) {
+      if (!hidden && form) {
+        hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = "country";
+        form.appendChild(hidden);
+      }
+      if (hidden) hidden.value = iso;
+    } else if (hidden) {
+      hidden.remove();
+    }
+  }
+
+  function visibleBandBottom() {
+    if (!sheetMq.matches) return window.innerHeight;
+    return window.innerHeight - sheetHeight();
+  }
+
+  function motion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  }
+
+  function scrollMapAboveSheet() {
+    var map = document.querySelector(".map");
+    if (!map || !sheetMq.matches) return;
+    var mapBox = map.getBoundingClientRect();
+    var overflow = mapBox.bottom + 12 - visibleBandBottom();
+    if (overflow > 2) window.scrollBy({ top: overflow, behavior: motion() });
+  }
+
+  function scrollCountryIntoView(iso) {
+    var path = countryPath(iso);
+    var map = document.querySelector(".map");
+    if (!path || !map) return;
+    var box = path.getBoundingClientRect();
+    var mapBox = map.getBoundingClientRect();
+    var bandBottom = visibleBandBottom();
+    var targetTop = 12;
+    var countryMid = box.top + box.height / 2;
+    var bandMid = targetTop + Math.max(bandBottom - targetTop, 80) / 2;
+    var delta = 0;
+    if (box.bottom > bandBottom - 8 || box.top < targetTop) {
+      delta = countryMid - bandMid;
+    } else if (mapBox.top < 0 || mapBox.bottom > bandBottom) {
+      if (mapBox.top < 0) delta = mapBox.top - 8;
+      else if (mapBox.top > targetTop && mapBox.height < bandBottom - targetTop) delta = mapBox.top - targetTop;
+    }
+    if (Math.abs(delta) > 2) {
+      window.scrollBy({ top: delta, behavior: motion() });
+    }
+  }
+
+  function focusHeading() {
+    var heading = document.querySelector("#country-panel h2");
     if (heading) heading.focus();
-    else if (close) close.focus();
+  }
 
-    function closeSheet() {
-      var iso = new URLSearchParams(window.location.search).get("country") || "";
-      try { sessionStorage.setItem(returnKey, iso); } catch (err) {}
-      if (close) window.location.assign(close.getAttribute("href"));
+  function bindSheet(panel) {
+    if (!panel) return;
+    var handle = panel.querySelector(".sheet-handle");
+    var close = panel.querySelector(".close");
+    if (handle) {
+      handle.addEventListener("click", function () {
+        setExpanded(!panel.classList.contains("is-expanded"));
+      });
     }
-
+    panel.querySelectorAll(".more-details").forEach(function (more) {
+      more.addEventListener("click", function () {
+        setExpanded(true);
+      });
+    });
+    var less = panel.querySelector(".less-details");
+    if (less) {
+      less.addEventListener("click", function () {
+        setExpanded(false);
+      });
+    }
     if (close) {
       close.addEventListener("click", function (event) {
         event.preventDefault();
-        closeSheet();
+        closeCountry();
       });
     }
-    document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      if (dialog && dialog.open) return;
-      event.preventDefault();
-      closeSheet();
+    var startY = null;
+    panel.addEventListener("touchstart", function (event) {
+      if (!sheetMq.matches || !event.touches.length) return;
+      startY = event.touches[0].clientY;
+    }, { passive: true });
+    panel.addEventListener("touchend", function (event) {
+      if (startY == null || !event.changedTouches.length) return;
+      var dy = event.changedTouches[0].clientY - startY;
+      startY = null;
+      if (dy < -36) setExpanded(true);
+      else if (dy > 48 && panel.classList.contains("is-expanded")) setExpanded(false);
     });
-  })();
+  }
 
-  document.querySelectorAll(".map a[href]").forEach(function (link) {
-    link.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        window.location.assign(link.getAttribute("href"));
-      }
-    });
+  function insertPanel(panel) {
+    var layout = document.querySelector("[data-map-layout]");
+    var current = document.getElementById("country-panel");
+    if (current) current.remove();
+    layout.classList.add("has-panel");
+    var wrap = layout.querySelector("[data-map-root]");
+    if (wrap && wrap.nextSibling) layout.insertBefore(panel, wrap.nextSibling);
+    else layout.appendChild(panel);
+    bindSheet(panel);
+    bindAllShare();
+    setExpanded(false);
+    announce(panel.getAttribute("data-announce") || "");
+    focusHeading();
+    syncSheetPad();
+  }
+
+  function selectCountry(iso, control, push) {
+    if (!iso) return;
+    lastControl = control || countryControl(iso);
+    var token = ++selecting;
+    var url = mapUrl(iso);
+    fetch(url, { credentials: "same-origin", headers: { Accept: "text/html" } })
+      .then(function (response) {
+        if (!response.ok) throw new Error("map fetch failed");
+        return response.text();
+      })
+      .then(function (html) {
+        if (token !== selecting) return;
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var panel = doc.getElementById("country-panel");
+        if (!panel) throw new Error("panel missing");
+        insertPanel(document.importNode(panel, true));
+        applyMapSelection(iso);
+        markListSelection(iso);
+        updateViewLinks(iso);
+        if (push) history.pushState({ country: iso }, "", url);
+        scrollCountryIntoView(iso);
+      })
+      .catch(function () {
+        window.location.assign(url);
+      });
+  }
+
+  function closeCountry(push) {
+    selecting += 1;
+    var panel = document.getElementById("country-panel");
+    var iso = currentParams().get("country") || (panel && panel.getAttribute("data-iso")) || "";
+    if (panel) panel.remove();
+    var layout = document.querySelector("[data-map-layout]");
+    if (layout) layout.classList.remove("has-panel");
+    applyMapSelection("");
+    markListSelection("");
+    updateViewLinks("");
+    announce("");
+    syncSheetPad();
+    if (push !== false) history.pushState({ country: "" }, "", mapUrl(""));
+    var restore = lastControl || countryControl(iso);
+    if (restore && restore.focus) restore.focus();
+  }
+
+  function countryFromEventTarget(target) {
+    if (!target || !target.closest) return null;
+    var link = target.closest(".map a[href], [data-country-link]");
+    if (!link) return null;
+    var path = link.querySelector && link.querySelector("path[data-country]");
+    if (path) return path.getAttribute("data-country");
+    return link.getAttribute("data-country-link");
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var iso = countryFromEventTarget(event.target);
+    if (iso) {
+      event.preventDefault();
+      selectCountry(iso, event.target.closest("a") || event.target, true);
+      return;
+    }
+    var svg = event.target.closest && event.target.closest(".map svg");
+    if (svg && document.getElementById("country-panel") && !event.target.closest("path[data-country]")) {
+      closeCountry(true);
+    }
   });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+      if (dialog && dialog.open) return;
+      if (!document.getElementById("country-panel")) return;
+      event.preventDefault();
+      closeCountry(true);
+      return;
+    }
+    if (event.key !== "Enter" && event.key !== " ") return;
+    var iso = countryFromEventTarget(event.target);
+    if (!iso) return;
+    event.preventDefault();
+    selectCountry(iso, event.target.closest("a") || event.target, true);
+  });
+
+  window.addEventListener("popstate", function () {
+    var iso = currentParams().get("country") || "";
+    var open = document.getElementById("country-panel");
+    var openIso = open ? open.getAttribute("data-iso") : "";
+    if (iso && iso !== openIso) selectCountry(iso, countryControl(iso), false);
+    else if (!iso && open) closeCountry(false);
+  });
+
+  var problemSelect = document.getElementById("map-problem");
+  if (problemSelect) {
+    problemSelect.addEventListener("change", function () {
+      problemSelect.form.submit();
+    });
+  }
+
+  bindAllShare();
+  var initialPanel = document.getElementById("country-panel");
+  if (initialPanel) {
+    bindSheet(initialPanel);
+    applyMapSelection(initialPanel.getAttribute("data-iso"));
+    markListSelection(initialPanel.getAttribute("data-iso"));
+    announce(initialPanel.getAttribute("data-announce") || "");
+    focusHeading();
+    syncSheetPad();
+    scrollCountryIntoView(initialPanel.getAttribute("data-iso"));
+  }
+
+  window.addEventListener("resize", syncSheetPad);
 
   (function setupTable() {
     var table = document.querySelector(".table-sec table");

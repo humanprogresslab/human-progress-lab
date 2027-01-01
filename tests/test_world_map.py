@@ -156,7 +156,10 @@ def test_country_panel_table_and_share_flow(db_path):
     assert ">TB</a>" in html
     assert "Tuberculosis (TB)." not in html
     assert "What these terms mean" in html
-    assert "The map opens on <b>The gap</b>. Tap a country to see its numbers." in html
+    assert "Darker means worse. Tap a country to see its numbers." in html
+    assert 'class="map-page"' in html
+    assert 'id="map-problem"' in html
+    assert "More details" in html
     assert "age-standardized (adjusted for differences in age between countries)" in html
     assert "primary target cohort (the girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14)" in html
     assert "Also reported" in html
@@ -219,7 +222,8 @@ def test_entry_links_and_no_runtime_fetches(db_path):
     nav = client.get("/map").get_data(as_text=True)
     assert 'href="/map"' not in nav.split("<main", 1)[0]
     runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
-    assert "fetch(" not in runtime
+    assert "fetch(url, { credentials: \"same-origin\"" in runtime
+    assert "history.pushState" in runtime
     assert "cdn." not in runtime
     page = client.get("/map").get_data(as_text=True)
     assert "https://ghoapi" not in page
@@ -839,3 +843,8 @@ def test_map_svg_fits_the_projection_without_a_fixed_width():
     css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
     assert ".map svg { width: 100%; height: auto;" in css
     assert "grid-template-columns: minmax(0, 1fr) 380px" in css
+    assert "position: sticky; top: 16px" in css
+    assert "min(45dvh, 420px)" in css
+    assert "height: calc(156px + env(safe-area-inset-bottom, 0px))" in css
+    assert "height: calc(88px + env(safe-area-inset-bottom, 0px))" in css
+    assert "body.map-page .intro-banner" in css
