@@ -9,10 +9,12 @@ from app import create_app, render_note_content
 from app.config import TestConfig
 from app.db import init_db
 from app.page_improvements import (
+    MALARIA_GENE_DRIVE_DATE_KEY,
     MALARIA_GENE_DRIVE_KEY,
     MALARIA_GENE_DRIVE_NOTE_COUNT,
     MALARIA_GENE_DRIVE_NOTES,
     MALARIA_GENE_DRIVE_NOTES_PATH,
+    apply_malaria_gene_drive_note_dates,
     load_malaria_gene_drive_notes,
 )
 from conftest import query
@@ -27,7 +29,8 @@ def _seeded(db_path):
 def _malaria_notes(db_path):
     return query(
         db_path,
-        "SELECT n.id, n.title, n.note_type, n.content, n.source_url, n.author, n.created_at "
+        "SELECT n.id, n.title, n.note_type, n.content, n.source_url, n.author, "
+        "n.created_at, n.updated_at "
         "FROM research_notes n JOIN problems p ON p.id = n.problem_id "
         "WHERE p.slug = ? ORDER BY n.created_at DESC, n.id DESC",
         (SLUG,),
@@ -39,7 +42,8 @@ def test_gene_drive_notes_load_insert_fields_from_data_file():
     assert loaded == MALARIA_GENE_DRIVE_NOTES
     assert MALARIA_GENE_DRIVE_NOTES_PATH.name == "malaria_gene_drive_notes.json"
     for note in loaded:
-        assert set(note) == {"slug", "title", "note_type", "content", "source_url", "author"}
+        assert set(note) == {"slug", "title", "note_type", "content", "source_url", "author", "date"}
+        assert note["date"] == "2027-01-01"
         assert "evidence_label" not in note
     by_title = {note["title"]: note for note in loaded}
     assert [note["title"] for note in loaded] == [
@@ -206,3 +210,145 @@ def test_shown_in_studies_prefix_is_bold_after_escaping(db_path):
     )[0]["content"]
     assert stored == "Shown in studies: <img src=x onerror=alert(1)>"
     assert stored.startswith("Shown in studies:")
+
+
+def _gene_drive_rows(db_path):
+    titles = {note["title"] for note in MALARIA_GENE_DRIVE_NOTES}
+    return [row for row in _malaria_notes(db_path) if row["title"] in titles]
+
+
+def test_gene_drive_note_dates_survive_a_dec_30_problem_stamp(db_path):
+    app = _seeded(db_path)
+    old_stamp = "2026-12-30T15:04:05Z"
+    conn = sqlite3.connect(db_path)
+    try:
+        problem_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (SLUG,)).fetchone()[0]
+        conn.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (old_stamp, problem_id))
+        for note in MALARIA_GENE_DRIVE_NOTES:
+            conn.execute(
+                "UPDATE research_notes SET created_at = ?, updated_at = ? "
+                "WHERE problem_id = ? AND title = ? AND source_url = ?",
+                (old_stamp, old_stamp, problem_id, note["title"], note["source_url"]),
+            )
+        conn.execute(
+            "UPDATE research_notes SET created_at = ?, updated_at = ? "
+            "WHERE problem_id = ? AND title NOT IN ({})".format(
+                ",".join("?" for _ in MALARIA_GENE_DRIVE_NOTES)
+            ),
+            (old_stamp, old_stamp, problem_id, *[note["title"] for note in MALARIA_GENE_DRIVE_NOTES]),
+        )
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_DATE_KEY,))
+        conn.commit()
+        other_before = [
+            tuple(row)
+            for row in conn.execute(
+                "SELECT id, title, created_at, updated_at FROM research_notes "
+                "WHERE problem_id = ? AND title NOT IN ({}) ORDER BY id".format(
+                    ",".join("?" for _ in MALARIA_GENE_DRIVE_NOTES)
+                ),
+                (problem_id, *[note["title"] for note in MALARIA_GENE_DRIVE_NOTES]),
+            )
+        ]
+    finally:
+        conn.close()
+
+    before_order = [row["title"] for row in _gene_drive_rows(db_path)]
+    assert before_order == [note["title"] for note in MALARIA_GENE_DRIVE_NOTES]
+    assert all(row["created_at"].startswith("2026-12-30") for row in _gene_drive_rows(db_path))
+
+    with app.app_context():
+        init_db()
+
+    rows = _gene_drive_rows(db_path)
+    assert [row["title"] for row in rows] == [note["title"] for note in MALARIA_GENE_DRIVE_NOTES]
+    assert rows[0]["title"] == MALARIA_GENE_DRIVE_NOTES[0]["title"]
+    for row in rows:
+        assert row["created_at"].startswith("2027-01-01")
+        assert row["updated_at"] == row["created_at"]
+    assert (
+        query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_DATE_KEY,))[0][0]
+        == "done"
+    )
+
+    page = app.test_client().get(f"/problems/{SLUG}").get_data(as_text=True)
+    for note in MALARIA_GENE_DRIVE_NOTES:
+        start = page.index(note["title"])
+        chunk = page[start : start + 400]
+        assert "Jan 1, 2027" in page[max(0, start - 250) : start]
+        assert "Dec 30, 2026" not in page[max(0, start - 250) : start]
+        assert note["title"] in chunk
+
+    other_after = [
+        tuple(row)
+        for row in query(
+            db_path,
+            "SELECT n.id, n.title, n.created_at, n.updated_at FROM research_notes n "
+            "JOIN problems p ON p.id = n.problem_id "
+            "WHERE p.slug = ? AND n.title NOT IN ({}) ORDER BY n.id".format(
+                ",".join("?" for _ in MALARIA_GENE_DRIVE_NOTES)
+            ),
+            (SLUG, *[note["title"] for note in MALARIA_GENE_DRIVE_NOTES]),
+        )
+    ]
+    assert other_after == other_before
+
+    snapshot = [
+        (row["id"], row["title"], row["created_at"], row["updated_at"])
+        for row in _gene_drive_rows(db_path)
+    ]
+    with app.app_context():
+        init_db()
+    again = [
+        (row["id"], row["title"], row["created_at"], row["updated_at"])
+        for row in _gene_drive_rows(db_path)
+    ]
+    assert again == snapshot
+    assert [row["title"] for row in _gene_drive_rows(db_path)] == before_order
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        assert apply_malaria_gene_drive_note_dates(conn) == []
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_DATE_KEY,))
+        assert apply_malaria_gene_drive_note_dates(conn) == []
+        conn.commit()
+    finally:
+        conn.close()
+    assert [
+        (row["id"], row["title"], row["created_at"], row["updated_at"])
+        for row in _gene_drive_rows(db_path)
+    ] == snapshot
+
+
+def test_gene_drive_seed_uses_note_dates_when_problem_is_dec_30(db_path):
+    _seeded(db_path)
+    old_stamp = "2026-12-30T15:04:05Z"
+    conn = sqlite3.connect(db_path)
+    try:
+        problem_id = conn.execute("SELECT id FROM problems WHERE slug = ?", (SLUG,)).fetchone()[0]
+        conn.execute("UPDATE problems SET updated_at = ? WHERE id = ?", (old_stamp, problem_id))
+        for note in MALARIA_GENE_DRIVE_NOTES:
+            conn.execute(
+                "DELETE FROM research_notes WHERE problem_id = ? AND source_url = ?",
+                (problem_id, note["source_url"]),
+            )
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_KEY,))
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_DATE_KEY,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=False)
+    with app.app_context():
+        init_db()
+
+    rows = _gene_drive_rows(db_path)
+    assert [row["title"] for row in rows] == [note["title"] for note in MALARIA_GENE_DRIVE_NOTES]
+    for row in rows:
+        assert row["created_at"].startswith("2027-01-01")
+        assert row["updated_at"] == row["created_at"]
+    page = app.test_client().get(f"/problems/{SLUG}").get_data(as_text=True)
+    field_status = MALARIA_GENE_DRIVE_NOTES[0]["title"]
+    start = page.index(field_status)
+    assert "Jan 1, 2027" in page[max(0, start - 250) : start]
+    assert "Dec 30, 2026" not in page[max(0, start - 250) : start]

@@ -16,6 +16,8 @@ gloss sentences on databases that already stored the v3 wording.
 gene-drive research notes on databases that already applied the earlier
 page-improvement markers. Notes are inserted in reverse display order so
 ``ORDER BY created_at DESC, id DESC`` shows the field-status note first.
+``page_improvements_malaria_gene_drive_date_v1`` then sets those eight
+notes' ``created_at`` and ``updated_at`` from each note's own date.
 
 Compatible with SQLite and PostgreSQL.
 """
@@ -29,6 +31,8 @@ PAGE_IMPROVEMENTS_V2_KEY = "page_improvements_research_v2"
 PAGE_IMPROVEMENTS_V3_KEY = "page_improvements_research_v3"
 PAGE_IMPROVEMENTS_V4_KEY = "page_improvements_research_v4"
 MALARIA_GENE_DRIVE_KEY = "page_improvements_malaria_gene_drive_v1"
+MALARIA_GENE_DRIVE_DATE_KEY = "page_improvements_malaria_gene_drive_date_v1"
+MALARIA_GENE_DRIVE_DEFAULT_DATE = "2027-01-01"
 
 SLUGS = (
     "halting-deforestation-by-protecting-standing-forests",
@@ -450,6 +454,7 @@ MALARIA_GENE_DRIVE_NOTES_PATH = (
     Path(__file__).resolve().parent / "data" / "malaria_gene_drive_notes.json"
 )
 _NOTE_INSERT_FIELDS = ("slug", "title", "note_type", "content", "source_url", "author")
+_NOTE_LOAD_FIELDS = _NOTE_INSERT_FIELDS + ("date",)
 
 
 def load_malaria_gene_drive_notes(path: Path | None = None) -> tuple[dict, ...]:
@@ -457,8 +462,25 @@ def load_malaria_gene_drive_notes(path: Path | None = None) -> tuple[dict, ...]:
     payload = json.loads((path or MALARIA_GENE_DRIVE_NOTES_PATH).read_text(encoding="utf-8"))
     notes = []
     for raw in payload["research_notes"]:
-        notes.append({field: raw[field] for field in _NOTE_INSERT_FIELDS})
+        note = {field: raw[field] for field in _NOTE_INSERT_FIELDS}
+        note["date"] = (raw.get("date") or MALARIA_GENE_DRIVE_DEFAULT_DATE).strip()
+        notes.append(note)
     return tuple(notes)
+
+
+def malaria_gene_drive_note_stamp(note, problem_updated_at=None) -> str:
+    """Timestamp for a gene-drive note, using that note's own calendar date.
+
+    The displayed date comes from ``created_at``. When the problem is already
+    on the same calendar day, keep the problem timestamp so notes inserted
+    together still sort by id and a later startup does not bump the problem
+    date. When the problem day differs, store the note date at midnight UTC.
+    """
+    day = (note.get("date") or MALARIA_GENE_DRIVE_DEFAULT_DATE).strip()[:10]
+    problem_stamp = str(problem_updated_at or "")
+    if problem_stamp[:10] == day:
+        return problem_stamp
+    return f"{day}T00:00:00Z"
 
 
 MALARIA_GENE_DRIVE_NOTES = load_malaria_gene_drive_notes()
@@ -611,7 +633,7 @@ def _swap_media(conn) -> int:
     return int(cur.rowcount or 0)
 
 
-def _insert_note(conn, note) -> int:
+def _insert_note(conn, note, stamp=None) -> int:
     from .db import utcnow
 
     problem_id = _problem_id(conn, note["slug"])
@@ -623,12 +645,13 @@ def _insert_note(conn, note) -> int:
     ).fetchone()
     if existing is not None:
         return 0
-    problem = conn.execute(
-        "SELECT updated_at FROM problems WHERE id = ?", (problem_id,)
-    ).fetchone()
-    # Match the problem timestamp so content review does not bump updated_at
-    # on the next startup merely because a new note is newer.
-    stamp = (problem["updated_at"] if problem is not None else None) or utcnow()
+    if stamp is None:
+        problem = conn.execute(
+            "SELECT updated_at FROM problems WHERE id = ?", (problem_id,)
+        ).fetchone()
+        # Match the problem timestamp so content review does not bump updated_at
+        # on the next startup merely because a new note is newer.
+        stamp = (problem["updated_at"] if problem is not None else None) or utcnow()
     conn.execute(
         "INSERT INTO research_notes "
         "(problem_id, title, note_type, content, source_url, author, created_at, updated_at) "
@@ -659,6 +682,7 @@ def apply_page_improvements(conn) -> list[str]:
             + _apply_qa_wording(conn)
             + _apply_sentence_wording(conn)
             + apply_malaria_gene_drive_notes(conn)
+            + apply_malaria_gene_drive_note_dates(conn)
         )
     updated = 0
     for slug in DESCRIPTION_APPENDS:
@@ -705,6 +729,7 @@ def apply_page_improvements(conn) -> list[str]:
     actions += _apply_qa_wording(conn)
     actions += _apply_sentence_wording(conn)
     actions += apply_malaria_gene_drive_notes(conn)
+    actions += apply_malaria_gene_drive_note_dates(conn)
     return actions
 
 
@@ -722,16 +747,70 @@ def apply_malaria_gene_drive_notes(conn) -> list[str]:
     if "schema_meta" in tables and _meta(conn, MALARIA_GENE_DRIVE_KEY) is not None:
         return []
     slug = MALARIA_GENE_DRIVE_NOTES[0]["slug"]
-    if _problem_id(conn, slug) is None:
+    problem_id = _problem_id(conn, slug)
+    if problem_id is None:
         return []
+    problem = conn.execute(
+        "SELECT updated_at FROM problems WHERE id = ?", (problem_id,)
+    ).fetchone()
+    problem_stamp = problem["updated_at"] if problem is not None else None
     inserted = 0
     # Reverse insertion: later ids sort first under created_at DESC, id DESC.
     for note in reversed(MALARIA_GENE_DRIVE_NOTES):
-        inserted += _insert_note(conn, note)
+        inserted += _insert_note(
+            conn, note, stamp=malaria_gene_drive_note_stamp(note, problem_stamp)
+        )
     if "schema_meta" in tables:
         _set_meta(conn, MALARIA_GENE_DRIVE_KEY, "done")
     if inserted:
         return [f"added {inserted} malaria gene-drive research notes"]
+    return []
+
+
+def apply_malaria_gene_drive_note_dates(conn) -> list[str]:
+    """Set created_at and updated_at on the eight gene-drive notes from their dates.
+
+    Production rows were stamped with the malaria problem's earlier update
+    date. This repair matches those rows by problem, title, and source URL,
+    writes the note date, and leaves every other row unchanged. All eight
+    notes receive the same timestamp when they share a date, so
+    ``ORDER BY created_at DESC, id DESC`` keeps field-status first.
+    """
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if "schema_meta" in tables and _meta(conn, MALARIA_GENE_DRIVE_DATE_KEY) is not None:
+        return []
+    slug = MALARIA_GENE_DRIVE_NOTES[0]["slug"]
+    problem_id = _problem_id(conn, slug)
+    if problem_id is None:
+        return []
+    problem = conn.execute(
+        "SELECT updated_at FROM problems WHERE id = ?", (problem_id,)
+    ).fetchone()
+    problem_stamp = problem["updated_at"] if problem is not None else None
+    updated = 0
+    for note in MALARIA_GENE_DRIVE_NOTES:
+        stamp = malaria_gene_drive_note_stamp(note, problem_stamp)
+        cur = conn.execute(
+            "UPDATE research_notes SET created_at = ?, updated_at = ? "
+            "WHERE problem_id = ? AND title = ? AND source_url = ? "
+            "AND (created_at != ? OR updated_at != ?)",
+            (
+                stamp,
+                stamp,
+                problem_id,
+                note["title"],
+                note["source_url"],
+                stamp,
+                stamp,
+            ),
+        )
+        updated += int(cur.rowcount or 0)
+    if "schema_meta" in tables:
+        _set_meta(conn, MALARIA_GENE_DRIVE_DATE_KEY, "done")
+    if updated:
+        return [f"dated {updated} malaria gene-drive research notes"]
     return []
 
 
@@ -1069,3 +1148,4 @@ def rewind_page_improvements(conn) -> None:
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V3_KEY,))
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V4_KEY,))
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_KEY,))
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_DATE_KEY,))
