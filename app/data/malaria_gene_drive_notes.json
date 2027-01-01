@@ -10,7 +10,7 @@
       "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
       "title": "Field status as of January 1, 2027: gene drive mosquitoes",
       "note_type": "Research Note",
-      "content": "No gene drive mosquito has been released in the wild to fight malaria yet. A gene drive is a genetic change designed to be passed from parents to their offspring more often than the usual 50%, allowing it to spread through a population. Target Malaria is evaluating gene drive mosquitoes in labs in Italy, the United Kingdom and the United States.",
+      "content": "No gene drive mosquito has been released in the wild to fight malaria yet. Normally, each offspring has about a 50% chance of inheriting a particular genetic change from a parent. A gene drive makes offspring inherit the change more often, allowing it to spread through a population. Target Malaria is evaluating gene drive mosquitoes in labs in Italy, the United Kingdom and the United States.",
       "source_url": "https://targetmalaria.org/",
       "author": "Target Malaria",
       "evidence_label": null,
@@ -46,7 +46,7 @@
       "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
       "title": "PNAS 2026: Gene drives tested for two years in lab cages",
       "note_type": "Paper",
-      "content": "Shown in studies: Researchers followed three strains of African malaria mosquitoes for two years (35 generations) in lab trials with mosquitoes kept in enclosed cages. Each strain, a line of mosquitoes bred with the same genetic change, met the study's stability requirements, except for one cage where mosquitoes developed genetic changes that resisted the gene drive. In a first-year, low-dose infection test of one strain, the share of infected mosquitoes was 28.0% lower in the gut and 29.5% lower in the salivary glands than in unmodified mosquitoes. Both drops were below a previously proposed target of at least 32%.",
+      "content": "Shown in studies: Researchers followed three strains of African malaria mosquitoes for two years (35 generations) in enclosed lab cages, not the wild. Each strain, a line of mosquitoes bred to carry the change, met the study's stability requirements, except for one cage where mosquitoes developed genetic changes that resisted the gene drive. In a first-year, low-dose infection test of one strain, the share of infected mosquitoes was 28.0% lower in the gut and 29.5% lower in the salivary glands than in unmodified mosquitoes. Both drops were below a previously proposed target of at least 32%.",
       "source_url": "https://doi.org/10.1073/pnas.2605739123",
       "author": "PNAS",
       "evidence_label": "Shown in studies",
@@ -127,7 +127,7 @@
       "slug": "eliminating-malaria-with-next-generation-vaccines-and-vector-control",
       "title": "Tanzania 2025: Transmission Zero tests in a contained lab",
       "note_type": "Paper",
-      "content": "Shown in studies: Transmission Zero is an international research program led by Imperial College London in partnership with the Ifakara Health Institute, the National Institute for Medical Research in Tanzania and the Swiss Tropical and Public Health Institute. In a study published in December 2025 and conducted entirely under laboratory containment in Tanzania, Transmission Zero researchers found that genetically modified mosquitoes strongly suppressed malaria parasites taken from infected children. The mosquitoes' offspring efficiently inherited these genetic changes when researchers combined the mosquitoes with another modified strain that supplied a missing component.",
+      "content": "Shown in studies: Transmission Zero is a research program led by Imperial College London with partners in Tanzania and Switzerland. In a study published in December 2025 and conducted entirely under laboratory containment in Tanzania, Transmission Zero researchers found that genetically modified mosquitoes strongly suppressed malaria parasites taken from infected children. The mosquitoes' offspring efficiently inherited these genetic changes when researchers combined the mosquitoes with another modified strain that supplied a missing component.",
       "source_url": "https://www.nature.com/articles/s41586-025-09685-6",
       "author": "Nature",
       "evidence_label": "Shown in studies",
@@ -138,7 +138,8 @@
         "C45"
       ],
       "supporting_sources": [
-        "https://www.imperial.ac.uk/news/articles/natural-sciences/life-sciences/2025/imperial-led-project-brings-gene-drive-mosquitoes-closer-to-reality-in-africa/"
+        "https://www.imperial.ac.uk/news/articles/natural-sciences/life-sciences/2025/imperial-led-project-brings-gene-drive-mosquitoes-closer-to-reality-in-africa/",
+        "https://www.transmissionzero.org/about-us"
       ]
     }
   ],

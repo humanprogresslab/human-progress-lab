@@ -51,12 +51,15 @@ def test_gene_drive_notes_load_insert_fields_from_data_file():
         "Ghana 2026: Discussions before any release decision",
         "Tanzania 2025: Transmission Zero tests in a contained lab",
     ]
-    assert "A gene drive is a genetic change designed to be passed" in loaded[0]["content"]
+    assert "Normally, each offspring has about a 50% chance of inheriting" in loaded[0]["content"]
+    assert "A gene drive makes offspring inherit the change more often" in loaded[0]["content"]
     assert loaded[2]["content"].startswith("Shown in studies: Researchers followed three strains")
+    assert "in enclosed lab cages, not the wild" in loaded[2]["content"]
+    assert "a line of mosquitoes bred to carry the change" in loaded[2]["content"]
     assert "Authorities asked the project to suspend its activities" in loaded[4]["content"]
     assert not loaded[5]["content"].startswith("Shown in studies:")
     assert "scientific assessments, biosafety considerations" in loaded[6]["content"]
-    assert "Imperial College London" in loaded[7]["content"]
+    assert "Imperial College London with partners in Tanzania and Switzerland" in loaded[7]["content"]
     assert by_title["Nature 2025: Protective gene spread among lab mosquitoes"]["content"].startswith(
         "Shown in studies: In small laboratory population cage experiments"
     )
