@@ -125,9 +125,12 @@ def test_fresh_db_seeds_full_catalog(db_path):
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
     )
-    from app.page_improvements import NEW_NOTE_COUNT
+    from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
-    assert _count(db_path, "research_notes") == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT
+    assert (
+        _count(db_path, "research_notes")
+        == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
+    )
     # every problem has at least one research note
     orphans = query(db_path, "SELECT p.id FROM problems p WHERE NOT EXISTS "
                              "(SELECT 1 FROM research_notes n WHERE n.problem_id = p.id)")
@@ -201,9 +204,12 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
     )
-    from app.page_improvements import NEW_NOTE_COUNT
+    from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
-    assert len(notes) == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT
+    assert (
+        len(notes)
+        == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
+    )
 
 
 def test_reseeding_is_a_noop(db_path):
@@ -235,9 +241,13 @@ def test_reseeding_is_a_noop(db_path):
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
     )
-    from app.page_improvements import NEW_NOTE_COUNT
+    from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
-    assert _count(db_path, "research_notes") == notes == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT
+    assert (
+        _count(db_path, "research_notes")
+        == notes
+        == SEEDED_NOTES + extra_notes + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
+    )
     dupes = query(db_path, "SELECT slug FROM problems GROUP BY slug HAVING COUNT(*) > 1")
     assert dupes == []
 

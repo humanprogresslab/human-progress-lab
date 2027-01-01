@@ -372,11 +372,14 @@ def test_postgres_concurrent_init_is_safe():
             + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2) + len(NEW_PROBLEMS_B7)
         )
         from app.content_review import MERGED_FRAGMENT_NOTES
+        from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
         from app.seed_researcher_notes import RESEARCHER_EXISTING_WORK_NOTES
 
         assert notes == (
             14 + catalog_notes + bio_notes + extra_notes - MERGED_FRAGMENT_NOTES
             + len(RESEARCHER_EXISTING_WORK_NOTES)
+            + NEW_NOTE_COUNT
+            + MALARIA_GENE_DRIVE_NOTE_COUNT
         )
     finally:
         conn.close()

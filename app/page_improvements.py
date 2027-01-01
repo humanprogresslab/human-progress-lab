@@ -12,15 +12,23 @@ databases that already stored the first improvement text.
 that already stored the domain-review text.
 ``page_improvements_research_v4`` then applies the follow-up malaria and
 gloss sentences on databases that already stored the v3 wording.
+``page_improvements_malaria_gene_drive_v1`` then inserts eight malaria
+gene-drive research notes on databases that already applied the earlier
+page-improvement markers. Notes are inserted in reverse display order so
+``ORDER BY created_at DESC, id DESC`` shows the field-status note first.
 
 Compatible with SQLite and PostgreSQL.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 PAGE_IMPROVEMENTS_KEY = "page_improvements_research_v1"
 PAGE_IMPROVEMENTS_V2_KEY = "page_improvements_research_v2"
 PAGE_IMPROVEMENTS_V3_KEY = "page_improvements_research_v3"
 PAGE_IMPROVEMENTS_V4_KEY = "page_improvements_research_v4"
+MALARIA_GENE_DRIVE_KEY = "page_improvements_malaria_gene_drive_v1"
 
 SLUGS = (
     "halting-deforestation-by-protecting-standing-forests",
@@ -434,6 +442,28 @@ NEW_NOTES = (
 
 NEW_NOTE_COUNT = len(NEW_NOTES)
 
+# Display order: field-status first. Inserted in reverse so the page query
+# ``ORDER BY created_at DESC, id DESC`` keeps this sequence. Only slug, title,
+# note_type, content, source_url, and author are stored. Note text lives in
+# ``app/data/malaria_gene_drive_notes.json`` so a content revision is one file.
+MALARIA_GENE_DRIVE_NOTES_PATH = (
+    Path(__file__).resolve().parent / "data" / "malaria_gene_drive_notes.json"
+)
+_NOTE_INSERT_FIELDS = ("slug", "title", "note_type", "content", "source_url", "author")
+
+
+def load_malaria_gene_drive_notes(path: Path | None = None) -> tuple[dict, ...]:
+    """Return insert-ready notes from the single malaria gene-drive data file."""
+    payload = json.loads((path or MALARIA_GENE_DRIVE_NOTES_PATH).read_text(encoding="utf-8"))
+    notes = []
+    for raw in payload["research_notes"]:
+        notes.append({field: raw[field] for field in _NOTE_INSERT_FIELDS})
+    return tuple(notes)
+
+
+MALARIA_GENE_DRIVE_NOTES = load_malaria_gene_drive_notes()
+MALARIA_GENE_DRIVE_NOTE_COUNT = len(MALARIA_GENE_DRIVE_NOTES)
+
 
 def _with_addition(slug: str, addition: str) -> str:
     old = OLD_DESCRIPTIONS[slug]
@@ -628,6 +658,7 @@ def apply_page_improvements(conn) -> list[str]:
             _apply_review_wording(conn)
             + _apply_qa_wording(conn)
             + _apply_sentence_wording(conn)
+            + apply_malaria_gene_drive_notes(conn)
         )
     updated = 0
     for slug in DESCRIPTION_APPENDS:
@@ -673,7 +704,35 @@ def apply_page_improvements(conn) -> list[str]:
     actions += _apply_review_wording(conn)
     actions += _apply_qa_wording(conn)
     actions += _apply_sentence_wording(conn)
+    actions += apply_malaria_gene_drive_notes(conn)
     return actions
+
+
+def apply_malaria_gene_drive_notes(conn) -> list[str]:
+    """Insert the eight malaria gene-drive notes once, without duplicating URLs.
+
+    Live databases already store ``page_improvements_research_v1``, so this
+    step uses its own marker. A note is skipped when that problem already has
+    the same source URL. The marker is written only after the malaria problem
+    exists, so an empty unseeded database does not skip the insert later.
+    """
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if "schema_meta" in tables and _meta(conn, MALARIA_GENE_DRIVE_KEY) is not None:
+        return []
+    slug = MALARIA_GENE_DRIVE_NOTES[0]["slug"]
+    if _problem_id(conn, slug) is None:
+        return []
+    inserted = 0
+    # Reverse insertion: later ids sort first under created_at DESC, id DESC.
+    for note in reversed(MALARIA_GENE_DRIVE_NOTES):
+        inserted += _insert_note(conn, note)
+    if "schema_meta" in tables:
+        _set_meta(conn, MALARIA_GENE_DRIVE_KEY, "done")
+    if inserted:
+        return [f"added {inserted} malaria gene-drive research notes"]
+    return []
 
 
 def _apply_review_wording(conn) -> list[str]:
@@ -988,7 +1047,7 @@ def rewind_page_improvements(conn) -> None:
             ),
         )
     if "research_notes" in tables:
-        for note in NEW_NOTES:
+        for note in NEW_NOTES + MALARIA_GENE_DRIVE_NOTES:
             problem_id = _problem_id(conn, note["slug"])
             if problem_id is None:
                 continue
@@ -1009,3 +1068,4 @@ def rewind_page_improvements(conn) -> None:
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V2_KEY,))
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V3_KEY,))
         conn.execute("DELETE FROM schema_meta WHERE key = ?", (PAGE_IMPROVEMENTS_V4_KEY,))
+        conn.execute("DELETE FROM schema_meta WHERE key = ?", (MALARIA_GENE_DRIVE_KEY,))

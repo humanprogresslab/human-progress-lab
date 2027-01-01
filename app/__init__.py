@@ -7,6 +7,7 @@ import time
 from datetime import datetime, timezone
 
 from flask import Flask, g, render_template, request
+from markupsafe import Markup, escape
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import (
@@ -312,7 +313,25 @@ def register_atlas_context(app):
             return empty_payload
 
 
+SHOWN_IN_STUDIES_PREFIX = "Shown in studies:"
+
+
+def render_note_content(value):
+    """Escape note text, then bold a leading ``Shown in studies:`` prefix.
+
+    The wrap is applied after escaping so the rest of the content stays as
+    safe as ``{{ n.content }}``. Stored note text is unchanged.
+    """
+    escaped = escape("" if value is None else str(value))
+    prefix = SHOWN_IN_STUDIES_PREFIX
+    if str(escaped).startswith(prefix):
+        return Markup("<strong>") + escape(prefix) + Markup("</strong>") + escaped[len(prefix) :]
+    return escaped
+
+
 def register_template_helpers(app):
+    app.jinja_env.filters["note_content"] = render_note_content
+
     @app.template_filter("date")
     def format_date(value):
         if not value:
