@@ -177,7 +177,7 @@
       {% for n in notes if n.note_type == 'Bottleneck' and (not bottleneck or n.id != bottleneck.id) %}
         <div class="bn">
           <h4>{{ n.title }}</h4>
-          {% if n.content %}<p>{{ n.content }}</p>{% endif %}
+          {% if n.content %}<p>{{ n.content|note_content }}</p>{% endif %}
         </div>
       {% endfor %}
     </section>
@@ -244,7 +244,7 @@
           <h3>{{ n.title }}</h3>
           {% set note_body = (n.content or '')|trim %}
           {% set note_title = (n.title or '')|trim %}
-          {% if note_body and note_body.rstrip('.')|lower != note_title.rstrip('.')|lower %}<p class="note-content">{{ n.content }}</p>{% endif %}
+          {% if note_body and note_body.rstrip('.')|lower != note_title.rstrip('.')|lower %}<p class="note-content">{{ n.content|note_content }}</p>{% endif %}
           {% set chart = finding_charts.get(n.id) %}
           {% include "_finding_chart.html" %}
           {% set link = n.source_url|safe_url %}
