@@ -20,7 +20,8 @@
         "C2",
         "C3",
         "C43"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "nature-2025",
@@ -39,7 +40,8 @@
         "C7",
         "C8",
         "C9"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "pnas-2026",
@@ -59,7 +61,8 @@
         "C15",
         "C16",
         "C44"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "g3-2026",
@@ -75,7 +78,8 @@
         "C22",
         "C23",
         "C24"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "burkina-2025",
@@ -91,7 +95,8 @@
         "C27",
         "C28",
         "C29"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "uganda",
@@ -105,7 +110,8 @@
       "source_id": "uganda",
       "claim_ids": [
         "C30"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "ghana",
@@ -120,7 +126,8 @@
       "claim_ids": [
         "C31",
         "C32"
-      ]
+      ],
+      "date": "2027-01-01"
     },
     {
       "id": "tanzania",
@@ -140,7 +147,8 @@
       "supporting_sources": [
         "https://www.imperial.ac.uk/news/articles/natural-sciences/life-sciences/2025/imperial-led-project-brings-gene-drive-mosquitoes-closer-to-reality-in-africa/",
         "https://www.transmissionzero.org/about-us"
-      ]
+      ],
+      "date": "2027-01-01"
     }
   ],
   "grants": []
