@@ -223,8 +223,8 @@ def test_migration_from_v8_is_idempotent_and_preserves_data(client, app, db_path
     with app.app_context():
         assert init_db() == "no changes"
         init_db()
-    assert SCHEMA_VERSION == 16
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "16"
+    assert SCHEMA_VERSION == 17
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "17"
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "partner_inquiries" in tables
     assert inquiry(db_path, iid)["email"] == payload()["email"]

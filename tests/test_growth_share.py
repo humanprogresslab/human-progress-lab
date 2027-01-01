@@ -85,8 +85,8 @@ def test_schema_creates_problem_endorsements(app, db_path):
     finally:
         conn.close()
     assert ["problem_id", "visitor_hash"] in unique_cols
-    assert SCHEMA_VERSION == 16
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "16"
+    assert SCHEMA_VERSION == 17
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "17"
 
 
 def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
@@ -104,7 +104,7 @@ def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
     assert "problem_endorsements" in tables
     assert [tuple(r) for r in query(db_path, "SELECT * FROM problems ORDER BY id")] == before_problems
     assert [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")] == before_notes
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "16"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "17"
 
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
     with app.app_context():

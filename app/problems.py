@@ -627,6 +627,11 @@ def problem_detail(problem_ref):
     from .threads import load_thread_draft
 
     draft = load_thread_draft(problem_id)
+    from .contrib import load_rewrite_draft, problem_contrib_context
+
+    rewrite = load_rewrite_draft(problem_id, g.user["id"] if g.user else None)
+    if rewrite:
+        draft = rewrite
     if active_call is None and draft and str(draft.get("open_call_id") or "").isdigit():
         wanted = int(draft["open_call_id"])
         restored = next(
@@ -674,6 +679,7 @@ def problem_detail(problem_ref):
         **thread_context(problem_id),
         posted_thread=posted_thread,
         type_preset=_write_first_type_preset(),
+        **problem_contrib_context(problem),
         show_signin_panel=_show_signin_panel(),
         signed_in_return=_consume_signed_in_return(posted_thread),
         submit_nonce=_submit_nonce_for_form(posted_thread),

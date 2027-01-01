@@ -29,10 +29,7 @@ SOURCED_NOTE = (
 LOGGED_OUT_NOTICE = (
     "You’ll create a free account first, so your name stays credited on your answer."
 )
-EMPTY_POSTS = (
-    "No community posts yet. The notes above were added by Human Progress Lab editors. "
-    "Be the first researcher, builder, or funder to add yours."
-)
+EMPTY_POSTS = "No posts yet. Be the first to add your work."
 STAGE_PHRASES = {
     "Exploring": "Just getting started — the problem and its bottlenecks are still being mapped",
     "Researching": "Early progress — active research is underway, but major gaps remain",

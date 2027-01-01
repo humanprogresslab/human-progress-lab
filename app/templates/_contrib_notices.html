@@ -1,0 +1,38 @@
+{% for notice in contrib_notices|default([]) %}
+  {% if notice.kind == 'approved' %}
+  <section class="cs-notice" role="status" aria-labelledby="live-heading-{{ notice.id }}" id="note-live-{{ notice.id }}">
+    <form method="post" action="{{ url_for('contrib.dismiss_notice', problem_ref=problem.slug or problem.id, thread_id=notice.id) }}" class="cs-dismiss-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="kind" value="approved">
+      <button class="cs-dismiss" type="submit" aria-label="Dismiss: your note is live">&times;</button>
+    </form>
+    <p class="cs-notice-label">✓ Your note</p>
+    <h2 id="live-heading-{{ notice.id }}">Your note is live on {{ problem.title }}</h2>
+    <p class="cs-notice-copy">“{{ notice.title }}” was approved and is now published with your name.</p>
+    <div class="cs-notice-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, share=notice.id, _anchor='share') }}">Share it</a>
+      <a class="cs-link" href="#post-{{ notice.id }}">View your post</a>
+    </div>
+  </section>
+  {% else %}
+  <section class="cs-notice is-rejected" role="status" aria-labelledby="rej-heading-{{ notice.id }}" id="note-not-published-{{ notice.id }}">
+    <form method="post" action="{{ url_for('contrib.dismiss_notice', problem_ref=problem.slug or problem.id, thread_id=notice.id) }}" class="cs-dismiss-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="kind" value="rejected">
+      <button class="cs-dismiss" type="submit" aria-label="Dismiss: your note was not published">&times;</button>
+    </form>
+    <p class="cs-notice-label">Your note</p>
+    <h2 id="rej-heading-{{ notice.id }}">Your note wasn’t published this time</h2>
+    <p class="cs-notice-copy">Thank you for adding “{{ notice.title }}” to {{ problem.title }}. A reviewer didn’t publish it, and only you can see it.</p>
+    {% if notice.reason %}
+    <div class="cs-reason"><span class="cs-reason-label">Reviewer’s reason</span><p>“{{ notice.reason }}”</p></div>
+    {% endif %}
+    <p class="cs-notice-copy">To fix it: update the title, details, or Source URL, then write a new note.</p>
+    <div class="cs-notice-actions">
+      <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, rewrite=notice.id, _anchor='new-thread') }}">Write a new note</a>
+      <a class="cs-link" href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=notice.id) }}">See your note</a>
+    </div>
+    <p class="cs-kept">✓ Your note text is kept. Write a new note opens the form with your title, details and link filled in, so you can edit them.</p>
+  </section>
+  {% endif %}
+{% endfor %}

@@ -35,19 +35,23 @@
   </div>
   <p class="sent-next-label">What happens next</p>
   <ol class="sent-steps">
-    <li>A reviewer checks your note before anyone else can see it. Usually within a few hours.</li>
+    <li>A reviewer checks your note before anyone else can see it.</li>
     {% if posted_thread.open_call_id %}
     <li>If it is approved, it is published as the answer to this open question.</li>
     {% else %}
     <li>If it is approved, it is published on this page with your name.</li>
     {% endif %}
     <li>Until then, only you can see it, marked “Pending review”, under Community posts below.</li>
+    <li>We’ll let you know here when it’s live, with a link to share it. Usually within a few hours.</li>
   </ol>
   <div class="sent-actions">
     <a class="btn btn-primary" href="#discussions">Back to the problem</a>
     <a class="btn" href="{{ url_for('open_calls.open_calls_index') }}">Read other open questions</a>
   </div>
 </section>
+{% else %}
+{% include "_contrib_notices.html" %}
+{% include "_share_step.html" %}
 {% endif %}
 
 <nav class="crumb breadcrumb" aria-label="Breadcrumb">
@@ -400,6 +404,10 @@
 
 <div class="detail-layout" id="discussions">
   <section class="threads" aria-labelledby="threads-heading">
+    <div class="ayw" id="add-your-work">
+      <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='existing_work', _anchor='new-thread') }}">Add your work</a>
+      <p class="ayw-note">Write it, sign in with one tap, we review it, and it’s credited to you.</p>
+    </div>
     <div class="section-head">
       <h2 id="threads-heading">Community posts</h2>
       {% if total_threads %}
@@ -425,7 +433,7 @@
     {% for t in threads %}
       {% set pending = t.review_status == 'pending' %}
       {% set rejected = t.review_status == 'rejected' %}
-      <article class="card thread-card{% if pending %} note-pending{% endif %}{% if rejected %} note-rejected{% endif %}">
+      <article class="card thread-card{% if pending %} note-pending{% endif %}{% if rejected %} note-rejected{% endif %}"{% if not pending and not rejected %} id="post-{{ t.id }}"{% endif %}>
         {% if not pending and not rejected %}
         {{ m.upvote(problem, t, list_url) }}
         {% endif %}
@@ -448,6 +456,7 @@
             {% endif %}
           {% else %}
             <p class="meta"><a href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=t.id, _anchor='comments') }}">{{ t.comment_count }} comment{{ '' if t.comment_count == 1 else 's' }}</a></p>
+            <p class="shared-invite" hidden>Working on this too? <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, type='existing_work', _anchor='new-thread') }}">Add your work →</a></p>
           {% endif %}
         </div>
       </article>
@@ -458,12 +467,7 @@
           <p>{{ m.thread_prompts.get(active_thread_type, '') }}</p>
           <a class="btn btn-small" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, sort=thread_sort, _anchor='discussions') }}">See all community posts</a>
         {% else %}
-          <h3>No community posts yet. The notes above were added by Human Progress Lab editors. Be the first researcher, builder, or funder to add yours.</h3>
-          {% if current_user %}
-          <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
-          {% else %}
-          <a class="btn btn-primary btn-small" href="#new-thread">Add a post</a>
-          {% endif %}
+          <p class="empty-line">No posts yet. Be the first to add your work.</p>
         {% endif %}
       </div>
     {% endfor %}
@@ -540,6 +544,7 @@
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 <script src="{{ url_for('static', filename='draft.js') }}" defer></script>
 <script src="{{ url_for('static', filename='auth.js') }}" defer></script>
+<script src="{{ url_for('static', filename='contrib.js') }}" defer></script>
 {% if gapmap %}
 <script src="{{ url_for('static', filename='gapmap.js') }}" defer></script>
 {% endif %}

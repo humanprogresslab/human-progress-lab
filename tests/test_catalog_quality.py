@@ -180,7 +180,7 @@ def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (MEDIA_BACKFILL_KEY,))[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (LINK_AUDIT_KEY,))[0][0] == "done"
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (BIOSECURITY_SEED_KEY,))[0][0] == "done"
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "16"
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "17"
 
     for problem in BIOSECURITY_EXPANSION_5:
         row = query(db_path, "SELECT description, domain FROM problems WHERE slug = ?", (problem["slug"],))[0]

@@ -410,6 +410,9 @@ class Config:
     METRICS_TOKEN = (os.environ.get("METRICS_TOKEN") or "").strip()
     # Bearer token for the machine review API. Empty disables the API.
     REVIEW_API_TOKEN = (os.environ.get("REVIEW_API_TOKEN") or "").strip()
+    # Optional ping when a community item is created pending review. Empty disables it.
+    REVIEW_WEBHOOK_URL = (os.environ.get("REVIEW_WEBHOOK_URL") or "").strip()
+    REVIEW_WEBHOOK_SECRET = (os.environ.get("REVIEW_WEBHOOK_SECRET") or "").strip()
 
     # Public origin used for canonical, Open Graph, sitemap, robots, share,
     # and citation URLs. SITE_URL defaults to https://human-progress-lab.com.
@@ -475,6 +478,8 @@ class TestConfig(Config):
     SUBSTACK_MODE = "local"
     METRICS_TOKEN = ""
     REVIEW_API_TOKEN = ""
+    REVIEW_WEBHOOK_URL = ""
+    REVIEW_WEBHOOK_SECRET = ""
     FEATURED_PROBLEM_SLUG = ""
     FEATURED_PROBLEM_SHORTLIST = FEATURED_PROBLEM_SHORTLIST
     # Tests stay isolated from any POSTHOG_* values in the developer's shell.

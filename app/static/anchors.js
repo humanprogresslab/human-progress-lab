@@ -21,6 +21,7 @@
     }
     var el = document.getElementById(id);
     if (!el) return;
+    if (/^post-\d+$/.test(id)) return;
     el.scrollIntoView({ behavior: "auto", block: "start" });
   }
 

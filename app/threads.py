@@ -8,6 +8,7 @@ from flask import Blueprint, abort, flash, g, make_response, redirect, render_te
 from .db import THREAD_TYPE_LABELS, THREAD_TYPES, get_db, utcnow
 from .rate_limit import enforce_rate_limit
 from .review import enqueue_review
+from .review_webhook import item_type_for_comment, item_type_for_thread, notify_pending_review
 from .security import login_redirect, safe_next
 
 DRAFT_COOKIE = "hpl_thread_draft"
@@ -231,8 +232,9 @@ def create_thread(problem_ref):
         (problem["id"], g.user["id"], data["thread_type"], data["title"], data["body"], data["source_url"], now, now, call_id),
     )
     thread_id = cur.lastrowid
-    enqueue_review(db, "thread", thread_id, now)
+    review_id = enqueue_review(db, "thread", thread_id, now)
     db.commit()
+    notify_pending_review(review_id, item_type_for_thread(call_id), now)
     clear_thread_draft()
     response = make_response(redirect(problem_url(problem, posted=1, thread=thread_id, _anchor="discussions")))
     response.delete_cookie(DRAFT_COOKIE)
@@ -305,8 +307,10 @@ def add_comment(problem_ref, thread_id):
         "VALUES (?, ?, ?, ?, ?, ?, 'pending')",
         (thread["id"], g.user["id"], parent_id, body, now, now),
     )
-    enqueue_review(db, "comment", cur.lastrowid, now)
+    comment_id = cur.lastrowid
+    review_id = enqueue_review(db, "comment", comment_id, now)
     db.commit()
+    notify_pending_review(review_id, item_type_for_comment(parent_id), now)
     flash("Thanks. A reviewer checks comments before they appear.", "success")
     return redirect(dest)
 
