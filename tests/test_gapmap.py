@@ -166,6 +166,10 @@ def test_counts_top_six_and_more_match_map_data(db_path):
             assert row["name"] in module
         assert 'aria-expanded="false"' in module
         assert 'data-gapmap-more' in module
+        assert module.count("<table") == 1
+        assert 'scope="col"' in module
+        assert module.count('scope="col"') == 4
+        assert 'data-gapmap-more-row' in module
         built = module_for_problem_slug(slug)
         assert built["highlighted_count"] == count
         assert built["map_link"] == f"/map?problem={map_problem}&view=gap"

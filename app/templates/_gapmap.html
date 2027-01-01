@@ -19,24 +19,32 @@
     <div class="gapmap-list">
       <p class="gapmap-listlabel">{{ gapmap.list_label }}</p>
       {% if gapmap.visible_rows %}
-      <table>
+      <table id="gapmap-table">
         <colgroup>
           <col class="rk">
           <col>
-          <col style="width:{{ gapmap.burden_col }}">
-          {% if gapmap.coverage_header %}<col style="width:{{ gapmap.coverage_col }}">{% endif %}
+          <col class="bur" style="width:{{ gapmap.burden_col }}">
+          {% if gapmap.coverage_header %}<col class="cov" style="width:{{ gapmap.coverage_col }}">{% endif %}
         </colgroup>
         <thead>
           <tr>
-            <th class="rank"></th>
-            <th>Country</th>
-            <th class="n">{{ gapmap.burden_header }}</th>
-            {% if gapmap.coverage_header %}<th class="n">{{ gapmap.coverage_header }}</th>{% endif %}
+            <th class="rank" scope="col"><span class="sr-only">Rank</span></th>
+            <th scope="col">Country</th>
+            <th class="n" scope="col">{{ gapmap.burden_header }}</th>
+            {% if gapmap.coverage_header %}<th class="n" scope="col">{{ gapmap.coverage_header }}</th>{% endif %}
           </tr>
         </thead>
         <tbody>
           {% for row in gapmap.visible_rows %}
           <tr>
+            <td class="rank">{{ row.rank }}</td>
+            <td class="c">{{ row.name }}</td>
+            <td class="n">{{ row.burden_display }}</td>
+            {% if gapmap.coverage_header %}<td class="n">{{ row.coverage_display }}</td>{% endif %}
+          </tr>
+          {% endfor %}
+          {% for row in gapmap.more_rows %}
+          <tr data-gapmap-more-row hidden>
             <td class="rank">{{ row.rank }}</td>
             <td class="c">{{ row.name }}</td>
             <td class="n">{{ row.burden_display }}</td>
@@ -50,7 +58,7 @@
       {% endif %}
       <div class="gapmap-actions">
         {% if gapmap.more_count %}
-        <button type="button" class="gapmap-more" data-gapmap-more aria-expanded="false" aria-controls="gapmap-more-rows">
+        <button type="button" class="gapmap-more" data-gapmap-more aria-expanded="false" aria-controls="gapmap-table">
           <span class="more-closed">+{{ gapmap.more_count }} more countries</span>
           <span class="more-open">Show fewer</span>
         </button>
@@ -58,28 +66,8 @@
         <a class="gapmap-full" href="{{ gapmap.map_link }}"><span>See the full map →</span></a>
       </div>
       {% if gapmap.more_count %}
-      <div class="gapmap-more-rows" id="gapmap-more-rows" hidden>
-        <table>
-          <colgroup>
-            <col class="rk">
-            <col>
-            <col style="width:{{ gapmap.burden_col }}">
-            {% if gapmap.coverage_header %}<col style="width:{{ gapmap.coverage_col }}">{% endif %}
-          </colgroup>
-          <tbody>
-            {% for row in gapmap.more_rows %}
-            <tr>
-              <td class="rank">{{ row.rank }}</td>
-              <td class="c">{{ row.name }}</td>
-              <td class="n">{{ row.burden_display }}</td>
-              {% if gapmap.coverage_header %}<td class="n">{{ row.coverage_display }}</td>{% endif %}
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
       <noscript>
-        <style>#gapmap-more-rows[hidden]{display:block !important}</style>
+        <style>.gapmap tr[data-gapmap-more-row][hidden]{display:table-row !important}</style>
       </noscript>
       {% endif %}
       {% if gapmap.count_note %}

@@ -38,8 +38,8 @@ MODULE_COPY = {
         "list_label": "Countries in the gap, highest death rate first",
         "burden_header": "Deaths per 100,000 women (2023)",
         "coverage_header": "Screened (2022)",
-        "burden_col": "27%",
-        "coverage_col": "20%",
+        "burden_col": "28%",
+        "coverage_col": "24%",
         "source_line": (
             "Deaths: World Health Organization (WHO) Global Health Estimates 2023, age-standardized. "
             "Screening: World Health Organization (WHO) Global Health Observatory, 2022. "
@@ -59,8 +59,8 @@ MODULE_COPY = {
         "list_label": "Countries in the gap, highest incidence first",
         "burden_header": "New cases per 100,000 people (2024)",
         "coverage_header": "Cases found (2024)",
-        "burden_col": "27%",
-        "coverage_col": "20%",
+        "burden_col": "28%",
+        "coverage_col": "24%",
         "source_line": (
             "Source: World Bank, World Health Organization (WHO) Global TB Report, 2024. "
             "“In the gap” is Human Progress Lab analysis."
@@ -79,8 +79,8 @@ MODULE_COPY = {
         "list_label": "Countries in the gap, most people without safe water first",
         "burden_header": "People without safe water (2024)",
         "coverage_header": "Coverage (2024)",
-        "burden_col": "32%",
-        "coverage_col": "19%",
+        "burden_col": "34%",
+        "coverage_col": "24%",
         "source_line": (
             "Source: World Bank, World Health Organization (WHO)/United Nations Children's Fund (UNICEF) Joint Monitoring Programme (JMP), 2024. "
             "People without safe water = population × (100% − coverage). "
