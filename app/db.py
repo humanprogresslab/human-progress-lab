@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -460,6 +460,14 @@ CREATE TABLE IF NOT EXISTS thread_drafts (
     country      TEXT,
     created_at   TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS note_notice_dismissals (
+    user_id      INTEGER NOT NULL,
+    thread_id    INTEGER NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN ('approved', 'rejected')),
+    dismissed_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, thread_id, kind)
+);
 """
 
 INDEX_SQL = """
@@ -498,6 +506,7 @@ CREATE INDEX IF NOT EXISTS idx_community_reviews_status ON community_reviews(sta
 CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_identities_provider_uid ON identities(provider, provider_user_id);
+CREATE INDEX IF NOT EXISTS idx_note_notice_dismissals_user ON note_notice_dismissals(user_id, thread_id);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -889,6 +898,15 @@ PG_SCHEMA_STATEMENTS = [
         created_at   TEXT NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS note_notice_dismissals (
+        user_id      INTEGER NOT NULL,
+        thread_id    INTEGER NOT NULL,
+        kind         TEXT NOT NULL CHECK (kind IN ('approved', 'rejected')),
+        dismissed_at TEXT NOT NULL,
+        PRIMARY KEY (user_id, thread_id, kind)
+    )
+    """,
 ]
 
 PG_INDEX_STATEMENTS = [
@@ -933,6 +951,7 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS idx_identities_provider_uid ON identities(provider, provider_user_id)",
+    "CREATE INDEX IF NOT EXISTS idx_note_notice_dismissals_user ON note_notice_dismissals(user_id, thread_id)",
 ]
 
 TABLES_WITH_ID = {

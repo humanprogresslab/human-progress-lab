@@ -20,7 +20,7 @@
   {% else %}
   <p class="nr-banner-next">No reason was given. You can write a new note. A reviewer will check it before it appears.</p>
   {% endif %}
-  <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread') }}">Write a new note</a>
+  <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, rewrite=thread.id, _anchor='new-thread') }}">Write a new note</a>
 </section>
 {% endif %}
 

@@ -51,7 +51,7 @@ def google_profile(**overrides):
 
 
 def test_schema_has_identities_and_new_roles(app, db_path):
-    assert SCHEMA_VERSION == 16
+    assert SCHEMA_VERSION == 17
     tables = {row[0] for row in query(db_path, "SELECT name FROM sqlite_master WHERE type='table'")}
     assert "identities" in tables
     cols = {row[1] for row in query(db_path, "PRAGMA table_info(users)")}

@@ -1580,3 +1580,72 @@ body[data-auth] .site-footer .brief { display: none; }
   body:has(.mast-menu) .site-header .mast .menu.mast-menu { display: block; margin-left: auto; }
   body:has(.mast-menu) .site-header .mast .menu.mast-menu summary { min-height: 44px; }
 }
+
+/* Contribution and share flow */
+.ayw { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 22px; padding: 4px 0 18px; border-bottom: 1px solid var(--rule); }
+.ayw .btn { min-height: 48px; padding: 0 22px; font-size: 15px; flex: none; }
+.ayw-note { font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--ink); margin: 0; flex: 1 1 260px; }
+.preset-note { font-family: var(--sans); font-size: 13px; line-height: 1.45; color: var(--secondary); margin: 6px 0 0; }
+
+.cs-notice { position: relative; margin: 22px 0 6px; padding: 18px 52px 18px 20px; background: #F3EFE6; border: 1px solid var(--rule); border-left: 3px solid var(--olive); max-width: 860px; }
+.cs-notice.is-rejected { border-left-color: var(--terra); }
+.cs-notice-label { font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; color: var(--olive); margin: 0 0 8px; }
+.is-rejected .cs-notice-label { color: var(--terra); }
+.cs-notice h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 28px; line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 8px; color: var(--ink); }
+.cs-notice-copy { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 0 14px; }
+.cs-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.cs-notice-actions .btn { min-height: 44px; padding: 0 18px; }
+.cs-link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--sans); font-size: 14.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.cs-dismiss-form { position: absolute; top: 8px; right: 8px; margin: 0; }
+.cs-dismiss { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--secondary); font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
+.cs-dismiss:hover { color: var(--ink); }
+.cs-reason { margin: 0 0 14px; padding: 10px 0 10px 14px; border-left: 1px solid #B9B09F; }
+.cs-reason-label { display: block; font-family: var(--sans); font-size: 11.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); margin-bottom: 4px; }
+.cs-reason p { font-family: "Newsreader", Georgia, serif; font-size: 18px; line-height: 1.4; margin: 0; color: var(--ink); }
+.cs-kept { font-family: var(--sans); font-size: 13.5px; line-height: 1.45; color: var(--secondary); margin: 12px 0 0; }
+
+.share-step { margin: 22px 0 10px; padding: 26px 28px 24px; background: var(--field); border: 1px solid var(--rule); border-top: 2px solid var(--ink); max-width: 760px; }
+.share-step .eyebrow { margin-bottom: 10px; }
+.share-step h2 { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 32px; line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 8px; }
+.share-lead { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--secondary); margin: 0 0 18px; }
+.share-label { display: block; font-family: var(--sans); font-size: 13.5px; font-weight: 600; margin: 0 0 6px; }
+.share-text { display: block; width: 100%; box-sizing: border-box; min-height: 150px; field-sizing: content; padding: 12px 14px; font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--ink); background: #FFFDF8; border: 1px solid #C9C1B2; border-radius: 0; resize: vertical; }
+.share-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 6px 0 16px; font-family: var(--sans); font-size: 13px; color: var(--secondary); }
+.share-count { font-variant-numeric: tabular-nums; }
+.share-count.is-over { color: var(--terra); font-weight: 650; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.share-actions .btn { min-height: 48px; padding: 0 18px; font-size: 15px; gap: 9px; }
+.share-actions .btn svg { width: 17px; height: 17px; flex: none; }
+.share-actions .btn-primary svg path { fill: #F8F5EE; }
+.share-actions .btn.is-disabled { opacity: 0.45; pointer-events: none; }
+.copied { font-family: var(--sans); font-size: 14px; color: var(--olive); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.share-foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--secondary); }
+.share-foot a { color: var(--ink); }
+
+.post-target { position: relative; scroll-margin-top: 24px; }
+.post-target::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; background: var(--terra); transition: opacity 0.8s ease; }
+.post-target.is-fading::before, .post-target.is-faded::before { opacity: 0; }
+.shared-invite { margin: 4px 0 0; padding: 12px 0 4px; border-top: 1px solid var(--rule); font-family: var(--serif); font-size: 18px; }
+.shared-invite a { color: var(--terra); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.threads .empty .empty-line { font-family: var(--serif); font-size: 19px; line-height: 1.4; color: var(--ink); margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .post-target::before { transition: none; }
+}
+
+@media (max-width: 720px) {
+  .share-text { min-height: 250px; }
+  .ayw { align-items: stretch; flex-direction: column; }
+  .ayw-note { flex: none; font-size: 16px; }
+  .ayw .btn { width: 100%; }
+  .cs-notice { padding: 16px 46px 16px 16px; }
+  .cs-notice h2 { font-size: 24px; }
+  .cs-notice-actions { flex-direction: column; align-items: stretch; }
+  .cs-notice-actions .btn { width: 100%; }
+  .cs-notice-actions .cs-link { justify-content: flex-start; }
+  .share-step { padding: 20px 16px 18px; }
+  .share-step h2 { font-size: 27px; }
+  .share-actions { flex-direction: column; align-items: stretch; }
+  .share-actions .btn { width: 100%; }
+  .post-target::before { left: -8px; }
+}

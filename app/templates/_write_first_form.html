@@ -2,7 +2,8 @@
 {% set draft = thread_draft or {} %}
 {% set preset = type_preset or '' %}
 {% set selected_type = draft.thread_type or preset or (active_call.thread_type if active_call else '') or ('working_on_it' if map_country else '') %}
-{% set heading = form_heading or ('Add your work' if map_country else 'Add a post') %}
+{% set work_preset = preset == 'existing_work' %}
+{% set heading = form_heading or ('Add your work' if (map_country or work_preset) else 'Add a post') %}
 {% set submit_label = form_submit_label or heading %}
 <section class="card form-card" id="new-thread">
   <h2>{{ heading }}</h2>
@@ -30,6 +31,7 @@
         {% endfor %}
       </select>
     </label>
+    {% if work_preset %}<p class="preset-note">Set to Existing work because you chose Add your work. You can change it.</p>{% endif %}
     {% if show_signin_panel %}<input type="hidden" name="thread_type" value="{{ selected_type or 'discussion' }}">{% endif %}
     <ul class="type-guide small muted">
       {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}

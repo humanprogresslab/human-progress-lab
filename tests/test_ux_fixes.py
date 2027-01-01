@@ -171,4 +171,4 @@ def test_problem_page_related_breadcrumb_empty_discussion_and_newsletter(db_path
     discussions = quiet.split('id="discussions"', 1)[1].split('id="media"', 1)[0] if 'id="media"' in quiet.split('id="discussions"', 1)[1] else quiet.split('id="discussions"', 1)[1]
     assert 'aria-label="Sort threads"' not in discussions
     assert 'aria-label="Filter threads by type"' not in discussions
-    assert "No community posts yet" in quiet
+    assert "No posts yet. Be the first to add your work." in quiet
