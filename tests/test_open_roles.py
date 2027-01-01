@@ -106,8 +106,8 @@ def test_schema_includes_opportunity_tables(db_path):
         "opportunity_subscriptions",
         "opportunity_metrics",
     } <= tables
-    assert SCHEMA_VERSION == 15
-    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
+    assert SCHEMA_VERSION == 16
+    assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "16"
     maps = query(db_path, "SELECT COUNT(*) AS c FROM problem_opportunity_sources WHERE enabled = 1")[0]["c"]
     assert maps == 15
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'open_roles_seed_v1'")[0][0] == "done"

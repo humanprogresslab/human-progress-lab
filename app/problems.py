@@ -5,12 +5,12 @@ import re
 from urllib.parse import urlparse
 
 from flask import (
-    Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, url_for,
+    Blueprint, Response, abort, flash, g, jsonify, redirect, render_template, request, session, url_for,
 )
 
 from .db import (
     NOTE_TYPES, PRIORITIES, PROGRESS_FOR_STATUS, STAGE_FOR_STATUS, STAGES, STATUSES,
-    get_db, unique_slug, utcnow,
+    THREAD_TYPES, get_db, unique_slug, utcnow,
 )
 from .security import curator_required
 from .media import (
@@ -36,6 +36,21 @@ from .share import (
 )
 
 bp = Blueprint("main", __name__)
+
+
+def _write_first_type_preset():
+    """Optional contribution-type preset for the reusable write-first form."""
+    raw = (request.args.get("type") or request.args.get("type_preset") or "").strip()
+    return raw if raw in THREAD_TYPES else ""
+
+
+def _show_signin_panel():
+    if g.get("user") is not None:
+        return False
+    if request.args.get("signin") == "1":
+        return True
+    from flask import session as flask_session
+    return bool(flask_session.get("pending_link") or flask_session.get("auth_error") or flask_session.get("show_signin_panel"))
 
 MAX_TITLE = 200
 MAX_DESCRIPTION = 10_000
@@ -394,6 +409,17 @@ def privacy():
     return render_template("privacy.html")
 
 
+@bp.get("/terms")
+def terms():
+    from flask import abort, current_app
+
+    live = bool(current_app.config.get("TERMS_LIVE"))
+    production = bool(current_app.config.get("PRODUCTION"))
+    if production and not live:
+        abort(404)
+    return render_template("terms.html", terms_live=live, placeholder=not live)
+
+
 @bp.get("/")
 def index():
     db = get_db()
@@ -607,6 +633,9 @@ def problem_detail(problem_ref):
         active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
         posted_thread=_posted_thread(problem_id),
+        type_preset=_write_first_type_preset(),
+        show_signin_panel=_show_signin_panel(),
+        signed_in_return=session.pop("signed_in_return", False),
         **problem_growth_context(problem, bottleneck),
         finding_charts=charts_for_notes(problem["slug"], notes),
         gapmap=module_for_problem_slug(problem["slug"]),

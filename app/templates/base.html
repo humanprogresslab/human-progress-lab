@@ -69,6 +69,23 @@
             <a class="join" href="{{ url_for('auth.signup') }}">Join the lab</a>
           {% endif %}
         </nav>
+        {% if current_user %}
+        <details class="menu mast-menu">
+          <summary aria-label="Menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menu</summary>
+          <nav class="menu-panel" aria-label="Account">
+            <a href="{{ url_for('main.index') }}#catalog">Catalog</a>
+            <a href="{{ url_for('open_calls.open_calls_index') }}">Open questions</a>
+            <a href="{{ url_for('ai_help.ai_opportunities') }}">AI opportunities</a>
+            <a href="{{ url_for('main.about') }}">About</a>
+            <a href="{{ url_for('submissions.suggest') }}">Suggest</a>
+            <a href="{{ url_for('inquiries.inquire') }}">Partner</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">Log out</button>
+            </form>
+          </nav>
+        </details>
+        {% endif %}
       </div>
       <div class="topbar">
         <a class="brand" href="{{ url_for('main.index') }}"><span class="wordmark">Human Progress Lab</span></a>
@@ -121,6 +138,7 @@
     'inquiries.inquire',
     'auth.signup',
     'auth.login',
+    'auth.welcome_role',
     'corrections.suggest_correction',
     'world_map.map_page',
   ] %}
@@ -179,7 +197,7 @@
         <input id="subscribe-email" type="email" name="email" placeholder="you@example.com" required maxlength="254">
         <select name="role_type" aria-label="Which best describes you?">
           <option value="">Which best describes you?</option>
-          {% for r in ['researcher', 'builder', 'funder', 'curious', 'journalist'] %}<option value="{{ r }}">{{ r|capitalize }}</option>{% endfor %}
+          {% for r in ['researcher', 'builder', 'funder', 'practitioner', 'just_following'] %}<option value="{{ r }}">{{ r|replace('_', ' ')|capitalize }}</option>{% endfor %}
         </select>
         <button class="btn btn-primary" type="submit">Keep me posted</button>
       </div>

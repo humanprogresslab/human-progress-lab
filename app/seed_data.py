@@ -204,9 +204,9 @@ SAMPLE_USERS = [
     {"email": "priya.nair@example.org", "handle": "priya_funds", "display_name": "Priya Nair",
      "role_type": "funder", "affiliation": "Progress Ventures"},
     {"email": "sam.okafor@example.org", "handle": "sam_curious", "display_name": "Sam Okafor",
-     "role_type": "curious", "affiliation": None},
+     "role_type": "just_following", "affiliation": None},
     {"email": "lena.fischer@example.org", "handle": "lena_reports", "display_name": "Lena Fischer",
-     "role_type": "journalist", "affiliation": "The Progress Review"},
+     "role_type": "just_following", "affiliation": "The Progress Review"},
 ]
 
 SAMPLE_THREADS = [

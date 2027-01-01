@@ -136,14 +136,12 @@ def test_signup_open_call_context_and_inline_required_marks(db_path):
     )[0]
     target = f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"
     html = client.get("/signup", query_string={"next": target}).get_data(as_text=True)
-    assert "Create a free account to post your answer on Antimicrobial resistance" in html
+    assert "Sign in or join" in html
     assert "You chose this open question" not in html
     assert "Create an account to answer:" not in html
-    form = re.search(r'<form method="post".*?</form>', html, flags=re.S).group(0)
-    assert "<label><span>Email <span class=\"req\">*</span></span>" in form
-    assert "<label><span>Display name <span class=\"req\">*</span></span>" in form
-    assert "<label><span>Which best describes you? <span class=\"req\">*</span></span>" in form
-    assert "<label><span>Password <span class=\"req\">*</span></span>" in form
+    form = re.search(r'<form class="au-email-form".*?</form>', html, flags=re.S).group(0)
+    assert 'name="email"' in form
+    assert 'name="password"' in form
     plain = client.get("/signup").get_data(as_text=True)
     assert "Create an account to answer:" not in plain
 

@@ -181,7 +181,7 @@ def signup_role_counts(db) -> dict:
         "SELECT role_type, COUNT(*) AS c FROM users GROUP BY role_type"
     ).fetchall():
         role = row["role_type"]
-        if not role:
+        if not role or str(role) not in counts:
             continue
         counts[str(role)] = int(row["c"])
     return counts

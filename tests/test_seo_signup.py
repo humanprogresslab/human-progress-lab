@@ -258,12 +258,14 @@ def signup_min(client, **extra):
 
 def test_signup_form_is_streamlined(client):
     html = client.get("/signup").data.decode()
-    form = re.search(r'<form method="post".*?</form>', html, flags=re.S).group(0)
-    for field in ("email", "display_name", "role_type", "password"):
+    form = re.search(r'<form class="au-email-form".*?</form>', html, flags=re.S).group(0)
+    for field in ("email", "password"):
         assert f'name="{field}"' in form
-    for removed in ("password_confirm", "affiliation", 'name="handle"'):
+    for removed in ("password_confirm", "affiliation", 'name="handle"', 'name="display_name"', 'name="role_type"'):
         assert removed not in form
     assert form.count('type="password"') == 1
+    assert "Sign in or join" in html
+    assert "Continue with email" in html
 
 
 def test_signup_without_handle_or_confirmation_generates_handle(client, db_path):
@@ -302,10 +304,11 @@ def test_posted_handle_is_still_honored(client, db_path):
 
 def test_streamlined_signup_validation(client, db_path):
     assert signup_min(client, email="bad").status_code == 400
-    assert signup_min(client, display_name="").status_code == 400
+    assert signup_min(client, email="nodisplay@example.org", display_name="").status_code == 302
+    client.post("/logout")
     assert signup_min(client, role_type="admin").status_code == 400
     assert signup_min(client, password="short").status_code == 400
-    assert query(db_path, "SELECT COUNT(*) FROM users")[0][0] == 0
+    assert query(db_path, "SELECT COUNT(*) FROM users")[0][0] == 1
     assert signup_min(client).status_code == 302
     dup = signup_min(client, display_name="Someone Else")
     assert dup.status_code == 400 and b"email already exists" in dup.data

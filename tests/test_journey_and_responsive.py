@@ -144,33 +144,25 @@ def test_p0_2_signup_context_is_one_plain_line(db_path):
     client = _seeded(db_path).test_client()
     call = _amr_question(db_path)
     plain = client.get("/signup").get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in plain
+    assert "Sign in or join" in plain
+    assert "Human Progress Lab" in plain
     assert "You chose this open question" not in plain
     assert "YOU CHOSE THIS OPEN QUESTION" not in plain
-    assert "Why join Human Progress Lab" in plain
-    assert "What happens next" in plain
-    assert "(Shown next to your name on your notes, so readers know your perspective.)" in plain
-    assert "Don’t want an account? Subscribe to the Progress Brief on" in plain
+    assert "Your notes and your work are credited to you" in plain
+    assert "Continue with email" in plain
 
     question_next = f"/problems/{call['slug']}?question_id={call['id']}#new-thread"
     from_question = client.get("/signup", query_string={"next": question_next}).get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in from_question
+    assert "Sign in or join" in from_question
     assert "You chose this open question" not in from_question
     assert "YOU CHOSE THIS OPEN QUESTION" not in from_question
-    assert f"Create a free account to post your answer on {call['problem_title']}" in from_question
-    assert from_question.count(call["title"]) == 0
-    assert "Why join Human Progress Lab" in from_question
-    assert "Answer an open question with a sourced note, credited to you." in from_question
-    assert "What happens next" in from_question
-    assert "After you create your account, we’ll take you back to that problem." in from_question
     assert f'name="next" value="{question_next}"' in from_question
-    assert "(Shown next to your name on your notes, so readers know your perspective.)" in from_question
     _assert_no_open_call(from_question, "/signup?next=question")
 
     from_problem = client.get(
         "/signup", query_string={"next": f"/problems/{call['slug']}"}
     ).get_data(as_text=True)
-    assert f"You’re joining to contribute to: {call['problem_title']}" in from_problem
+    assert "Sign in or join" in from_problem
     assert "Create a free account to post your answer on" not in from_problem
 
     evil = client.get("/signup", query_string={"next": "https://evil.example"}).get_data(as_text=True)
@@ -202,7 +194,7 @@ def test_p1_1_logged_out_add_post_uses_canonical_slug(db_path):
     html = client.get(f"/problems/{problem['slug']}").get_data(as_text=True)
     assert 'id="new-thread"' in html
     assert 'name="title"' in html
-    assert "Create an account so your note is credited to you." in html
+    assert "No account needed to write. Sign in only when you submit." in html
     posted = client.post(
         f"/problems/{problem['slug']}/threads",
         data={"title": "Draft from the problem page", "body": "A note that still needs an account."},
@@ -210,7 +202,7 @@ def test_p1_1_logged_out_add_post_uses_canonical_slug(db_path):
     )
     assert posted.status_code == 302
     location = posted.headers["Location"]
-    assert "/login" in location
+    assert "/login" not in location
     decoded = unquote(location.replace("&amp;", "&"))
     assert f"/problems/{problem['slug']}" in decoded
     assert "#new-thread" in decoded

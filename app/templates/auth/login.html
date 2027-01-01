@@ -1,24 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Log in{% endblock %}
+{% block title %}Sign in or join{% endblock %}
+{% block body_attrs %} data-auth="1"{% endblock %}
 {% block content %}
-<section class="auth-card split">
-  <div class="callside">
-    <div class="kicker">Account</div>
-    <h1>Welcome back</h1>
-    <p class="lede">Log in to write a sourced note, share your work, or add an update on a problem.</p>
+<section class="au au-login" aria-labelledby="au-title">
+  <div class="au-side">
+    <p class="au-kicker">Account</p>
+    <h1 id="au-title">Sign in or join<br>Human Progress Lab</h1>
+    <p class="au-why">Your notes and your work are credited to you, and a reviewer checks each note before it is published.</p>
   </div>
-  <form method="post" action="{{ url_for('auth.login') }}" class="stack">
-    <h2>Log in</h2>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="next" value="{{ next }}">
-    <label>Email or username
-      <input name="email" value="{{ identifier or '' }}" required autocomplete="username" autofocus>
-    </label>
-    <label>Password
-      <input name="password" type="password" required autocomplete="current-password">
-    </label>
-    <div><button class="btn btn-primary" type="submit">Log in</button></div>
-    <p class="muted small">New here? <a href="{{ url_for('auth.signup', next=next) }}">Create an account</a>.</p>
-  </form>
+  {% include "auth/_panel.html" %}
 </section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='auth.js') }}" defer></script>
 {% endblock %}

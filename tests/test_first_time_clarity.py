@@ -232,32 +232,27 @@ def test_p1_sourced_note_signup_login_and_open_questions(db_path):
     assert "No answered questions right now" not in answered
 
     signup = client.get("/signup").get_data(as_text=True)
-    assert "<h1>Create a free account to join Human Progress Lab</h1>" in signup
+    assert "Sign in or join" in signup
     assert "Join the lab" in signup
-    assert "Answer an open question with a sourced note, credited to you." in signup
-    assert "Add your work or a sourced answer, with your name on it" in signup
-    assert "Follow the problems you care about through the Progress Brief on Substack" not in signup
-    assert "(Shown next to your name on your notes, so readers know your perspective.)" in signup
-    assert "Don’t want an account? Subscribe to the Progress Brief on" in signup
-    assert 'href="https://humanprogresslab.substack.com"' in signup
-    assert "After you create your account, notes and posts are reviewed before they appear publicly." in signup
-    form_at = signup.index("<form")
-    substack_at = signup.index("Don’t want an account?")
-    assert substack_at > form_at
+    assert "Your notes and your work are credited to you" in signup
+    assert "Continue with email" in signup
+    assert "Create account with email" in signup
+    assert "By continuing, you agree to the Terms and" in signup
+    assert "Privacy" in signup
 
     problem = query(
         db_path,
         "SELECT id, slug, title FROM problems WHERE slug = 'antimicrobial-resistance'",
     )[0]
     from_problem = client.get("/signup", query_string={"next": f"/problems/{problem['slug']}"}).get_data(as_text=True)
-    assert f"You’re joining to contribute to: {problem['title']}" in from_problem
-    assert "After you create your account, we’ll take you back to that problem." in from_problem
+    assert "Sign in or join" in from_problem
     from_id = client.get("/signup", query_string={"next": f"/problems/{problem['id']}"}).get_data(as_text=True)
-    assert f"You’re joining to contribute to: {problem['title']}" in from_id
+    assert "Sign in or join" in from_id
 
     login = client.get("/login").get_data(as_text=True)
-    assert "Log in to write a sourced note, share your work, or add an update on a problem." in login
-    assert "Email or username" in login
+    assert "Sign in or join" in login
+    assert "Welcome back" in login
+    assert "Continue with email" in login
     assert "Email or handle" not in login
 
 

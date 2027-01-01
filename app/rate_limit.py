@@ -16,6 +16,7 @@ from .db import get_db
 LIMITS = {
     "login": (10, 15 * 60),
     "signup": (5, 60 * 60),
+    "oauth": (20, 15 * 60),
     "subscribe": (5, 60 * 60),
     "write": (30, 10 * 60),
     "suggest": (5, 60 * 60),

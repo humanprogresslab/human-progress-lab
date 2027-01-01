@@ -107,15 +107,14 @@ def test_signup_from_open_question_keeps_safe_next(db_path):
     target = f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"
     html = client.get("/signup", query_string={"next": target}).get_data(as_text=True)
     assert "You chose this open question" not in html
-    assert "Create a free account to post your answer on Antimicrobial resistance" in html
+    assert "Sign in or join" in html
     assert f'name="next" value="{target}"' in html
-    assert "See open questions where a short sourced answer is still needed" in html
     _assert_no_open_call_copy(html, "/signup?next=...")
 
     alias = f"/problems/antimicrobial-resistance?question_id={call['id']}#new-thread"
     alias_html = client.get("/signup", query_string={"next": alias}).get_data(as_text=True)
     assert "You chose this open question" not in alias_html
-    assert "Create a free account to post your answer on Antimicrobial resistance" in alias_html
+    assert "Sign in or join" in alias_html
     assert f'name="next" value="{alias}"' in alias_html
 
 
@@ -188,8 +187,8 @@ def test_pr22_and_pr23_copy_remain_intact(db_path):
     assert "How to use the lab" in home
     assert "Progress Brief" in home
     signup = client.get("/signup").get_data(as_text=True)
-    assert "Answer an open question with a sourced note, credited to you." in signup
-    assert "See open questions where a short sourced answer is still needed" in signup
+    assert "Sign in or join" in signup
+    assert "Your notes and your work are credited to you" in signup
     detail = client.get("/problems/antimicrobial-resistance").get_data(as_text=True)
     assert "Join</a> to add your work, share a blocker, or write a sourced note." in detail
     headings = 0

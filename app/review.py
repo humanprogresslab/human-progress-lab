@@ -18,7 +18,7 @@ from .rate_limit import enforce_rate_limit
 
 bp = Blueprint("review", __name__)
 
-PENDING_MESSAGE = "Thanks. A reviewer checks notes before they appear, usually within a day."
+PENDING_MESSAGE = "Thanks. A reviewer checks notes before they appear. Usually within a few hours."
 MAX_REASON = 200
 MAX_REVIEWER = 80
 MAX_API_BODY = 4096

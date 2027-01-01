@@ -1,0 +1,63 @@
+{# Reusable write-first composer. Pass type_preset (e.g. existing_work) to preselect a contribution type. #}
+{% set draft = thread_draft or {} %}
+{% set preset = type_preset or '' %}
+{% set selected_type = draft.thread_type or preset or (active_call.thread_type if active_call else '') or ('working_on_it' if map_country else '') %}
+{% set heading = form_heading or ('Add your work' if map_country else 'Add a post') %}
+{% set submit_label = form_submit_label or heading %}
+<section class="card form-card" id="new-thread">
+  <h2>{{ heading }}</h2>
+  {% if active_call %}
+    <div class="call-banner" role="note">
+      <p class="call-banner-label">Answering open question</p>
+      <p class="call-banner-title">{{ active_call.title }}</p>
+      {% if active_call.brief_hint %}<p class="call-banner-hint">{{ active_call.brief_hint }}</p>{% endif %}
+      {% if current_user %}<a class="call-banner-clear" href="{{ active_call.clear_url }}">Clear</a>{% endif %}
+    </div>
+  {% endif %}
+  {% if map_country %}
+    <p class="muted small">Adding work from {{ map_country }}.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack{% if show_signin_panel %} draft-locked{% endif %}" data-draft-form data-draft-key="hpl-draft-{{ problem.slug or problem.id }}" data-write-first="1" data-signed-in="{{ '1' if current_user else '0' }}" data-work-form="{{ '1' if map_country else '0' }}"{% if preset %} data-type-preset="{{ preset }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if map_country %}<input type="hidden" name="country" value="{{ map_country }}">{% endif %}
+    {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
+    {% if active_ai_task %}<input type="hidden" name="ai_task" value="{{ active_ai_task.id }}">{% endif %}
+    <p class="muted small">All fields are required unless marked optional.</p>
+    <label>What kind of contribution?
+      <select name="thread_type" id="thread-type-select"{% if show_signin_panel %} disabled{% endif %}>
+        {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
+        <option value="{{ t }}" {% if selected_type == t %}selected{% endif %}>{{ m.thread_label(t) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if show_signin_panel %}<input type="hidden" name="thread_type" value="{{ selected_type or 'discussion' }}">{% endif %}
+    <ul class="type-guide small muted">
+      {% for t in ['progress_update', 'working_on_it', 'blocker', 'existing_work', 'discussion'] %}
+        <li><strong>{{ m.thread_label(t) }}:</strong> {{ m.thread_prompts[t] }}</li>
+      {% endfor %}
+    </ul>
+    <label>Title
+      <input name="title" required maxlength="200" placeholder="Sum it up in one clear line" value="{{ draft.title or (active_call.prefill_title if active_call else '') or (active_ai_task.prefill_title if active_ai_task else '') or (('Working on this in ' ~ map_country) if map_country else '') }}" {% if show_signin_panel %}readonly{% endif %}>
+    </label>
+    <label>Details
+      <textarea name="body" rows="5" required maxlength="20000" placeholder="What changed, what exists, what you're doing, or what is blocking progress? Be specific: results, links, and next steps help others act." {% if show_signin_panel %}readonly{% endif %}>{{ draft.body or '' }}</textarea>
+    </label>
+    <label>Source URL <span class="muted">(optional)</span>
+      <input name="source_url" type="url" maxlength="2000" placeholder="https:// link to a paper, project, or report" value="{{ draft.source_url or '' }}" {% if show_signin_panel %}readonly{% endif %}>
+    </label>
+    {% if current_user %}
+    <div class="submit-row"><button class="btn btn-primary" type="submit">{{ submit_label }}</button></div>
+    {% else %}
+    <div class="submit-row">
+      <button class="btn btn-primary" type="submit"{% if show_signin_panel %} aria-disabled="true"{% endif %}>{{ submit_label }}</button>
+      {% if not show_signin_panel %}<p class="submit-note">No account needed to write. Sign in only when you submit.</p>{% endif %}
+    </div>
+    {% if show_signin_panel %}<p class="draft-tag">Saved on this device. Edit your {% if map_country %}work{% else %}note{% endif %} after signing in if you need to.</p>{% endif %}
+    {% endif %}
+  </form>
+  {% if not current_user %}
+    {% set work_form = map_country %}
+    {% set show_signin_panel = show_signin_panel %}
+    {% include "auth/_inline_signin.html" %}
+  {% endif %}
+</section>

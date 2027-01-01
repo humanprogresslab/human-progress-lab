@@ -21,7 +21,7 @@ def test_signed_out_visitor_sees_the_composer(db_path):
     assert 'name="title"' in html
     assert 'name="body"' in html
     assert "What kind of contribution?" in html
-    assert "Create an account so your note is credited to you." in html
+    assert "No account needed to write. Sign in only when you submit." in html
     assert "Working on this in Nigeria" in html
     assert "Add a post (log in needed)" not in html
     assert "Log in or create an account to add a community post" not in html
@@ -42,10 +42,10 @@ def test_signed_out_submit_keeps_draft_and_does_not_post(db_path):
     )
     assert posted.status_code == 302
     location = posted.headers["Location"]
-    assert "/login" in location
-    nxt = parse_qs(urlparse(location).query)["next"][0]
-    assert SLUG in unquote(nxt)
-    assert "country=Nigeria" in unquote(nxt)
+    assert "/login" not in location
+    assert SLUG in unquote(location)
+    assert "country=Nigeria" in unquote(location)
+    assert "signin=1" in location
     assert query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"] == before
     cookie = posted.headers.get("Set-Cookie", "")
     assert "hpl_thread_draft=" in cookie

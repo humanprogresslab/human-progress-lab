@@ -89,7 +89,7 @@ def test_pending_note_is_hidden_on_public_surfaces_and_visible_to_author(db_path
     html = posted.get_data(as_text=True)
     assert html.count(SENT) == 1
     assert "growth-confirm" not in html
-    assert "usually within a day" in html
+    assert "Usually within a few hours" in html
     assert "Pending review" in html
     assert "Pending clinic note" in html
     assert "Only you can see this until a reviewer approves it." in html
@@ -548,8 +548,8 @@ def test_problem_page_renders_community_posts_heading_once(db_path):
     assert re.findall(r"<h[1-6]\b[^>]*>\s*Community posts\s*</h[1-6]>", logged_out) == headings
     sidebar = logged_out.split('id="new-thread"', 1)[1].split("</aside>", 1)[0]
     assert ">Log in to post</a>" not in sidebar
-    assert "Log in to post or comment." in sidebar
-    assert "/login?next=" in sidebar
+    assert "No account needed to write. Sign in only when you submit." in sidebar
+    assert "Continue with email" in sidebar or "No account needed to write" in sidebar
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]

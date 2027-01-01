@@ -279,7 +279,7 @@ def test_postgres_pending_note_is_hidden_until_approved():
     html = posted.get_data(as_text=True)
     assert posted.status_code == 200
     assert "Sent for review" in html
-    assert "usually within a day" in html
+    assert "Usually within a few hours" in html
     assert "Pending review" in html
     assert "Postgres pending note" in html
 

@@ -18,7 +18,7 @@ community discussion about progress.
 - **Partner / funder inquiries** at `/partner`: institutions can send a private pilot inquiry without an account. Curators review them at `/admin/inquiries`.
 - **Problem detail pages** at `/problems/<id>` and `/problems/<slug>`: description, status, stage, progress, research notes / existing work, media, and discussion threads.
 - **Branded social preview cards**: every problem page, at both its numeric and slug URL, uses a 1200×630 Field Atlas PNG generated from its title, domain, bottleneck or summary, stage, and estimated progress. Pillow renders cards with the bundled Newsreader and Libre Franklin fonts. A bounded in-memory cache and content-versioned URLs keep cards current without writing files or changing the database. The homepage and other fallback pages use `/og/default.png`, rendered at request time with the live published problem count. `?v=` includes that count and the design fingerprint, so the advertised URL changes when problems are added or the card template changes. `/static/og-default.png` remains a safe fallback if rendering fails, and can still be regenerated with `python scripts/generate_og_default.py`. Problem photos remain on the detail page.
-- **Accounts**: signup, login (email or handle), logout. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies.
+- **Accounts**: signup, login (email or handle), logout, and optional Google / X sign-in. Passwords are hashed with Werkzeug (scrypt). Sessions are signed cookies. Provider buttons appear only when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` or `X_CLIENT_ID`/`X_CLIENT_SECRET` are set.
 - **Typed threads** per problem: `progress_update`, `existing_work`, `working_on_it`, `blocker`, `discussion`, with type filters and Top / New sorting.
 - **Comments** on threads, with one level of replies.
 - **Upvotes** on threads (toggle, one per user, enforced by a unique constraint).
@@ -26,6 +26,7 @@ community discussion about progress.
 - **CSRF protection** on every POST. **`/health`** for uptime checks.
 - **First-party DAU**: successful HTML page views are counted with a daily HMAC of IP + User-Agent. Raw IP and User-Agent are never stored. **`GET /api/metrics`** returns aggregate counts only, including `signup_roles` (registered users by the role chosen at signup).
 - **Privacy page** at `/privacy`: describes optional PostHog analytics, what it counts, and how to contact the lab.
+- **Terms page** at `/terms`: a clearly marked placeholder. Production returns 404 until `HPL_TERMS_LIVE=1`. Until then the sign-in consent line mentions Terms without linking.
 - **DB-backed rate limiting** on login, signup, subscribe, and community writes.
 
 ### Who can change the catalog
