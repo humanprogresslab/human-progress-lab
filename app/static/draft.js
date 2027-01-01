@@ -7,7 +7,7 @@
   if (!key) return;
 
   function store() {
-    try { return window.localStorage; } catch (err) { return null; }
+    try { return window.sessionStorage; } catch (err) { return null; }
   }
 
   function fields() {
@@ -21,14 +21,17 @@
 
   function restore() {
     var raw = null;
-    var ls = store();
-    try { raw = ls ? ls.getItem(key) : null; } catch (err) { raw = null; }
-    if (!raw) {
-      try { raw = sessionStorage.getItem(key); } catch (err) { raw = null; }
-    }
+    var ss = store();
+    try { raw = ss ? ss.getItem(key) : null; } catch (err) { raw = null; }
     if (!raw) return;
     var data;
     try { data = JSON.parse(raw); } catch (err) { return; }
+    if (form.getAttribute("data-signed-in") === "1") {
+      var nonce = form.getAttribute("data-submit-nonce") || "";
+      var pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem("hpl-pending-submit") || "null"); } catch (err) { pending = null; }
+      if (!nonce || !pending || pending.key !== key || pending.nonce !== nonce) return;
+    }
     ["thread_type", "title", "body", "source_url"].forEach(function (name) {
       var el = form.querySelector("[name=" + name + "]");
       if (el && data[name] && (!el.value || form.getAttribute("data-signed-in") === "1")) el.value = data[name];
@@ -37,9 +40,8 @@
 
   function save() {
     var payload = JSON.stringify(fields());
-    var ls = store();
-    try { if (ls) ls.setItem(key, payload); } catch (err) {}
-    try { sessionStorage.setItem(key, payload); } catch (err) {}
+    var ss = store();
+    try { if (ss) ss.setItem(key, payload); } catch (err) {}
   }
 
   restore();

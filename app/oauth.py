@@ -246,14 +246,15 @@ def fetch_x_profile(access_token: str) -> dict:
     if not user_id:
         raise ValueError("x_userinfo")
     name = (data.get("name") or data.get("username") or "X user").strip()[:80]
-    email = (data.get("confirmed_email") or data.get("email") or "").strip().lower() or None
+    confirmed = (data.get("confirmed_email") or "").strip().lower() or None
+    fallback = (data.get("email") or "").strip().lower() or None
     return {
         "provider": "x",
         "provider_user_id": user_id,
-        "email": email,
-        "email_verified": bool(email),
+        "email": confirmed,
+        "email_verified": bool(confirmed),
         "display_name": name or "X user",
-        "raw_email": email,
+        "raw_email": confirmed or fallback,
         "username": data.get("username") or "",
     }
 

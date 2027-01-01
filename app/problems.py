@@ -44,13 +44,52 @@ def _write_first_type_preset():
     return raw if raw in THREAD_TYPES else ""
 
 
+def _inline_signin_origin():
+    from .auth import current_pending_link
+
+    if request.args.get("signin") == "1":
+        return True
+    if session.get("show_signin_panel") or session.get("draft_waiting"):
+        return True
+    if session.get("oauth_surface") == "inline":
+        return True
+    return bool(current_pending_link() and session.get("oauth_surface") == "inline")
+
+
 def _show_signin_panel():
     if g.get("user") is not None:
         return False
-    if request.args.get("signin") == "1":
-        return True
-    from flask import session as flask_session
-    return bool(flask_session.get("pending_link") or flask_session.get("auth_error") or flask_session.get("show_signin_panel"))
+    from .auth import clear_pending_link, current_pending_link
+
+    pending = current_pending_link()
+    if pending and session.get("oauth_surface") != "inline" and request.args.get("signin") != "1":
+        clear_pending_link()
+        pending = None
+    if not _inline_signin_origin():
+        return False
+    return bool(
+        request.args.get("signin") == "1"
+        or session.get("show_signin_panel")
+        or pending
+        or session.get("auth_error")
+        or session.get("draft_waiting")
+    )
+
+
+def _consume_signed_in_return(posted_thread):
+    if not posted_thread:
+        return False
+    return bool(session.pop("signed_in_return", False))
+
+
+def _submit_nonce_for_form(posted_thread):
+    nonce = session.get("inline_submit_nonce") or ""
+    if posted_thread:
+        session.pop("inline_submit_nonce", None)
+        return ""
+    if g.get("user") is None:
+        return ""
+    return nonce
 
 MAX_TITLE = 200
 MAX_DESCRIPTION = 10_000
@@ -610,6 +649,7 @@ def problem_detail(problem_ref):
     if active_ai_task is None and draft and draft.get("ai_task"):
         active_ai_task = find_task(ai_help, str(draft.get("ai_task") or "").strip())
     map_country = (request.args.get("country") or (draft or {}).get("country") or "").strip()[:80]
+    posted_thread = _posted_thread(problem_id)
 
     return render_template(
         "problem_detail.html",
@@ -632,10 +672,11 @@ def problem_detail(problem_ref):
         active_call=active_call,
         active_call_next=composer_path(problem, active_call['id']) if active_call else None,
         **thread_context(problem_id),
-        posted_thread=_posted_thread(problem_id),
+        posted_thread=posted_thread,
         type_preset=_write_first_type_preset(),
         show_signin_panel=_show_signin_panel(),
-        signed_in_return=session.pop("signed_in_return", False),
+        signed_in_return=_consume_signed_in_return(posted_thread),
+        submit_nonce=_submit_nonce_for_form(posted_thread),
         **problem_growth_context(problem, bottleneck),
         finding_charts=charts_for_notes(problem["slug"], notes),
         gapmap=module_for_problem_slug(problem["slug"]),

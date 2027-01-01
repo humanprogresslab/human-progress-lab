@@ -11,6 +11,7 @@ from werkzeug.serving import make_server
 from app import create_app
 from app.config import TestConfig
 from app.db import SCHEMA_VERSION
+from app.oauth import fetch_x_profile
 from conftest import query
 
 SLUG = "antimicrobial-resistance"
@@ -387,7 +388,9 @@ def test_write_first_auto_submit_posts_once(db_path):
             page.wait_for_url("**/welcome**")
             page.click('button[name="role"][value="researcher"]')
             page.wait_for_selector(".sent-card")
-            assert "Usually within a few hours." in page.content()
+            html = page.content()
+            assert "Usually within a few hours." in html
+            assert "Your saved note was sent for review." in html
             browser.close()
     finally:
         server.shutdown()
@@ -395,3 +398,225 @@ def test_write_first_auto_submit_posts_once(db_path):
     rows = query(db_path, "SELECT title, review_status FROM threads WHERE title = ?", ("Auto submit once",))
     assert len(rows) == 1
     assert rows[0]["review_status"] == "pending"
+
+
+def _live_oauth_app(db_path, **kw):
+    kw.setdefault("SEED_SAMPLE_DATA", True)
+    kw.setdefault("SEED_DEMO_USERS", True)
+    kw.setdefault("GOOGLE_CLIENT_ID", "google-client")
+    kw.setdefault("GOOGLE_CLIENT_SECRET", "google-secret")
+    kw.setdefault("X_CLIENT_ID", "x-client")
+    kw.setdefault("X_CLIENT_SECRET", "x-secret")
+    kw.setdefault("OAUTH_MOCK", True)
+    kw.setdefault("CSRF_ENABLED", True)
+    app = create_app(TestConfig, DATABASE=str(db_path), **kw)
+    server = make_server("127.0.0.1", 0, app)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return app, server, thread, f"http://127.0.0.1:{server.server_port}"
+
+
+def test_abandoned_draft_is_not_auto_submitted_for_another_account(db_path):
+    playwright_sync = pytest.importorskip("playwright.sync_api")
+    _app, server, thread, base = _live_oauth_app(db_path)
+    try:
+        with playwright_sync.sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(f"{base}/problems/{SLUG}", wait_until="domcontentloaded")
+            page.select_option('select[name="thread_type"]', "working_on_it")
+            page.fill('input[name="title"]', "Abandoned draft from A")
+            page.fill('textarea[name="body"]', "User A wrote this and never signed in.")
+            page.click('#new-thread button[type="submit"]')
+            page.wait_for_selector("#sign-in-to-send:not([hidden])")
+            page.goto(f"{base}/login", wait_until="domcontentloaded")
+            page.locator("details.au-email summary").click()
+            page.fill("#em-email", "maya_chen")
+            page.fill("#em-pw", "hpl-demo-password")
+            with page.expect_navigation():
+                page.click('.au-email-form button[type="submit"]')
+            page.goto(f"{base}/problems/{SLUG}", wait_until="domcontentloaded")
+            page.wait_for_timeout(500)
+            assert page.locator(".sent-card").count() == 0
+            assert "Abandoned draft from A" not in (page.input_value('input[name="title"]') or "")
+            browser.close()
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+    rows = query(db_path, "SELECT title FROM threads WHERE title = ?", ("Abandoned draft from A",))
+    assert rows == []
+
+
+def test_logout_clears_draft_keys_before_another_account_signs_in(db_path):
+    playwright_sync = pytest.importorskip("playwright.sync_api")
+    _app, server, thread, base = _live_oauth_app(db_path)
+    try:
+        with playwright_sync.sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(f"{base}/problems/{SLUG}", wait_until="domcontentloaded")
+            page.fill('input[name="title"]', "Draft left after logout")
+            page.fill('textarea[name="body"]', "This must not survive logout into another account.")
+            page.click('#new-thread button[type="submit"]')
+            page.wait_for_selector("#sign-in-to-send:not([hidden])")
+            page.locator("#sign-in-to-send details.au-email summary").click()
+            page.fill("#sign-in-to-send #em-email", "maya_chen")
+            page.fill("#sign-in-to-send #em-pw", "hpl-demo-password")
+            with page.expect_navigation():
+                page.click('#sign-in-to-send .au-email-form button[type="submit"]')
+            page.wait_for_selector(".sent-card")
+            page.locator("nav.desk form.inline button").click()
+            page.wait_for_url("**/?signed_out=1")
+            leftover = page.evaluate(
+                """() => {
+                  const keys = [];
+                  for (const store of [localStorage, sessionStorage]) {
+                    for (let i = 0; i < store.length; i += 1) keys.push(store.key(i));
+                  }
+                  return keys.filter((key) => key && (key.indexOf('hpl-draft') === 0 || key === 'hpl-pending-submit'));
+                }"""
+            )
+            assert leftover == []
+            page.goto(f"{base}/login", wait_until="domcontentloaded")
+            page.locator("details.au-email summary").click()
+            page.fill("#em-email", "diego_builds")
+            page.fill("#em-pw", "hpl-demo-password")
+            with page.expect_navigation():
+                page.click('.au-email-form button[type="submit"]')
+            page.goto(f"{base}/problems/{SLUG}", wait_until="domcontentloaded")
+            assert "Draft left after logout" not in (page.input_value('input[name="title"]') or "")
+            browser.close()
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+
+
+def test_auth_surface_pending_link_does_not_lock_problem_form(db_path, monkeypatch):
+    app = oauth_app(db_path)
+    client = app.test_client()
+    client.post("/signup", data={"email": "linked.lock@example.org", "password": "password123"})
+    client.post("/logout")
+    monkeypatch.setattr("app.auth.exchange_google", lambda code, verifier: {"id_token": "tok"})
+    monkeypatch.setattr(
+        "app.auth.verify_google_id_token",
+        lambda token, nonce: {
+            "sub": "g-lock",
+            "email": "linked.lock@example.org",
+            "email_verified": True,
+            "name": "Linked Lock",
+            "nonce": nonce,
+        },
+    )
+    _, state, _ = start_and_state(client, "google")
+    client.get("/auth/google/callback", query_string={"code": "abc", "state": state})
+    html = client.get(f"/problems/{SLUG}").get_data(as_text=True)
+    assert 'id="sign-in-to-send"' in html
+    assert 'id="sign-in-to-send"' in html and "hidden" in html.split('id="sign-in-to-send"', 1)[1][:80]
+    assert "draft-locked" not in html
+    with client.session_transaction() as sess:
+        assert sess.get("pending_link") is None
+
+
+def test_pending_link_expires(db_path, monkeypatch):
+    app = oauth_app(db_path)
+    client = app.test_client()
+    client.post("/signup", data={"email": "expire.link@example.org", "password": "password123"})
+    client.post("/logout")
+    monkeypatch.setattr("app.auth.exchange_google", lambda code, verifier: {"id_token": "tok"})
+    monkeypatch.setattr(
+        "app.auth.verify_google_id_token",
+        lambda token, nonce: {
+            "sub": "g-expire",
+            "email": "expire.link@example.org",
+            "email_verified": True,
+            "name": "Expire Link",
+            "nonce": nonce,
+        },
+    )
+    _, state, _ = start_and_state(client, "google")
+    client.get("/auth/google/callback", query_string={"code": "abc", "state": state})
+    with client.session_transaction() as sess:
+        pending = dict(sess["pending_link"])
+        pending["created_at"] = 1
+        sess["pending_link"] = pending
+    html = client.get("/login", query_string={"link": 1}).get_data(as_text=True)
+    assert "Enter your password once to link Google" not in html
+    with client.session_transaction() as sess:
+        assert sess.get("pending_link") is None
+
+
+def test_x_profile_trusts_only_confirmed_email(db_path, monkeypatch):
+    app = oauth_app(db_path)
+
+    class Resp:
+        status_code = 200
+
+        def json(self):
+            return {"data": {"id": "x-77", "name": "Pat", "username": "pat", "email": "pat@example.org"}}
+
+    monkeypatch.setattr("app.oauth.http_get", lambda *a, **k: Resp())
+    with app.app_context():
+        profile = fetch_x_profile("tok")
+    assert profile["email"] is None
+    assert profile["email_verified"] is False
+    assert profile["raw_email"] == "pat@example.org"
+
+    client = app.test_client()
+    client.post("/signup", data={"email": "pat@example.org", "password": "password123"})
+    client.post("/logout")
+    monkeypatch.setattr("app.auth.exchange_x", lambda code, verifier: {"access_token": "tok"})
+    monkeypatch.setattr("app.auth.fetch_x_profile", lambda token: profile)
+    _, state, _ = start_and_state(client, "x")
+    done = client.get("/auth/x/callback", query_string={"code": "abc", "state": state})
+    assert done.status_code == 302
+    assert "/welcome" in done.headers["Location"]
+    assert query(db_path, "SELECT COUNT(*) AS c FROM users WHERE email = ?", ("pat@example.org",))[0]["c"] == 1
+
+
+def test_login_rotates_csrf_token(db_path):
+    app = create_app(
+        TestConfig, DATABASE=str(db_path), CSRF_ENABLED=True, SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True
+    )
+    client = app.test_client()
+    page = client.get("/login").get_data(as_text=True)
+    token = page.split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
+    with client.session_transaction() as sess:
+        before = sess["csrf_token"]
+    signed = client.post(
+        "/login",
+        data={"email": "maya_chen", "password": "hpl-demo-password", "csrf_token": token},
+    )
+    assert signed.status_code == 302
+    with client.session_transaction() as sess:
+        assert sess["csrf_token"] != before
+
+
+def test_oauth_start_is_rate_limited(db_path):
+    app = oauth_app(db_path, RATELIMIT_ENABLED=True)
+    client = app.test_client()
+    codes = [client.get("/auth/google").status_code for _ in range(21)]
+    assert codes[:20] == [302] * 20
+    assert codes[20] == 429
+
+
+def test_inline_oauth_start_echoes_client_submit_nonce(db_path):
+    app = oauth_app(db_path, OAUTH_MOCK=True)
+    client = app.test_client()
+    nonce = "inlineNonceValue_01"
+    started = client.get(
+        "/auth/google",
+        query_string={"surface": "inline", "next": f"/problems/{SLUG}", "submit_nonce": nonce},
+    )
+    assert started.status_code == 302
+    with client.session_transaction() as sess:
+        assert sess.get("inline_submit_nonce") == nonce
+        assert sess.get("oauth_surface") == "inline"
+    html = client.get(f"/problems/{SLUG}", query_string={"signin": 1}).get_data(as_text=True)
+    assert f'data-submit-nonce="{nonce}"' not in html
+    state = None
+    with client.session_transaction() as sess:
+        state = sess.get("oauth_state")
+    done = client.get("/auth/google/callback", query_string={"code": "mock-code", "state": state})
+    assert done.status_code == 302
+    html = client.get(f"/problems/{SLUG}").get_data(as_text=True)
+    assert f'data-submit-nonce="{nonce}"' in html

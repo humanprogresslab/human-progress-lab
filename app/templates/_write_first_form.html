@@ -17,7 +17,7 @@
   {% if map_country %}
     <p class="muted small">Adding work from {{ map_country }}.</p>
   {% endif %}
-  <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack{% if show_signin_panel %} draft-locked{% endif %}" data-draft-form data-draft-key="hpl-draft-{{ problem.slug or problem.id }}" data-write-first="1" data-signed-in="{{ '1' if current_user else '0' }}" data-work-form="{{ '1' if map_country else '0' }}"{% if preset %} data-type-preset="{{ preset }}"{% endif %}>
+  <form method="post" action="{{ url_for('threads.create_thread', problem_ref=problem.id) }}" class="stack{% if show_signin_panel %} draft-locked{% endif %}" data-draft-form data-draft-key="hpl-draft-{{ problem.slug or problem.id }}" data-write-first="1" data-signed-in="{{ '1' if current_user else '0' }}" data-work-form="{{ '1' if map_country else '0' }}"{% if submit_nonce %} data-submit-nonce="{{ submit_nonce }}"{% endif %}{% if preset %} data-type-preset="{{ preset }}"{% endif %}>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if map_country %}<input type="hidden" name="country" value="{{ map_country }}">{% endif %}
     {% if active_call %}<input type="hidden" name="open_call_id" value="{{ active_call.id }}">{% endif %}
@@ -49,7 +49,7 @@
     <div class="submit-row"><button class="btn btn-primary" type="submit">{{ submit_label }}</button></div>
     {% else %}
     <div class="submit-row">
-      <button class="btn btn-primary" type="submit"{% if show_signin_panel %} aria-disabled="true"{% endif %}>{{ submit_label }}</button>
+      <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
       {% if not show_signin_panel %}<p class="submit-note">No account needed to write. Sign in only when you submit.</p>{% endif %}
     </div>
     {% if show_signin_panel %}<p class="draft-tag">Saved on this device. Edit your {% if map_country %}work{% else %}note{% endif %} after signing in if you need to.</p>{% endif %}

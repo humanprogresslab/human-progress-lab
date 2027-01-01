@@ -20,6 +20,8 @@
   <form class="au-email-form" method="post" action="{{ url_for('auth.signup' if page == 'signup' else 'auth.login') }}"{% if page == 'signup' %} data-signup-form{% endif %}>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next }}">
+    {% if surface == 'inline' %}<input type="hidden" name="surface" value="inline">{% endif %}
+    {% if surface == 'inline' %}<input type="hidden" name="submit_nonce" value="">{% endif %}
     <div class="au-field">
       <label for="em-email">Email</label>
       <input id="em-email" name="email" type="{% if page == 'signup' %}email{% else %}text{% endif %}" value="{{ identifier or (form.email if form is defined else '') }}" autocomplete="{% if page == 'signup' %}email{% else %}username{% endif %}" {% if page == 'signup' %}inputmode="email"{% endif %} required maxlength="254">

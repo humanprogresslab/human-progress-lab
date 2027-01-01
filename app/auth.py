@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import hmac
 import re
+import secrets
+import time
 import unicodedata
 
 from flask import (
@@ -47,6 +49,8 @@ ROLE_CHOICES = (
 )
 
 CANCEL_MESSAGE = "Sign-in was cancelled. Try again or use email."
+PENDING_LINK_TTL = 10 * 60
+INLINE_NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 
 
 def normalize_email(value: str | None) -> str:
@@ -140,11 +144,29 @@ def terms_are_live() -> bool:
     return bool(current_app.config.get("TERMS_LIVE"))
 
 
+def current_pending_link():
+    pending = session.get("pending_link")
+    if not pending:
+        return None
+    created = float(pending.get("created_at") or 0)
+    if not created or (time.time() - created) > PENDING_LINK_TTL:
+        clear_pending_link()
+        session.pop("auth_error", None)
+        return None
+    return pending
+
+
+def clear_pending_link():
+    session.pop("pending_link", None)
+    if session.get("oauth_surface") == "inline" and not session.get("show_signin_panel"):
+        session.pop("oauth_surface", None)
+
+
 def auth_page_context(**extra):
     next_url = extra.pop("next", None)
     if next_url is None:
         next_url = _safe_next_value(request.values.get("next"))
-    pending_link = session.get("pending_link")
+    pending_link = current_pending_link()
     ctx = {
         "next": next_url,
         "providers": enabled_providers(),
@@ -193,14 +215,15 @@ def _needs_role_picker(user) -> bool:
 
 
 def _login_user(user_id: int) -> None:
-    csrf = session.get("csrf_token")
     pending_next = session.get("oauth_next")
+    inline_nonce = session.get("inline_submit_nonce")
     session.clear()
-    if csrf:
-        session["csrf_token"] = csrf
+    session["csrf_token"] = secrets.token_urlsafe(32)
     session["user_id"] = user_id
     if pending_next:
         session["oauth_next"] = pending_next
+    if inline_nonce:
+        session["inline_submit_nonce"] = inline_nonce
 
 
 def _after_login_redirect(user, next_url: str, created: bool = False):
@@ -257,12 +280,29 @@ def _oauth_error_redirect(provider: str, message: str, surface: str, next_url: s
     return redirect(url_for(f"auth.{page}", next=next_url or None, error=1))
 
 
+def _mark_inline_submit():
+    raw = (request.values.get("submit_nonce") or "").strip()
+    if INLINE_NONCE_RE.match(raw):
+        session["inline_submit_nonce"] = raw
+    else:
+        session["inline_submit_nonce"] = secrets.token_urlsafe(24)
+    session["oauth_surface"] = "inline"
+
+
 def _start_oauth(provider: str):
     if provider not in ("google", "x") or not provider_enabled(provider):
         abort(404)
+    limited = enforce_rate_limit("oauth")
+    if limited is not None:
+        return limited
     next_url = _safe_next_value(request.values.get("next"))
     surface = "inline" if request.values.get("surface") == "inline" else "auth"
     page = request.values.get("page") if request.values.get("page") in ("login", "signup") else "login"
+    if surface != "inline":
+        clear_pending_link()
+        session.pop("inline_submit_nonce", None)
+    else:
+        _mark_inline_submit()
     session["oauth_page"] = page
     session["post_auth_next"] = next_url
     return redirect(begin_oauth(provider, next_url, surface))
@@ -293,6 +333,7 @@ def _finish_profile(profile: dict, saved: dict):
                 "email": email,
                 "display_name": profile.get("display_name") or existing["display_name"],
                 "user_id": existing["id"],
+                "created_at": time.time(),
             }
             session["auth_error"] = (
                 f"This email already has a Human Progress Lab account. "
@@ -405,13 +446,18 @@ def _handle_callback(provider: str):
 def signup():
     if request.method != "POST":
         extra = {}
-        if session.get("pending_link") or request.args.get("link"):
+        pending = current_pending_link()
+        if request.args.get("link") != "1" and pending:
+            clear_pending_link()
+            pending = None
+        if pending:
             extra["auth_error"] = session.get("auth_error")
             extra["email_open"] = True
-        elif session.get("auth_error") or request.args.get("error"):
-            extra["auth_error"] = session.pop("auth_error", None) or _provider_error(
-                session.pop("auth_error_provider", "google")
-            )
+        else:
+            if session.get("auth_error") or request.args.get("error"):
+                extra["auth_error"] = session.pop("auth_error", None) or _provider_error(
+                    session.pop("auth_error_provider", "google")
+                )
         return _render_auth("signup", **extra)
     limited = enforce_rate_limit("signup")
     if limited is not None:
@@ -449,6 +495,11 @@ def signup():
         db.rollback()
         flash("An account with that email or handle already exists.", "error")
         return _render_auth("signup", 400, form=data, email_open=True)
+    if request.form.get("surface") == "inline":
+        _mark_inline_submit()
+    else:
+        session.pop("inline_submit_nonce", None)
+        clear_pending_link()
     _login_user(cur.lastrowid)
     session["auth_source"] = "email"
     from .analytics import mark_signup_completed
@@ -466,7 +517,12 @@ def signup():
 def login():
     if request.method != "POST":
         extra = {"next": _safe_next_value(request.args.get("next"))}
-        if session.get("pending_link") or request.args.get("link"):
+        pending = current_pending_link()
+        if request.args.get("link") != "1" and pending:
+            # A fresh visit to Log in drops an abandoned linking attempt.
+            clear_pending_link()
+            pending = None
+        if pending:
             extra["auth_error"] = session.get("auth_error")
             extra["email_open"] = True
         elif session.get("auth_error") or request.args.get("error"):
@@ -475,7 +531,7 @@ def login():
                 extra["auth_error"] = CANCEL_MESSAGE if request.args.get("error") == "cancel" else _provider_error("google")
         if request.args.get("use_email"):
             extra["email_open"] = True
-            session.pop("pending_link", None)
+            clear_pending_link()
         return render_template("auth/login.html", page="login", **auth_page_context(**extra))
     limited = enforce_rate_limit("login")
     if limited is not None:
@@ -526,6 +582,11 @@ def login():
                 auth_error="Incorrect email/handle or password.",
             ),
         ), 401
+    if request.form.get("surface") == "inline":
+        _mark_inline_submit()
+    else:
+        session.pop("inline_submit_nonce", None)
+        clear_pending_link()
     _login_user(user["id"])
     session["auth_source"] = "email"
     flash(f"Signed in as {user['display_name']}.", "success")
@@ -536,7 +597,9 @@ def login():
 def logout():
     session.clear()
     flash("You have been signed out.", "success")
-    return redirect(url_for("main.index"))
+    response = redirect(url_for("main.index", signed_out=1))
+    response.headers["Clear-Site-Data"] = '"storage"'
+    return response
 
 
 @bp.get("/auth/google")
@@ -577,7 +640,7 @@ def link_account():
     limited = enforce_rate_limit("login")
     if limited is not None:
         return limited
-    pending = session.get("pending_link") or {}
+    pending = current_pending_link() or {}
     if not pending:
         flash("Nothing to link. Sign in again.", "error")
         return redirect(url_for("auth.login"))

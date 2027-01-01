@@ -162,14 +162,14 @@ def create_app(config_object=Config, **overrides):
     @app.context_processor
     def inject_social_auth():
         from .oauth import enabled_providers
-        from .auth import terms_are_live
+        from .auth import current_pending_link, terms_are_live
 
         error = None
         pending_link = None
         try:
             from flask import session as flask_session
             error = flask_session.get("auth_error")
-            pending_link = flask_session.get("pending_link")
+            pending_link = current_pending_link()
         except Exception:
             pass
         return {

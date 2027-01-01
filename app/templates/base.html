@@ -38,7 +38,7 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body{% block body_attrs %}{% endblock %}>
+<body{% block body_attrs %}{% endblock %}{% if request.args.get('signed_out') == '1' %} data-clear-drafts="1"{% endif %}>
   {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -226,6 +226,23 @@
     </div>
   </footer>
   {% block scripts %}{% endblock %}
+  {% if request.args.get('signed_out') == '1' %}
+  <script>
+  (function () {
+    ["localStorage", "sessionStorage"].forEach(function (name) {
+      var store;
+      try { store = window[name]; } catch (err) { return; }
+      var keys = [];
+      try { for (var i = 0; i < store.length; i += 1) keys.push(store.key(i)); } catch (err) { return; }
+      keys.forEach(function (key) {
+        if (key && (key.indexOf("hpl-draft") === 0 || key === "hpl-pending-submit")) {
+          try { store.removeItem(key); } catch (err) {}
+        }
+      });
+    });
+  })();
+  </script>
+  {% endif %}
   {% if analytics_signup_completed %}
   <span hidden data-event-load="signup_completed"></span>
   {% endif %}
