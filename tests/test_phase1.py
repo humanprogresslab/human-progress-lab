@@ -215,9 +215,10 @@ def test_logged_out_cannot_post_thread_or_comment(client, db_path):
     page = client.get(f"/problems/{pid}").data
     assert b'id="new-thread"' in page
     assert b'name="title"' in page
-    assert b"Create an account so your note is credited to you." in page
+    assert b"No account needed to write. Sign in only when you submit." in page
     r = client.post(f"/problems/{pid}/threads", data={"title": "x", "body": "y"})
-    assert r.status_code == 302 and "/login" in r.headers["Location"]
+    assert r.status_code == 302 and "/login" not in r.headers["Location"]
+    assert "signin=1" in r.headers["Location"]
     assert query(db_path, "SELECT COUNT(*) AS c FROM threads")[0]["c"] == 0
 
 

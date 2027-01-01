@@ -1,60 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Sign up{% endblock %}
+{% block title %}Sign in or join{% endblock %}
 {% block meta_description %}Join Human Progress Lab to write credited, sourced notes on real human problems.{% endblock %}
+{% block body_attrs %} data-auth="1"{% endblock %}
 {% block content %}
-<div class="split signup-split">
-  <aside class="callside">
-    <div class="kicker">Join the lab</div>
-    <h1>Create a free account to join Human Progress Lab</h1>
-    {% if open_call %}
-    <p class="signup-problem-context">Create a free account to post your answer on {{ open_call.problem_title }}</p>
-    {% elif next_problem %}
-    <p class="signup-problem-context">You’re joining to contribute to: {{ next_problem.title }}</p>
-    {% endif %}
-    <h2>Why join Human Progress Lab</h2>
-    <div class="why-join">
-      <ol>
-        <li>Answer an open question with a sourced note, credited to you.</li>
-        <li>Put your paper, startup, or project on the map for collaborators and funders</li>
-        <li>Add your work or a sourced answer, with your name on it</li>
-        <li>See open questions where a short sourced answer is still needed</li>
-      </ol>
-    </div>
-  </aside>
-  <form method="post" action="{{ url_for('auth.signup') }}" class="stack" data-signup-form>
-    <h2>Create an account</h2>
-    <p class="sub muted">{% if open_call %}Join to answer this question. Researchers map evidence, builders share blockers, and funders see where support would unlock progress.{% else %}Create an account to write a credited, sourced note, share work already underway, or flag a blocker.{% endif %}</p>
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="next" value="{{ next }}">
-    <label><span>Email <span class="req">*</span></span>
-      <input name="email" type="email" value="{{ form.email or '' }}" required maxlength="254" autocomplete="email">
-    </label>
-    <label><span>Display name <span class="req">*</span></span>
-      <input name="display_name" value="{{ form.display_name or '' }}" required maxlength="80" autocomplete="name" aria-describedby="display-name-hint">
-    </label>
-    <p class="muted small" id="display-name-hint">Shown next to your contributions. We create your @handle from it automatically.</p>
-    <label><span>Which best describes you? <span class="req">*</span></span>
-      <select name="role_type" required aria-describedby="role-hint">
-        <option value="">Choose a role</option>
-        {% for r in roles %}<option value="{{ r }}" {% if form.role_type == r %}selected{% endif %}>{{ r|capitalize }}</option>{% endfor %}
-      </select>
-    </label>
-    <p class="muted small" id="role-hint">(Shown next to your name on your notes, so readers know your perspective.)</p>
-    <label><span>Password <span class="req">*</span></span>
-      <input name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-hint">
-    </label>
-    <p class="muted small" id="password-hint">At least 8 characters.</p>
-    <div><button class="btn btn-primary submit" type="submit">Create account</button></div>
-    <p class="muted small login">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Log in</a>.</p>
-    <div class="signup-next" role="note">
-      <h2>What happens next</h2>
-      {% if next_problem or open_call %}
-      <p>After you create your account, we’ll take you back to that problem. Notes and posts are reviewed before they appear publicly. Your display name is shown; your email is never shown.</p>
-      {% else %}
-      <p>After you create your account, notes and posts are reviewed before they appear publicly. Your display name is shown; your email is never shown.</p>
-      {% endif %}
-    </div>
-    <p class="signup-substack">Don’t want an account? Subscribe to the Progress Brief on <a href="https://humanprogresslab.substack.com" target="_blank" rel="noopener noreferrer">Substack</a>.</p>
-  </form>
-</div>
+<section class="au au-signup" aria-labelledby="au-title">
+  <div class="au-side">
+    <p class="au-kicker">Join the lab</p>
+    <h1 id="au-title">Sign in or join<br>Human Progress Lab</h1>
+    <p class="au-why">Your notes and your work are credited to you, and a reviewer checks each note before it is published.</p>
+  </div>
+  {% include "auth/_panel.html" %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='auth.js') }}" defer></script>
 {% endblock %}

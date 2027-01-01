@@ -137,11 +137,11 @@ def test_labels_and_contribution_copy(db_path):
     assert "Research note" in detail
     assert "Help map what’s blocking progress here. A short sourced answer (150–400 words) is reviewed, added to this problem’s public record, and credited to you." in detail
     assert "Pick one, write a sourced note, and it becomes part of the record." not in detail
-    assert "Create an account so your note is credited to you." in detail
+    assert "No account needed to write. Sign in only when you submit." in detail
     assert 'name="title"' in detail
     assert "Sign in or create an account to start a thread." not in detail
     signup = client.get("/signup").get_data(as_text=True)
-    assert "Which best describes you?" in signup
+    assert "Sign in or join" in signup
     assert "I am a…" not in signup
 
 

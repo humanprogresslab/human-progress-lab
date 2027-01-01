@@ -1,0 +1,15 @@
+<div class="au-panel"{% if page == 'signup' %} data-signup-form{% endif %}>
+  <h2>{% if page == 'signup' %}Create your account{% else %}Welcome back{% endif %}</h2>
+  <p class="au-sub">New here or returning, use the same buttons.</p>
+  {% if auth_error %}
+  <div class="au-msg" role="alert" tabindex="-1"><span class="au-msg-mark" aria-hidden="true">!</span><p>{{ auth_error }}</p></div>
+  {% endif %}
+  {% include "auth/_providers.html" %}
+  {% include "auth/_email_panel.html" %}
+  {% include "auth/_consent.html" %}
+  {% if page == 'signup' %}
+  <p class="au-switch">Already have an account? <a href="{{ url_for('auth.login', next=next) }}">Sign in</a>.</p>
+  {% else %}
+  <p class="au-switch">New here? <a href="{{ url_for('auth.signup', next=next) }}">Create an account</a>.</p>
+  {% endif %}
+</div>

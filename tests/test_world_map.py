@@ -462,7 +462,7 @@ def test_map_country_prefill_on_problem_page(db_path):
     ).get_data(as_text=True)
     assert "Working on this in Nigeria" in html
     assert 'name="country" value="Nigeria"' in html
-    assert "Create an account so your note is credited to you." in html
+    assert "No account needed to write. Sign in only when you submit." in html
 
 
 def _table_names(html):

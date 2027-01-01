@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Terms{% endblock %}
+{% block meta_description %}Placeholder terms of use for Human Progress Lab.{% endblock %}
+{% block canonical %}{{ seo.base }}/terms{% endblock %}
+{% block content %}
+<div class="about-page privacy-page">
+  <section class="intro page-intro">
+    <p class="kicker eyebrow">Terms</p>
+    <h1>Terms</h1>
+    {% if placeholder %}
+    <p class="terms-placeholder" role="note"><strong>Placeholder.</strong> These terms are not approved for production. The live site keeps this page unpublished until <code>HPL_TERMS_LIVE</code> is set.</p>
+    {% endif %}
+    <p>This placeholder page will hold the Human Progress Lab terms of use. It is not legal advice and it is not the approved terms.</p>
+  </section>
+</div>
+{% endblock %}

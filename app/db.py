@@ -44,7 +44,7 @@ from .config import (
     uses_isolated_vercel_database,
 )
 
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 PG_INIT_LOCK_KEY = 872314001
 
 STAGES = ["Exploring", "Researching", "Prototyping", "Piloting", "Scaling", "Solved"]
@@ -55,7 +55,8 @@ STAGE_FOR_STATUS = {
 PROGRESS_FOR_STATUS = {
     "Open": 5, "Researching": 20, "In Progress": 45, "Blocked": 30, "Solved": 100, "Archived": 0,
 }
-ROLE_TYPES = ["researcher", "builder", "funder", "curious", "journalist"]
+ROLE_TYPES = ["researcher", "builder", "funder", "practitioner", "just_following"]
+LEGACY_ROLE_MAP = {"curious": "just_following", "journalist": "just_following"}
 THREAD_TYPES = ["progress_update", "existing_work", "working_on_it", "blocker", "discussion"]
 THREAD_TYPE_LABELS = {
     "progress_update": "Progress update",
@@ -131,12 +132,23 @@ CREATE TABLE IF NOT EXISTS users (
     email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
     handle        TEXT NOT NULL UNIQUE COLLATE NOCASE,
     display_name  TEXT NOT NULL,
-    password_hash TEXT NOT NULL,
-    role_type     TEXT NOT NULL DEFAULT 'curious'
-                  CHECK (role_type IN ('researcher', 'builder', 'funder', 'curious', 'journalist')),
+    password_hash TEXT NOT NULL DEFAULT '',
+    role_type     TEXT NOT NULL DEFAULT ''
+                  CHECK (role_type IN ('', 'researcher', 'builder', 'funder', 'practitioner', 'just_following')),
     affiliation   TEXT,
+    role_prompted INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     updated_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+
+CREATE TABLE IF NOT EXISTS identities (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider          TEXT NOT NULL,
+    provider_user_id  TEXT NOT NULL,
+    email             TEXT,
+    created_at        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+    UNIQUE (provider, provider_user_id)
 );
 
 CREATE TABLE IF NOT EXISTS threads (
@@ -484,6 +496,8 @@ CREATE INDEX IF NOT EXISTS idx_threads_review_status ON threads(review_status);
 CREATE INDEX IF NOT EXISTS idx_comments_review_status ON comments(review_status);
 CREATE INDEX IF NOT EXISTS idx_community_reviews_status ON community_reviews(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_identities_provider_uid ON identities(provider, provider_user_id);
 """
 
 PG_TIMESTAMP_DEFAULT = """to_char((CURRENT_TIMESTAMP AT TIME ZONE 'utc'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"')"""
@@ -523,12 +537,24 @@ PG_SCHEMA_STATEMENTS = [
         email         TEXT NOT NULL,
         handle        TEXT NOT NULL,
         display_name  TEXT NOT NULL,
-        password_hash TEXT NOT NULL,
-        role_type     TEXT NOT NULL DEFAULT 'curious'
-                      CHECK (role_type IN ('researcher', 'builder', 'funder', 'curious', 'journalist')),
+        password_hash TEXT NOT NULL DEFAULT '',
+        role_type     TEXT NOT NULL DEFAULT ''
+                      CHECK (role_type IN ('', 'researcher', 'builder', 'funder', 'practitioner', 'just_following')),
         affiliation   TEXT,
+        role_prompted INTEGER NOT NULL DEFAULT 0,
         created_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
         updated_at    TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT})
+    )
+    """,
+    f"""
+    CREATE TABLE IF NOT EXISTS identities (
+        id                SERIAL PRIMARY KEY,
+        user_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        provider          TEXT NOT NULL,
+        provider_user_id  TEXT NOT NULL,
+        email             TEXT,
+        created_at        TEXT NOT NULL DEFAULT ({PG_TIMESTAMP_DEFAULT}),
+        UNIQUE (provider, provider_user_id)
     )
     """,
     f"""
@@ -905,6 +931,8 @@ PG_INDEX_STATEMENTS = [
     "CREATE INDEX IF NOT EXISTS idx_comments_review_status ON comments(review_status)",
     "CREATE INDEX IF NOT EXISTS idx_community_reviews_status ON community_reviews(status, created_at)",
     "CREATE INDEX IF NOT EXISTS idx_review_audit_review ON review_audit(review_id, created_at)",
+    "CREATE INDEX IF NOT EXISTS idx_identities_user ON identities(user_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_identities_provider_uid ON identities(provider, provider_user_id)",
 ]
 
 TABLES_WITH_ID = {
@@ -912,7 +940,7 @@ TABLES_WITH_ID = {
     "problem_media", "problem_submissions", "partner_inquiries", "problem_endorsements", "grants",
     "note_correction_submissions", "opportunity_sources", "problem_opportunity_sources",
     "opportunities", "opportunity_subscriptions", "finding_subscriptions",
-    "community_reviews", "review_audit",
+    "community_reviews", "review_audit", "identities",
 }
 
 _INSERT_TABLE_RE = re.compile(
@@ -1405,6 +1433,8 @@ def migrate_sqlite(conn: sqlite3.Connection) -> list[str]:
     actions += _ensure_problem_columns(conn, legacy_cols)
     actions += _ensure_opportunity_source_columns(conn)
     actions += _ensure_review_columns(conn)
+    from .social_schema import migrate_social_auth
+    actions += migrate_social_auth(conn)
 
     legacy_domain = next((c for c in ("category", "area", "field") if c in legacy_cols), None)
     if legacy_domain and "domain" not in legacy_cols:
@@ -1442,6 +1472,8 @@ def migrate_postgres(conn: PgConnection) -> list[str]:
     actions += _ensure_problem_columns(conn, legacy_cols)
     actions += _ensure_opportunity_source_columns(conn)
     actions += _ensure_review_columns(conn)
+    from .social_schema import migrate_social_auth
+    actions += migrate_social_auth(conn)
     actions += _backfill_problems(conn)
     for statement in PG_INDEX_STATEMENTS:
         conn.execute(statement)
@@ -2550,8 +2582,8 @@ def seed_community(conn) -> list[str]:
         row = conn.execute("SELECT id FROM users WHERE handle = ?", (u["handle"],)).fetchone()
         if row is None:
             cur = conn.execute(
-                "INSERT INTO users (email, handle, display_name, password_hash, role_type, affiliation, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO users (email, handle, display_name, password_hash, role_type, affiliation, role_prompted, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
                 (u["email"], u["handle"], u["display_name"], generate_password_hash(SAMPLE_PASSWORD),
                  u["role_type"], u.get("affiliation"), now, now),
             )

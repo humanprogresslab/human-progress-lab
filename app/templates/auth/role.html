@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Which best describes you?{% endblock %}
+{% block body_attrs %} data-auth="1"{% endblock %}
+{% block content %}
+<section class="role-page" aria-labelledby="role-title">
+  <p class="au-kicker">Welcome to the lab</p>
+  <h1 id="role-title">Which best describes you?</h1>
+  <p class="role-name">
+    <span>Signed in as</span>
+    <strong>{{ current_user.display_name }}</strong>
+    <span class="role-src">{{ source_line }}</span>
+    {% if can_change_name %}
+      {% if editing_name %}
+      <form method="post" action="{{ url_for('auth.change_name') }}" class="role-name-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="display-name">Display name</label>
+        <input id="display-name" name="display_name" value="{{ current_user.display_name }}" maxlength="80" required>
+        <button class="btn btn-small" type="submit">Save name</button>
+      </form>
+      {% else %}
+      <a class="role-edit" href="{{ url_for('auth.welcome_role', name=1) }}">Change name</a>
+      {% endif %}
+    {% endif %}
+  </p>
+  <p class="role-q" id="role-q">Pick one to continue.</p>
+  <p class="role-hint">Shown next to your name on your notes, so readers know your perspective.</p>
+  <form method="post" action="{{ url_for('auth.save_role') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <ul class="role-list" aria-labelledby="role-q">
+      {% for value, label, desc in roles %}
+      <li>
+        <button class="role-btn" type="submit" name="role" value="{{ value }}">
+          <span>{{ label }}<span class="role-desc">{{ desc }}</span></span>
+          <span class="arr" aria-hidden="true">→</span>
+        </button>
+      </li>
+      {% endfor %}
+    </ul>
+  </form>
+  <form method="post" action="{{ url_for('auth.skip_role') }}" class="role-skip">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="au-skip linkbtn" type="submit">Skip for now</button>
+  </form>
+  {% if draft_waiting %}
+  <p class="role-draft"><span aria-hidden="true">✓</span> Your note is saved. After this step it is sent for review automatically.</p>
+  {% endif %}
+</section>
+{% endblock %}

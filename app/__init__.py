@@ -159,6 +159,27 @@ def create_app(config_object=Config, **overrides):
     from . import analytics
     analytics.init_app(app)
 
+    @app.context_processor
+    def inject_social_auth():
+        from .oauth import enabled_providers
+        from .auth import current_pending_link, terms_are_live
+
+        error = None
+        pending_link = None
+        try:
+            from flask import session as flask_session
+            error = flask_session.get("auth_error")
+            pending_link = current_pending_link()
+        except Exception:
+            pass
+        return {
+            "oauth_providers": enabled_providers(),
+            "terms_live": terms_are_live(),
+            "inline_auth_error": error,
+            "pending_link": pending_link,
+            "linkedin_reserved": True,
+        }
+
     configure_newsletter(app)
 
     register_share_metadata(app)
@@ -168,6 +189,13 @@ def create_app(config_object=Config, **overrides):
     register_error_handlers(app)
     register_request_logging(app)
     register_security_headers(app)
+
+    @app.after_request
+    def clear_one_shot_auth_error(response):
+        if response.status_code == 200 and response.mimetype == "text/html":
+            from flask import session as flask_session
+            flask_session.pop("auth_error", None)
+        return response
 
     # Create or migrate the schema on startup (idempotent, never drops data).
     with app.app_context():

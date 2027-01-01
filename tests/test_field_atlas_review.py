@@ -75,13 +75,10 @@ def _meta(html: str) -> list[str]:
 def test_p0_signup_about_homepage_footer_and_problem_join(db_path):
     client = _seeded(db_path).test_client()
     signup = client.get("/signup").get_data(as_text=True)
-    assert "Answer an open question with a sourced note, credited to you." in signup
-    assert "See open questions where a short sourced answer is still needed" in signup
-    assert "Put your paper, startup, or project on the map for collaborators and funders" in signup
-    assert "Add your work or a sourced answer, with your name on it" in signup
+    assert "Sign in or join" in signup
+    assert "Your notes and your work are credited to you" in signup
     assert "Follow problems, breakthroughs, and grants" not in signup
     assert "Get the Weekly Progress Brief" not in signup
-    assert "Create an account to write a credited, sourced note, share work already underway, or flag a blocker." in signup
     assert "Help catalog and accelerate progress on real human problems." not in signup
 
     about = client.get("/about").get_data(as_text=True)

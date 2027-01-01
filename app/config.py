@@ -425,6 +425,23 @@ class Config:
     # Optional homepage pin. When set to a catalog slug, that problem is the
     # featured dossier instead of the weekly ISO-week rotation.
     FEATURED_PROBLEM_SLUG = (os.environ.get("FEATURED_PROBLEM_SLUG") or "").strip()
+
+    # Social sign-in. Empty credentials hide that provider's button.
+    GOOGLE_CLIENT_ID = (os.environ.get("GOOGLE_CLIENT_ID") or "").strip()
+    GOOGLE_CLIENT_SECRET = (os.environ.get("GOOGLE_CLIENT_SECRET") or "").strip()
+    X_CLIENT_ID = (os.environ.get("X_CLIENT_ID") or "").strip()
+    X_CLIENT_SECRET = (os.environ.get("X_CLIENT_SECRET") or "").strip()
+    GOOGLE_AUTH_URL = (os.environ.get("GOOGLE_AUTH_URL") or "").strip()
+    GOOGLE_TOKEN_URL = (os.environ.get("GOOGLE_TOKEN_URL") or "").strip()
+    GOOGLE_JWKS_URL = (os.environ.get("GOOGLE_JWKS_URL") or "").strip()
+    X_AUTH_URL = (os.environ.get("X_AUTH_URL") or "").strip()
+    X_TOKEN_URL = (os.environ.get("X_TOKEN_URL") or "").strip()
+    X_USER_URL = (os.environ.get("X_USER_URL") or "").strip()
+    # Local visual QA only. Ignored in production.
+    OAUTH_MOCK = (not PRODUCTION) and env_flag("HPL_OAUTH_MOCK", False)
+    # Terms stay unpublished until HPL_TERMS_LIVE is set.
+    TERMS_LIVE = env_flag("HPL_TERMS_LIVE", False)
+
     # Open roles pilot. Fetch is server-side only. Tests turn fetching off.
     OPEN_ROLES_ENABLED = env_flag("OPEN_ROLES_ENABLED", True)
     OPEN_ROLES_FETCH = env_flag("OPEN_ROLES_FETCH", True)
@@ -472,6 +489,18 @@ class TestConfig(Config):
     # Tests stay on the request host unless a case sets SITE_URL / PUBLIC_BASE_URL.
     SITE_URL = ""
     PUBLIC_BASE_URL = ""
+    GOOGLE_CLIENT_ID = ""
+    GOOGLE_CLIENT_SECRET = ""
+    X_CLIENT_ID = ""
+    X_CLIENT_SECRET = ""
+    GOOGLE_AUTH_URL = ""
+    GOOGLE_TOKEN_URL = ""
+    GOOGLE_JWKS_URL = ""
+    X_AUTH_URL = ""
+    X_TOKEN_URL = ""
+    X_USER_URL = ""
+    OAUTH_MOCK = False
+    TERMS_LIVE = False
 
 
 # ---------------------------------------------------------------------------

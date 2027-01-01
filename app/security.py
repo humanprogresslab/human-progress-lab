@@ -17,7 +17,7 @@ def load_current_user() -> None:
     user_id = session.get("user_id")
     if user_id is not None:
         g.user = get_db().execute(
-            "SELECT id, email, handle, display_name, role_type, affiliation, created_at FROM users WHERE id = ?",
+            "SELECT id, email, handle, display_name, role_type, role_prompted, affiliation, created_at FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
         if g.user is None:

@@ -1,0 +1,19 @@
+{% set work = work_form or map_country %}
+{% set next_url = next_url or request.full_path.rstrip('?') %}
+{% if '#new-thread' not in next_url %}{% set next_url = next_url ~ '#new-thread' %}{% endif %}
+<section class="si" id="sign-in-to-send" aria-labelledby="si-title"{% if not show_signin_panel %} hidden{% endif %}>
+  <p class="si-kicker"><span aria-hidden="true">✓</span> Saved on this device</p>
+  <h3 id="si-title" tabindex="-1">{% if work %}Your work is saved. Sign in to send it for review.{% else %}Your note is saved. Sign in to send it for review.{% endif %}</h3>
+  <p class="si-lead">{% if work %}One tap with Google or X. Your work is sent for review automatically after you sign in.{% else %}One tap with Google or X. Your note is sent for review automatically after you sign in.{% endif %}</p>
+  {% if inline_auth_error or pending_link %}
+  <div class="au-msg" role="alert" tabindex="-1"><span class="au-msg-mark" aria-hidden="true">!</span><p>{{ inline_auth_error or ('This email already has a Human Progress Lab account. Enter your password once to link ' ~ ({'google':'Google','x':'X'}.get(pending_link.provider, 'account')) ~ '.') }}</p></div>
+  {% endif %}
+  {% set providers = oauth_providers %}
+  {% set next = next_url %}
+  {% set surface = 'inline' %}
+  {% set page = 'login' %}
+  {% include "auth/_providers.html" %}
+  {% set email_open = pending_link %}
+  {% include "auth/_email_panel.html" %}
+  {% include "auth/_consent.html" %}
+</section>

@@ -268,7 +268,7 @@ def test_take_this_task_does_not_require_an_account(db_path):
     note = client.get(f"/problems/{slug}?ai_task={task_id}#new-thread")
     assert note.status_code == 200
     note_html = note.get_data(as_text=True)
-    assert "Create an account so your note is credited to you." in note_html
+    assert "No account needed to write. Sign in only when you submit." in note_html
     assert f'href="/problems/{slug}?ai_task={task_id}#new-thread"' in html
     assert "More health tasks →" in html
 

@@ -91,12 +91,10 @@ def test_weekly_featured_dossier_rotation_and_env_pin(db_path):
 def test_signup_why_join_panel_and_open_call_context(db_path):
     _app, client = seeded(db_path)
     plain = client.get("/signup").get_data(as_text=True)
-    assert "Why join Human Progress Lab" in plain
-    assert "Answer an open question with a sourced note, credited to you." in plain
-    assert "Add your work or a sourced answer, with your name on it" in plain
-    assert "See open questions where a short sourced answer is still needed" in plain
+    assert "Sign in or join" in plain
+    assert "Your notes and your work are credited to you" in plain
     assert "Create an account to answer:" not in plain
-    assert "Create account" in plain
+    assert "Create account with email" in plain
 
     call = query(
         db_path,
@@ -108,8 +106,7 @@ def test_signup_why_join_panel_and_open_call_context(db_path):
         "/signup",
         query_string={"next": f"/problems/antimicrobial-resistance?call_id={call['id']}#new-thread"},
     ).get_data(as_text=True)
-    assert "Why join Human Progress Lab" in html
-    assert "Create a free account to post your answer on Antimicrobial resistance" in html
+    assert "Sign in or join" in html
     assert "You chose this open question" not in html
     assert "Create an account to answer:" not in html
     assert f"<h2>{call['title']}</h2>" not in html

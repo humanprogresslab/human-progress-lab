@@ -1,0 +1,37 @@
+{% set link = pending_link %}
+{% set open_email = email_open or link %}
+{% if link %}
+<details class="au-email" open>
+  <summary>Use email instead</summary>
+  <form class="au-email-form" method="post" action="{{ url_for('auth.link_account') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="au-field">
+      <label for="lk-pw">Password for your Human Progress Lab account</label>
+      <input id="lk-pw" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary" type="submit">Link {{ {'google': 'Google', 'x': 'X'}.get(link.provider, 'account') }} and continue</button>
+    <a class="linkbtn" href="{{ url_for('auth.login', next=next, use_email=1) }}">Sign in with email and password instead</a>
+  </form>
+</details>
+{% else %}
+<details class="au-email"{% if open_email %} open{% endif %}>
+  <summary>Continue with email</summary>
+  <form class="au-email-form" method="post" action="{{ url_for('auth.signup' if page == 'signup' else 'auth.login') }}"{% if page == 'signup' %} data-signup-form{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if surface == 'inline' %}<input type="hidden" name="surface" value="inline">{% endif %}
+    {% if surface == 'inline' %}<input type="hidden" name="submit_nonce" value="">{% endif %}
+    <div class="au-field">
+      <label for="em-email">Email</label>
+      <input id="em-email" name="email" type="{% if page == 'signup' %}email{% else %}text{% endif %}" value="{{ identifier or (form.email if form is defined else '') }}" autocomplete="{% if page == 'signup' %}email{% else %}username{% endif %}" {% if page == 'signup' %}inputmode="email"{% endif %} required maxlength="254">
+    </div>
+    <div class="au-field">
+      <label for="em-pw">Password</label>
+      <input id="em-pw" name="password" type="password" autocomplete="{{ 'new-password' if page == 'signup' else 'current-password' }}" required {% if page == 'signup' %}minlength="8"{% endif %}>
+    </div>
+    {% if page == 'signup' %}<p class="au-hint">At least 8 characters.</p>{% endif %}
+    <button class="btn btn-primary" type="submit">{% if page == 'signup' %}Create account with email{% else %}Sign in with email{% endif %}</button>
+  </form>
+</details>
+{% endif %}

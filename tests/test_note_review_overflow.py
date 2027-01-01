@@ -64,10 +64,11 @@ def _engines(playwright, require_webkit=False):
 
 def _login(page, base, handle):
     page.goto(f"{base}/login", wait_until="domcontentloaded")
-    page.fill('input[name="email"]', handle)
-    page.fill('input[name="password"]', "hpl-demo-password")
-    page.click('button[type="submit"]')
-    page.wait_for_load_state("domcontentloaded")
+    page.locator("details.au-email summary").click()
+    page.fill('#em-email', handle)
+    page.fill('#em-pw', "hpl-demo-password")
+    with page.expect_navigation():
+        page.click('.au-email-form button[type="submit"]')
 
 
 def _assert_fits(page, label, failures):

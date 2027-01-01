@@ -197,8 +197,13 @@ def create_thread(problem_ref):
                 flash(e, "error")
             response = make_response(redirect(nxt))
             return _with_draft_cookie(response, token)
-        flash("Create an account so your note is credited to you.", "error")
-        response = make_response(redirect(url_for("auth.login", next=safe_next(nxt, ""))))
+        from flask import session as flask_session
+        flask_session["show_signin_panel"] = True
+        flask_session["draft_waiting"] = True
+        join = "&" if "?" in nxt else "?"
+        if "signin=1" not in nxt:
+            nxt = nxt + join + "signin=1"
+        response = make_response(redirect(nxt))
         return _with_draft_cookie(response, token)
     limited = enforce_rate_limit("write")
     if limited is not None:
