@@ -45,14 +45,15 @@ ND_LINE = "#8C867A"
 MAP_PAD = 2
 
 
-def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map"):
+def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map", interactive=True):
     if height is None:
         width, height = fitted_map_size(width, MAP_PAD)
         height = round(height, 2)
     rows = {row["atlas_name"]: row for row in problem_rows(problem)}
+    role = "group" if interactive else "img"
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'role="group" aria-label="World map of {escape(PROBLEMS[problem]["name"])}"'
+        f'role="{role}" aria-label="World map of {escape(PROBLEMS[problem]["name"])}"'
         f'{" class=\"has-selection\"" if selected else ""}>',
         "<defs>",
         f'<pattern id="{id_prefix}nd" width="6" height="6" patternUnits="userSpaceOnUse">'
@@ -83,7 +84,11 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
         iso = (row or {}).get("iso3") or ""
         name = (row or {}).get("name") or item["name"]
         label = escape(name)
-        href = url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], view=view, country=iso) if iso else ""
+        href = (
+            url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], view=view, country=iso)
+            if interactive and iso
+            else ""
+        )
         is_selected = bool(selected and row and row["iso3"] == selected)
         classes = []
         if selected and iso and not is_selected:

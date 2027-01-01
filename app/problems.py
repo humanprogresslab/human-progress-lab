@@ -28,6 +28,7 @@ from .atlas import (
 from markupsafe import Markup, escape
 
 from .finding_charts import charts_for_notes
+from .gapmap import module_for_problem_slug
 from .rate_limit import enforce_rate_limit
 from .share import (
     current_visitor_hash, endorsement_count, matters_label, problem_growth_context,
@@ -608,6 +609,7 @@ def problem_detail(problem_ref):
         posted_thread=_posted_thread(problem_id),
         **problem_growth_context(problem, bottleneck),
         finding_charts=charts_for_notes(problem["slug"], notes),
+        gapmap=module_for_problem_slug(problem["slug"]),
     )
 
 

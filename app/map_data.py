@@ -23,6 +23,11 @@ PROBLEM_PARAM = {
     "tb": "tuberculosis",
     "water": "safe-water",
 }
+PROBLEM_PAGE_SLUGS = {
+    "eliminating-cervical-cancer-through-hpv-vaccination-and-screening": "cervical",
+    "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays": "tb",
+    "safe-drinking-water-and-sanitation-access": "water",
+}
 VIEWS = ("gap", "burden", "coverage")
 
 BREAKS = {
@@ -177,12 +182,12 @@ def datasets():
 
 def resolve_problem(raw: str | None) -> str:
     key = (raw or "cervical-cancer").strip().lower()
-    return PROBLEM_ALIASES.get(key, "cervical")
+    return PROBLEM_ALIASES.get(key) or PROBLEM_PAGE_SLUGS.get(key, "cervical")
 
 
 def known_problem(raw: str | None) -> str | None:
     key = (raw or "").strip().lower()
-    return PROBLEM_ALIASES.get(key)
+    return PROBLEM_ALIASES.get(key) or PROBLEM_PAGE_SLUGS.get(key)
 
 
 def resolve_view(raw: str | None) -> str:
