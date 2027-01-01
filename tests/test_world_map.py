@@ -429,6 +429,7 @@ def test_map_share_hash_does_not_render_a_card(db_path, monkeypatch):
     assert page.status_code == 200
     html = page.get_data(as_text=True)
     assert "/map/card/cervical-cancer/NGA.png?v=" in html
+    assert 'data-card="/map/card/cervical-cancer/NGA.png?v=' in html
 
 
 def test_map_country_links_have_one_tab_stop(db_path):

@@ -353,6 +353,14 @@ def overview_share_text(problem) -> str:
     )
 
 
+def _country_card_url(problem, row):
+    if not row["iso3"] or not row["has_any"]:
+        return ""
+    url = url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=row["iso3"])
+    version = country_card_version(problem, row["iso3"])
+    return url + ("?v=" + version if version else "")
+
+
 def _panel_payload(problem, row):
     meta = PROBLEMS[problem]
     values = row["v"]
@@ -377,7 +385,7 @@ def _panel_payload(problem, row):
             _anchor="new-thread",
         ),
         "suggest_url": url_for("submissions.suggest", problem=meta["slug"], country=row["name"]),
-        "card_url": url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=row["iso3"]) if row["iso3"] else "",
+        "card_url": _country_card_url(problem, row),
         "share_url": absolute_url(
             url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], country=row["iso3"])
         ) if row["iso3"] else "",

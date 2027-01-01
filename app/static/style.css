@@ -296,6 +296,13 @@ nav.desk .join { border-bottom: 1px solid var(--ink); white-space: nowrap; }
 .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--secondary); pointer-events: none; }
 .search-wrap input { padding-left: 36px; }
 .filters input, .filters select { background: var(--field); border: 1px solid var(--field-line); height: 40px; font-size: 14px; }
+.filters select {
+  min-height: 44px; height: 44px; line-height: normal;
+  padding-block: 8px; padding-inline: 10px 32px;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23161614' stroke-width='1.6'/></svg>");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
 .filter-select { flex: 1 1 140px; min-width: 0; max-width: 100%; }
 .filter-actions { display: flex; gap: 8px; }
 .filter-actions .btn { height: 40px; }
@@ -398,6 +405,7 @@ figcaption, .media-caption { display: block; position: static; font-family: var(
   display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px;
   margin: 16px 0 0; max-width: 100%;
 }
+.media-section { margin-top: 32px; }
 .growth-actions .matters-form { margin: 0; display: flex; }
 .growth-actions .btn, .share-prompt .btn {
   min-height: 44px; white-space: normal; text-align: center;
