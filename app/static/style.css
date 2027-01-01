@@ -1412,3 +1412,55 @@ body.map-page .terms {
     margin-top: 16px;
   }
 }
+
+/* Gap map module — Field Atlas */
+.gapmap{margin:36px 0 40px;border-top:2px solid #161614;border-bottom:1px solid #161614;padding:18px 0 8px;color:#161614;max-width:100%}
+.gapmap *{box-sizing:border-box}
+.gapmap-kicker{margin:0 0 6px;font-family:var(--sans);font-size:12px;line-height:16px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9E3F24}
+.gapmap-title{margin:0 0 8px;font-family:var(--serif,"Newsreader",Georgia,serif);font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.015em;color:#161614}
+.gapmap-def{margin:0 0 16px;font-family:var(--serif,"Newsreader",Georgia,serif);font-size:18px;line-height:1.42;color:#2A2824;max-width:62ch}
+.gapmap-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.gapmap-fig{margin:0;min-width:0}
+.gapmap-thumb{display:block;border:1px solid #DDD6C8;background:#F8F5EE;padding:6px 4px 2px;min-height:44px;pointer-events:none}
+.gapmap-thumb svg{display:block;width:100%;height:auto;pointer-events:none}
+.gapmap-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-family:var(--sans);font-size:12px;line-height:16px;color:#52504A}
+.gapmap-legend li{display:flex;align-items:center;gap:6px}
+.gapmap-legend .sw{width:14px;height:12px;border:1px solid #161614;display:inline-block;flex:none}
+.gapmap-legend .sw.gap{background:#85301B repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(248,245,238,.55) 3px,rgba(248,245,238,.55) 4px)}
+.gapmap-legend .sw.other{background:#E9E4D9}
+.gapmap-legend .sw.nd{background-color:#EEEBE4;background-image:radial-gradient(#8C867A .9px,transparent 1.1px);background-size:5px 5px}
+.gapmap-list{min-width:0}
+.gapmap-listlabel{margin:0 0 4px;font-family:var(--sans);font-size:12px;line-height:16px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#52504A}
+.gapmap table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:14px;line-height:20px;color:#161614;table-layout:fixed}
+.gapmap th,.gapmap td{padding:7px 0;border-bottom:1px solid #DDD6C8;text-align:left;vertical-align:baseline;font-weight:400}
+.gapmap thead th{font-size:12px;line-height:15px;color:#52504A;font-weight:500;padding:6px 0;border-bottom:1px solid #161614;vertical-align:bottom}
+.gapmap td.n,.gapmap th.n{text-align:right;font-variant-numeric:tabular-nums;padding-left:10px}
+.gapmap td.n{white-space:nowrap}
+.gapmap th.n{overflow-wrap:anywhere;hyphens:none}
+.gapmap table{max-width:100%}
+.gapmap td.c{padding-right:8px;overflow-wrap:anywhere}
+.gapmap .rank{color:#52504A;font-variant-numeric:tabular-nums;width:22px;padding-right:4px}
+.gapmap col.rk{width:26px}
+.gapmap-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin-top:2px}
+.gapmap-more,.gapmap-full{display:inline-flex;align-items:center;min-height:44px;font-family:var(--sans);font-size:15px;line-height:20px;color:#9E3F24;cursor:pointer;background:none;border:0;padding:0}
+.gapmap-more span,.gapmap-full span{border-bottom:1px solid #9E3F24}
+.gapmap-more[aria-expanded="true"] .more-closed{display:none}
+.gapmap-more[aria-expanded="false"] .more-open{display:none}
+.gapmap-more-rows table{margin:2px 0 6px}
+.gapmap-note{margin:8px 0 0;font-family:var(--sans);font-size:13px;line-height:18px;color:#52504A;max-width:64ch}
+.gapmap-src{margin:10px 0 0;padding-top:8px;border-top:1px solid #DDD6C8;font-family:var(--sans);font-size:12px;line-height:17px;color:#52504A}
+.gapmap-empty{margin:8px 0 0;font-family:var(--sans);font-size:14px;line-height:20px;color:#52504A}
+.gapmap + .media-section{margin-top:0}
+@media (max-width:400px){
+  .gapmap td.n,.gapmap th.n{padding-left:6px}
+  .gapmap th.n{font-size:11px;line-height:14px}
+}
+@media (min-width:721px){
+  .gapmap-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:32px;align-items:start}
+  .gapmap-title{font-size:32px}
+}
+@media (min-width:1024px){
+  .gapmap{margin:44px 0 48px;padding-top:20px}
+  .gapmap-grid{grid-template-columns:minmax(0,640px) minmax(0,480px);gap:48px}
+  .gapmap-title{font-size:34px}
+}

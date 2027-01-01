@@ -89,6 +89,8 @@
   {% endif %}
 </article>
 
+{% include "_gapmap.html" %}
+
 {% if media or can_curate() %}
 <section class="media-section" id="media" aria-labelledby="media-heading">
   <div class="section-head">
@@ -579,6 +581,9 @@
 <script src="{{ url_for('static', filename='cite.js') }}" defer></script>
 <script src="{{ url_for('static', filename='growth.js') }}" defer></script>
 <script src="{{ url_for('static', filename='draft.js') }}" defer></script>
+{% if gapmap %}
+<script src="{{ url_for('static', filename='gapmap.js') }}" defer></script>
+{% endif %}
 {% if posted_thread %}
 <script src="{{ url_for('static', filename='sent_card.js') }}" defer></script>
 {% endif %}
