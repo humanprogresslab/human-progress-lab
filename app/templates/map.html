@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Where the gap is · Map{% endblock %}
-{% block meta_description %}{{ share_post }}{% endblock %}
+{% block meta_description %}{{ preview_description }}{% endblock %}
 {% block canonical %}{{ canonical }}{% endblock %}
 {% block og_image %}{{ share_image }}{% endblock %}
 {% block og_image_dimensions %}<meta property="og:image:type" content="image/png">
@@ -54,30 +54,30 @@
 <div class="map-wrap" data-map-root data-problem="{{ problem_param[problem] }}" data-view="{{ view }}">
   <div class="map">
     {{ svg }}
-    {% if view == 'gap' %}
-    <div class="legend">
-      <div class="legend-title">Countries where the need is greatest and coverage is lowest<span class="legend-note">{{ meta.legend_gap_note }}</span></div>
-      <ul class="legend-list gap">
-        <li><span class="sw gap"></span><span>{{ meta.gap_legend }}</span></li>
-        <li><span class="sw other"></span><span>Other countries with data</span></li>
-        <li><span class="sw nd"></span><span>No data</span></li>
-      </ul>
-    </div>
-    {% else %}
-    <div class="legend">
-      <div class="legend-title">{{ meta.coverage_legend if view == 'coverage' else meta.burden_legend }}
-        <span class="legend-note">{% if view == 'coverage' %}Darker = lower coverage{% else %}Darker = more affected{% endif %}</span>
-      </div>
-      <ol class="legend-list steps">
-        {% set ramp = ['#F6E3D3', '#E9BFA3', '#D6916B', '#B8613F', '#85301B'] %}
-        {% for label in legend_labels %}
-        <li><span class="sw" style="background:{{ ramp[loop.index0] }}"></span><span>{{ label }}</span></li>
-        {% endfor %}
-        <li class="nd"><span class="sw nd"></span><span>No data</span></li>
-      </ol>
-    </div>
-    {% endif %}
   </div>
+  {% if view == 'gap' %}
+  <div class="legend" role="group" aria-label="Map legend">
+    <div class="legend-title">Countries where the need is greatest and coverage is lowest<span class="legend-note">{{ meta.legend_gap_note }}</span></div>
+    <ul class="legend-list gap">
+      <li><span class="sw gap"></span><span>{{ meta.gap_legend }}</span></li>
+      <li><span class="sw other"></span><span>Other countries with data</span></li>
+      <li><span class="sw nd"></span><span>No data</span></li>
+    </ul>
+  </div>
+  {% else %}
+  <div class="legend" role="group" aria-label="Map legend">
+    <div class="legend-title">{{ meta.coverage_legend if view == 'coverage' else meta.burden_legend }}
+      <span class="legend-note">{% if view == 'coverage' %}Darker = lower coverage{% else %}Darker = more affected{% endif %}</span>
+    </div>
+    <ol class="legend-list steps">
+      {% set ramp = ['#F6E3D3', '#E9BFA3', '#D6916B', '#B8613F', '#85301B'] %}
+      {% for label in legend_labels %}
+      <li><span class="sw" style="background:{{ ramp[loop.index0] }}"></span><span>{{ label }}</span></li>
+      {% endfor %}
+      <li class="nd"><span class="sw nd"></span><span>No data</span></li>
+    </ol>
+  </div>
+  {% endif %}
 </div>
   {% if selected %}
   {% include "_map_panel.html" %}

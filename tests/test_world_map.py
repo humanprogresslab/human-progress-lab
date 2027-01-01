@@ -676,7 +676,10 @@ def test_share_copy_and_posts_use_card_numbers(db_path):
     assert nga_text in nga
 
     overview = client.get("/map").get_data(as_text=True)
-    assert overview_text in overview
+    assert overview_text.endswith("See the Human Progress Lab map:")
+    assert overview_text not in overview
+    assert overview_text[: -len(" See the Human Progress Lab map:")] in overview
+    assert "See the Human Progress Lab map" not in overview.split("<body", 1)[0]
 
     for problem in ("cervical", "tb", "water"):
         text = overview_share_text(problem)
@@ -791,6 +794,112 @@ def test_share_posts_use_card_labels_years_and_skip_missing_metrics(db_path):
     assert 'loading="eager"' in html
 
 
+PREVIEW_SOURCE_END = {
+    "cervical": "Source: WHO.",
+    "tb": "Source: World Bank, WHO.",
+    "water": "Source: World Bank, WHO/UNICEF.",
+}
+MAP_SHARE_CTA = "See the Human Progress Lab map"
+
+
+def _meta_content(html, attr, name):
+    marker = f'{attr}="{name}" content="'
+    return html_lib.unescape(html.split(marker, 1)[1].split('"', 1)[0])
+
+
+def _preview_descriptions(html):
+    return (
+        _meta_content(html, "name", "description"),
+        _meta_content(html, "property", "og:description"),
+        _meta_content(html, "name", "twitter:description"),
+    )
+
+
+def test_map_link_previews_end_with_the_source_and_x_share_keeps_the_map_line(db_path):
+    from app.world_map import (
+        country_preview_description,
+        country_share_text,
+        overview_preview_description,
+        overview_share_text,
+    )
+
+    client = _seeded(db_path).test_client()
+    pages = []
+    for problem, param in (
+        ("cervical", "cervical-cancer"),
+        ("tb", "tuberculosis"),
+        ("water", "safe-water"),
+    ):
+        pages.append((problem, None, {"problem": param}))
+        pages.append((problem, None, {"problem": param, "view": "burden"}))
+        pages.append((problem, None, {"problem": param, "view": "coverage"}))
+        pages.append((problem, "NGA", {"problem": param, "country": "NGA"}))
+        pages.append((problem, "NGA", {"problem": param, "view": "burden", "country": "NGA"}))
+
+    for problem, iso3, query in pages:
+        html = client.get("/map", query_string=query).get_data(as_text=True)
+        descriptions = _preview_descriptions(html)
+        assert descriptions[0] == descriptions[1] == descriptions[2]
+        preview = descriptions[0]
+        assert MAP_SHARE_CTA not in preview
+        assert preview.endswith(PREVIEW_SOURCE_END[problem])
+        if iso3:
+            row = next(item for item in problem_rows(problem) if item["iso3"] == iso3)
+            expected = country_preview_description(problem, row)
+            share = country_share_text(problem, row)
+            assert f'data-post-text="{share}"' in html
+        else:
+            expected = overview_preview_description(problem)
+            share = overview_share_text(problem)
+        assert preview == expected
+        assert share.endswith("See the Human Progress Lab map:")
+        assert MAP_SHARE_CTA in share
+        assert share == f"{preview} See the Human Progress Lab map:"
+        assert len(share) + 1 + 23 <= 280
+
+    nga_tb = next(item for item in problem_rows("tb") if item["iso3"] == "NGA")
+    nga_water = next(item for item in problem_rows("water") if item["iso3"] == "NGA")
+    assert country_preview_description("cervical", next(item for item in problem_rows("cervical") if item["iso3"] == "NGA")) == (
+        "22.5 of every 100,000 women in Nigeria died of cervical cancer in 2023 (age-adjusted rate). "
+        "13% of women aged 30–49 had been screened in the past 5 years (2022). "
+        "Source: WHO."
+    )
+    assert country_share_text("cervical", next(item for item in problem_rows("cervical") if item["iso3"] == "NGA")).endswith(
+        "Source: WHO. See the Human Progress Lab map:"
+    )
+    assert overview_preview_description("cervical") == (
+        "39 countries are in the gap for cervical cancer: 13 or more deaths per 100,000 women "
+        "and under 20% of women screened. Source: WHO."
+    )
+    assert overview_preview_description("tb") == (
+        "34 countries are in the gap for tuberculosis: 75 or more new cases per 100,000 people "
+        "and under 70% of cases found and reported. Source: World Bank, WHO."
+    )
+    assert overview_preview_description("water") == (
+        "35 countries are in the gap for safe water: 4 million or more people without safely managed "
+        "drinking water and coverage under 65%. Source: World Bank, WHO/UNICEF."
+    )
+    assert country_preview_description("tb", nga_tb).endswith("Source: World Bank, WHO.")
+    assert country_preview_description("water", nga_water).endswith("Source: World Bank, WHO/UNICEF.")
+    assert MAP_SHARE_CTA not in country_preview_description("tb", nga_tb)
+    assert MAP_SHARE_CTA not in country_preview_description("water", nga_water)
+
+    for problem in ("cervical", "tb", "water"):
+        overview = overview_preview_description(problem)
+        assert MAP_SHARE_CTA not in overview
+        assert overview.endswith(PREVIEW_SOURCE_END[problem])
+        assert overview_share_text(problem).endswith("See the Human Progress Lab map:")
+        for row in problem_rows(problem):
+            if not row["has_any"]:
+                continue
+            preview = country_preview_description(problem, row)
+            post = country_share_text(problem, row)
+            assert MAP_SHARE_CTA not in preview
+            assert preview.endswith(PREVIEW_SOURCE_END[problem])
+            assert post == f"{preview} See the Human Progress Lab map:"
+            assert post.endswith("See the Human Progress Lab map:")
+
+
 def test_every_country_post_fits_x_with_a_tco_link():
     from app.world_map import country_share_text, overview_share_text
 
@@ -846,6 +955,19 @@ def test_overview_card_key_swatches_align_with_label_rows():
                 assert detail[1] >= label[3] - 1
         assert max(gaps) - min(gaps) <= 1
         assert rows[-1]["swatch"][3] < layout["footer_y"]
+
+
+def test_map_legend_follows_the_map_in_normal_flow(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get("/map").get_data(as_text=True)
+    wrap = html.split('class="map-wrap"', 1)[1].split('id="map-live"', 1)[0]
+    map_block = wrap.split('<div class="map">', 1)[1].split("</div>", 1)[0]
+    assert "<svg" in map_block
+    assert 'class="legend"' not in map_block
+    assert wrap.find("</div>") < wrap.find('class="legend"')
+    css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    assert "body.map-page .map-wrap > .legend" in css
+    assert "overflow: hidden;" in css.split("body.map-page .map > svg", 1)[1][:180]
 
 
 def test_map_svg_fits_the_projection_without_a_fixed_width():

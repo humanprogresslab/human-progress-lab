@@ -316,7 +316,7 @@ def _with_percent(formatted):
     return f"{figure}%"
 
 
-def country_share_text(problem, row) -> str:
+def country_preview_description(problem, row) -> str:
     meta = PROBLEMS[problem]
     place = prose_name(row["name"])
     burden = format_burden(problem, row["v"]["burden"])
@@ -350,16 +350,24 @@ def country_share_text(problem, row) -> str:
     if not parts:
         parts.append(f"Published figures for {place} are incomplete.")
     body = " ".join(parts)
-    return f"{body} Source: {SHARE_SOURCE[problem]}.{SHARE_MAP_SUFFIX}"
+    return f"{body} Source: {SHARE_SOURCE[problem]}."
 
 
-def overview_share_text(problem) -> str:
+def country_share_text(problem, row) -> str:
+    return f"{country_preview_description(problem, row)}{SHARE_MAP_SUFFIX}"
+
+
+def overview_preview_description(problem) -> str:
     count = len(gap_countries(problem))
     noun = "country is" if count == 1 else "countries are"
     return (
         f"{count} {noun} in the gap for {OVERVIEW_NAME[problem]}: {OVERVIEW_RULE[problem]}. "
-        f"Source: {SHARE_SOURCE[problem]}.{SHARE_MAP_SUFFIX}"
+        f"Source: {SHARE_SOURCE[problem]}."
     )
+
+
+def overview_share_text(problem) -> str:
+    return f"{overview_preview_description(problem)}{SHARE_MAP_SUFFIX}"
 
 
 def _country_card_url(problem, row):
@@ -422,8 +430,10 @@ def map_page():
     share_image = absolute_url(card_path + ("&" if "?" in card_path else "?") + "v=" + version)
     if selected_row and selected_row["has_any"]:
         share_post = country_share_text(problem, selected_row)
+        preview_description = country_preview_description(problem, selected_row)
     else:
         share_post = overview_share_text(problem)
+        preview_description = overview_preview_description(problem)
     canonical_kw = {}
     if problem != "cervical" or selected:
         canonical_kw["problem"] = PROBLEM_PARAM[problem]
@@ -448,6 +458,7 @@ def map_page():
         gap_count=len(gap_countries(problem)),
         share_image=share_image,
         share_post=share_post,
+        preview_description=preview_description,
         canonical=canonical,
         card_width=WIDTH,
         card_height=HEIGHT,

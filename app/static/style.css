@@ -1308,3 +1308,107 @@ body:has(.map-wrap) { overflow-x: visible; }
   .methods { grid-template-columns: 1fr; }
   .map-head { grid-template-columns: 1fr; }
 }
+
+/* v5: legend in normal flow below the map. Append after existing map styles. */
+body.map-page .map {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+}
+body.map-page .map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+body.map-page .map-wrap > .legend {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+body.map-page .map-wrap > .legend .legend-list {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.map-page .map-wrap > .legend .legend-list li:first-child {
+  grid-column: auto;
+}
+body.map-page .map-wrap > .legend li {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  font-family: "Libre Franklin", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  color: #161614;
+  white-space: normal;
+}
+body.map-page .map-wrap > .legend .sw {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 0;
+}
+body.map-page .terms {
+  margin-top: 12px;
+}
+
+/* Below 600px, use the base rules: 12px gap, aligned with the page content. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  body.map-page .map-wrap > .legend {
+    margin-top: 12px;
+    margin-left: 0;
+    padding: 0;
+  }
+  body.map-page .map-wrap > .legend .legend-list {
+    column-gap: 20px;
+  }
+  body.map-page .map-wrap > .legend li {
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body.map-page .map-wrap > .legend {
+    margin-top: 16px;
+    margin-left: 0;
+    padding: 0;
+  }
+  body.map-page .map-wrap > .legend .legend-list {
+    column-gap: 24px;
+  }
+  body.map-page .map-wrap > .legend li {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  body.map-page .terms {
+    margin-top: 16px;
+  }
+}

@@ -298,12 +298,21 @@
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   }
 
+  function headerHeight() {
+    var header = document.querySelector(".site-header");
+    return header ? header.getBoundingClientRect().height : 0;
+  }
+
   function scrollMapAboveSheet() {
-    var map = document.querySelector(".map");
-    if (!map || !sheetMq.matches) return;
-    var mapBox = map.getBoundingClientRect();
-    var overflow = mapBox.bottom + 12 - visibleBandBottom();
-    if (overflow > 2) window.scrollBy({ top: overflow, behavior: motion() });
+    var legend = document.querySelector(".legend");
+    var panel = document.getElementById("country-panel");
+    if (!legend || !panel || !sheetMq.matches) return;
+    var legendBox = legend.getBoundingClientRect();
+    var sheetTop = panel.getBoundingClientRect().top;
+    var needed = legendBox.bottom + 12 - sheetTop;
+    if (needed > 2) {
+      window.scrollBy({ top: Math.max(needed, headerHeight()), behavior: motion() });
+    }
   }
 
   function scrollCountryIntoView(iso) {
