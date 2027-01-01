@@ -35,6 +35,7 @@ from app.page_improvements import (
     ITEM6_SOURCE,
     ITEM6_TEXT,
     ITEM6_US_NOTE_TITLE,
+    MALARIA_GENE_DRIVE_NOTE_COUNT,
     NEW_NOTE_COUNT,
     OLD_DESCRIPTIONS,
     PAGE_IMPROVEMENTS_KEY,
@@ -225,7 +226,7 @@ def test_note_and_media_counts_change_only_by_new_notes(db_path):
     problems = query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"]
     assert problems == 97
     assert media == 143
-    assert notes == 343 + NEW_NOTE_COUNT
+    assert notes == 343 + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
 
 
 def test_upgrade_preserves_timestamps_and_leaves_other_pages(db_path):
@@ -274,7 +275,10 @@ def test_upgrade_preserves_timestamps_and_leaves_other_pages(db_path):
     assert after_other == before_other
     for slug, stamp in before_times.items():
         assert _problem(db_path, slug)["updated_at"] == stamp
-    assert query(db_path, "SELECT COUNT(*) AS c FROM research_notes")[0]["c"] == before_notes + NEW_NOTE_COUNT
+    assert (
+        query(db_path, "SELECT COUNT(*) AS c FROM research_notes")[0]["c"]
+        == before_notes + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
+    )
     assert query(db_path, "SELECT COUNT(*) AS c FROM problem_media")[0]["c"] == before_media
     assert _problem(db_path, "halting-deforestation-by-protecting-standing-forests")["description"] == new_description(
         "halting-deforestation-by-protecting-standing-forests"
