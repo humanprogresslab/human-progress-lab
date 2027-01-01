@@ -1,0 +1,105 @@
+<aside class="map-panel panel" id="country-panel" role="region" aria-label="{{ selected.name }} details" data-iso="{{ selected.iso3 }}" data-announce="{{ peek_announce(problem, selected) }}">
+  <div class="panel-peek">
+    <button type="button" class="sheet-handle" aria-expanded="false" aria-controls="panel-body" aria-label="Expand country details">
+      <span class="handle" aria-hidden="true"></span>
+    </button>
+    <div class="peek-head">
+      <div class="name-group">
+        <h2 tabindex="-1">{{ selected.name }}</h2>
+        <button type="button" class="tablet-more more-details" aria-expanded="false">More details</button>
+      </div>
+      <button type="button" class="less-details" hidden>Less detail</button>
+      <a class="close" href="{{ url_for('world_map.map_page', problem=problem_param[problem], view=view) }}" aria-label="Close">×</a>
+    </div>
+    <div class="peek-stats">
+      <div class="peek-stat">
+        <div class="peek-label">{{ peek_burden_label(problem) }}</div>
+        <div class="peek-value{% if selected.v.burden is none %} ndv{% endif %}">{{ peek_burden_value(problem, selected.v.burden) }}</div>
+      </div>
+      <div class="peek-stat">
+        <div class="peek-label">{{ peek_coverage_label(problem) }}</div>
+        <div class="peek-value{% if selected.v.coverage is none %} ndv{% endif %}">{{ peek_coverage_value(problem, selected.v.coverage) }}</div>
+      </div>
+    </div>
+    <div class="peek-actions">
+      {% if selected.has_any %}
+      <button type="button" class="share-btn share-btn-peek" data-share-open
+              data-card="{{ selected_payload.card_url }}"
+              data-share-url="{{ selected_payload.share_url }}"
+              data-download="{{ selected_payload.download_name }}"
+              data-country="{{ prose_name(selected.name) }}"
+              data-problem="{{ meta.name }}"
+              data-post-text="{{ share_post }}">
+        Share
+      </button>
+      {% endif %}
+      <button type="button" class="more-details phone-more">More details</button>
+    </div>
+  </div>
+  <div class="panel-head">
+    <div class="p-kicker">{{ meta.name }}</div>
+  </div>
+  <div class="panel-body" id="panel-body">
+    {% if not selected.has_any %}
+      <p class="nodata-msg"><span class="sw nd"></span>No data reported for {{ prose_name(selected.name) }}.</p>
+      <p class="p-note">The sources we use have no figure for this country. It is shown with a dotted fill, not as a low value.</p>
+    {% else %}
+      <dl class="stats">
+        <div class="stat">
+          <dt class="stat-label">{{ panel_stat_label(problem, 'burden') }}</dt>
+          <dd class="stat-value{% if selected.v.burden is none %} ndv{% endif %}">{{ panel_stat_value(problem, 'burden', selected.v.burden, format_burden(problem, selected.v.burden)) }}</dd>
+          <dd class="stat-unit">{% if selected.v.burden is not none %}{{ panel_stat_unit(problem, 'burden', selected.v.burden, format_burden(problem, selected.v.burden)) }}{% endif %}</dd>
+          <dd class="src">{% if selected.v.burden is not none %}{{ meta.src_b }}{% endif %}</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">{{ panel_stat_label(problem, 'coverage') }}</dt>
+          <dd class="stat-value{% if selected.v.coverage is none %} ndv{% endif %}">{{ panel_stat_value(problem, 'coverage', selected.v.coverage, format_coverage(problem, selected.v.coverage)) }}</dd>
+          <dd class="stat-unit">{% if selected.v.coverage is not none %}{{ panel_stat_unit(problem, 'coverage', selected.v.coverage, format_coverage(problem, selected.v.coverage)) }}{% endif %}</dd>
+          <dd class="src">{% if selected.v.coverage is not none %}{{ meta.src_c }}{% endif %}</dd>
+        </div>
+      </dl>
+      {% if selected.complete %}
+      <div class="gap-status">
+        <p class="gap-flag"><span class="sw{% if selected.gap %} gap{% else %} other{% endif %}"></span><span>{% if selected.gap %}In the gap: {{ meta.gap_rule }}.{% else %}Not in the gap.{% endif %}</span></p>
+        <p class="analysis-label">Human Progress Lab analysis of {{ meta.analysis_of }}</p>
+      </div>
+      {% else %}
+      <p class="p-note">One figure is missing, so this country is shown with a dotted fill as no data in The gap view.</p>
+      {% endif %}
+      {% if problem == 'tb' and selected.v.coverage is not none and selected.v.coverage > 100 %}
+      <p class="p-note">Case detection above 100% is shown as 100%+. It can happen when notified cases include people diagnosed in earlier years or from outside the country.</p>
+      {% endif %}
+    {% endif %}
+    <div class="panel-actions">
+      {% if selected.has_any %}
+      <button type="button" class="share-btn" data-share-open
+              data-card="{{ selected_payload.card_url }}"
+              data-share-url="{{ selected_payload.share_url }}"
+              data-download="{{ selected_payload.download_name }}"
+              data-country="{{ prose_name(selected.name) }}"
+              data-problem="{{ meta.name }}"
+              data-post-text="{{ share_post }}">
+        Share the numbers for {{ prose_name(selected.name) }}
+      </button>
+      {% endif %}
+      <a class="plink problem-link" href="{{ url_for('main.problem_detail', problem_ref=meta.slug) }}">{{ meta.link_label }}</a>
+      {% if not selected.has_any or not selected.complete %}
+      <a class="plink" href="{{ url_for('submissions.suggest', problem=meta.slug, country=selected.name) }}">Suggest a source →</a>
+      {% endif %}
+      <div class="contribute">
+        <a class="plink" href="{{ url_for('main.problem_detail', problem_ref=meta.slug, country=selected.name, _anchor='new-thread') }}">Working on this in {{ prose_name(selected.name) }}? Add your work →</a>
+        <p>You’ll see what to include first. Sign in only when you submit. A reviewer checks your note before publishing it.</p>
+      </div>
+    </div>
+    {% if selected.has_any and problem == 'cervical' %}
+    <div class="hpv">
+      <div class="hpv-kicker">Also reported</div>
+      <div class="hpv-row">
+        <span class="hpv-label">Human papillomavirus (HPV) vaccination coverage, girls, primary target cohort (the girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14), 2025</span>
+        <span class="hpv-val">{% if selected.v.hpv %}{{ selected.v.hpv }}%{% else %}No data{% endif %}</span>
+      </div>
+      <div class="src">{% if selected.v.hpv %}Source: World Health Organization. Global Health Observatory: HPV vaccination, 2025. {% else %}No HPV figure reported. {% endif %}Not used in the gap.</div>
+    </div>
+    {% endif %}
+  </div>
+</aside>

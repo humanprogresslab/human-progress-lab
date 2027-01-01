@@ -52,16 +52,20 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
     rows = {row["atlas_name"]: row for row in problem_rows(problem)}
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
-        f'role="group" aria-label="World map of {escape(PROBLEMS[problem]["name"])}">',
+        f'role="group" aria-label="World map of {escape(PROBLEMS[problem]["name"])}"'
+        f'{" class=\"has-selection\"" if selected else ""}>',
         "<defs>",
         f'<pattern id="{id_prefix}nd" width="6" height="6" patternUnits="userSpaceOnUse">'
         f'<rect width="6" height="6" fill="{ND_FILL}"/><circle cx="3" cy="3" r="0.9" fill="{ND_LINE}"/></pattern>',
         f'<pattern id="{id_prefix}gap" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         f'<rect width="7" height="7" fill="{RAMPS[4]}"/><line x1="0" y1="0" x2="0" y2="7" stroke="{PAPER}" stroke-width="1.1" stroke-opacity="0.55"/></pattern>',
         "</defs>",
-        f'<path d="{graticule_path(width, height, pad=MAP_PAD)}" fill="none" stroke="#E6E0D3" stroke-width="0.6"/>',
+        f'<path class="graticule" d="{graticule_path(width, height, pad=MAP_PAD)}" fill="none" stroke="#E6E0D3" stroke-width="0.6"/>',
+        '<g class="countries">',
     ]
-    selected_overlay = ""
+    country_markup = []
+    selected_markup = ""
+    selected_d = ""
     for item in projected_countries(width, height, pad=MAP_PAD):
         row = rows.get(item["name"])
         fill, stroke, sw = f"url(#{id_prefix}nd)", PAPER, 0.6
@@ -80,21 +84,45 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
         name = (row or {}).get("name") or item["name"]
         label = escape(name)
         href = url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], view=view, country=iso) if iso else ""
+        is_selected = bool(selected and row and row["iso3"] == selected)
+        classes = []
+        if selected and iso and not is_selected:
+            classes.append("is-dimmed")
+        if is_selected:
+            classes.append("is-selected")
+            stroke, sw = INK, 2
+        class_attr = f' class="{" ".join(classes)}"' if classes else ""
+        draw_stroke, draw_sw = (INK, 2) if is_selected else (stroke, sw)
+        vector = ' vector-effect="non-scaling-stroke"' if is_selected else ""
         attrs = (
-            f'd="{item["d"]}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linejoin="round" '
+            f'd="{item["d"]}" fill="{fill}" stroke="{draw_stroke}" stroke-width="{draw_sw}" stroke-linejoin="round"'
+            f'{class_attr}{vector} '
             f'data-country="{escape(iso)}" data-name="{label}" '
+            f'data-cx="{item["cx"]}" data-cy="{item["cy"]}" '
+            f'data-stroke="{stroke}" data-sw="{sw}" '
             f'aria-label="{label}"'
         )
         if href:
-            parts.append(f'<a href="{escape(href)}"><path {attrs}><title>{label}</title></path></a>')
+            markup = f'<a href="{escape(href)}"><path {attrs}><title>{label}</title></path></a>'
         else:
-            parts.append(f'<path {attrs}><title>{label}</title></path>')
-        if selected and row and row["iso3"] == selected:
-            selected_overlay = (
-                f'<path d="{item["d"]}" fill="{fill}" stroke="{PAPER}" stroke-width="4" stroke-linejoin="round"/>'
-                f'<path d="{item["d"]}" fill="none" stroke="{INK}" stroke-width="2" stroke-linejoin="round"/>'
-            )
-    parts.append(selected_overlay)
+            markup = f'<path {attrs}><title>{label}</title></path>'
+        if is_selected:
+            selected_markup = markup
+            selected_d = item["d"]
+        else:
+            country_markup.append(markup)
+    parts.extend(country_markup)
+    if selected_markup:
+        parts.append(selected_markup)
+    parts.append("</g>")
+    # Last SVG child: outlines sit above neighbouring country fills.
+    parts.append('<g class="selection-layer" aria-hidden="true" pointer-events="none">')
+    if selected_d:
+        parts.append(
+            f'<path class="selection-outline" d="{selected_d}" fill="none" stroke="{INK}" '
+            f'stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+        )
+    parts.append("</g>")
     parts.append("</svg>")
     return Markup("".join(parts))
 
@@ -114,6 +142,41 @@ def panel_stat_value(problem, kind, raw, formatted):
     if problem == "water" and kind == "burden" and formatted.endswith(" million"):
         return formatted[: -len(" million")]
     return formatted
+
+
+def peek_burden_value(problem, raw):
+    formatted = format_burden(problem, raw)
+    return formatted if formatted is not None else "No data"
+
+
+def peek_coverage_value(problem, raw):
+    formatted = format_coverage(problem, raw)
+    return formatted if formatted is not None else "No data"
+
+
+def peek_burden_label(problem):
+    return {
+        "cervical": "Deaths per 100,000 women",
+        "tb": "New cases per 100,000",
+        "water": "People without safe water",
+    }[problem]
+
+
+def peek_coverage_label(problem):
+    return {
+        "cervical": "Women screened",
+        "tb": "Case detection",
+        "water": "Safe water coverage",
+    }[problem]
+
+
+def peek_announce(problem, row):
+    burden = peek_burden_value(problem, row["v"]["burden"])
+    coverage = peek_coverage_value(problem, row["v"]["coverage"])
+    return (
+        f"{row['name']}: {burden} {peek_burden_label(problem).lower()}, "
+        f"{coverage} {peek_coverage_label(problem).lower()}."
+    )
 
 
 def panel_stat_unit(problem, kind, raw, formatted):
@@ -299,6 +362,14 @@ def overview_share_text(problem) -> str:
     )
 
 
+def _country_card_url(problem, row):
+    if not row["iso3"] or not row["has_any"]:
+        return ""
+    url = url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=row["iso3"])
+    version = country_card_version(problem, row["iso3"])
+    return url + ("?v=" + version if version else "")
+
+
 def _panel_payload(problem, row):
     meta = PROBLEMS[problem]
     values = row["v"]
@@ -323,7 +394,7 @@ def _panel_payload(problem, row):
             _anchor="new-thread",
         ),
         "suggest_url": url_for("submissions.suggest", problem=meta["slug"], country=row["name"]),
-        "card_url": url_for("world_map.country_card", problem=PROBLEM_PARAM[problem], iso3=row["iso3"]) if row["iso3"] else "",
+        "card_url": _country_card_url(problem, row),
         "share_url": absolute_url(
             url_for("world_map.map_page", problem=PROBLEM_PARAM[problem], country=row["iso3"])
         ) if row["iso3"] else "",
@@ -385,6 +456,11 @@ def map_page():
         panel_stat_label=panel_stat_label,
         panel_stat_value=panel_stat_value,
         panel_stat_unit=panel_stat_unit,
+        peek_burden_value=peek_burden_value,
+        peek_coverage_value=peek_coverage_value,
+        peek_burden_label=peek_burden_label,
+        peek_coverage_label=peek_coverage_label,
+        peek_announce=peek_announce,
         list_burden_text=list_burden_text,
         list_coverage_text=list_coverage_text,
         table_units_line=table_units_line(problem),

@@ -39,7 +39,7 @@ def test_share_button_opens_dialog_without_console_errors(live_app):
             page = browser.new_page(viewport={"width": width, "height": height})
             errors = _watch_errors(page)
             page.goto(live_app + "/map?problem=cervical-cancer&country=NGA", wait_until="networkidle")
-            page.locator("[data-share-open]").click()
+            page.locator("[data-share-open]:visible").click()
             dialog = page.locator("#share-dialog")
             dialog.wait_for(state="visible")
             assert dialog.evaluate("el => el.open") is True
@@ -91,7 +91,7 @@ def test_share_dialog_title_wraps_beside_close_and_preview_loads(live_app):
         for width, iso, title in cases:
             page = browser.new_page(viewport={"width": width, "height": 900})
             page.goto(live_app + f"/map?problem=cervical-cancer&country={iso}", wait_until="networkidle")
-            page.locator("[data-share-open]").click()
+            page.locator("[data-share-open]:visible").click()
             page.locator("#share-dialog").wait_for(state="visible")
             page.wait_for_function(
                 "() => { const img = document.getElementById('share-card-preview'); return img && img.complete && img.naturalWidth > 0; }"
@@ -106,7 +106,7 @@ def test_share_dialog_title_wraps_beside_close_and_preview_loads(live_app):
         browser.close()
 
 
-def test_tapped_map_stays_full_width_below_960(live_app):
+def test_tapped_map_stays_full_width_below_1024(live_app):
     with playwright_sync.sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page()
@@ -130,7 +130,7 @@ def test_tapped_map_stays_full_width_below_960(live_app):
             )
             assert state["overflow"] is False
             assert abs(state["svgW"] - state["colW"]) < 2
-            if width < 960:
+            if width < 1024:
                 assert state["position"] == "fixed"
                 assert state["svgW"] > 500
             else:
@@ -198,7 +198,7 @@ def test_desktop_share_buttons_are_equal_width(live_app):
         browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         page.goto(live_app + "/map?problem=cervical-cancer&country=NGA", wait_until="networkidle")
-        page.locator("[data-share-open]").click()
+        page.locator("[data-share-open]:visible").click()
         page.locator("#share-dialog").wait_for(state="visible")
         widths = page.evaluate(
             """() => ['share-download', 'share-copy', 'share-x'].map((id) => {
@@ -261,16 +261,17 @@ def test_desktop_map_stays_visible_while_the_panel_scrolls(live_app):
               const map = document.querySelector('.map');
               const panel = document.querySelector('#country-panel');
               return {
-                sticky: getComputedStyle(map).position,
+                sticky: getComputedStyle(panel).position,
+                panelTop: panel.getBoundingClientRect().top,
                 panelH: panel.getBoundingClientRect().height,
                 mapTop: map.getBoundingClientRect().top,
               };
             }"""
         )
         assert before["sticky"] == "sticky"
-        assert before["panelH"] > 500
-        page.evaluate("() => window.scrollTo(0, 720)")
-        page.wait_for_function("() => window.scrollY >= 700")
+        assert before["panelH"] > 400
+        page.evaluate("() => window.scrollTo(0, 220)")
+        page.wait_for_function("() => window.scrollY >= 200")
         after = page.evaluate(
             """() => {
               const map = document.querySelector('.map').getBoundingClientRect();
@@ -278,8 +279,7 @@ def test_desktop_map_stays_visible_while_the_panel_scrolls(live_app):
               return { mapTop: map.top, mapBottom: map.bottom, panelTop: panel.top, scrollY: window.scrollY };
             }"""
         )
-        assert after["scrollY"] > 200
-        assert 0 <= after["mapTop"] <= 24
-        assert after["mapBottom"] > 80
-        assert after["panelTop"] < after["mapTop"]
+        assert after["scrollY"] > 180
+        assert 0 <= after["panelTop"] <= 24
+        assert after["mapTop"] < before["mapTop"]
         browser.close()

@@ -156,7 +156,10 @@ def test_country_panel_table_and_share_flow(db_path):
     assert ">TB</a>" in html
     assert "Tuberculosis (TB)." not in html
     assert "What these terms mean" in html
-    assert "The map opens on <b>The gap</b>. Tap a country to see its numbers." in html
+    assert "Darker means worse. Tap a country to see its numbers." in html
+    assert 'class="map-page"' in html
+    assert 'id="map-problem"' in html
+    assert "More details" in html
     assert "age-standardized (adjusted for differences in age between countries)" in html
     assert "primary target cohort (the girls a country’s vaccine program mainly aims to reach, usually ages 9 to 14)" in html
     assert "Also reported" in html
@@ -219,7 +222,8 @@ def test_entry_links_and_no_runtime_fetches(db_path):
     nav = client.get("/map").get_data(as_text=True)
     assert 'href="/map"' not in nav.split("<main", 1)[0]
     runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
-    assert "fetch(" not in runtime
+    assert "fetch(url, { credentials: \"same-origin\"" in runtime
+    assert "history.pushState" in runtime
     assert "cdn." not in runtime
     page = client.get("/map").get_data(as_text=True)
     assert "https://ghoapi" not in page
@@ -425,6 +429,7 @@ def test_map_share_hash_does_not_render_a_card(db_path, monkeypatch):
     assert page.status_code == 200
     html = page.get_data(as_text=True)
     assert "/map/card/cervical-cancer/NGA.png?v=" in html
+    assert 'data-card="/map/card/cervical-cancer/NGA.png?v=' in html
 
 
 def test_map_country_links_have_one_tab_stop(db_path):
@@ -436,6 +441,17 @@ def test_map_country_links_have_one_tab_stop(db_path):
     assert svg.count("<a href=") == svg.count('data-country="') - svg.count('data-country=""')
     runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
     assert "link.click" not in runtime
+    assert svg.rstrip().endswith("</g>")
+    assert 'class="selection-layer"' in svg
+    assert svg.rfind('class="selection-layer"') > svg.rfind('class="countries"')
+    selected = client.get("/map", query_string={"country": "NGA"}).get_data(as_text=True)
+    selected_svg = selected.split("<svg", 1)[1].split("</svg>", 1)[0]
+    overlay = selected_svg.split('class="selection-layer"', 1)[1]
+    assert 'class="selection-outline"' in overlay
+    assert 'data-country="' not in overlay
+    css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    assert "flex-direction: row; align-items: center" in css
+    assert ".map svg .focus-outline-inner { stroke: #9E3F24;" in css
 
 
 def test_map_country_prefill_on_problem_page(db_path):
@@ -839,3 +855,8 @@ def test_map_svg_fits_the_projection_without_a_fixed_width():
     css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
     assert ".map svg { width: 100%; height: auto;" in css
     assert "grid-template-columns: minmax(0, 1fr) 380px" in css
+    assert "position: sticky; top: 16px" in css
+    assert "min(45dvh, 420px)" in css
+    assert "height: calc(156px + env(safe-area-inset-bottom, 0px))" in css
+    assert "height: calc(88px + env(safe-area-inset-bottom, 0px))" in css
+    assert "body.map-page .intro-banner" in css
