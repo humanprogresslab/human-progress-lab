@@ -158,25 +158,51 @@
     if (expanded) scrollMapAboveSheet();
   }
 
-  function clearTinyRing() {
-    var layer = document.querySelector(".map svg .selection-layer");
-    if (layer) layer.innerHTML = "";
+  var SVG_NS = "http://www.w3.org/2000/svg";
+
+  function overlayLayer() {
+    return document.querySelector(".map svg .selection-layer");
   }
 
-  function addTinyRing(path) {
-    if (!path) return;
+  function outlinePath(source, className, stroke, width) {
+    var path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", source.getAttribute("d") || "");
+    path.setAttribute("class", className);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", stroke);
+    path.setAttribute("stroke-width", String(width));
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    path.setAttribute("pointer-events", "none");
+    return path;
+  }
+
+  function focusedCountryPath() {
+    var active = document.activeElement;
+    if (!active || !active.closest) return null;
+    var link = active.closest(".map svg a");
+    if (!link) return null;
+    try {
+      if (!link.matches(":focus-visible")) return null;
+    } catch (err) {
+      return null;
+    }
+    return link.querySelector("path[data-country]");
+  }
+
+  function addTinyRing(path, layer) {
+    if (!path || !layer) return;
     var box;
     try { box = path.getBBox(); } catch (err) { return; }
     if (!box || (box.width >= 8 && box.height >= 8)) return;
-    var layer = document.querySelector(".map svg .selection-layer");
-    if (!layer) return;
     var cx = Number(path.getAttribute("data-cx"));
     var cy = Number(path.getAttribute("data-cy"));
     if (!isFinite(cx) || !isFinite(cy)) {
       cx = box.x + box.width / 2;
       cy = box.y + box.height / 2;
     }
-    var ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    var ring = document.createElementNS(SVG_NS, "circle");
     ring.setAttribute("class", "tiny-ring");
     ring.setAttribute("cx", String(cx));
     ring.setAttribute("cy", String(cy));
@@ -185,7 +211,25 @@
     ring.setAttribute("stroke", "#161614");
     ring.setAttribute("stroke-width", "2");
     ring.setAttribute("vector-effect", "non-scaling-stroke");
+    ring.setAttribute("pointer-events", "none");
     layer.appendChild(ring);
+  }
+
+  function syncMapOverlay() {
+    var layer = overlayLayer();
+    var svg = document.querySelector(".map svg");
+    if (!layer || !svg) return;
+    layer.innerHTML = "";
+    var selected = svg.querySelector(".countries path.is-selected");
+    if (selected) {
+      layer.appendChild(outlinePath(selected, "selection-outline", "#161614", 2));
+      addTinyRing(selected, layer);
+    }
+    var focused = focusedCountryPath();
+    if (focused) {
+      layer.appendChild(outlinePath(focused, "focus-outline-outer", "#F8F5EE", 3));
+      layer.appendChild(outlinePath(focused, "focus-outline-inner", "#9E3F24", 2));
+    }
   }
 
   function applyMapSelection(iso) {
@@ -193,7 +237,6 @@
     var group = svg && svg.querySelector(".countries");
     if (!svg || !group) return;
     svg.classList.toggle("has-selection", !!iso);
-    clearTinyRing();
     group.querySelectorAll("path[data-country]").forEach(function (path) {
       var code = path.getAttribute("data-country") || "";
       var selected = !!iso && code === iso;
@@ -205,13 +248,13 @@
         path.setAttribute("vector-effect", "non-scaling-stroke");
         var link = path.closest("a") || path;
         group.appendChild(link);
-        addTinyRing(path);
       } else {
         path.setAttribute("stroke", path.getAttribute("data-stroke") || path.getAttribute("stroke"));
         path.setAttribute("stroke-width", path.getAttribute("data-sw") || "0.6");
         path.removeAttribute("vector-effect");
       }
     });
+    syncMapOverlay();
   }
 
   function markListSelection(iso) {
@@ -444,6 +487,17 @@
   }
 
   bindAllShare();
+  document.addEventListener("focusin", function (event) {
+    if (event.target && event.target.closest && event.target.closest(".map svg")) {
+      syncMapOverlay();
+      window.requestAnimationFrame(syncMapOverlay);
+    }
+  });
+  document.addEventListener("focusout", function (event) {
+    if (event.target && event.target.closest && event.target.closest(".map svg")) {
+      window.requestAnimationFrame(syncMapOverlay);
+    }
+  });
   var initialPanel = document.getElementById("country-panel");
   if (initialPanel) {
     bindSheet(initialPanel);
@@ -453,6 +507,8 @@
     focusHeading();
     syncSheetPad();
     scrollCountryIntoView(initialPanel.getAttribute("data-iso"));
+  } else {
+    syncMapOverlay();
   }
 
   window.addEventListener("resize", syncSheetPad);

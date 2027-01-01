@@ -65,6 +65,7 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
     ]
     country_markup = []
     selected_markup = ""
+    selected_d = ""
     for item in projected_countries(width, height, pad=MAP_PAD):
         row = rows.get(item["name"])
         fill, stroke, sw = f"url(#{id_prefix}nd)", PAPER, 0.6
@@ -107,13 +108,21 @@ def _svg(problem, view, selected=None, width=1000, height=None, id_prefix="map")
             markup = f'<path {attrs}><title>{label}</title></path>'
         if is_selected:
             selected_markup = markup
+            selected_d = item["d"]
         else:
             country_markup.append(markup)
     parts.extend(country_markup)
     if selected_markup:
         parts.append(selected_markup)
     parts.append("</g>")
-    parts.append('<g class="selection-layer" aria-hidden="true"></g>')
+    # Last SVG child: outlines sit above neighbouring country fills.
+    parts.append('<g class="selection-layer" aria-hidden="true" pointer-events="none">')
+    if selected_d:
+        parts.append(
+            f'<path class="selection-outline" d="{selected_d}" fill="none" stroke="{INK}" '
+            f'stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+        )
+    parts.append("</g>")
     parts.append("</svg>")
     return Markup("".join(parts))
 

@@ -982,7 +982,8 @@ body.map-page .menu summary { min-height: 36px; height: 36px; padding: 0 12px; }
 .problem-select { display: block; width: 100%; position: relative; }
 .problem-select label {
   position: absolute; left: 12px; top: 0; height: 44px; margin: 0;
-  display: flex; align-items: center; font-size: 12px; font-weight: 600; color: #52504A;
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+  line-height: 1; font-size: 12px; font-weight: 600; color: #52504A;
   padding-right: 10px; border-right: 1px solid #DDD6C8; z-index: 1;
 }
 .problem-select select {
@@ -1010,10 +1011,14 @@ body:has(.map-wrap) { overflow-x: visible; }
 .map svg { width: 100%; height: auto; max-width: 100%; display: block; background: transparent; overflow: visible; }
 .map svg a { outline: none; }
 .map svg path { cursor: pointer; }
-.map svg a:focus-visible path, .map svg path:focus-visible { outline: 2px solid var(--terra); outline-offset: 1px; }
+.map svg a:focus-visible path, .map svg path:focus-visible { outline: none; }
 .map svg.has-selection path.is-dimmed { opacity: 0.6; }
 .map svg path.is-selected { stroke: #161614; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.map svg .tiny-ring { pointer-events: none; }
+.map svg .selection-layer { pointer-events: none; }
+.map svg .selection-layer path, .map svg .tiny-ring { fill: none; pointer-events: none; }
+.map svg .selection-outline, .map svg .tiny-ring { stroke: #161614; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.map svg .focus-outline-outer { stroke: #F8F5EE; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.map svg .focus-outline-inner { stroke: #9E3F24; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .map-panel { border: 1px solid var(--ink); background: var(--paper); padding: 16px 16px 18px; }
 .panel-peek { display: none; }
 .panel-head { position: relative; padding-right: 36px; }
@@ -1178,6 +1183,11 @@ body:has(.map-wrap) { overflow-x: visible; }
   .panel-head { display: block; margin: 2px 0 10px; }
 }
 @media (max-width: 1023px) {
+  .map { padding-bottom: 0; }
+  .legend {
+    position: static; left: auto; bottom: auto;
+    margin: 8px 0 0; max-width: 100%;
+  }
   .map-controls { flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 8px; }
   .viewer { width: 100%; }
   .map-layout.has-panel { display: block; }
@@ -1279,6 +1289,7 @@ body:has(.map-wrap) { overflow-x: visible; }
   body.map-page .map {
     width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw);
   }
+  body.map-page .legend { margin-left: 16px; margin-right: 16px; }
 }
 @media (max-width: 720px) {
   .term-list { grid-template-columns: 1fr; gap: 12px; }

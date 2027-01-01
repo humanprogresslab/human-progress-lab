@@ -441,6 +441,17 @@ def test_map_country_links_have_one_tab_stop(db_path):
     assert svg.count("<a href=") == svg.count('data-country="') - svg.count('data-country=""')
     runtime = (ROOT / "app" / "static" / "map.js").read_text(encoding="utf-8")
     assert "link.click" not in runtime
+    assert svg.rstrip().endswith("</g>")
+    assert 'class="selection-layer"' in svg
+    assert svg.rfind('class="selection-layer"') > svg.rfind('class="countries"')
+    selected = client.get("/map", query_string={"country": "NGA"}).get_data(as_text=True)
+    selected_svg = selected.split("<svg", 1)[1].split("</svg>", 1)[0]
+    overlay = selected_svg.split('class="selection-layer"', 1)[1]
+    assert 'class="selection-outline"' in overlay
+    assert 'data-country="' not in overlay
+    css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    assert "flex-direction: row; align-items: center" in css
+    assert ".map svg .focus-outline-inner { stroke: #9E3F24;" in css
 
 
 def test_map_country_prefill_on_problem_page(db_path):
