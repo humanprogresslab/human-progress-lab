@@ -22,8 +22,6 @@
 </aside>
 {% endmacro %}
 
-{% include "_contrib_notices.html" %}
-{% include "_share_step.html" %}
 {% if signed_in_return and posted_thread %}
 <div class="back-strip au-msg au-msg-ok" role="status"><span class="au-msg-mark" aria-hidden="true">✓</span><p>Signed in as {{ current_user.display_name }}. Your saved note was sent for review.</p></div>
 {% endif %}
@@ -51,6 +49,9 @@
     <a class="btn" href="{{ url_for('open_calls.open_calls_index') }}">Read other open questions</a>
   </div>
 </section>
+{% else %}
+{% include "_contrib_notices.html" %}
+{% include "_share_step.html" %}
 {% endif %}
 
 <nav class="crumb breadcrumb" aria-label="Breadcrumb">

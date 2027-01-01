@@ -117,7 +117,6 @@ def share_step_payload(problem, thread) -> dict:
         "over": count > X_LIMIT,
         "x_intent": x_intent_for_text(text),
         "linkedin": linkedin_share_url(link),
-        "from_share_link": (request.args.get("share") or "").strip() in ("1", str(thread["id"])),
     }
 
 

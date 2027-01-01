@@ -115,35 +115,113 @@
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  function setupSharedPost() {
+  var fadeTimer = null;
+  var fadeDoneTimer = null;
+  var shareLanding = false;
+
+  function postHashId() {
     var raw = (location.hash || "").replace(/^#/, "");
-    if (!/^post-\d+$/.test(raw)) return;
-    var card = document.getElementById(raw);
-    if (!card) return;
+    return /^post-\d+$/.test(raw) ? raw : "";
+  }
+
+  function pinShareStep() {
+    var share = document.getElementById("share");
+    if (!share) return;
+    var root = document.scrollingElement || document.documentElement;
+    var top = share.getBoundingClientRect().top + root.scrollTop - 8;
+    root.scrollTo(0, Math.max(0, top));
+  }
+
+  function scrollPostIntoPlace(card, smooth) {
+    var root = document.scrollingElement || document.documentElement;
+    var margin = 24;
+    function targetY() {
+      return Math.max(0, card.getBoundingClientRect().top + root.scrollTop - margin);
+    }
+    root.scrollTo({ top: targetY(), behavior: smooth ? "smooth" : "auto" });
+    // Native hash scrolling on this page can stop short; settle the post near the top.
+    function settle() {
+      if (Math.abs(card.getBoundingClientRect().top - margin) > 12) {
+        root.scrollTo({ top: targetY(), behavior: "auto" });
+      }
+    }
+    window.setTimeout(settle, smooth ? 1100 : 80);
+    window.setTimeout(settle, smooth ? 1800 : 220);
+  }
+
+  function highlightPost(card, scrollToPost) {
+    var previous = document.querySelectorAll(".post-target");
+    for (var i = 0; i < previous.length; i++) {
+      if (previous[i] === card) continue;
+      previous[i].classList.remove("post-target", "is-fading", "is-faded");
+      var oldInvite = previous[i].querySelector(".shared-invite");
+      if (oldInvite) oldInvite.hidden = true;
+    }
     card.classList.add("post-target");
+    card.classList.remove("is-fading", "is-faded");
     var invite = card.querySelector(".shared-invite");
     if (invite) invite.hidden = false;
     var reduce = prefersReducedMotion();
-    card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-    window.setTimeout(function () {
+    if (scrollToPost) {
+      scrollPostIntoPlace(card, !reduce);
+    }
+    if (fadeTimer) window.clearTimeout(fadeTimer);
+    if (fadeDoneTimer) window.clearTimeout(fadeDoneTimer);
+    fadeTimer = window.setTimeout(function () {
       if (reduce) {
         card.classList.add("is-faded");
       } else {
         card.classList.add("is-fading");
-        window.setTimeout(function () {
+        fadeDoneTimer = window.setTimeout(function () {
           card.classList.add("is-faded");
         }, 800);
       }
     }, 2400);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      setupShare();
-      setupSharedPost();
-    });
-  } else {
-    setupShare();
-    setupSharedPost();
+  function setupSharedPost(fromHashChange) {
+    var raw = postHashId();
+    if (!raw) return;
+    var card = document.getElementById(raw);
+    if (!card) return;
+    var sharePresent = !!document.querySelector("[data-share-step]");
+    // ?share=1#post-<id> keeps the share step at the top and highlights the post further down.
+    if (sharePresent && !fromHashChange) {
+      shareLanding = true;
+      highlightPost(card, false);
+      pinShareStep();
+      window.setTimeout(pinShareStep, 40);
+      window.setTimeout(pinShareStep, 280);
+      return;
+    }
+    shareLanding = false;
+    highlightPost(card, true);
   }
+
+  function boot() {
+    setupShare();
+    setupSharedPost(false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+  window.addEventListener("load", function () {
+    if (shareLanding) pinShareStep();
+  });
+  window.addEventListener("hashchange", function () {
+    setupSharedPost(true);
+  });
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="#post-"]');
+    if (!link) return;
+    var id = (link.getAttribute("href") || "").replace(/^#/, "");
+    if (!/^post-\d+$/.test(id)) return;
+    if (location.hash === "#" + id) {
+      event.preventDefault();
+      setupSharedPost(true);
+    }
+  });
 })();

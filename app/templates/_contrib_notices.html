@@ -27,6 +27,7 @@
     {% if notice.reason %}
     <div class="cs-reason"><span class="cs-reason-label">Reviewer’s reason</span><p>“{{ notice.reason }}”</p></div>
     {% endif %}
+    <p class="cs-notice-copy">To fix it: update the title, details, or Source URL, then write a new note.</p>
     <div class="cs-notice-actions">
       <a class="btn btn-primary" href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, rewrite=notice.id, _anchor='new-thread') }}">Write a new note</a>
       <a class="cs-link" href="{{ url_for('threads.thread_detail', problem_ref=problem.slug or problem.id, thread_id=notice.id) }}">See your note</a>

@@ -1620,7 +1620,7 @@ body[data-auth] .site-footer .brief { display: none; }
 .share-actions .btn.is-disabled { opacity: 0.45; pointer-events: none; }
 .copied { font-family: var(--sans); font-size: 14px; color: var(--olive); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .share-foot { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--secondary); }
-.share-foot a { color: var(--ink); }
+.share-foot a { color: var(--ink); display: inline-flex; align-items: center; min-height: 44px; }
 
 .post-target { position: relative; scroll-margin-top: 24px; }
 .post-target::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 3px; background: var(--terra); transition: opacity 0.8s ease; }

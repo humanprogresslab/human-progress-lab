@@ -196,11 +196,18 @@ def test_approved_banner_share_step_and_dismissal(db_path):
     assert 'aria-label="Dismiss: your note is live"' in html
     assert "mailto:" not in html
 
+    banner_share = author.get(
+        f"/problems/{SLUG}", query_string={"share": str(tid)}
+    ).get_data(as_text=True)
+    assert "Edit the text if you like, then share it or copy the link." in banner_share
+
     share = author.get(
         f"/problems/{SLUG}", query_string={"share": "1"}
     ).get_data(as_text=True)
     assert 'id="share"' in share
     assert "Share your note" in share
+    assert "Edit the text if you like, then share it or copy the link." in share
+    assert "Opened from your email" not in share
     assert "Share on X" in share
     assert "Share on LinkedIn" in share
     assert "Copy link" in share
@@ -238,6 +245,7 @@ def test_rejected_banner_prefills_new_note(db_path):
     html = author.get(f"/problems/{SLUG}").get_data(as_text=True)
     assert "Your note wasn’t published this time" in html
     assert reason in html
+    assert "To fix it: update the title, details, or Source URL, then write a new note." in html
     assert "Write a new note" in html
     assert 'aria-label="Dismiss: your note was not published"' in html
 

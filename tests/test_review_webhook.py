@@ -185,6 +185,39 @@ def test_unset_webhook_env_does_nothing(db_path):
         server.shutdown()
 
 
+def test_pending_answer_webhook_type(db_path):
+    recorder = Recorder()
+    server, url = start_server(recorder)
+    try:
+        app = make_app(db_path, url)
+        client = app.test_client()
+        signup(client, "answerauthor")
+        pid = query(db_path, "SELECT id FROM problems WHERE slug = ?", (SLUG,))[0]["id"]
+        call = query(
+            db_path,
+            "SELECT id FROM open_calls WHERE problem_id = ? ORDER BY id LIMIT 1",
+            (pid,),
+        )
+        assert call
+        response = client.post(
+            f"/problems/{pid}/threads",
+            data={
+                "thread_type": "discussion",
+                "title": "Answer note",
+                "body": "Pending answer body.",
+                "open_call_id": str(call[0]["id"]),
+            },
+            follow_redirects=True,
+        )
+        assert response.status_code == 200
+        assert recorder.requests
+        payload = json.loads(recorder.requests[-1]["body"])
+        assert payload["type"] == "answer"
+        assert set(payload) == {"id", "type", "created_at"}
+    finally:
+        server.shutdown()
+
+
 def test_comment_and_reply_webhook_types(db_path):
     recorder = Recorder()
     server, url = start_server(recorder)
