@@ -89,6 +89,10 @@ def strip_accepted_catalog_seed(db_path):
         ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY,
         NEW_PROBLEM_SLUGS as OBESITY_GLP1_SLUGS,
     )
+    from app.seed_accepted_catalog_cancer_vaccines import (
+        ACCEPTED_CATALOG_CANCER_VACCINES_KEY,
+        NEW_PROBLEM_SLUGS as CANCER_VACCINES_SLUGS,
+    )
 
     conn = sqlite3.connect(db_path)
     slugs = (
@@ -96,6 +100,7 @@ def strip_accepted_catalog_seed(db_path):
         + tuple(V2_NEW_PROBLEM_SLUGS)
         + tuple(BATCH_007_SLUGS)
         + tuple(OBESITY_GLP1_SLUGS)
+        + tuple(CANCER_VACCINES_SLUGS)
     )
     marks = ",".join("?" for _ in slugs)
     ids = [
@@ -142,7 +147,7 @@ def strip_accepted_catalog_seed(db_path):
     if "grants" in tables:
         conn.execute("DELETE FROM grants")
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?)",
         (
             ACCEPTED_CATALOG_SEED_KEY,
             ACCEPTED_CATALOG_SEED_V2_KEY,
@@ -151,6 +156,7 @@ def strip_accepted_catalog_seed(db_path):
             ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
             ACCEPTED_CATALOG_OBESITY_GLP1_KEY,
             ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY,
+            ACCEPTED_CATALOG_CANCER_VACCINES_KEY,
         ),
     )
     conn.commit()

@@ -1530,6 +1530,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_accepted_catalog_drafts_v2(conn)
     actions += seed_accepted_catalog_batch_007(conn)
     actions += seed_accepted_catalog_obesity_glp1(conn)
+    actions += seed_accepted_catalog_cancer_vaccines(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
     from .copy_findings import apply_copy_findings
@@ -2523,6 +2524,88 @@ def _stamp_obesity_glp1_dates(conn, problem_id) -> int:
     return updated
 
 
+def _cancer_vaccines_note_stamp(index: int) -> str:
+    from datetime import datetime, timedelta, timezone
+
+    base = datetime(2027, 1, 2, 11, 59, 59, tzinfo=timezone.utc)
+    return (base - timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def seed_accepted_catalog_cancer_vaccines(conn) -> list[str]:
+    """Insert the personalized cancer vaccines catalog problem, notes, and image once.
+
+    Matches existing problems by slug. The problem is inserted only when the
+    slug is absent. Notes already present are left alone, so curator edits are
+    never overwritten. The stored description is the bundle description plus
+    the existing-work paragraph. Grants and the Who's investing block are
+    omitted. The problem and its notes are dated 2027-01-02. Note timestamps
+    decrease in bundle order so the existing newest-first sort still shows the
+    bundle sequence. The marker is written only after the existing catalog is
+    present, so an empty unseeded database does not skip this step later.
+    """
+    from .media import insert_seed_media
+    from .seed_accepted_catalog_cancer_vaccines import (
+        ACCEPTED_CATALOG_CANCER_VACCINES_KEY,
+        NEW_PROBLEMS,
+        PROBLEM_STAMP,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+    if _meta(conn, ACCEPTED_CATALOG_CANCER_VACCINES_KEY) is not None:
+        return []
+
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute(
+            "SELECT id FROM problems WHERE slug = ?", (slug,)
+        ).fetchone()
+        if row is None:
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 PROBLEM_STAMP, PROBLEM_STAMP),
+            )
+            problem_id = cur.lastrowid
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+        notes = problem.get("research_notes") or []
+        for index, note in enumerate(notes):
+            if _note_present(conn, problem_id, note["title"]):
+                continue
+            _insert_note(conn, problem_id, note, _cancer_vaccines_note_stamp(index))
+            notes_inserted += 1
+        if "problem_media" in tables:
+            media_inserted += insert_seed_media(conn, problem_id, problem, PROBLEM_STAMP)
+
+    _set_meta(conn, ACCEPTED_CATALOG_CANCER_VACCINES_KEY, "done")
+    if inserted or notes_inserted or media_inserted:
+        return [
+            f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
+            f"and {media_inserted} media items"
+        ]
+    return []
+
+
 def _refresh_batch_007_r3_copy(conn, problem_id, problem, previous) -> int:
     """Replace stored r3 note titles and the tau explanation when still unchanged."""
     updated = 0
@@ -2788,6 +2871,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
         actions += seed_accepted_catalog_obesity_glp1(conn)
+        actions += seed_accepted_catalog_cancer_vaccines(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
@@ -2833,6 +2917,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
         actions += seed_accepted_catalog_obesity_glp1(conn)
+        actions += seed_accepted_catalog_cancer_vaccines(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)

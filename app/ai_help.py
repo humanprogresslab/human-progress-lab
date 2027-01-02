@@ -224,6 +224,11 @@ TASK_IDS = {
         "obesity-glp1-medicaid-tracking",
         "obesity-glp1-adherence-support",
     ],
+    "personalized-cancer-vaccines-from-trials-to-patients": [
+        "cancer-vaccines-neoantigen-tools",
+        "cancer-vaccines-hla-southeast-asia",
+        "cancer-vaccines-trial-list",
+    ],
 }
 
 

@@ -224,9 +224,9 @@ def test_note_and_media_counts_change_only_by_new_notes(db_path):
     notes = query(db_path, "SELECT COUNT(*) AS c FROM research_notes")[0]["c"]
     media = query(db_path, "SELECT COUNT(*) AS c FROM problem_media")[0]["c"]
     problems = query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"]
-    assert problems == 98
-    assert media == 144
-    assert notes == 360 + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
+    assert problems == 99
+    assert media == 145
+    assert notes == 378 + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
 
 
 def test_upgrade_preserves_timestamps_and_leaves_other_pages(db_path):

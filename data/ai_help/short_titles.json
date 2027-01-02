@@ -57,5 +57,17 @@
       "Track GLP-1 use and obesity with public Medicaid and survey data.",
       "Study whether reminders help people keep taking GLP-1 medicines."
     ]
+  },
+  "personalized-cancer-vaccines-from-trials-to-patients": {
+    "uses": [
+      "Compared computer tools that predict cancer neoantigens.",
+      "Built pVACtools to find and rank cancer neoantigens.",
+      "Screened records for patients who may qualify for cancer trials."
+    ],
+    "tasks": [
+      "Compare open neoantigen prediction tools on public lab data.",
+      "Test neoantigen tools for HLA types common in Southeast Asia.",
+      "List personalized cancer vaccine trials from ClinicalTrials.gov."
+    ]
   }
 }

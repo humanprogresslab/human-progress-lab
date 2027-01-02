@@ -63,7 +63,7 @@ def _handle_route(route):
 def test_media_captions_do_not_overlap_the_next_heading(live_app):
     base, db_path = live_app
     rows = query(db_path, "SELECT slug FROM problems ORDER BY id")
-    assert len(rows) == 98
+    assert len(rows) == 99
     slugs = [row["slug"] for row in rows]
     for slug in LONG_CAPTION_SLUGS:
         assert slug in slugs

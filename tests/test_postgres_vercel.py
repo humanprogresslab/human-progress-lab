@@ -358,6 +358,7 @@ def test_postgres_concurrent_init_is_safe():
         )
         from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
         from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as NEW_PROBLEMS_OG
+        from app.seed_accepted_catalog_cancer_vaccines import NEW_PROBLEMS as NEW_PROBLEMS_CV
 
         extra_notes = (
             sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
@@ -368,11 +369,12 @@ def test_postgres_concurrent_init_is_safe():
             + len(V2_PROBLEM_UPDATES)
             + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
             + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_OG)
+            + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_CV)
         )
         assert problems == (
             6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
             + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2) + len(NEW_PROBLEMS_B7)
-            + len(NEW_PROBLEMS_OG)
+            + len(NEW_PROBLEMS_OG) + len(NEW_PROBLEMS_CV)
         )
         from app.content_review import MERGED_FRAGMENT_NOTES
         from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT

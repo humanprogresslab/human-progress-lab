@@ -40,7 +40,7 @@ def _seeded(db_path):
 
 def test_fresh_seed_contains_plain_language_copy_and_marker(db_path):
     _seeded(db_path)
-    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 98
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 99
     assert (
         query(db_path, "SELECT value FROM schema_meta WHERE key = ?", (COPY_PLAIN_LANGUAGE_KEY,))[0][0]
         == "done"
@@ -360,7 +360,7 @@ def test_plain_language_upgrade_is_idempotent(db_path):
         "SELECT slug, title, description FROM problems ORDER BY slug",
     )
     assert [tuple(row) for row in again] == [tuple(row) for row in snapshot]
-    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 98
+    assert query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"] == 99
 
 
 def test_batch1_marker_upgrade_rewrites_previous_copy_and_keeps_timestamps(db_path):

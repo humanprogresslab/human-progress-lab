@@ -109,7 +109,7 @@ def test_hero_in_progress_counts_status_in_progress(db_path):
     filtered_count = len(re.findall(r'class="problem-card-title"', filtered))
 
     assert in_progress == 68
-    assert broader_active == 98
+    assert broader_active == 99
     assert ">All stages</option>" in html
     assert 'name="stage"' in html
     assert f"{in_progress} problems matching your filters" in filtered
