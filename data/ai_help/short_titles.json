@@ -47,5 +47,15 @@
       "Test AI dementia screening in more countries and groups than these studies covered.",
       "Test whether AI dementia screening leads to better care for patients."
     ]
+  },
+  "treating-obesity-and-widening-access-to-glp-1-medicines": {
+    "uses": [
+      "Predicted GLP-1 weight results from past US health records."
+    ],
+    "tasks": [
+      "Test GLP-1 weight-result models in other health systems.",
+      "Track GLP-1 use and obesity with public Medicaid and survey data.",
+      "Study whether reminders help people keep taking GLP-1 medicines."
+    ]
   }
 }

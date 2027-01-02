@@ -92,6 +92,8 @@ def test_research_files_match_the_revised_hashes():
             "a54416ea42a6db20eaef47eb333903ca587b723150165518d64709c1d7dc6367",
         "reaching-children-with-severe-wasting-with-therapeutic-food.json":
             "559a72619bda821cefbae47260e7c629f0459d36f39f065f82f86269042ec36f",
+        "treating-obesity-and-widening-access-to-glp-1-medicines.json":
+            "4a4c42ff176f7151733122f88dc46b042433536cc89121ae7a6bd33dd67292ed",
         "ledger.yml":
             "a904f03113779fd5ceba635f7098f8b14606fb1fc17726af3460d8e90456f058",
         "antimicrobial-resistance.json":
@@ -712,7 +714,7 @@ def test_new_section_builder_tasks_are_listed_on_the_index(db_path):
     text = unescape(html)
     new_slugs = [slug for slug in SECTION_SLUGS if slug not in LIVE_SLUGS]
     assert WASTING_SLUG in new_slugs
-    assert len(new_slugs) == 41
+    assert len(new_slugs) == 42
     for slug in new_slugs:
         section = load_section(slug)
         assert section and section["builder_tasks"], slug

@@ -57,7 +57,10 @@ def test_schema_and_seed(db_path):
         rows = query(db_path, "SELECT * FROM open_calls WHERE problem_id = ?", (p["id"],))
         assert 2 <= len(rows) <= 3, p["slug"]
         from app.seed_accepted_catalog_batch_007 import NEW_PROBLEM_SLUGS
-        if p["slug"] in NEW_PROBLEM_SLUGS:
+        from app.seed_accepted_catalog_obesity_glp1 import (
+            NEW_PROBLEM_SLUGS as OBESITY_GLP1_SLUGS,
+        )
+        if p["slug"] in NEW_PROBLEM_SLUGS or p["slug"] in OBESITY_GLP1_SLUGS:
             assert all(r["status"] == "open" and r["brief_hint"] == "" for r in rows)
         else:
             assert all(r["status"] == "open" and r["brief_hint"] for r in rows)

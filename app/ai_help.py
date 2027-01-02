@@ -219,6 +219,11 @@ TASK_IDS = {
         "dementia-lmic-languages",
         "dementia-care-outcomes",
     ],
+    "treating-obesity-and-widening-access-to-glp-1-medicines": [
+        "obesity-glp1-response-models",
+        "obesity-glp1-medicaid-tracking",
+        "obesity-glp1-adherence-support",
+    ],
 }
 
 

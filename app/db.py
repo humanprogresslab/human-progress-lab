@@ -1529,6 +1529,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_accepted_catalog_drafts(conn)
     actions += seed_accepted_catalog_drafts_v2(conn)
     actions += seed_accepted_catalog_batch_007(conn)
+    actions += seed_accepted_catalog_obesity_glp1(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
     from .copy_findings import apply_copy_findings
@@ -2387,6 +2388,141 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
     return []
 
 
+def _obesity_note_stamp(index: int) -> str:
+    from datetime import datetime, timedelta, timezone
+
+    base = datetime(2027, 1, 2, 11, 59, 59, tzinfo=timezone.utc)
+    return (base - timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def seed_accepted_catalog_obesity_glp1(conn) -> list[str]:
+    """Insert the obesity / GLP-1 catalog problem, notes, and image once.
+
+    Matches existing problems by slug. The problem is inserted only when the
+    slug is absent. Notes already present are left alone, so curator edits are
+    never overwritten. The stored description is the bundle description plus
+    the existing-work paragraph. Grants are omitted. The problem date is
+    2027-01-02. Note timestamps decrease in bundle order so the existing
+    newest-first sort still shows the bundle sequence. A later marker adds the
+    catalog image and the 2027-01-02 date on databases that already stored the
+    first seed. The markers are written only after the existing catalog is
+    present, so an empty unseeded database does not skip this step later.
+    """
+    from .media import insert_seed_media
+    from .seed_accepted_catalog_obesity_glp1 import (
+        ACCEPTED_CATALOG_OBESITY_GLP1_KEY,
+        ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY,
+        NEW_PROBLEMS,
+        PROBLEM_STAMP,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    inserted = 0
+    notes_inserted = 0
+    media_inserted = 0
+    dates_updated = 0
+    first_done = _meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_KEY) is not None
+    second_done = _meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY) is not None
+    if first_done and second_done:
+        return []
+
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute(
+            "SELECT id FROM problems WHERE slug = ?", (slug,)
+        ).fetchone()
+        if row is None:
+            if first_done:
+                continue
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 PROBLEM_STAMP, PROBLEM_STAMP),
+            )
+            problem_id = cur.lastrowid
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+        if not first_done:
+            notes = problem.get("research_notes") or []
+            for index, note in enumerate(notes):
+                if _note_present(conn, problem_id, note["title"]):
+                    continue
+                _insert_note(conn, problem_id, note, _obesity_note_stamp(index))
+                notes_inserted += 1
+        if "problem_media" in tables and not second_done:
+            media_inserted += insert_seed_media(conn, problem_id, problem, PROBLEM_STAMP)
+        if not second_done:
+            dates_updated += _stamp_obesity_glp1_dates(conn, problem_id)
+
+    if not first_done:
+        _set_meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_KEY, "done")
+    _set_meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY, "done")
+    if inserted or notes_inserted or media_inserted or dates_updated:
+        return [
+            f"seeded {inserted} accepted catalog problems, {notes_inserted} research notes, "
+            f"and {media_inserted} media items"
+        ]
+    return []
+
+
+def _stamp_obesity_glp1_dates(conn, problem_id) -> int:
+    """Move this problem and its notes onto 2027-01-02 when they still carry the first seed date."""
+    from .seed_accepted_catalog_obesity_glp1 import PROBLEM_STAMP
+
+    updated = 0
+    row = conn.execute(
+        "SELECT created_at, updated_at FROM problems WHERE id = ?", (problem_id,)
+    ).fetchone()
+    if row is not None:
+        created = row[0] if not hasattr(row, "keys") else row["created_at"]
+        changed = row[1] if not hasattr(row, "keys") else row["updated_at"]
+        if str(created or "").startswith("2026-12-31") or str(changed or "").startswith("2026-12-31"):
+            conn.execute(
+                "UPDATE problems SET created_at = ?, updated_at = ? WHERE id = ?",
+                (PROBLEM_STAMP, PROBLEM_STAMP, problem_id),
+            )
+            updated += 1
+    notes = conn.execute(
+        "SELECT id, created_at, updated_at FROM research_notes WHERE problem_id = ? "
+        "ORDER BY created_at DESC, id DESC",
+        (problem_id,),
+    ).fetchall()
+    for index, note in enumerate(notes):
+        created = note[1] if not hasattr(note, "keys") else note["created_at"]
+        changed = note[2] if not hasattr(note, "keys") else note["updated_at"]
+        if not (
+            str(created or "").startswith("2026-12-31")
+            or str(changed or "").startswith("2026-12-31")
+        ):
+            continue
+        stamp = _obesity_note_stamp(index)
+        note_id = note[0] if not hasattr(note, "keys") else note["id"]
+        conn.execute(
+            "UPDATE research_notes SET created_at = ?, updated_at = ? WHERE id = ?",
+            (stamp, stamp, note_id),
+        )
+        updated += 1
+    return updated
+
+
 def _refresh_batch_007_r3_copy(conn, problem_id, problem, previous) -> int:
     """Replace stored r3 note titles and the tau explanation when still unchanged."""
     updated = 0
@@ -2651,6 +2787,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
+        actions += seed_accepted_catalog_obesity_glp1(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
@@ -2695,6 +2832,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
+        actions += seed_accepted_catalog_obesity_glp1(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)

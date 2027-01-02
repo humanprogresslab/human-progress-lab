@@ -45,7 +45,7 @@ def _simulate_pre_expansion_db(db_path):
     for note in RESEARCHER_EXISTING_WORK_NOTES:
         conn.execute("DELETE FROM research_notes WHERE title = ?", (note["title"],))
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             "seed_catalog_50_v1",
             "backfill_missing_problem_media_v1",
@@ -56,6 +56,8 @@ def _simulate_pre_expansion_db(db_path):
             "seed_accepted_catalog_batch_007",
             "seed_accepted_catalog_batch_007_r3",
             "seed_accepted_catalog_batch_007_copy_20261231",
+            "seed_accepted_catalog_obesity_glp1_v1",
+            "seed_accepted_catalog_obesity_glp1_v2",
             RESEARCHER_NOTES_SEED_KEY,
         ),
     )
@@ -89,9 +91,11 @@ def test_fresh_db_seeds_full_catalog(db_path):
     from app.seed_accepted_catalog import NEW_PROBLEMS
     from app.seed_accepted_catalog_v2 import NEW_PROBLEMS as NEW_PROBLEMS_V2
     from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
+    from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as NEW_PROBLEMS_OG
     assert len(rows) == (
         6 + len(CATALOG_PROBLEMS) + len(BIOSECURITY_EXPANSION_5)
         + len(NEW_PROBLEMS) + len(NEW_PROBLEMS_V2) + len(NEW_PROBLEMS_B7)
+        + len(NEW_PROBLEMS_OG)
     )
     assert ORIGINAL_TITLES <= {r["title"] for r in rows}
     assert {p["slug"] for p in CATALOG_PROBLEMS} <= {r["slug"] for r in rows}
@@ -116,6 +120,7 @@ def test_fresh_db_seeds_full_catalog(db_path):
         NEW_PROBLEMS as NEW_PROBLEMS_V2,
     )
     from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
+    from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as NEW_PROBLEMS_OG
     extra_notes = (
         sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
         + len(EXISTING_BOTTLENECK_NOTES)
@@ -124,6 +129,7 @@ def test_fresh_db_seeds_full_catalog(db_path):
         + len(V2_BOTTLENECK_NOTES)
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
+        + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_OG)
     )
     from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
@@ -156,7 +162,7 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
 
     after = [tuple(r) for r in query(db_path, "SELECT id, slug, title, stage, progress FROM problems ORDER BY id")]
     assert after[:6] == before
-    assert len(after) == 97
+    assert len(after) == 98
     titles = [r[2] for r in after]
     assert len(titles) == len(set(titles))
     notes = [tuple(r) for r in query(db_path, "SELECT * FROM research_notes ORDER BY id")]
@@ -195,6 +201,7 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
         NEW_PROBLEMS as NEW_PROBLEMS_V2,
     )
     from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
+    from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as NEW_PROBLEMS_OG
     extra_notes = (
         sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
         + len(EXISTING_BOTTLENECK_NOTES)
@@ -203,6 +210,7 @@ def test_existing_db_with_original_six_gains_catalog(db_path):
         + len(V2_BOTTLENECK_NOTES)
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
+        + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_OG)
     )
     from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
@@ -220,7 +228,7 @@ def test_reseeding_is_a_noop(db_path):
         for _ in range(3):
             assert init_db() == "no changes"
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == problems == 97
+    assert _count(db_path, "problems") == problems == 98
     from app.seed_accepted_catalog import (
         EXISTING_BOTTLENECK_NOTES,
         EXISTING_PROBLEM_UPDATES,
@@ -232,6 +240,7 @@ def test_reseeding_is_a_noop(db_path):
         NEW_PROBLEMS as NEW_PROBLEMS_V2,
     )
     from app.seed_accepted_catalog_batch_007 import NEW_PROBLEMS as NEW_PROBLEMS_B7
+    from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as NEW_PROBLEMS_OG
     extra_notes = (
         sum(len(p["research_notes"]) for p in NEW_PROBLEMS)
         + len(EXISTING_BOTTLENECK_NOTES)
@@ -240,6 +249,7 @@ def test_reseeding_is_a_noop(db_path):
         + len(V2_BOTTLENECK_NOTES)
         + len(V2_PROBLEM_UPDATES)
         + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_B7)
+        + sum(len(p["research_notes"]) for p in NEW_PROBLEMS_OG)
     )
     from app.page_improvements import MALARIA_GENE_DRIVE_NOTE_COUNT, NEW_NOTE_COUNT
 
@@ -260,7 +270,7 @@ def test_deleted_catalog_problem_is_not_reseeded(db_path):
     conn.close()
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 96
+    assert _count(db_path, "problems") == 97
 
 
 def test_catalog_not_seeded_when_sample_seeding_disabled(db_path):
