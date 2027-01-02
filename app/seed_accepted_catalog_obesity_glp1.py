@@ -1,7 +1,8 @@
 """Accepted catalog draft: obesity / GLP-1 access problem page.
 
 These payloads are applied by ``db.seed_accepted_catalog_obesity_glp1``
-(marker ``seed_accepted_catalog_obesity_glp1_v1``). The problem is matched by
+(markers ``seed_accepted_catalog_obesity_glp1_v1`` and
+``seed_accepted_catalog_obesity_glp1_v2``). The problem is matched by
 slug. Bundle wording is stored unchanged. Status and priority are stored in
 the catalog Title Case used by earlier accepted seeds.
 
@@ -13,6 +14,16 @@ Open questions come from the bundle ``open_questions`` list.
 from __future__ import annotations
 
 ACCEPTED_CATALOG_OBESITY_GLP1_KEY = "seed_accepted_catalog_obesity_glp1_v1"
+ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY = "seed_accepted_catalog_obesity_glp1_v2"
+
+IMAGE_URL = (
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/"
+    "Ozempic%C2%AE_3ml.jpg/960px-Ozempic%C2%AE_3ml.jpg"
+)
+IMAGE_ALT = "A blue pre-filled semaglutide injection pen lying on a grey surface."
+IMAGE_CREDIT = "Photo: HualinXMN, CC BY-SA 4.0, via Wikimedia Commons"
+IMAGE_CAPTION = f"{IMAGE_ALT} {IMAGE_CREDIT}"
+PROBLEM_STAMP = "2027-01-02T12:00:00Z"
 
 NEW_PROBLEMS = [{'title': 'Making GLP-1 treatment available to more people with obesity worldwide',
  'slug': 'treating-obesity-and-widening-access-to-glp-1-medicines',
@@ -415,9 +426,15 @@ NEW_PROBLEMS = [{'title': 'Making GLP-1 treatment available to more people with 
                   'https://doi.org/10.7759/cureus.117738',
                   'https://doi.org/10.1136/bmj-2025-085304',
                   'https://www.who.int/news-room/questions-and-answers/item/obesity-glp-1-therapies'],
- 'image_url': None,
+ 'image_url': IMAGE_URL,
  'video_url': None,
- 'media': [],
+ 'media': [{'media_type': 'image',
+            'url': IMAGE_URL,
+            'caption': IMAGE_CAPTION,
+            'source_url': 'https://commons.wikimedia.org/wiki/File:Ozempic%C2%AE_3ml.jpg',
+            'license': 'CC BY-SA 4.0',
+            'credit': 'HualinXMN',
+            'license_url': 'https://creativecommons.org/licenses/by-sa/4.0/'}],
  'review_status': 'draft',
  'open_questions': [{'id': 'obesity-glp1-oq1',
                      'question': 'For adults with obesity who take semaglutide or '

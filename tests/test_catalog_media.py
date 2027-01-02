@@ -149,7 +149,7 @@ def test_upgrade_existing_56_problem_db_backfills_media(db_path):
     assert query(db_path, "SELECT value FROM schema_meta WHERE key = 'schema_version'")[0][0] == "15"
     _assert_catalog_media(db_path)
     counts = dict(query(db_path, "SELECT media_type, COUNT(*) FROM problem_media GROUP BY media_type"))
-    assert counts == {"image": 89, "video": 54}
+    assert counts == {"image": 90, "video": 54}
 
 
 def test_upgrade_keeps_media_already_imported(db_path):
@@ -196,7 +196,7 @@ def test_rerunning_startup_is_noop_and_respects_curator_deletes(db_path):
     conn.commit()
     conn.close()
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problem_media") == 143 - 1
+    assert _count(db_path, "problem_media") == 144 - 1
     dupes = query(
         db_path,
         "SELECT problem_id, url FROM problem_media GROUP BY problem_id, url HAVING COUNT(*) > 1",

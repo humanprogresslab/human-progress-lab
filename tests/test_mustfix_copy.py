@@ -306,12 +306,14 @@ def test_mustfix_upgrades_previous_mustfix_wording(db_path):
 
 
 def test_photo_alt_only_special_cases_textile_caption():
-    """Other captions keep main's alt text; only the textile credit is trimmed."""
+    """Other captions keep main's alt text; only named credit captions are trimmed."""
     from app.mustfix_copy import TEXTILE_NEW_CAPTION
     from app.problems import _photo_alt_filter
+    from app.seed_accepted_catalog_obesity_glp1 import IMAGE_ALT, IMAGE_CAPTION
 
     assert _photo_alt_filter(TEXTILE_NEW_CAPTION) == (
         "Discarded clothing and other textiles (2014)."
     )
+    assert _photo_alt_filter(IMAGE_CAPTION) == IMAGE_ALT
     other = "A solar farm at dusk. Panels in rows. Photo: Jane Roe, CC BY-SA 4.0, via Wikimedia Commons"
     assert _photo_alt_filter(other) == other

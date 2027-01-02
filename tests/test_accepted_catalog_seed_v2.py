@@ -256,6 +256,7 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
     )
     from app.seed_accepted_catalog_obesity_glp1 import (
         ACCEPTED_CATALOG_OBESITY_GLP1_KEY,
+        ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY,
         NEW_PROBLEM_SLUGS as OBESITY_GLP1_SLUGS,
     )
 
@@ -294,13 +295,14 @@ def test_upgrade_from_82_problem_db_adds_v2_items_once(db_path):
                 )
     conn.execute("DELETE FROM grants")
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?)",
         (
             ACCEPTED_CATALOG_SEED_V2_KEY,
             ACCEPTED_CATALOG_BATCH_007_KEY,
             ACCEPTED_CATALOG_BATCH_007_R3_KEY,
             ACCEPTED_CATALOG_BATCH_007_COPY_KEY,
             ACCEPTED_CATALOG_OBESITY_GLP1_KEY,
+            ACCEPTED_CATALOG_OBESITY_GLP1_V2_KEY,
         ),
     )
     conn.commit()

@@ -74,7 +74,7 @@ def test_v4_to_v5_upgrade_is_additive_and_idempotent(db_path):
     before_media = [tuple(r) for r in query(db_path, "SELECT * FROM problem_media ORDER BY id")]
     before_users = [tuple(r) for r in query(db_path, "SELECT id, email, handle FROM users ORDER BY id")]
     assert len(before_problems) == 98
-    assert len(before_media) == 143
+    assert len(before_media) == 144
 
     conn = sqlite3.connect(db_path)
     conn.execute("DROP TABLE IF EXISTS daily_active_visitors")
@@ -527,7 +527,7 @@ def test_postgres_schema_v5_dau_and_metrics():
         media = conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0]
         problems = conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0]
         assert problems == 98
-        assert media == 143
+        assert media == 144
         assert notes == 373
         _get(client, "/")
         again = conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0]
@@ -565,7 +565,7 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
         conn.close()
 
     assert before_problems == 98
-    assert before_media == 143
+    assert before_media == 144
     assert before_notes == 373
 
     app = create_app(PgTest, DATABASE=url)
@@ -574,7 +574,7 @@ def test_postgres_v4_to_v5_upgrade_preserves_catalog():
     try:
         assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 98
         assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 373
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 143
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 144
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids
         version = conn.execute(

@@ -7,7 +7,14 @@ from pathlib import Path
 
 from app import create_app
 from app.config import TestConfig
-from app.seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS, NEW_PROBLEM_SLUGS
+from app.seed_accepted_catalog_obesity_glp1 import (
+    IMAGE_ALT,
+    IMAGE_CAPTION,
+    IMAGE_CREDIT,
+    IMAGE_URL,
+    NEW_PROBLEMS,
+    NEW_PROBLEM_SLUGS,
+)
 from conftest import query
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,8 +85,34 @@ def test_obesity_glp1_page_sections_notes_questions_and_ai_help(db_path):
     assert "Grants" not in html
     assert ">Funding</h2>" not in html
 
+    assert IMAGE_URL in html
+    assert IMAGE_CAPTION in text
+    assert IMAGE_CREDIT in text
+    assert f'alt="{IMAGE_ALT}"' in html
+    assert "Updated Jan 2, 2027" in text
+    assert "Dec 31, 2026" not in text
+    problem_row = query(
+        db_path,
+        "SELECT created_at, updated_at FROM problems WHERE slug = ?",
+        (SLUG,),
+    )[0]
+    assert str(problem_row["created_at"]).startswith("2027-01-02")
+    assert str(problem_row["updated_at"]).startswith("2027-01-02")
+    note_dates = query(
+        db_path,
+        "SELECT created_at, updated_at FROM research_notes WHERE problem_id = "
+        "(SELECT id FROM problems WHERE slug = ?)",
+        (SLUG,),
+    )
+    assert note_dates
+    assert all(str(row["created_at"]).startswith("2027-01-02") for row in note_dates)
+    assert all(str(row["updated_at"]).startswith("2027-01-02") for row in note_dates)
+
     catalog = client.get("/?q=GLP-1").get_data(as_text=True)
-    assert TITLE in html_lib.unescape(catalog)
+    catalog_text = html_lib.unescape(catalog)
+    assert TITLE in catalog_text
+    assert IMAGE_URL in catalog
+    assert f'alt="{IMAGE_ALT}"' in catalog
     index = client.get("/ai-opportunities").get_data(as_text=True)
     assert f"/problems/{SLUG}" in index
     assert SLUG in NEW_PROBLEM_SLUGS

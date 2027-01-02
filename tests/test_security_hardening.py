@@ -97,7 +97,7 @@ def test_v5_to_v6_upgrade_is_additive_and_idempotent(db_path):
     conn.commit()
     conn.close()
     assert len(before_problems) == 98
-    assert len(before_media) == 143
+    assert len(before_media) == 144
     assert len(before_notes) == 373
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True, SEED_DEMO_USERS=True)
@@ -352,7 +352,7 @@ def test_postgres_schema_v6_rate_limits_and_429(freeze_rate_limit_clock):
         }
         assert "rate_limits" in tables
         assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 98
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 143
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 144
         assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 373
     finally:
         conn.close()
@@ -402,7 +402,7 @@ def test_postgres_v5_to_v6_upgrade_preserves_catalog():
     try:
         assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 98
         assert conn.execute("SELECT COUNT(*) FROM research_notes").fetchone()[0] == 373
-        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 143
+        assert conn.execute("SELECT COUNT(*) FROM problem_media").fetchone()[0] == 144
         after_ids = [r[0] for r in conn.execute("SELECT id FROM problems ORDER BY id").fetchall()]
         assert after_ids == problem_ids
         assert conn.execute("SELECT COUNT(*) FROM daily_active_visitors").fetchone()[0] == 1

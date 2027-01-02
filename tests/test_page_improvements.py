@@ -225,7 +225,7 @@ def test_note_and_media_counts_change_only_by_new_notes(db_path):
     media = query(db_path, "SELECT COUNT(*) AS c FROM problem_media")[0]["c"]
     problems = query(db_path, "SELECT COUNT(*) AS c FROM problems")[0]["c"]
     assert problems == 98
-    assert media == 143
+    assert media == 144
     assert notes == 360 + NEW_NOTE_COUNT + MALARIA_GENE_DRIVE_NOTE_COUNT
 
 

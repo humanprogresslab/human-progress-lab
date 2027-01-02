@@ -158,15 +158,14 @@ def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
     assert _count(db_path, "problems") == 98
     # Existing catalog rows may have only an image or only a video; the 13
     # backfilled problems and 5 Biosecurity problems must have both.
-    # The obesity / GLP-1 page was seeded with an empty media list.
     covered = {row["slug"] for row in query(
         db_path,
         "SELECT DISTINCT p.slug FROM problems p "
         "JOIN problem_media pm ON pm.problem_id = p.id",
     )}
-    assert len(covered) == 97
+    assert len(covered) == 98
     uncovered = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")} - covered
-    assert uncovered == {"treating-obesity-and-widening-access-to-glp-1-medicines"}
+    assert uncovered == set()
     for slug in BACKFILL_SLUGS + BIOSECURITY_SLUGS:
         types = {row["media_type"] for row in _media_for_slug(db_path, slug)}
         assert types == {"image", "video"}, slug
@@ -244,7 +243,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
         db_path,
         "SELECT COUNT(DISTINCT problem_id) AS c FROM problem_media",
     )[0]["c"]
-    assert covered == 97
+    assert covered == 98
 
     from app.content_review import note_title_aliases
 

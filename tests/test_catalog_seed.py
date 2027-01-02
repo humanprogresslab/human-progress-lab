@@ -45,7 +45,7 @@ def _simulate_pre_expansion_db(db_path):
     for note in RESEARCHER_EXISTING_WORK_NOTES:
         conn.execute("DELETE FROM research_notes WHERE title = ?", (note["title"],))
     conn.execute(
-        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "DELETE FROM schema_meta WHERE key IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (
             "seed_catalog_50_v1",
             "backfill_missing_problem_media_v1",
@@ -57,6 +57,7 @@ def _simulate_pre_expansion_db(db_path):
             "seed_accepted_catalog_batch_007_r3",
             "seed_accepted_catalog_batch_007_copy_20261231",
             "seed_accepted_catalog_obesity_glp1_v1",
+            "seed_accepted_catalog_obesity_glp1_v2",
             RESEARCHER_NOTES_SEED_KEY,
         ),
     )
