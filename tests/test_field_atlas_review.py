@@ -174,7 +174,7 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
             assert "Why it matters" not in framing
         elif why:
             assert heading == "Why it matters"
-    assert len(affected) == 40
+    assert len(affected) == 41
     titles = " ".join(row["title"].lower() + " " + row["slug"] for row in affected)
     for hint in EXISTING_WORK_HINTS:
         assert hint in titles, hint

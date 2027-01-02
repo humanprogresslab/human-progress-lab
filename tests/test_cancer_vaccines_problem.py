@@ -18,10 +18,10 @@ from app.seed_accepted_catalog_cancer_vaccines import (
 from conftest import query
 
 ROOT = Path(__file__).resolve().parent.parent
-SLUG = "personalized-cancer-vaccines-from-trials-to-patients"
+SLUG = "making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide"
 TITLE = "Making personalized mRNA cancer vaccines available to more patients worldwide"
 AI_HELP = ROOT / "data" / "ai_help" / f"{SLUG}.json"
-AI_HELP_SHA256 = "7a8fe908a0cb7b26fce63f2eb6695df90f6cea6a73536d7e27b4398ddeb03d78"
+AI_HELP_SHA256 = "a4d05de955bd54a6406c643446beccc5cd3e7290e964184343c3a1fc9fe56028"
 
 
 def _seeded(db_path):

@@ -197,4 +197,4 @@ def test_pr22_and_pr23_copy_remain_intact(db_path):
         html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)
         if ">Existing work</h2>" in html:
             headings += 1
-    assert headings == 40
+    assert headings == 41

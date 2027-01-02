@@ -94,8 +94,8 @@ def test_research_files_match_the_revised_hashes():
             "559a72619bda821cefbae47260e7c629f0459d36f39f065f82f86269042ec36f",
         "treating-obesity-and-widening-access-to-glp-1-medicines.json":
             "4a4c42ff176f7151733122f88dc46b042433536cc89121ae7a6bd33dd67292ed",
-        "personalized-cancer-vaccines-from-trials-to-patients.json":
-            "7a8fe908a0cb7b26fce63f2eb6695df90f6cea6a73536d7e27b4398ddeb03d78",
+        "making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide.json":
+            "a4d05de955bd54a6406c643446beccc5cd3e7290e964184343c3a1fc9fe56028",
         "ledger.yml":
             "a904f03113779fd5ceba635f7098f8b14606fb1fc17726af3460d8e90456f058",
         "antimicrobial-resistance.json":

@@ -4,881 +4,881 @@
 
 claims:
   - id: CV-001
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024, or nearly one in six deaths."
     source_id: who-cancer
     quote: "Cancer is a leading cause of death worldwide, accounting for nearly 10 million deaths in 2024, or nearly one in six deaths."
   - id: CV-002
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The most common cancers are lung, breast, colon and rectum and prostate cancers."
     source_id: who-cancer
     quote: "The most common cancers are lung, breast, colon and rectum and prostate cancers."
   - id: CV-003
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Cancer-causing infections such as HPV and hepatitis are responsible for approximately 30% of cancer cases in low- and lower-middle-income countries."
     source_id: who-cancer
     quote: "Cancer-causing infections, such as human papillomavirus (HPV) and hepatitis, are responsible for approximately 30% of cancer cases in low- and lower-middle-income countries."
   - id: CV-004
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The WHO cancer fact sheet is dated 3 July 2026."
     source_id: who-cancer
     quote: "Cancer 3 July 2026"
   - id: CV-005
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "In 2022, there were an estimated 20 million new cancer cases and 9.7 million deaths."
     source_id: iarc-2022
     quote: "In 2022, there were an estimated 20 million new cancer cases and 9.7 million deaths."
   - id: CV-006
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "An estimated 53.5 million people were alive within 5 years following a cancer diagnosis; about 1 in 5 people develop cancer in their lifetime."
     source_id: iarc-2022
     quote: "The estimated number of people who were alive within 5 years following a cancer diagnosis was 53.5 million. About 1 in 5 people develop cancer in their lifetime"
   - id: CV-007
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "IARC highlighted the disproportionate impact of cancer on underserved populations."
     source_id: iarc-2022
     quote: "highlight the growing burden of cancer, the disproportionate impact on underserved populations, and the urgent need to address cancer inequities worldwide."
   - id: CV-008
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "IARC estimates are based on the best sources of data available in countries in 2022; released 1 February 2024."
     source_id: iarc-2022
     quote: "The IARC estimates, based on the best sources of data available in countries in 2022"
   - id: CV-009
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Personalized mRNA cancer vaccines are a form of immunotherapy currently being tested in clinical trials."
     source_id: nhs-cvlp
     quote: "Personalised mRNA cancer vaccines are a form of immunotherapy treatment, which are currently being tested in clinical trials."
   - id: CV-010
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "They are tailored to each person's cancer and train the immune system to recognize, destroy and prevent the spread of cancer cells."
     source_id: nhs-cvlp
     quote: "They are tailored to each person’s cancer and work by training the immune system to recognise, destroy and prevent the spread of cancer cells."
   - id: CV-011
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "They are called vaccines because they teach the immune system to fight cancer, as vaccines teach it to protect against viruses and bacteria."
     source_id: nhs-cvlp
     quote: "The reason they are called vaccines is because they teach the immune system to fight cancer, in the same way that vaccines teach the immune system to protect itself from viruses and bacteria."
   - id: CV-012
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "These personalized cancer vaccines are not designed to prevent cancer from developing in the first place."
     source_id: nhs-cvlp
     quote: "These personalised cancer vaccines are not designed to prevent cancer from developing in the first place."
   - id: CV-013
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Personalized cancer vaccines are tailored to an individual patient, targeting specific neoantigens unique to their cancer."
     source_id: bmjopen-cvlp
     quote: "Personalised cancer vaccines are tailored to an individual patient, targeting specific neoantigens unique to their cancer."
   - id: CV-014
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The CVLP is a platform that will speed up access to mRNA personalized cancer vaccine and other immunotherapy clinical trials."
     source_id: nhs-cvlp
     quote: "The NHS Cancer Vaccine Launch Pad (CVLP) is a platform that will speed up access to messenger ribonucleic acid (mRNA) personalised cancer vaccine and other immunotherapy clinical trials for people who have been diagnosed with cancer."
   - id: CV-015
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The CVLP acts as a patient-to-trial matchmaking service using existing NHS patient data, surplus tissue and a blood sample."
     source_id: nhs-cvlp
     quote: "the platform uses existing NHS patient data, as well as surplus tissue and a blood sample, to rapidly identify those eligible for trials – acting as a patient-to-trial matchmaking service."
   - id: CV-016
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The CVLP is being scaled up gradually."
     source_id: nhs-cvlp
     quote: "The CVLP is being scaled up gradually."
   - id: CV-017
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "By 8 August 2025, the CVLP had helped refer around 550 patients to trials of vaccines for bowel and skin cancers."
     source_id: nhs-hnc
     quote: "which has already helped refer around 550 patients to trials of vaccines for bowel and skin cancers."
   - id: CV-018
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The CVLP protocol is a multicentre prospective observational cohort feasibility study sponsored by NHS England, published November 2026."
     source_id: bmjopen-cvlp
     quote: "The CVLP (ISRCTN13053675) is a multicentre prospective observational cohort feasibility study, sponsored by NHS England and coordinated by the Cancer Research UK Southampton Clinical Trials Unit (SCTU)."
   - id: CV-019
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Patients treated in less research active hospitals often do not have equitable access to these trials."
     source_id: bmjopen-cvlp
     quote: "patients who are treated in less research active hospitals often do not have equitable access to these trials."
   - id: CV-020
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "On 22 December 2026, the FDA accepted and granted priority review for a BLA for intismeran autogene with pembrolizumab for completely resected stage IIB-IV melanoma."
     source_id: merck-priority
     quote: "today announced the U.S. Food and Drug Administration (FDA) has accepted and granted priority review for a Biologics License Application (BLA) for intismeran autogene (intismeran), a novel investigational mRNA-based individualized neoantigen therapy (INT) jointly developed by Merck and Moderna, for the adjuvant treatment of patients with completely resected stage IIB-IV melanoma in combination with KEYTRUDA ® (pembrolizumab)"
   - id: CV-021
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The FDA set a target action date of June 28, 2027."
     source_id: merck-priority
     quote: "The FDA has set a Prescription Drug User Fee Act (PDUFA), or target action, date of June 28, 2027."
   - id: CV-022
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "If approved, intismeran would be the first FDA-approved individualized neoantigen therapy and mRNA-based cancer therapy."
     source_id: merck-priority
     quote: "If approved, intismeran would represent the first FDA-approved INT and mRNA-based cancer therapy."
   - id: CV-023
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The priority review announcement is dated December 22, 2026."
     source_id: merck-priority
     quote: "December 22, 2026"
   - id: CV-024
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Results were published in The New England Journal of Medicine."
     source_id: merck-priority
     quote: "published in The New England Journal of Medicine"
   - id: CV-025
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "At the primary pre-specified analysis, after a median follow-up of 24.6 months, intismeran plus KEYTRUDA reduced the risk of recurrence or death by 42% (HR=0.58 [95% CI, 0.45-0.75])."
     source_id: merck-priority
     quote: "At the primary pre-specified analysis (intention-to-treat), after a median follow-up of 24.6 months, intismeran plus KEYTRUDA significantly reduced the risk of recurrence or death by 42% (HR=0.58 [95% CI, 0.45–0.75]; p<0.0001)."
   - id: CV-026
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The combination reduced the risk of distant metastasis or death by 38% (HR=0.62 [95% CI, 0.45-0.85])."
     source_id: merck-priority
     quote: "Intismeran plus KEYTRUDA also significantly reduced the risk of distant metastasis or death by 38% (HR=0.62 [95% CI, 0.45–0.85]; p=0.0012) compared to KEYTRUDA alone."
   - id: CV-027
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "INTerpath-001 is a randomized, double-blind, global Phase 3 trial (NCT05933577); 1,137 patients enrolled."
     source_id: merck-priority
     quote: "INTerpath-001 is a randomized, double-blind, placebo- and active-comparator-controlled global Phase 3 trial (ClinicalTrials.gov, NCT05933577 )"
   - id: CV-028
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The trial enrolled 1,137 patients."
     source_id: merck-priority
     quote: "The trial enrolled 1,137 patients"
   - id: CV-029
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The INTerpath program consists of nine Phase 2 and Phase 3 trials across melanoma, NSCLC, bladder cancer and renal cell carcinoma."
     source_id: merck-priority
     quote: "The INTerpath program currently consists of nine total Phase 2 and Phase 3 clinical trials across melanoma, non-small cell lung cancer (NSCLC), bladder cancer and renal cell carcinoma, including three ongoing Phase 3 trials in NSCLC."
   - id: CV-030
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NEJM: phase 3, double-blind trial, randomized 2:1, 1137 patients."
     source_id: nejm-p3
     quote: "In this phase 3, double-blind trial, we randomly assigned patients with completely resected stage IIB to IV cutaneous melanoma in a 2:1 ratio"
   - id: CV-031
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NEJM: 1137 patients randomized, 757 to intismeran-pembrolizumab and 380 to placebo-pembrolizumab; median follow-up 24.6 months."
     source_id: nejm-p3
     quote: "A total of 1137 patients underwent randomization: 757 to the intismeran-pembrolizumab group and 380 to the placebo-pembrolizumab group. The median follow-up was 24.6 months."
   - id: CV-032
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The primary end point was investigator-determined recurrence-free survival."
     source_id: nejm-p3
     quote: "The primary end point was investigator-determined recurrence-free survival, assessed in a time-to-event analysis."
   - id: CV-033
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Recurrence-free survival at 24 months was 82.2% vs 70.0%."
     source_id: nejm-p3
     quote: "Recurrence-free survival at 24 months was 82.2% in the intismeran-pembrolizumab group and 70.0% in the placebo-pembrolizumab group (two-sided P<0.001)"
   - id: CV-034
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Distant-metastasis-free survival at 24 months was 88.5% vs 80.2%."
     source_id: nejm-p3
     quote: "Distant-metastasis-free survival at 24 months was 88.5% with intismeran-pembrolizumab and 80.2% with placebo-pembrolizumab (two-sided P = 0.002)"
   - id: CV-035
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Adverse events of grade 3 or higher occurred in 23.6% vs 20.3%."
     source_id: nejm-p3
     quote: "Adverse events of grade 3 or higher occurred in 23.6% of the patients in the intismeran-pembrolizumab group and 20.3% of the patients in the placebo-pembrolizumab group."
   - id: CV-036
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NEJM conclusion: intismeran plus pembrolizumab significantly prolonged recurrence-free and distant-metastasis-free survival compared with pembrolizumab alone."
     source_id: nejm-p3
     quote: "Adjuvant therapy with intismeran plus pembrolizumab significantly prolonged recurrence-free survival and distant-metastasis-free survival as compared with pembrolizumab alone in patients with completely resected, high-risk cutaneous melanoma."
   - id: CV-037
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05933577 estimated primary completion 2029-10-26; sites in 26 countries."
     source_id: nct05933577
     quote: "Primary completion: {\"date\": \"2029-10-26\", \"type\": \"ESTIMATED\"}"
   - id: CV-038
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05933577 countries include Argentina, Brazil, Colombia, South Africa and Türkiye."
     source_id: nct05933577
     quote: "Countries: Argentina, Australia, Belgium, Brazil, Canada, Chile, Colombia, Denmark, France, Germany, Greece, Israel, Italy, Japan, New Zealand, Poland, Portugal, South Africa, South Korea, Spain, Sweden, Switzerland, Taiwan, Turkey (Türkiye), United Kingdom, United States"
   - id: CV-039
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT06077760 is a Phase 3 lung cancer trial with estimated primary completion 2030-06-25."
     source_id: nct06077760
     quote: "Primary completion: {\"date\": \"2030-06-25\", \"type\": \"ESTIMATED\"}"
   - id: CV-040
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT06077760 countries include Malaysia, Mexico and Türkiye."
     source_id: nct06077760
     quote: "Countries: Argentina, Australia, Belgium, Brazil, Canada, Chile, Costa Rica, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Japan, Latvia, Lithuania, Malaysia, Mexico, New Zealand, Norway, Philippines, Poland, Portugal, Slovakia, South Korea, Spain, Taiwan, Turkey (Türkiye), United States"
   - id: CV-041
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The August 2026 announcement said the study will continue to evaluate other key secondary endpoints, including overall survival."
     source_id: moderna-p3
     quote: "In accordance with the trial protocol, the study will continue in order to evaluate other key secondary endpoints, including overall survival (OS)."
   - id: CV-042
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "KEYNOTE-942 was an open-label, randomised, phase 2b study with patients enrolled from sites in the USA and Australia."
     source_id: lancet-942
     quote: "We did an open-label, randomised, phase 2b, adjuvant study of mRNA-4157 plus pembrolizumab versus pembrolizumab monotherapy in patients, enrolled from sites in the USA and Australia, with completely resected high-risk cutaneous melanoma."
   - id: CV-043
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "KEYNOTE-942: 157 patients, 107 combination and 50 monotherapy; HR 0.561 (95% CI 0.309-1.017), two-sided p=0.053."
     source_id: lancet-942
     quote: "157 patients were assigned to mRNA-4157 plus pembrolizumab combination therapy (n=107) or pembrolizumab monotherapy (n=50)"
   - id: CV-044
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "KEYNOTE-942 recurrence-free survival HR 0.561 (95% CI 0.309-1.017), two-sided p=0.053."
     source_id: lancet-942
     quote: "Recurrence-free survival was longer with combination versus monotherapy (hazard ratio [HR] for recurrence or death, 0·561 [95% CI 0·309-1·017]; two-sided p=0·053)"
   - id: CV-045
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "5-year update: 157 patients (107 vs 50); five-year analyses were descriptive."
     source_id: jco-5yr
     quote: "Five-year analyses were descriptive. Among 157 randomly assigned patients (intismeran plus pembrolizumab, n = 107; pembrolizumab, n = 50)"
   - id: CV-046
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "5-year update: RFS HR 0.510, DMFS HR 0.411, overall survival HR 0.471 with a favorable trend."
     source_id: jco-5yr
     quote: "Intismeran plus pembrolizumab continued to prolong RFS (hazard ratio [HR], 0.510 [95% CI, 0.294 to 0.887) and DMFS (HR, 0.411 [95% CI, 0.200 to 0.843]), with a favorable trend in overall survival (HR, 0.471 [95% CI, 0.165 to 1.345]) versus pembrolizumab."
   - id: CV-047
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Pancreatic phase 1: 16 patients treated with atezolizumab and autogene cevumeran, then 15 with mFOLFIRINOX."
     source_id: nature-pdac-2023
     quote: "We treated 16 patients with atezolizumab and autogene cevumeran, then 15 patients with mFOLFIRINOX."
   - id: CV-048
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Autogene cevumeran induced new high-magnitude neoantigen-specific T cells in 8 out of 16 patients."
     source_id: nature-pdac-2023
     quote: "induced de novo high-magnitude neoantigen-specific T cells in 8 out of 16 patients"
   - id: CV-049
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "At 18-month median follow-up, responders had longer median recurrence-free survival (not reached) than non-responders (13.4 months)."
     source_id: nature-pdac-2023
     quote: "At 18-month median follow-up, patients with vaccine-expanded T cells (responders) had a longer median recurrence-free survival (not reached) compared with patients without vaccine-expanded T cells (non-responders; 13.4 months, P = 0.003)."
   - id: CV-050
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The phase 1 study planned to produce vaccines in 6 weeks or less and give the first dose within 9 weeks."
     source_id: nature-pdac-2023
     quote: "(5) produce vaccines in ≤6 weeks; (6) administer first dose of the vaccine in ≤9 weeks."
   - id: CV-051
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Median time to autogene cevumeran was 9.4 weeks (range 7.4-11.0 weeks)."
     source_id: nature-pdac-2023
     quote: "median time to autogene cevumeran was 9.4 weeks (range of 7.4–11.0 weeks)"
   - id: CV-052
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Phase 1 trial of adjuvant autogene cevumeran, an individualized neoantigen vaccine based on uridine mRNA-lipoplex nanoparticles, synthesized in real time from resected PDAC tumours."
     source_id: nature-pdac-2023
     quote: "Here in a phase I trial of adjuvant autogene cevumeran, an individualized neoantigen vaccine based on uridine mRNA–lipoplex nanoparticles, we synthesized mRNA neoantigen vaccines in real time from surgically resected PDAC tumours."
   - id: CV-053
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "At 3.2-year median follow-up, responders (n=8) had prolonged recurrence-free survival compared with non-responders (n=8; median 13.4 months)."
     source_id: nature-pdac-2025
     quote: "At an extended 3.2-year median follow-up from a phase 1 trial"
   - id: CV-054
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Responders with vaccine-induced T cells (n = 8) have prolonged recurrence-free survival compared with non-responders (n = 8; median RFS 13.4 months)."
     source_id: nature-pdac-2025
     quote: "responders with vaccine-induced T cells ( n = 8) have prolonged recurrence-free survival (RFS; median not reached) compared with non-responders without vaccine-induced T cells ( n = 8; median RFS 13.4 months; P = 0.007)"
   - id: CV-055
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 is a Phase 2 randomized study of autogene cevumeran plus atezolizumab and mFOLFIRINOX versus mFOLFIRINOX alone in resected PDAC, sponsored by Genentech with BioNTech."
     source_id: nct05968326
     quote: "A Phase II, Open-Label, Multicenter, Randomized Study of the Efficacy and Safety of Adjuvant Autogene Cevumeran Plus Atezolizumab and mFOLFIRINOX Versus mFOLFIRINOX Alone in Patients With Resected Pancreatic Ductal Adenocarcinoma"
   - id: CV-056
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 status active, not recruiting; estimated enrollment 260; estimated primary completion 2030-08-13."
     source_id: nct05968326
     quote: "Overall status: ACTIVE_NOT_RECRUITING"
   - id: CV-057
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 estimated enrollment 260."
     source_id: nct05968326
     quote: "Enrollment: {\"count\": 260, \"type\": \"ESTIMATED\"}"
   - id: CV-058
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 estimated primary completion 2030-08-13."
     source_id: nct05968326
     quote: "Primary completion: {\"date\": \"2030-08-13\", \"type\": \"ESTIMATED\"}"
   - id: CV-059
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 sites in Belgium, Canada, France, Germany, Netherlands, South Korea, Spain, Sweden, UK and US; primary outcome disease-free survival."
     source_id: nct05968326
     quote: "Countries: Belgium, Canada, France, Germany, Netherlands, South Korea, Spain, Sweden, United Kingdom, United States"
   - id: CV-060
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 primary outcome disease-free survival; sponsor Genentech, collaborator BioNTech."
     source_id: nct05968326
     quote: "Primary outcomes: [\"Disease Free Survival (DFS)\"]"
   - id: CV-061
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NCT05968326 lead sponsor Genentech, collaborator BioNTech."
     source_id: nct05968326
     quote: "Lead sponsor: {\"name\": \"Genentech, Inc.\", \"class\": \"INDUSTRY\"}"
   - id: CV-062
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "On 28 August 2026 BioNTech decided to terminate Phase 2 trial BNT122-01 (NCT04486378) of autogene cevumeran as adjuvant monotherapy in ctDNA-positive resected colorectal cancer."
     source_id: bntx-crc
     quote: "BioNTech SE (Nasdaq: BNTX, “BioNTech” or “the Company”) today announced that it has decided to terminate the Phase 2 clinical trial (BNT122-01; NCT04486378) evaluating autogene cevumeran (BNT122/RO7198457), an investigational individualized mRNA cancer immunotherapy, as an adjuvant monotherapy in patients with circulating tumor DNA (“ctDNA”)-positive, surgically resected Stage II (high risk) or Stage III colorectal cancer (“CRC”)."
   - id: CV-063
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The DSMB identified a numerical imbalance in overall survival between treatment arms."
     source_id: bntx-crc
     quote: "the DSMB identified a numerical imbalance in overall survival between treatment arms in this specific patient population and noted that further trial continuation was unlikely to change the efficacy outcome."
   - id: CV-064
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "No new safety signals were identified."
     source_id: bntx-crc
     quote: "No new safety signals were identified by the DSMB regarding autogene cevumeran."
   - id: CV-065
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The trial tested the vaccine as monotherapy without a checkpoint inhibitor, compared with watchful waiting."
     source_id: bntx-crc
     quote: "as monotherapy, i.e. without supportive checkpoint inhibitor treatment, could help prevent disease recurrence in this high-risk patient population, compared with watchful waiting, the current standard of care."
   - id: CV-066
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The Phase 2 pancreatic cancer trial is not affected and continues as planned."
     source_id: bntx-crc
     quote: "The Phase 2 clinical trial IMcode003 (NCT05968326) evaluating autogene cevumeran in combination with checkpoint inhibition and chemotherapy in adjuvant pancreatic ductal adenocarcinoma (“PDAC”) is not affected and continues as planned."
   - id: CV-067
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "BioNTech announcement dated August 28, 2026."
     source_id: bntx-crc
     quote: "MAINZ, Germany, August 28, 2026"
   - id: CV-068
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "FMBA received permission for clinical use of Oncorna, a personalized neoantigen mRNA vaccine for colorectal cancer; dated 13 April 2026."
     source_id: fmba-oncorna
     quote: "Федеральное медико-биологическое агентство получило разрешение на клиническое применение инновационной персонализированной неоантигенной мРНК-вакцины «ОНКОРНА» для терапии колоректального рака."
   - id: CV-069
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "FMBA news dated 13 April 2026."
     source_id: fmba-oncorna
     quote: "Новости 13 апреля 2026"
   - id: CV-070
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Oncorna is indicated for adults with metastatic colorectal cancer after two or more lines of systemic therapy, and for MSI-H colorectal cancer with checkpoint inhibitors."
     source_id: fmba-oncorna
     quote: "«ОНКОРНА» показана взрослым пациентам с метастатическим колоректальным раком, получившим две или более линии системной противоопухолевой терапии, а также при колоректальном раке с микросателлитной нестабильностью (MSI-H) в комбинации с ингибиторами контрольных точек."
   - id: CV-071
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Oncopept manufacture takes 49 days, of which at least 7 days is quality control."
     source_id: fmba-oncorna
     quote: "По регламенту на ее изготовление необходимо 49 дней, из которых не менее 7 дней занимает процедура контроля качества."
   - id: CV-072
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Oncopept is a personalized peptide therapeutic cancer vaccine."
     source_id: fmba-oncorna
     quote: "персонифицированной пептидной терапевтической онковакцины для лечения колоректального рака"
   - id: CV-073
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Vesti, 29 December 2026: Oncorna will be used from January 2027; first patients received treatment in December; included in the state guarantees program from January."
     source_id: vesti-oncorna
     quote: "будет применяться с января. Первые пациенты получили лечение в декабре, поскольку с января уже вакцина включена Программу государственных гарантий"
   - id: CV-074
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Vesti article dated 29 December 2026."
     source_id: vesti-oncorna
     quote: "29 дек 2026"
   - id: CV-075
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Current industry turnarounds range from 42 days to a targeted 6-8 weeks."
     source_id: biomarker-mfg
     quote: "Current industry turnarounds range from 42 days to a targeted 6–8 weeks"
   - id: CV-076
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Temporal feasibility has become a primary predictor of clinical benefit."
     source_id: biomarker-mfg
     quote: "Temporal feasibility—the intersection of tumor growth kinetics and vaccine production cycles—has become a primary predictor of clinical benefit."
   - id: CV-077
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Per-patient costs exceed USD 100,000, and health-economic evidence remains largely absent."
     source_id: biomarker-mfg
     quote: "Health-economic evidence, however, remains largely absent. With per-patient costs exceeding USD 100,000, reimbursement decisions will depend on whether a validated Vaccine Responsiveness Index can exclude likely non-responders and improve cost-effectiveness for those who benefit."
   - id: CV-078
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "HLA class II prediction remains a bottleneck; limitations in identifying immunogenic epitopes continue."
     source_id: biomarker-mfg
     quote: "Despite considerable advances in computational prediction, fundamental limitations in identifying immunogenic epitopes continue to cap the theoretical efficacy of current vaccines."
   - id: CV-079
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "HLA class II prediction remains a bottleneck."
     source_id: biomarker-mfg
     quote: "HLA class II prediction remains a bottleneck"
   - id: CV-080
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "For rapidly progressing or aggressive ctDNA-positive CRC, the temporal window may be narrow."
     source_id: biomarker-mfg
     quote: "for rapidly progressing or aggressive ctDNA-positive CRC, the temporal window"
   - id: CV-081
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Clinical development of personalized neoantigen vaccines remains concentrated in high-income academic centres."
     source_id: frontiers-sea
     quote: "Clinical development nevertheless remains concentrated in high-income academic centres, raising questions about equitable implementation in Southeast Asia."
   - id: CV-082
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Implementation barriers include sequencing, bioinformatics, patient-specific GMP manufacturing, distribution, financing and regulatory requirements."
     source_id: frontiers-sea
     quote: "Potential implementation barriers include access to clinical-grade tumour–normal sequencing, bioinformatics and molecular pathology expertise, patient-specific GMP manufacturing, chain-of-identity control, product release testing, temperature-controlled distribution, financing and country-specific regulatory requirements."
   - id: CV-083
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Published neoantigen-prediction tools have not undergone prespecified prospective validation across representative Southeast Asian HLA repertoires."
     source_id: frontiers-sea
     quote: "published neoantigen-prediction tools have not undergone prespecified, prospective, allele-stratified validation across representative Southeast Asian HLA class I and class II repertoires."
   - id: CV-084
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The review covers the 11 ASEAN member states."
     source_id: frontiers-sea
     quote: "the 11 ASEAN member states"
   - id: CV-085
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Identifying immunogenic neoantigens remains one of the major computational bottlenecks."
     source_id: vaccines-eval
     quote: "Identification of immunogenic neoantigens remains one of the major computational bottlenecks limiting the development of effective personalized cancer vaccines."
   - id: CV-086
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Five end-to-end pipelines and seven scoring tools were independently benchmarked."
     source_id: vaccines-eval
     quote: "five end-to-end neoantigen prediction pipelines and seven neoantigen scoring and prioritization tools were independently benchmarked using experimentally validated neoantigen datasets."
   - id: CV-087
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "No single predictor consistently dominated across cohorts."
     source_id: vaccines-eval
     quote: "no single predictor consistently dominated across cohorts"
   - id: CV-088
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Restricting vaccine design to only the highest-ranked peptides substantially reduces sensitivity."
     source_id: vaccines-eval
     quote: "restricting vaccine design to only the highest-ranked peptides substantially reduces sensitivity"
   - id: CV-089
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "pVACtools produces an end-to-end solution for neoantigen characterization."
     source_id: pvactools-paper
     quote: "We have built a computational framework called pVACtools that, when paired with a well-established genomics pipeline, produces an end-to-end solution for neoantigen characterization."
   - id: CV-090
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "pVACtools supports identification of altered peptides including gene fusions, and design of DNA and peptide vaccines."
     source_id: pvactools-paper
     quote: "design of DNA vector-based vaccines (pVACvector) and synthetic long peptide vaccines."
   - id: CV-091
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The 2020 pVACtools paper listed the Non-Profit Open Software License version 3.0."
     source_id: pvactools-paper
     quote: "This project is licensed under the Non-Profit Open Software License version 3.0 (NPOSL-3.0, https://opensource.org/licenses/NPOSL-3.0 )."
   - id: CV-092
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The pVACtools GitHub license is the BSD 3-Clause Clear License."
     source_id: pvactools-license
     quote: "The Clear BSD License (BSD 3-Clause Clear License)"
   - id: CV-093
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NeoPredPipe GitHub license is the GNU Lesser General Public License v3.0."
     source_id: neopredpipe-license
     quote: "GNU LESSER GENERAL PUBLIC LICENSE"
   - id: CV-094
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NeoPredPipe predicts neoantigens for multi- or single-region VCF files using ANNOVAR and netMHCpan."
     source_id: neopredpipe-license
     quote: "Neoantigens prediction pipeline for multi- or single-region vcf files using ANNOVAR and netMHCpan."
   - id: CV-095
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Since September 2022, the trial matching system screened 98,348 patients across 29 trials, identifying 825 eligible candidates and facilitating 117 enrollments."
     source_id: jcoci-matching
     quote: "Since September 2022, the system has screened 98,348 patients across 29 trials, identifying 825 eligible candidates and facilitating 117 patient enrollments with 9%-37% consent rates."
   - id: CV-096
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The matching tool is a hybrid rules-based and natural language processing pipeline."
     source_id: jcoci-matching
     quote: "We created a hybrid rules-based and natural language processing (NLP)-based pipeline that automatically screens patients using structured and unstructured electronic health record data"
   - id: CV-99
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "mRNA carries information used to make proteins."
     source_id: nhgri-mrna
     quote: "The role of mRNA is to carry protein information from the DNA in a cell’s nucleus to the cell’s cytoplasm (watery interior), where the protein-making machinery reads the mRNA sequence"
   - id: CV-100
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Neoantigens are small pieces of protein caused by changes in a tumor and are absent from normal tissues."
     source_id: vaccines-eval
     quote: "Neoantigens are peptides generated as a result of tumor-specific alterations, most commonly somatic mutations, and absent from normal tissues"
   - id: CV-101
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "mRNA cancer vaccines tell cells to make the selected neoantigens."
     source_id: merck-priority
     quote: "Upon administration, the RNA-encoded neoantigen sequences are translated in the body and presented to the immune system, a key step in generating specific T-cell responses against cancer cells."
   - id: CV-102
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Intismeran is designed from a patient's tumor sample and developed by Merck and Moderna."
     source_id: merck-priority
     quote: "Intismeran is designed and produced using a patient’s tumor sample to identify the unique mutational signature of their cancer and generate an anti-tumor immune response."
   - id: CV-103
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Personalized cancer vaccines aim to train the immune system to recognize cancer."
     source_id: merck-priority
     quote: "Individualized neoantigen therapies are designed to train and activate an anti-tumor immune response based on the unique mutational signature of a patient’s tumor."
   - id: CV-104
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Phase 1 studies assess safety and dosage."
     source_id: fda-clinical-research
     quote: "Purpose: Safety and dosage During Phase 1 studies, researchers test a new drug in normal volunteers (healthy people)."
   - id: CV-105
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Phase 2 studies assess whether a treatment works and its side effects."
     source_id: fda-clinical-research
     quote: "Purpose: Efficacy and side effects In Phase 2 studies, researchers administer the drug to a group of patients with the disease or condition for which the drug is being developed."
   - id: CV-106
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Phase 3 studies test whether a treatment benefits patients."
     source_id: fda-clinical-research
     quote: "Researchers design Phase 3 studies to demonstrate whether or not a product offers a treatment benefit to a specific population."
   - id: CV-107
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "A hazard ratio compares risk between treatments."
     source_id: mrct-hazard-ratio
     quote: "A measure of risk that compares two treatments in the same study."
   - id: CV-108
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Melanoma is a type of skin cancer."
     source_id: merck-priority
     quote: "Melanoma, one of the deadliest forms of skin cancer"
   - id: CV-109
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The Phase 3 melanoma trial also measures how long patients live overall."
     source_id: merck-priority
     quote: "Key secondary endpoints include DMFS, overall survival (OS), safety, tolerability and quality of life."
   - id: CV-110
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "IARC released its estimates on 1 February 2024."
     source_id: iarc-2022
     quote: "1 February 2024"
   - id: CV-111
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "IARC is the cancer agency of the World Health Organization."
     source_id: iarc-2022
     quote: "the World Health Organization (WHO)’s cancer agency, the International Agency for Research on Cancer (IARC)"
   - id: CV-112
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The main outcome ends at recurrence or death from any cause."
     source_id: merck-priority
     quote: " The primary endpoint is RFS, defined as the time from randomization to any disease recurrence (local, locoregional, regional or distant) as assessed by the investigator, or death due to any cause."
   - id: CV-113
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Manufacturing time is measured from taking a tumor sample to giving the vaccine."
     source_id: biomarker-mfg
     quote: "The interval required to manufacture a personalized mRNA vaccine—spanning from tumor biopsy to patient infusion"
   - id: CV-114
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Rapidly progressing colorectal cancer may advance before the vaccine can be delivered."
     source_id: biomarker-mfg
     quote: "for rapidly progressing or aggressive ctDNA-positive CRC, the temporal window may permanently close before the bespoke vaccine can be delivered"
   - id: CV-115
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Computer tools have difficulty predicting vaccine targets for CD4 T cells."
     source_id: biomarker-mfg
     quote: "Validation studies demonstrate that current class II prediction models often fail to identify clinically relevant CD4 + T-cell targets"
   - id: CV-116
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The pancreatic trial measured treatment times from surgery."
     source_id: nature-pdac-2023
     quote: "we set the following benchmarked times to treatment after surgery"
   - id: CV-117
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Genentech sponsors the pancreatic cancer trial NCT05968326."
     source_id: nct05968326
     quote: "Lead sponsor: {\"name\": \"Genentech, Inc.\", \"class\": \"INDUSTRY\"}"
   - id: CV-118
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "BioNTech collaborates on the pancreatic cancer trial NCT05968326."
     source_id: nct05968326
     quote: "Collaborators: [{\"name\": \"BioNTech SE\", \"class\": \"INDUSTRY\"}]"
   - id: CV-119
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Merck and collaborators registered a Phase 3 trial of intismeran plus pembrolizumab after surgery for non-small cell lung cancer."
     source_id: nct06077760
     quote: "A Phase 3, Randomized, Double-blind, Placebo- and Active-Comparator-Controlled Clinical Study of Adjuvant V940 (mRNA-4157) Plus Pembrolizumab Versus Adjuvant Placebo Plus Pembrolizumab in Participants With Resected Stage II, IIIA, IIIB (N2) Non-small Cell Lung Cancer (INTerpath-002)"
   - id: CV-120
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Merck sponsors the lung cancer trial NCT06077760."
     source_id: nct06077760
     quote: "Lead sponsor: {\"name\": \"Merck Sharp & Dohme LLC\", \"class\": \"INDUSTRY\"}"
   - id: CV-121
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The Southeast Asia article is a narrative review."
     source_id: frontiers-sea
     quote: "This narrative review synthesises recent literature on personalised neoantigen vaccines"
   - id: CV-122
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "It is uncertain how well neoantigen prediction tools work in Southeast Asia."
     source_id: frontiers-sea
     quote: "Their regional transportability should therefore be considered uncertain rather than assumed to be either equivalent or inferior."
   - id: CV-123
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Hundal and colleagues reported an affiliation with Washington University in St. Louis."
     source_id: pvactools-paper
     quote: "McDonnell Genome Institute, Washington University School of Medicine, St. Louis, MO, USA"
   - id: CV-124
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "pVACtools lets users view and select candidate vaccine targets."
     source_id: pvactools-paper
     quote: "Interactive visualization via a web interface allows clinical users to efficiently generate, review, and interpret results, selecting candidate peptides for individual patient vaccine designs."
   - id: CV-125
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The trial-matching system was deployed across 29 clinical trials."
     source_id: jcoci-matching
     quote: "we then implemented the system across 29 clinical trials spanning multiple cancer specialties and phases."
   - id: CV-126
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Transgene's TG4050 trial is a randomized trial in head and neck cancer."
     source_id: nct04183166
     quote: "A Randomized Phase I/II Trial in Patients With Newly Diagnosed, Locoregionally Advanced Squamous Cell Carcinoma of the Head and Neck (SCCHN) Evaluating a Mutanome-directed Immunotherapy."
   - id: CV-127
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Transgene sponsors NCT04183166."
     source_id: nct04183166
     quote: "Lead sponsor: {\"name\": \"Transgene\", \"class\": \"INDUSTRY\"}"
   - id: CV-128
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "pVACtools identifies altered protein fragments, including those from gene fusions."
     source_id: pvactools-paper
     quote: "pVACtools supports identification of altered peptides from different mechanisms including point mutations, in-frame or frameshift insertions and deletions, and gene fusions."
   - id: CV-129
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Pembrolizumab helps the immune system fight cancer."
     source_id: merck-priority
     quote: "KEYTRUDA is an anti-programmed death receptor-1 (PD-1) therapy that works by increasing the ability of the body’s immune system to help detect and fight tumor cells."
   - id: CV-130
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The independent Data Safety Monitoring Board oversees safety and integrity of the trial."
     source_id: bntx-crc
     quote: "the independent Data Safety Monitoring Board (“DSMB”) which is responsible for overseeing the safety and integrity of the trial."
   - id: CV-131
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "BioNTech and Genentech are involved in the personalized treatment tested in pancreatic cancer."
     source_id: nature-pdac-2023
     quote: "Individualized NeoAntigen-Specific Therapy (iNeST), BioNTech and Genentech"
   - id: CV-132
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The replacement laboratory photo is public domain and was taken by Diane A. Reid for the National Cancer Institute."
     source_id: commons-nci-lab
     quote: "Reuse Restrictions None - This image is in the public domain and can be freely reused."
   - id: CV-133
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Diane A. Reid photographed the replacement laboratory image."
     source_id: commons-nci-lab
     quote: "Diane A. Reid (Photographer)"
   - id: CV-134
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "UNC Lineberger announced on 15 September 2026 that it received $40 million from the OpenAI Foundation."
     source_id: unc-openai
     quote: "UNC Lineberger Comprehensive Cancer Center has received $40 million from the OpenAI Foundation"
   - id: CV-135
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the BMJ Open protocol as 2026-11-09."
     source_id: bmjopen-cvlp-metadata
     quote: "\"firstPublicationDate\": \"2026-11-09\""
   - id: CV-136
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Frontiers in Immunology review as 2026-09-11."
     source_id: frontiers-sea-metadata
     quote: "\"firstPublicationDate\": \"2026-09-11\""
   - id: CV-137
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Vaccines comparison as 2026-09-28."
     source_id: vaccines-eval-metadata
     quote: "\"firstPublicationDate\":\"2026-09-28\""
   - id: CV-138
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Biomarker Research review as 2026-12-08."
     source_id: biomarker-mfg-metadata
     quote: "\"firstPublicationDate\": \"2026-12-08\""
   - id: CV-139
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the New England Journal of Medicine Phase 3 paper as 2026-11-11."
     source_id: nejm-p3-metadata
     quote: "\"firstPublicationDate\": \"2026-11-11\""
   - id: CV-140
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Lancet KEYNOTE-942 paper as 2024-01-18."
     source_id: lancet-942-metadata
     quote: "\"firstPublicationDate\": \"2024-01-18\""
   - id: CV-141
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Journal of Clinical Oncology 5-year update as 2026-06-01."
     source_id: jco-5yr-metadata
     quote: "\"firstPublicationDate\": \"2026-06-01\""
   - id: CV-142
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Nature 2023 pancreatic cancer paper as 2023-05-10."
     source_id: nature-pdac-2023-metadata
     quote: "\"firstPublicationDate\": \"2023-05-10\""
   - id: CV-143
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the Nature 2025 pancreatic cancer follow-up as 2025-02-19."
     source_id: nature-pdac-2025-metadata
     quote: "\"firstPublicationDate\": \"2025-02-19\""
   - id: CV-144
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Europe PMC records the first publication date of the pVACtools paper as 2020-01-06."
     source_id: pvactools-paper-metadata
     quote: "\"firstPublicationDate\":\"2020-01-06\""
   - id: CV-145
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "ClinicalTrials.gov has no posted results for NCT05968326 (checked 2 January 2027)."
     source_id: nct05968326-results
     quote: "\"hasResults\":false"
   - id: CV-146
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Computer models narrow down candidate neoantigens."
     source_id: frontiers-sea
     quote: "Computational models narrow the candidate space"
   - id: CV-147
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The replacement photograph shows a scientist adding samples to a centrifuge in a National Cancer Institute laboratory in Frederick, Maryland."
     source_id: commons-nci-lab
     quote: "A Caucasian female scientist adds samples to a centrifuge in a National Cancer Institute (NCI) laboratory in Frederick, Maryland."
   - id: CV-148
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The current pVACtools license on GitHub is BSD 3-Clause Clear."
     source_id: pvactools-license
     quote: "\"spdx_id\": \"BSD-3-Clause-Clear\""
   - id: CV-149
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "pVACtools supports prediction programs including NetMHCpan."
     source_id: pvactools-paper
     quote: "The current MHC Class I algorithms supported by pVACseq are NetMHCpan"
   - id: CV-150
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "A paper on pVACtools listed the earlier Non-Profit Open Software License 3.0."
     source_id: pvactools-paper
     quote: "This project is licensed under the Non-Profit Open Software License version 3.0"
   - id: CV-151
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The current NeoPredPipe license on GitHub is LGPL-3.0."
     source_id: neopredpipe-license
     quote: "\"spdx_id\": \"LGPL-3.0\""
   - id: CV-152
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NeoPredPipe predicts neoantigens from single- or multi-region mutation files using ANNOVAR and NetMHCpan."
     source_id: neopredpipe-license
     quote: "Neoantigens prediction pipeline for multi- or single-region vcf files using ANNOVAR and netMHCpan."
   - id: CV-153
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The NeoPredPipe repository last received pushed changes on 2 September 2024."
     source_id: gh-neopredpipe
     quote: "\"pushed_at\": \"2024-09-02T14:33:14Z\""
   - id: CV-154
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "ANNOVAR is free only for personal, academic and non-profit use."
     source_id: annovar-terms
     quote: "ANNOVAR is freely available to personal, academic and non-profit use only."
   - id: CV-155
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Downloading ANNOVAR requires registration."
     source_id: annovar-download
     quote: "The latest version of ANNOVAR can always be downloaded here (registration required)."
   - id: CV-156
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NetMHCpan downloads are offered to academic users; other users must contact the software manager."
     source_id: netmhcpan-terms
     quote: "There is a download tap for academic users; other users are requested to contact CBS Software Package Manager at health-software@dtu.dk ."
   - id: CV-157
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "SEC lists Merck & Co., Inc. under ticker MRK on NYSE."
     source_id: sec-tickers
     quote: "310158 | Merck & Co., Inc. | MRK | NYSE"
   - id: CV-158
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "SEC lists Moderna, Inc. under ticker MRNA on Nasdaq."
     source_id: sec-tickers
     quote: "1682852 | Moderna, Inc. | MRNA | Nasdaq"
   - id: CV-159
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "SEC lists BioNTech SE under ticker BNTX on Nasdaq."
     source_id: sec-tickers
     quote: "1776985 | BioNTech SE | BNTX | Nasdaq"
   - id: CV-160
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Roche bearer shares (RO) and participation certificates (ROP) are listed on SIX Swiss Exchange."
     source_id: roche-listing
     quote: "Roche's bearer shares (ticker symbol: RO) and participation certificates (ticker symbol: ROP) are listed on SIX Swiss Exchange."
   - id: CV-161
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Genentech is a member of the Roche Group."
     source_id: bntx-crc
     quote: "Genentech, a member of the Roche Group"
   - id: CV-162
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Moderna collaborates on Merck's Phase 3 lung cancer trial of intismeran after surgery."
     source_id: nct06077760
     quote: "Collaborators: [{\"name\": \"ModernaTX, Inc.\", \"class\": \"INDUSTRY\"}]"
   - id: CV-163
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Intismeran is jointly developed by Merck and Moderna from a patient's tumor mutations."
     source_id: moderna-p3
     quote: "Intismeran is designed and produced using a patient's tumor sample to identify the unique mutational signature"
   - id: CV-164
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Intismeran is jointly developed by Merck and Moderna."
     source_id: moderna-p3
     quote: "jointly developed by Merck and Moderna. Intismeran is designed and produced"
   - id: CV-165
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Genentech describes autogene cevumeran as an individualized treatment made from each participant's tumor tissue and blood."
     source_id: genentech-pdac
     quote: "Autogene cevumeran is an individualized drug product that will be made specifically for each participant from their tumor tissue routinely collected at surgery and blood samples."
   - id: CV-166
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Transgene is listed on Euronext Paris under TNG."
     source_id: transgene-2026
     quote: "Transgene (Euronext Paris: TNG)"
   - id: CV-167
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Transgene is evaluating TG4050, an individualized neoantigen vaccine, in a randomized Phase 1/2 trial in patients with surgically removed head and neck cancer."
     source_id: transgene-2026
     quote: "its randomized Phase 1/2 study evaluating TG4050, its Individualized Neoantigen Therapeutic Vaccine (INTV), in patients with resected locally advanced head and neck cancer (NCT04183166"
   - id: CV-168
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "TG4050 is an individualized neoantigen therapeutic vaccine."
     source_id: transgene-2026
     quote: "TG4050, its Individualized Neoantigen Therapeutic Vaccine (INTV)"
   - id: CV-169
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "UNC Lineberger announced the OpenAI Foundation grant on 15 September 2026."
     source_id: unc-openai
     quote: "CHAPEL HILL, N.C., Sept. 15, 2026 – UNC Lineberger Comprehensive Cancer Center has received $40 million from the OpenAI Foundation"
   - id: CV-170
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The OpenAI Foundation grant supports training AI models to identify cancer-cell targets and guide personalized vaccine development."
     source_id: unc-openai
     quote: "are gathering clinical data to train AI models that can identify stronger cancer-cell targets and guide the development of more precise, personalized vaccines."
   - id: CV-171
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NIH grant 1R43CA306479-01 was awarded to NE1 INC.."
     source_id: nih-11253187
     quote: "Project number: 1R43CA306479-01 Project title: Personalized Therapeutic Cancer Vaccine for Glioblastoma to Enhance Overall Survival and Prevent Recurrence Organization: NE1 INC."
   - id: CV-172
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NIH grant 1R43CA306479-01: award amount, award notice date, fiscal year and administering agency."
     source_id: nih-11253187
     quote: "Award amount: 388656 Award notice date: 2026-09-08T00:00:00 Fiscal year: 2026 Activity code: R43 Administering agency: National Cancer Institute"
   - id: CV-173
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NIH grant 2R01CA229261-06A1 was awarded to DANA-FARBER CANCER INST."
     source_id: nih-11293983
     quote: "Project number: 2R01CA229261-06A1 Project title: Dissecting melanoma-specific clonal T cell populations in patients treated with neoadjuvant immune checkpoint inhibition and personal neoantigen peptide vaccines. Organization: DANA-FARBER CANCER INST"
   - id: CV-174
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "NIH grant 2R01CA229261-06A1: award amount, award notice date, fiscal year and administering agency."
     source_id: nih-11293983
     quote: "Award amount: 704375 Award notice date: 2026-04-17T00:00:00 Fiscal year: 2026 Activity code: R01 Administering agency: National Cancer Institute"
   - id: CV-175
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "MBRP-Vax is an SBIR project developing a vaccine from a patient's own tumor cells for glioblastoma."
     source_id: nih-11253187
     quote: "The product of this SBIR project is MBRP-Vax, an autologous tumor cell-based vaccine (ATV) designed to treat and prevent GBM recurrence and to improve overall survival."
   - id: CV-176
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "Glioblastoma is the most common malignant brain tumor in adults."
     source_id: nih-11253187
     quote: "Glioblastoma (GBM) is the most common malignant brain tumor in adults"
   - id: CV-177
-    slug: personalized-cancer-vaccines-from-trials-to-patients
+    slug: making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide
     claim: "The Dana-Farber melanoma study combines immunotherapy with NeoVaxM, a personalized peptide neoantigen vaccine."
     source_id: nih-11293983
     quote: "These exciting advances motivate us to conduct a new clinical trial that incorporates both neoadjuvant ICB (nivolumab + ipilimumab) and a personalized long peptide neoantigen vaccine (NeoVaxM) with a risk-adapted design (Aim 1)."
 
 dataset_licenses:
-  - {"slug": "personalized-cancer-vaccines-from-trials-to-patients", "dataset": "pVACtools (GitHub griffithlab/pVACtools)", "status": "confirmed", "license": "BSD 3-Clause Clear License", "exact_license_text": "\"spdx_id\": \"BSD-3-Clause-Clear\"", "url": "https://api.github.com/repos/griffithlab/pVACtools/license", "verified_via": "HTTP 200, GitHub license API, this run. The 2020 paper listed NPOSL-3.0; the current LICENSE file is BSD 3-Clause Clear.", "checked": "2027-01-02"}
-  - {"slug": "personalized-cancer-vaccines-from-trials-to-patients", "dataset": "NeoPredPipe (GitHub MathOnco/NeoPredPipe)", "status": "confirmed", "license": "GNU Lesser General Public License v3.0 (LGPL-3.0)", "exact_license_text": "\"spdx_id\": \"LGPL-3.0\"", "url": "https://api.github.com/repos/MathOnco/NeoPredPipe/license", "verified_via": "HTTP 200, GitHub license API, this run.", "checked": "2027-01-02"}
+  - {"slug": "making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide", "dataset": "pVACtools (GitHub griffithlab/pVACtools)", "status": "confirmed", "license": "BSD 3-Clause Clear License", "exact_license_text": "\"spdx_id\": \"BSD-3-Clause-Clear\"", "url": "https://api.github.com/repos/griffithlab/pVACtools/license", "verified_via": "HTTP 200, GitHub license API, this run. The 2020 paper listed NPOSL-3.0; the current LICENSE file is BSD 3-Clause Clear.", "checked": "2027-01-02"}
+  - {"slug": "making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide", "dataset": "NeoPredPipe (GitHub MathOnco/NeoPredPipe)", "status": "confirmed", "license": "GNU Lesser General Public License v3.0 (LGPL-3.0)", "exact_license_text": "\"spdx_id\": \"LGPL-3.0\"", "url": "https://api.github.com/repos/MathOnco/NeoPredPipe/license", "verified_via": "HTTP 200, GitHub license API, this run.", "checked": "2027-01-02"}

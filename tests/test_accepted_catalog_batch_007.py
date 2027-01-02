@@ -407,7 +407,7 @@ def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
         for row in query(db_path, "SELECT slug FROM problems ORDER BY id")
         if row["slug"] not in NEW_PROBLEM_SLUGS
     ]
-    assert len(other_slugs) == 96
+    assert len(other_slugs) == 97
     before_html = {
         slug: _normalize_chrome(before_client.get(f"/problems/{slug}").get_data(as_text=True))
         for slug in other_slugs
