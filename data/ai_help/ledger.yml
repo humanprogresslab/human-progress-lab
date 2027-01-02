@@ -354,3 +354,170 @@ claims:
     claim: "OpenNeuro ds004504 is CC0 and has 88 subjects."
     source_id: dem-ds004504
     quote: "License\": \"CC0\""
+
+  # Severe wasting (batch-03)
+  - id: B3-001
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "Medialdea and colleagues (2025) analysed left-arm photos from 410 children aged 6–59 months in Matam, Senegal. The sample deliberately included 202 children with severe acute malnutrition and 208 well-nourished children, rather than a representative screening population."
+    source_id: wast-senegal
+    quote: "A sample of images was taken from the left arm of 410 Senegalese girls (n = 206) and boys (n = 204) between 6 and 59 months of age. The data is made up of two datasets, one already used in previous studies9 and another of 170 individuals collected between August and October 2023. Both datasets come from convenience sampling designed to find cases with SAM (n = 202) and optimal nutritional condition (ONC, n = 208)"
+  - id: B3-002
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Senegal images were edited before analysis."
+    source_id: wast-senegal
+    quote: "A picture selection was performed from each individual’s registered picture sequence and selected images were processed with Gimp 2.10 to remove shadow and orientation effects."
+  - id: B3-003
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "Points were marked on children before the Senegal photos were taken."
+    source_id: wast-senegal
+    quote: "Following the established methodology, four anatomical points were marked on the children’s anterior body using dermatologically tested pens (Fig. 1)"
+  - id: B3-004
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Senegal study trained classification models on arm-shape data."
+    source_id: wast-senegal
+    quote: "Train the LDA/LR/kNN classifier on the sample obtained in 1."
+  - id: B3-005
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In this single study, the best scenarios for three methods sorting Senegalese children into severe acute malnutrition or good nutrition reached accuracy of around 92%–93%. This does not establish performance in routine screening."
+    source_id: wast-senegal
+    quote: "However, the best scenario performance across all three methods is quite similar (accuracy of around 0.92–0.93)."
+  - id: B3-006
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Senegal project aims to develop an offline smartphone tool; this paper describes a development goal."
+    source_id: wast-senegal
+    quote: "The SAM Photo Diagnosis App© Program's goal is to develop an offline smartphone tool, enabling updates of the training sample across different nutritional screening campaigns."
+  - id: B3-007
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "MERON uses facial photographs and AI to assess nutritional status."
+    source_id: wast-meron
+    quote: "The Method for Extremely Rapid Observation of Nutritional Status (MERON) addresses the problem, using simple facial photographs."
+  - id: B3-008
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "MERON predicts weight-for-height among children under five."
+    source_id: wast-meron
+    quote: "Facial features are extracted to predict Body Mass Index (BMI) in adults and Weight for Height Z Score (WFHZ) in children under five."
+  - id: B3-009
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In one 2024 study, a version of MERON trained on 3,167 children in Kenya correctly classified 60% of cases. The abstract does not report separate results for severe wasting."
+    source_id: wast-meron
+    quote: "A variant of the model, trained on a sample of 3167 children in Kenya, successfully classified 60% of cases."
+  - id: B3-010
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The MERON authors said further training and validation on a larger sample with more extreme cases would be needed."
+    source_id: wast-meron
+    quote: "If MERON were to be trained and validated on a larger sample, with more extreme cases, it would provide a practical solution to a recurrent humanitarian problem."
+  - id: B3-011
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "Tadesse and colleagues developed models to forecast acute malnutrition, including separate severe cases, across sub-counties in Kenya."
+    source_id: wast-kenya
+    quote: "develop a spatio-temporal machine learning model to forecast acute malnutrition among children in Kenya using DHIS2 data, enhance forecasting capability by integrating external complementary indicators, such as publicly available satellite imagery-driven signals, and forecast acute malnutrition at various stages and time horizons, including moderate, severe, and aggregated cases."
+  - id: B3-012
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The comparison method was an average over recent months, representing current practice at Kenya's Ministry of Health."
+    source_id: wast-kenya
+    quote: "As a baseline, we used a Window Average model, which captures the current practice at the Kenyan Ministry of Health."
+  - id: B3-013
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "For six-month forecasts tested on held-out Kenyan data, gradient boosting had a mean AUC of 0.86 versus 0.73 for the comparison method. AUC measures how well a model separates higher-risk and lower-risk cases; it is not accuracy."
+    source_id: wast-kenya
+    quote: "For example, the Gradient Boosting model achieves a mean AUC of 0.86 when forecasting with a 6-month time horizon, compared to an AUC of 0.73 achieved by the Window Average model."
+  - id: B3-014
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "These forecasts can give time to redirect resources, but the study forecasts malnutrition risk rather than testing deliveries of therapeutic food."
+    source_id: wast-kenya
+    quote: "Providing lead time for addressing acute malnutrition among children can help redirect scarce resources to achieve maximum effect, ultimately saving lives."
+  - id: B3-015
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In September 2026, Microsoft described the Kenya forecasting work as a proof of concept that still required deployment and evaluation."
+    source_id: wast-microsoft
+    quote: "It is a promising proof of concept, not yet proof of healthier children; that takes deployment, evaluation and time."
+  - id: B3-016
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "Kenyan facility data may miss children who could not visit health facilities."
+    source_id: wast-kenya
+    quote: "First, DHIS2 data were collected at the health facility level, potentially excluding children who were unable to visit health facilities for various reasons, including economic challenges and socio-cultural preferences for alternative care-seeking."
+  - id: B3-017
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "Fahim and colleagues retrospectively analysed records from 2,183 children hospitalized with severe acute malnutrition at one hospital in Dhaka, Bangladesh."
+    source_id: wast-bangladesh
+    quote: "We included 2183 children aged 0-59 months with SAM hospitalized in the Dhaka Hospital at the International Centre for Diarrhoeal Disease Research, Bangladesh (icddr,b) between 2011 and 2019. Service data were collected during hospitalization and analyzed retrospectively."
+  - id: B3-018
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In this single study, average accuracy for predicting weight gain above 5% or above 15% during hospitalization was 60%, ranging from 50% to 70%."
+    source_id: wast-bangladesh
+    quote: "For weight gain categories of >5% or >15% during hospitalization, the average accuracy was 60% (50%-70%)"
+  - id: B3-019
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Bangladesh authors described potential future clinical use and possible community detection; the analysis itself was of hospital records."
+    source_id: wast-bangladesh
+    quote: "Tree-based ensemble methods showed the greatest potential for future clinical application."
+  - id: B3-020
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Niger study is a secondary analysis derived from a non-randomized controlled trial in the Diffa region of southeastern Niger."
+    source_id: wast-niger
+    quote: "The present study is a secondary analysis derived from a non-randomized controlled trial testing the effectiveness of using a simplified combined protocol for the decentralized treatment of child acute malnutrition (6–59 months) carried out in the region of Diffa in southeastern Niger [13,18]."
+  - id: B3-021
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "UNICEF estimated that 12.2 million children under five have severe wasting and need urgent treatment; funded demand is insufficient despite expanded production capacity."
+    source_id: wast-unicef
+    quote: "Around the world, an estimated 12.2 million children under five suffer from severe wasting, requiring urgent treatment. While there has been an expansion in global production capacity for RUTF, funded demand is not sufficient to meet needs."
+  - id: B3-022
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "UNICEF forecasts RUTF demand using a rolling forecast and monitors the nutrition supply chain. The report does not describe this as AI."
+    source_id: wast-unicef-report
+    quote: "Emergency needs and low funding predictability make forecasting a challenge, however UNICEF’s rolling demand forecast, and nutrition supply chain monitoring enable oversight of the global supply chains for RUTF resource mobilization and efficient management of supply and demand."
+  - id: B3-023
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "UNICEF's procurement forecasts for therapeutic food depend on donor support."
+    source_id: wast-unicef-report
+    quote: "RUTF procurement forecasts for 2026–2027 depend on donor support, with low, medium, and high scenarios of 70,000 MT, 80,000 MT, and 90,000 MT, respectively."
+  - id: B3-024
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In a 2024 door-to-door screening campaign in two districts of Ethiopia, 12.8% of children aged 6–59 months with severe acute malnutrition received treatment."
+    source_id: wast-ethiopia
+    quote: "The treatment coverage of severe acute malnutrition was 12.8% (95% CI: 9.0%-17.9%)."
+  - id: B3-025
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Ethiopian screening campaign covered two districts."
+    source_id: wast-ethiopia
+    quote: "A door-to-door screening campaign among children aged 6-59 months was conducted from May to September 2024 in Kersa (agrarian) and Jeldessa (pastoralist) woredas of Ethiopia."
+  - id: B3-026
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The most frequently reported barriers to treatment in the Ethiopian study concerned awareness, time, money and family permission."
+    source_id: wast-ethiopia
+    quote: "The most frequently reported barriers to treatment included lack of awareness of the child's nutritional status, time and financial constraints, and absence of family permission."
+  - id: B3-027
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Burundi dataset records admissions for severe acute malnutrition treatment."
+    source_id: wast-hdx-burundi
+    quote: "The dataset contains information on the number of people admitted for Severe Acute Malnutrition (SAM) treatment in Burundi."
+  - id: B3-028
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "World Development Indicators records the share of children under five with severe wasting."
+    source_id: wast-wb
+    quote: "Prevalence of severe wasting is the proportion of children under age 5 whose weight for height is more than three standard deviations below the median for the international reference population ages 0-59 months."
+  - id: B3-029
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Burundi dataset covers January 2020 through October 2022."
+    source_id: wast-hdx-burundi
+    quote: "[2020-01-01T00:00:00 TO 2022-10-31T23:59:59]"
+  - id: B3-030
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "World Development Indicators data are licensed under Creative Commons Attribution 4.0."
+    source_id: wast-wb
+    quote: "This dataset is licensed under Creative Commons Attribution 4.0"
+
+  - id: B3-031
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "The Niger analysis covered 535 children, 241 with severe acute malnutrition and 294 with moderate acute malnutrition."
+    source_id: wast-niger
+    quote: "the sample size with socio-economic information resulting from the data preprocessing was 535 children, 241 with SAM and 294 with MAM."
+  - id: B3-032
+    slug: reaching-children-with-severe-wasting-with-therapeutic-food
+    claim: "In the Niger test set, the combined model identified 84% (78 of 93) of children with low weight gain, defined as below 6.5 grams per kilogram per day."
+    source_id: wast-niger
+    quote: "The ensemble model achieved a success rate of 84% (78/93) at the identification of individuals below <6.5 g/kg/day in the test set."
+
+dataset_licenses:
+  - {"slug": "reaching-children-with-severe-wasting-with-therapeutic-food", "dataset": "Burundi: Severe acute malnutrition treatment admissions, 2020–2022", "status": "confirmed", "license": "CC BY", "exact_license_text": "\"license_title\": \"Creative Commons Attribution International (CC BY)\"", "url": "https://data.humdata.org/api/3/action/package_show?id=burundi-severe-acute-malnutrition", "verified_via": "HTTP 200, HDX REST API. The downloadable spreadsheet also returned HTTP 200. The HTML dataset page returned HTTP 202.", "checked": "2027-01-02"}
+  - {"slug": "reaching-children-with-severe-wasting-with-therapeutic-food", "dataset": "World Bank: Prevalence of severe wasting among children under 5", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "This dataset is licensed under Creative Commons Attribution 4.0", "url": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators", "verified_via": "HTTP 200, World Bank Data Catalog.", "checked": "2027-01-02"}
