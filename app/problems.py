@@ -478,6 +478,20 @@ def insert_problem(db, data) -> int:
     return cur.lastrowid
 
 
+@bp.get("/problems")
+@bp.get("/problems/")
+def problems_catalog_redirect():
+    """Send catalog URLs that people share to the homepage problem list."""
+    target = url_for("main.index", _anchor="catalog")
+    query = request.query_string.decode()
+    if query:
+        path, fragment = target.split("#", 1) if "#" in target else (target, "")
+        target = f"{path}?{query}"
+        if fragment:
+            target = f"{target}#{fragment}"
+    return redirect(target, code=301)
+
+
 @bp.post("/problems")
 @curator_required
 def create_problem():
