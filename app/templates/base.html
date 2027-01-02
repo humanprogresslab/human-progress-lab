@@ -37,6 +37,7 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block extra_css %}{% endblock %}
 </head>
 <body{% block body_attrs %}{% endblock %}>
   {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}
@@ -132,7 +133,7 @@
   </div>
   {% endif %}
 
-  <main class="container" id="main">
+  <main class="{% block main_class %}container{% endblock %}" id="main">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flashes" role="status">
@@ -148,7 +149,7 @@
   {# Newsletter card. Mode comes from SUBSTACK_MODE / SUBSTACK_URL. #}
   {% set nl = newsletter|default({'mode': 'local'}) %}
   <footer class="site-footer">
-  {% if not (request.path or '').startswith('/admin/') %}
+  {% if not (request.path or '').startswith('/admin/') and not hide_progress_brief|default(false) %}
   <div class="container brief" aria-labelledby="subscribe-heading">
     {% if nl.mode == 'link' %}
     <div class="subscribe subscribe-card subscribe-link">

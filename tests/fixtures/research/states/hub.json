@@ -1,0 +1,50 @@
+{
+  "example": true,
+  "launch": true,
+  "repo_public": false,
+  "kicker": "Human Progress Lab",
+  "title": "HPL Research",
+  "intro": "HPL Research is an independent research program that publishes its data in the open. Every study shares the data, code and checks needed for anyone to reproduce its results.",
+  "banner_note": "Design mock of the research hub. Studies shown here illustrate the layout.",
+  "empty_featured": {
+    "kicker": "Featured finding",
+    "title": "The first finding is on its way",
+    "text": "No studies have been published yet. Our first study has a public plan, and we will publish its results here whether or not the hypothesis holds.",
+    "link": "See the study in progress ↓"
+  },
+  "in_progress": [
+    {
+      "slug": "ai-claims-funnel",
+      "theme": {
+        "label": "AI for drug discovery",
+        "slug": "ai-for-drug-discovery"
+      },
+      "title": "From AI claims to validation",
+      "progress": "Plan published",
+      "plan_published": "8 Jan 2027 (example date)"
+    }
+  ],
+  "published": [],
+  "check_cards": [
+    {
+      "kicker": "Rerun",
+      "title": "Reproduce a study",
+      "text": "Download the data, open the project folder and run make rerun (placeholder command)."
+    },
+    {
+      "kicker": "Verify",
+      "title": "Trace a claim",
+      "text": "Every numbered claim links to its source and shows whether it was computed, checked against source, or rerun by someone outside."
+    },
+    {
+      "kicker": "Report",
+      "title": "Tell us what differs",
+      "text": "Open an issue with the claim ID, your environment and the result you got. We log corrections publicly."
+    },
+    {
+      "kicker": "Get credited",
+      "title": "Share your rerun",
+      "text": "Outside reruns are credited by name, with your permission, whether they matched or found a difference."
+    }
+  ]
+}

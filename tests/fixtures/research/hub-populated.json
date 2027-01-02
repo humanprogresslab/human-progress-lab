@@ -1,0 +1,160 @@
+{
+  "example": true,
+  "launch": false,
+  "repo_public": true,
+  "kicker": "Human Progress Lab",
+  "title": "HPL Research",
+  "intro": "HPL Research is an independent research program that publishes its data in the open. Every study shares the data, code and checks needed for anyone to reproduce its results.",
+  "banner_note": "Design mock of the research hub. Studies shown here illustrate the layout.",
+  "empty_featured": {
+    "kicker": "Featured finding",
+    "title": "The first finding is on its way",
+    "text": "No studies have been published yet. Our first study has a public plan, and we will publish its results here whether or not the hypothesis holds.",
+    "link": "See the study in progress ↓"
+  },
+  "in_progress": [
+    {
+      "slug": "open-models",
+      "theme": {
+        "label": "AI for global health",
+        "slug": "ai-for-global-health"
+      },
+      "title": "Can open models review retracted citations?",
+      "progress": "Plan published",
+      "plan_published": "15 Jan 2027 (example date)"
+    }
+  ],
+  "published": [
+    {
+      "slug": "ai-claims-funnel",
+      "title": "From AI claims to validation",
+      "theme": {
+        "label": "AI for drug discovery",
+        "slug": "ai-for-drug-discovery"
+      },
+      "headline": "In a random sample of 500 papers from 2019–2022 covering all diseases, we traced 1,000 proposed candidates: half were tested in a lab and 80 reached human trials.",
+      "verdict": "Partly supported",
+      "meta": "v1 · sample; full census planned as v2 · 29 Jan 2027 (example date)",
+      "version_note": "v1 · sample; full census planned as v2",
+      "thumb": {
+        "aria": "Example funnel chart: 1,240 proposed candidates, of which 1,000 are traceable; 500 tested in a lab and 80 reached human trials. Open the finding.",
+        "title": "From AI paper to lab and trial, 2019–2022",
+        "legend": "500 papers proposed 1,240 candidates. Base: 1,000 traceable candidates. Gray segment: 240 can’t be traced (no molecule name or ID), excluded from the base. Every bar is measured against the 1,000 traceable candidates.",
+        "source": "OpenAlex, ChEMBL, ClinicalTrials.gov",
+        "rows": [
+          {
+            "label": "Molecules proposed by AI in papers",
+            "value": "1,240",
+            "width": "80.645%",
+            "gray": "calc(19.355% - 4px)"
+          },
+          {
+            "label": "Tested in a lab",
+            "value": "500",
+            "range": "(450–550)",
+            "width": "40.32%",
+            "excluded": "19.355%"
+          },
+          {
+            "label": "Entered a human trial",
+            "value": "80",
+            "range": "(65–95)",
+            "width": "6.45%",
+            "excluded": "19.355%"
+          },
+          {
+            "label": "Approved",
+            "value": "4",
+            "range": "(2–7)",
+            "width": "0.50%",
+            "excluded": "19.355%",
+            "approved": true,
+            "note": "Too early for most: approval typically takes about 10 years."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "climate-example",
+      "title": "El Niño dengue watch list",
+      "theme": {
+        "label": "Climate and health",
+        "slug": "climate-and-health"
+      },
+      "headline": "In past El Niño years, dengue cases rose in 11 of 12 countries with enough records. Historical pattern, not a forecast.",
+      "verdict": "Partly supported",
+      "meta": "v1.0 · 29 Jan 2027 (example date)"
+    }
+  ],
+  "check_cards": [
+    {
+      "kicker": "Rerun",
+      "title": "Reproduce a study",
+      "text": "Download the data, open the project folder and run make rerun (placeholder command)."
+    },
+    {
+      "kicker": "Verify",
+      "title": "Trace a claim",
+      "text": "Every numbered claim links to its source and shows whether it was computed, checked against source, or rerun by someone outside."
+    },
+    {
+      "kicker": "Report",
+      "title": "Tell us what differs",
+      "text": "Open an issue with the claim ID, your environment and the result you got. We log corrections publicly."
+    },
+    {
+      "kicker": "Get credited",
+      "title": "Share your rerun",
+      "text": "Outside reruns are credited by name, with your permission, whether they matched or found a difference."
+    }
+  ],
+  "featured": {
+    "slug": "ai-claims-funnel",
+    "title": "From AI claims to validation",
+    "theme": {
+      "label": "AI for drug discovery",
+      "slug": "ai-for-drug-discovery"
+    },
+    "headline": "In a random sample of 500 papers from 2019–2022 covering all diseases, we traced 1,000 proposed candidates: half were tested in a lab and 80 reached human trials.",
+    "verdict": "Partly supported",
+    "meta": "v1 · sample; full census planned as v2 · 29 Jan 2027 (example date)",
+    "version_note": "v1 · sample; full census planned as v2",
+    "thumb": {
+      "aria": "Example funnel chart: 1,240 proposed candidates, of which 1,000 are traceable; 500 tested in a lab and 80 reached human trials. Open the finding.",
+      "title": "From AI paper to lab and trial, 2019–2022",
+      "legend": "500 papers proposed 1,240 candidates. Base: 1,000 traceable candidates. Gray segment: 240 can’t be traced (no molecule name or ID), excluded from the base. Every bar is measured against the 1,000 traceable candidates.",
+      "source": "OpenAlex, ChEMBL, ClinicalTrials.gov",
+      "rows": [
+        {
+          "label": "Molecules proposed by AI in papers",
+          "value": "1,240",
+          "width": "80.645%",
+          "gray": "calc(19.355% - 4px)"
+        },
+        {
+          "label": "Tested in a lab",
+          "value": "500",
+          "range": "(450–550)",
+          "width": "40.32%",
+          "excluded": "19.355%"
+        },
+        {
+          "label": "Entered a human trial",
+          "value": "80",
+          "range": "(65–95)",
+          "width": "6.45%",
+          "excluded": "19.355%"
+        },
+        {
+          "label": "Approved",
+          "value": "4",
+          "range": "(2–7)",
+          "width": "0.50%",
+          "excluded": "19.355%",
+          "approved": true,
+          "note": "Too early for most: approval typically takes about 10 years."
+        }
+      ]
+    }
+  }
+}
