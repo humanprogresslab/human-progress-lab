@@ -1,0 +1,1200 @@
+{
+  "slug": "pending",
+  "example": true,
+  "state": "pending",
+  "path": "hypothesis",
+  "primary": false,
+  "repo_public": false,
+  "progress": "Independent check",
+  "title": "El Niño dengue watch list",
+  "short_title": "Example study · El Niño dengue watch list",
+  "theme": {
+    "label": "Climate and health",
+    "slug": "climate-and-health"
+  },
+  "kicker": "HPL Research · Example study",
+  "headline_label": "Headline finding",
+  "headline": "Results pending checks",
+  "whats_new": "A country-by-country comparison of reported dengue across several past El Niño periods, shown on one map and as matching time series.",
+  "example_note": "This is an example study. The launch topic is not decided.",
+  "deck": "El Niño changes temperature and rainfall in many parts of the world, which can affect the mosquitoes that spread dengue. This example study looks at which countries had more dengue during past El Niño periods.",
+  "release": {
+    "label": "Not yet released",
+    "date": "Checks committed 12 Jan 2027 (example date)",
+    "doi": "DOI assigned when public"
+  },
+  "status_line": [
+    "Checks in progress"
+  ],
+  "commit_line": "We publish the result whether or not the hypothesis holds. The study plan, hypothesis, the three checks and the analysis plan were committed before analysis:",
+  "plan": {
+    "published": "8 Jan 2027 (example date)",
+    "commit_date": "12 Jan 2027 (example date)",
+    "commit_url": "https://github.com/humanprogresslab/Research/commit/0000000-placeholder",
+    "commit_label": "dated commit, 12 Jan 2027 (example date)",
+    "url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/CHARTER.md"
+  },
+  "cite": "Human Progress Lab (2027). Example study: El Niño dengue watch list, v1.0. DOI: placeholder",
+  "download": {
+    "url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/el-nino-dengue-watchlist.csv",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "codebook_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/CODEBOOK.md",
+  "hypothesis": {
+    "text": "In most countries with enough dengue records, reported dengue cases were higher during past El Niño years than in other years.",
+    "written": "8 Jan 2027 (example date), before analysis",
+    "commit_short": "dated commit 0000000",
+    "disproof": "Half or fewer of the countries show higher dengue cases in El Niño years, or the pattern disappears when reporting changes are excluded."
+  },
+  "verdict": {
+    "label": "Results pending",
+    "kind": "pending",
+    "text": "The headline appears only when all three checks have passed."
+  },
+  "checks": [
+    {
+      "text": "Countries are selected by data coverage, not by the size of their surge.",
+      "status": "Pending",
+      "committed": "12 Jan 2027 (example date)"
+    },
+    {
+      "text": "The result holds when each El Niño period is left out in turn.",
+      "status": "Pending",
+      "committed": "12 Jan 2027 (example date)"
+    },
+    {
+      "text": "Country-years without records are left out and never counted as zero.",
+      "status": "Pending",
+      "committed": "12 Jan 2027 (example date)"
+    }
+  ],
+  "checks_note": "Checks are still pending.",
+  "why": {
+    "facts": [
+      {
+        "label": "Size of the problem",
+        "big": "12",
+        "text": "example countries have enough dengue records to compare El Niño years with other years.",
+        "source": "Source: example dengue records"
+      },
+      {
+        "label": "Data we can use",
+        "big": "Country years",
+        "text": "OpenDengue reports dengue cases by country, and NOAA’s Oceanic Niño Index identifies El Niño periods.",
+        "source": "Source: OpenDengue, NOAA"
+      },
+      {
+        "label": "Fit with our work",
+        "big": "Climate and health",
+        "text": "Public-health teams need to know where to look more closely, while remembering that past patterns are not forecasts.",
+        "source": "Theme: Climate and health"
+      }
+    ],
+    "if_yes": "Past El Niño years lined up with higher reported dengue in most countries with enough records, which would support closer watch lists.",
+    "if_no": "Past El Niño years did not line up with higher reported dengue, which would mean a watch list based on El Niño alone is not supported. Either answer is published.",
+    "plan_sections": [
+      {
+        "dt": "Why this problem",
+        "dd": "Size: dengue affects many tropical countries. Neglect: historical comparisons are scattered by country and event. Fit: this belongs to our theme Climate and health."
+      },
+      {
+        "dt": "Why now, why us",
+        "dd": "Data: OpenDengue (CC BY 4.0) and NOAA El Niño records. What we add: one reproducible comparison across countries and past El Niño periods."
+      },
+      {
+        "dt": "Hypothesis",
+        "dd": "In most countries with enough dengue records, reported dengue cases were higher during past El Niño years than in other years."
+      },
+      {
+        "dt": "Checks committed before running",
+        "dd": "(1) Countries are selected by data coverage, not by the size of their surge. (2) The result holds when each El Niño period is left out in turn. (3) Country-years without records are left out and never counted as zero. The headline appears only when all three pass. If a check fails, the full result is still published and the headline is rewritten."
+      },
+      {
+        "dt": "What we'll show",
+        "dd": "One headline sentence; a country map; matching time series for each country with El Niño years shaded; the dataset and codebook."
+      },
+      {
+        "dt": "What it can't show",
+        "dd": "Past El Niño periods do not tell us how much dengue the next one will bring."
+      },
+      {
+        "dt": "How it's verified",
+        "dd": "Every claim has an ID and a source. HPL QA reruns the project from scratch. Outside reruns are credited by name, matched or not. Anyone can rerun it with one command."
+      }
+    ],
+    "plan_foot": "Plan approved before work started (example)."
+  },
+  "findings": [
+    {
+      "kicker": "Finding 1 · Where dengue rose",
+      "sentence": "Brazil had the largest median rise, at 80% (range 55% to 110%); Sri Lanka was the only country with a fall.",
+      "claim_ids": [
+        "C1"
+      ],
+      "chart": {
+        "type": "country_map",
+        "title": "Past El Niño dengue changes by country (example)",
+        "note": "Historical pattern, not a forecast.",
+        "map_axis": "Median change in dengue cases during past El Niño years, compared with other years (%)",
+        "rank_axis": "Median change in dengue cases during past El Niño years (%)",
+        "series_axis": "Shaded years: El Niño (2015, 2016, 2019, 2023). Dengue index; dashed line = 100.",
+        "years": [
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "shade_years": [
+          2015,
+          2016,
+          2019,
+          2023
+        ],
+        "countries": [
+          {
+            "name": "Brazil",
+            "map_name": "Brazil",
+            "change": 80,
+            "low": 55,
+            "high": 110,
+            "series": [
+              99,
+              104,
+              144,
+              180,
+              108,
+              103,
+              156,
+              100,
+              99,
+              104,
+              172,
+              113
+            ]
+          },
+          {
+            "name": "Peru",
+            "map_name": "Peru",
+            "change": 65,
+            "low": 40,
+            "high": 92,
+            "series": [
+              100,
+              105,
+              136,
+              165,
+              109,
+              101,
+              146,
+              101,
+              97,
+              105,
+              162,
+              111
+            ]
+          },
+          {
+            "name": "Indonesia",
+            "map_name": "Indonesia",
+            "change": 52,
+            "low": 30,
+            "high": 75,
+            "series": [
+              101,
+              103,
+              129,
+              152,
+              107,
+              102,
+              136,
+              99,
+              98,
+              106,
+              152,
+              112
+            ]
+          },
+          {
+            "name": "Vietnam",
+            "map_name": "Vietnam",
+            "change": 45,
+            "low": 25,
+            "high": 68,
+            "series": [
+              99,
+              104,
+              125,
+              145,
+              108,
+              103,
+              132,
+              100,
+              99,
+              104,
+              140,
+              113
+            ]
+          },
+          {
+            "name": "Colombia",
+            "map_name": "Colombia",
+            "change": 38,
+            "low": 20,
+            "high": 58,
+            "series": [
+              100,
+              105,
+              121,
+              138,
+              109,
+              101,
+              127,
+              101,
+              97,
+              105,
+              136,
+              111
+            ]
+          },
+          {
+            "name": "Philippines",
+            "map_name": "Philippines",
+            "change": 30,
+            "low": 12,
+            "high": 50,
+            "series": [
+              101,
+              103,
+              116,
+              130,
+              107,
+              102,
+              121,
+              99,
+              98,
+              106,
+              130,
+              112
+            ]
+          },
+          {
+            "name": "Thailand",
+            "map_name": "Thailand",
+            "change": 24,
+            "low": 10,
+            "high": 40,
+            "series": [
+              99,
+              104,
+              113,
+              124,
+              108,
+              103,
+              117,
+              100,
+              99,
+              104,
+              122,
+              113
+            ]
+          },
+          {
+            "name": "India",
+            "map_name": "India",
+            "change": 18,
+            "low": -3,
+            "high": 32,
+            "series": [
+              100,
+              105,
+              110,
+              118,
+              109,
+              101,
+              113,
+              101,
+              97,
+              105,
+              117,
+              111
+            ]
+          },
+          {
+            "name": "Ecuador",
+            "map_name": "Ecuador",
+            "change": 60,
+            "low": 35,
+            "high": 86,
+            "series": [
+              101,
+              103,
+              133,
+              160,
+              107,
+              102,
+              142,
+              99,
+              98,
+              106,
+              160,
+              112
+            ]
+          },
+          {
+            "name": "Malaysia",
+            "map_name": "Malaysia",
+            "change": 12,
+            "low": -2,
+            "high": 28,
+            "series": [
+              99,
+              104,
+              107,
+              112,
+              108,
+              103,
+              108,
+              100,
+              99,
+              104,
+              111,
+              113
+            ]
+          },
+          {
+            "name": "Mexico",
+            "map_name": "Mexico",
+            "change": 8,
+            "low": -8,
+            "high": 24,
+            "series": [
+              100,
+              105,
+              104,
+              108,
+              109,
+              101,
+              106,
+              101,
+              97,
+              105,
+              108,
+              111
+            ]
+          },
+          {
+            "name": "Sri Lanka",
+            "map_name": "Sri Lanka",
+            "change": -6,
+            "low": -20,
+            "high": 12,
+            "series": [
+              101,
+              103,
+              97,
+              94,
+              107,
+              102,
+              96,
+              99,
+              98,
+              106,
+              94,
+              112
+            ]
+          }
+        ],
+        "lead_count": 4,
+        "source": "OpenDengue and NOAA Oceanic Niño Index, 2013–2024 (example).",
+        "csv_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/outputs/finding-1-dengue-map.csv",
+        "csv_license": "CC BY 4.0",
+        "caption": "Historical pattern, not a forecast. Percentages compare reported dengue in past El Niño years with other years. Countries without enough records are shown as no data, not as no rise. Reporting practices and outbreaks unrelated to El Niño also affect these figures.",
+        "map_aria": "Example data. World map of past El Niño dengue changes. Historical pattern, not a forecast."
+      }
+    },
+    {
+      "kicker": "Finding 2 · Across past events",
+      "sentence": "In the eight countries with the largest rises, dengue peaked during the shaded El Niño years.",
+      "claim_ids": [
+        "C2"
+      ],
+      "chart": {
+        "type": "small_multiples",
+        "title": "Dengue cases by country, 2013–2024 (example)",
+        "note": "Historical pattern, not a forecast.",
+        "map_axis": "Median change in dengue cases during past El Niño years, compared with other years (%)",
+        "rank_axis": "Median change in dengue cases during past El Niño years (%)",
+        "series_axis": "Shaded years: El Niño (2015, 2016, 2019, 2023). Dengue index; dashed line = 100.",
+        "years": [
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "shade_years": [
+          2015,
+          2016,
+          2019,
+          2023
+        ],
+        "countries": [
+          {
+            "name": "Brazil",
+            "map_name": "Brazil",
+            "change": 80,
+            "low": 55,
+            "high": 110,
+            "series": [
+              99,
+              104,
+              144,
+              180,
+              108,
+              103,
+              156,
+              100,
+              99,
+              104,
+              172,
+              113
+            ]
+          },
+          {
+            "name": "Peru",
+            "map_name": "Peru",
+            "change": 65,
+            "low": 40,
+            "high": 92,
+            "series": [
+              100,
+              105,
+              136,
+              165,
+              109,
+              101,
+              146,
+              101,
+              97,
+              105,
+              162,
+              111
+            ]
+          },
+          {
+            "name": "Indonesia",
+            "map_name": "Indonesia",
+            "change": 52,
+            "low": 30,
+            "high": 75,
+            "series": [
+              101,
+              103,
+              129,
+              152,
+              107,
+              102,
+              136,
+              99,
+              98,
+              106,
+              152,
+              112
+            ]
+          },
+          {
+            "name": "Vietnam",
+            "map_name": "Vietnam",
+            "change": 45,
+            "low": 25,
+            "high": 68,
+            "series": [
+              99,
+              104,
+              125,
+              145,
+              108,
+              103,
+              132,
+              100,
+              99,
+              104,
+              140,
+              113
+            ]
+          },
+          {
+            "name": "Colombia",
+            "map_name": "Colombia",
+            "change": 38,
+            "low": 20,
+            "high": 58,
+            "series": [
+              100,
+              105,
+              121,
+              138,
+              109,
+              101,
+              127,
+              101,
+              97,
+              105,
+              136,
+              111
+            ]
+          },
+          {
+            "name": "Philippines",
+            "map_name": "Philippines",
+            "change": 30,
+            "low": 12,
+            "high": 50,
+            "series": [
+              101,
+              103,
+              116,
+              130,
+              107,
+              102,
+              121,
+              99,
+              98,
+              106,
+              130,
+              112
+            ]
+          },
+          {
+            "name": "Thailand",
+            "map_name": "Thailand",
+            "change": 24,
+            "low": 10,
+            "high": 40,
+            "series": [
+              99,
+              104,
+              113,
+              124,
+              108,
+              103,
+              117,
+              100,
+              99,
+              104,
+              122,
+              113
+            ]
+          },
+          {
+            "name": "India",
+            "map_name": "India",
+            "change": 18,
+            "low": -3,
+            "high": 32,
+            "series": [
+              100,
+              105,
+              110,
+              118,
+              109,
+              101,
+              113,
+              101,
+              97,
+              105,
+              117,
+              111
+            ]
+          },
+          {
+            "name": "Ecuador",
+            "map_name": "Ecuador",
+            "change": 60,
+            "low": 35,
+            "high": 86,
+            "series": [
+              101,
+              103,
+              133,
+              160,
+              107,
+              102,
+              142,
+              99,
+              98,
+              106,
+              160,
+              112
+            ]
+          },
+          {
+            "name": "Malaysia",
+            "map_name": "Malaysia",
+            "change": 12,
+            "low": -2,
+            "high": 28,
+            "series": [
+              99,
+              104,
+              107,
+              112,
+              108,
+              103,
+              108,
+              100,
+              99,
+              104,
+              111,
+              113
+            ]
+          },
+          {
+            "name": "Mexico",
+            "map_name": "Mexico",
+            "change": 8,
+            "low": -8,
+            "high": 24,
+            "series": [
+              100,
+              105,
+              104,
+              108,
+              109,
+              101,
+              106,
+              101,
+              97,
+              105,
+              108,
+              111
+            ]
+          },
+          {
+            "name": "Sri Lanka",
+            "map_name": "Sri Lanka",
+            "change": -6,
+            "low": -20,
+            "high": 12,
+            "series": [
+              101,
+              103,
+              97,
+              94,
+              107,
+              102,
+              96,
+              99,
+              98,
+              106,
+              94,
+              112
+            ]
+          }
+        ],
+        "lead_count": 4,
+        "source": "OpenDengue and NOAA Oceanic Niño Index, 2013–2024 (example).",
+        "csv_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/outputs/finding-2-dengue-lines.csv",
+        "csv_license": "CC BY 4.0",
+        "caption": "Historical pattern, not a forecast. Percentages compare reported dengue in past El Niño years with other years. Countries without enough records are shown as no data, not as no rise. Reporting practices and outbreaks unrelated to El Niño also affect these figures.",
+        "map_aria": "Example data. World map of past El Niño dengue changes. Historical pattern, not a forecast.",
+        "country_names": [
+          "Brazil",
+          "Peru",
+          "Ecuador",
+          "Indonesia",
+          "Vietnam",
+          "Colombia",
+          "Philippines",
+          "Thailand"
+        ]
+      }
+    },
+    {
+      "kicker": "Finding 3 · Where the pattern was weak",
+      "sentence": "The other four countries had smaller rises or a fall, and every one of their uncertainty ranges includes zero.",
+      "claim_ids": [
+        "C3"
+      ],
+      "chart": {
+        "type": "small_multiples",
+        "title": "Countries with smaller or no dengue rises, 2013–2024 (example)",
+        "note": "Historical pattern, not a forecast.",
+        "map_axis": "Median change in dengue cases during past El Niño years, compared with other years (%)",
+        "rank_axis": "Median change in dengue cases during past El Niño years (%)",
+        "series_axis": "Shaded years: El Niño (2015, 2016, 2019, 2023). Dengue index; dashed line = 100.",
+        "years": [
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "shade_years": [
+          2015,
+          2016,
+          2019,
+          2023
+        ],
+        "countries": [
+          {
+            "name": "Brazil",
+            "map_name": "Brazil",
+            "change": 80,
+            "low": 55,
+            "high": 110,
+            "series": [
+              99,
+              104,
+              144,
+              180,
+              108,
+              103,
+              156,
+              100,
+              99,
+              104,
+              172,
+              113
+            ]
+          },
+          {
+            "name": "Peru",
+            "map_name": "Peru",
+            "change": 65,
+            "low": 40,
+            "high": 92,
+            "series": [
+              100,
+              105,
+              136,
+              165,
+              109,
+              101,
+              146,
+              101,
+              97,
+              105,
+              162,
+              111
+            ]
+          },
+          {
+            "name": "Indonesia",
+            "map_name": "Indonesia",
+            "change": 52,
+            "low": 30,
+            "high": 75,
+            "series": [
+              101,
+              103,
+              129,
+              152,
+              107,
+              102,
+              136,
+              99,
+              98,
+              106,
+              152,
+              112
+            ]
+          },
+          {
+            "name": "Vietnam",
+            "map_name": "Vietnam",
+            "change": 45,
+            "low": 25,
+            "high": 68,
+            "series": [
+              99,
+              104,
+              125,
+              145,
+              108,
+              103,
+              132,
+              100,
+              99,
+              104,
+              140,
+              113
+            ]
+          },
+          {
+            "name": "Colombia",
+            "map_name": "Colombia",
+            "change": 38,
+            "low": 20,
+            "high": 58,
+            "series": [
+              100,
+              105,
+              121,
+              138,
+              109,
+              101,
+              127,
+              101,
+              97,
+              105,
+              136,
+              111
+            ]
+          },
+          {
+            "name": "Philippines",
+            "map_name": "Philippines",
+            "change": 30,
+            "low": 12,
+            "high": 50,
+            "series": [
+              101,
+              103,
+              116,
+              130,
+              107,
+              102,
+              121,
+              99,
+              98,
+              106,
+              130,
+              112
+            ]
+          },
+          {
+            "name": "Thailand",
+            "map_name": "Thailand",
+            "change": 24,
+            "low": 10,
+            "high": 40,
+            "series": [
+              99,
+              104,
+              113,
+              124,
+              108,
+              103,
+              117,
+              100,
+              99,
+              104,
+              122,
+              113
+            ]
+          },
+          {
+            "name": "India",
+            "map_name": "India",
+            "change": 18,
+            "low": -3,
+            "high": 32,
+            "series": [
+              100,
+              105,
+              110,
+              118,
+              109,
+              101,
+              113,
+              101,
+              97,
+              105,
+              117,
+              111
+            ]
+          },
+          {
+            "name": "Ecuador",
+            "map_name": "Ecuador",
+            "change": 60,
+            "low": 35,
+            "high": 86,
+            "series": [
+              101,
+              103,
+              133,
+              160,
+              107,
+              102,
+              142,
+              99,
+              98,
+              106,
+              160,
+              112
+            ]
+          },
+          {
+            "name": "Malaysia",
+            "map_name": "Malaysia",
+            "change": 12,
+            "low": -2,
+            "high": 28,
+            "series": [
+              99,
+              104,
+              107,
+              112,
+              108,
+              103,
+              108,
+              100,
+              99,
+              104,
+              111,
+              113
+            ]
+          },
+          {
+            "name": "Mexico",
+            "map_name": "Mexico",
+            "change": 8,
+            "low": -8,
+            "high": 24,
+            "series": [
+              100,
+              105,
+              104,
+              108,
+              109,
+              101,
+              106,
+              101,
+              97,
+              105,
+              108,
+              111
+            ]
+          },
+          {
+            "name": "Sri Lanka",
+            "map_name": "Sri Lanka",
+            "change": -6,
+            "low": -20,
+            "high": 12,
+            "series": [
+              101,
+              103,
+              97,
+              94,
+              107,
+              102,
+              96,
+              99,
+              98,
+              106,
+              94,
+              112
+            ]
+          }
+        ],
+        "lead_count": 4,
+        "source": "OpenDengue and NOAA Oceanic Niño Index, 2013–2024 (example).",
+        "csv_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/outputs/finding-3-dengue-other.csv",
+        "csv_license": "CC BY 4.0",
+        "caption": "Historical pattern, not a forecast. Percentages compare reported dengue in past El Niño years with other years. Countries without enough records are shown as no data, not as no rise. Reporting practices and outbreaks unrelated to El Niño also affect these figures.",
+        "map_aria": "Example data. World map of past El Niño dengue changes. Historical pattern, not a forecast.",
+        "country_names": [
+          "India",
+          "Malaysia",
+          "Mexico",
+          "Sri Lanka"
+        ]
+      }
+    }
+  ],
+  "planned_findings": [
+    {
+      "kicker": "Finding 1 · Where dengue rose",
+      "text": "Which countries had higher reported dengue in past El Niño years."
+    },
+    {
+      "kicker": "Finding 2 · Across past events",
+      "text": "How country dengue series moved during the shaded El Niño years."
+    },
+    {
+      "kicker": "Finding 3 · Where the pattern was weak",
+      "text": "Which countries had smaller rises, a fall, or ranges that include zero."
+    }
+  ],
+  "use": [
+    {
+      "label": "Researchers",
+      "text": "The open question to test next: does the historical relationship remain after accounting for rainfall, temperature and changes in reporting?",
+      "href": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/el-nino-dengue-watchlist.csv",
+      "action": "Get the data (CSV) →"
+    },
+    {
+      "label": "Builders",
+      "text": "The gap a tool could fill: a tool could show local dengue trends alongside rainfall and alert surveillance teams when reporting falls behind.",
+      "href": "/research?theme=climate-and-health",
+      "action": "See research on this theme →"
+    },
+    {
+      "label": "Funders",
+      "text": "Where more support could help: Countries with missing dengue records cannot appear on this watch list; they need better surveillance data.",
+      "href": "#findings",
+      "action": "See the findings →"
+    }
+  ],
+  "limits": [
+    {
+      "title": "Historical pattern, not a forecast.",
+      "text": "Past El Niño periods do not tell us how much dengue the next one will bring."
+    },
+    {
+      "title": "Reported cases only.",
+      "text": "Reported dengue depends on testing and reporting, not only on infections."
+    },
+    {
+      "title": "Patterns, not causes.",
+      "text": "Other outbreaks and long-term trends can coincide with El Niño."
+    },
+    {
+      "title": "Country averages.",
+      "text": "Dengue can differ widely between regions within a country."
+    }
+  ],
+  "known_problems": [
+    {
+      "title": "Poor-reporting countries.",
+      "text": "Some countries have too few records to include. They are shown as no data."
+    },
+    {
+      "title": "Revised values.",
+      "text": "OpenDengue releases can revise earlier records. We use the saved version and checksum."
+    },
+    {
+      "title": "Missing years.",
+      "text": "Country-years without records are left out, never filled in as zero."
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Dengue cases rose during past El Niño years in 11 of 12 countries; Brazil had the largest median rise, at 80%.",
+      "source": "OpenDengue and NOAA, 2013–2024",
+      "status": "Checked against source",
+      "note": "Independently checked"
+    },
+    {
+      "id": "C2",
+      "text": "The eight countries with the largest median rises had dengue peaks during El Niño years.",
+      "source": "OpenDengue and NOAA, 2013–2024",
+      "status": "Checked against source"
+    },
+    {
+      "id": "C3",
+      "text": "India, Malaysia, Mexico and Sri Lanka had uncertainty ranges that include zero.",
+      "source": "OpenDengue and NOAA, 2013–2024",
+      "status": "Checked against source"
+    },
+    {
+      "id": "C4",
+      "text": "Sri Lanka had a median change of −6%.",
+      "source": "OpenDengue and NOAA, 2013–2024",
+      "status": "Computed"
+    },
+    {
+      "id": "C5",
+      "text": "The comparison uses El Niño years 2015, 2016, 2019 and 2023.",
+      "source": "NOAA Oceanic Niño Index, 2013–2024",
+      "status": "Checked against source"
+    }
+  ],
+  "reviews": [
+    {
+      "who": "HPL QA",
+      "text": "Reran every script from the source snapshot; claim values matched. 28 Jan 2027 (example).",
+      "href": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/verification/qa-report.md"
+    }
+  ],
+  "reruns": [],
+  "rerun_command": "make rerun",
+  "rerun_note": "Run it inside the project folder. Expected output: outputs/summary.csv with one row per claim ID. (Placeholder command; the CTO confirms the real one.)",
+  "corrections": [],
+  "changelog": [
+    {
+      "date": "29 Jan 2027",
+      "version": "v1.0",
+      "change": "Results published. (Example.)"
+    },
+    {
+      "date": "8 Jan 2027",
+      "version": "—",
+      "change": "Plan, the three checks and analysis plan committed, before running. (Example.)"
+    }
+  ],
+  "dataset": {
+    "title": "Dataset: El Niño dengue watch list, v1.0",
+    "source": "OpenDengue national dengue records; NOAA Oceanic Niño Index",
+    "years": "2013–2024 (example)",
+    "coverage": "12 example countries; other countries are shown as no data",
+    "snapshot": "Source snapshot saved 10 Jan 2027 (example date), checksum",
+    "checksum": "sha256:0000…placeholder"
+  },
+  "files": [
+    {
+      "name": "el-nino-dengue-watchlist.csv",
+      "description": "Country summary and yearly series",
+      "url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/el-nino-dengue-watchlist.csv",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "OpenDengue"
+    },
+    {
+      "name": "el-nino-years.csv",
+      "description": "El Niño periods used in the comparison",
+      "url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/el-nino-years.csv",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "NOAA; example HPL compilation license"
+    },
+    {
+      "name": "CODEBOOK.md",
+      "description": "Column definitions",
+      "url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data/CODEBOOK.md",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "HPL"
+    }
+  ],
+  "methods": [
+    "Compare reported dengue in El Niño years with reported dengue in other years, for each country.",
+    "Include countries with sufficient records across the comparison years.",
+    "The country lines show an index where 100 is the country’s average in other years.",
+    "Full steps and exclusions: see the methods note."
+  ],
+  "methods_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/METHODS.md",
+  "share_url": "https://human-progress-lab.com/research/el-nino-dengue-forecast-check",
+  "project_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue",
+  "data_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/data",
+  "code_url": "https://github.com/humanprogresslab/Research/tree/main/projects/example-el-nino-dengue/code",
+  "issue_rerun_url": "https://github.com/humanprogresslab/Research/issues/new?template=rerun-different.yml",
+  "issue_correction_url": "https://github.com/humanprogresslab/Research/issues/new?template=correction.yml"
+}

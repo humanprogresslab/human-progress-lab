@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}HPL Research{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='research.css') }}">{% endblock %}
+{% block body_attrs %} class="research-page"{% endblock %}
+{% block main_class %}container rf hub{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='research.js') }}"></script>{% endblock %}
+{% block content %}
+{% if example %}
+<div class="rf-example-banner" id="example-banner" role="note"><strong>Example data. Not real findings.</strong><span>{{ hub.banner_note or "Design mock of the research hub. Studies shown here illustrate the layout." }}</span></div>
+{% endif %}
+<nav aria-label="Breadcrumb" class="rf-crumb"><span><a href="/">Home</a> / <b>Research</b></span></nav>
+<header class="hub-intro">
+  <p class="rf-kicker">{{ hub.kicker or "Human Progress Lab" }}</p>
+  <h1>{{ hub.title or "HPL Research" }}</h1>
+  <p>{{ hub.intro }}</p>
+</header>
+
+{% if hub.published %}
+{% set featured = hub.featured or hub.published[0] %}
+<section aria-labelledby="featured-h" class="hub-feature">
+  <div>
+    <p class="rf-lbl">Featured finding · {{ featured.theme.label }}</p>
+    <h2 id="featured-h">{{ featured.title }}</h2>
+    <p class="hub-headline">{{ featured.headline }} {% if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif %}</p>
+    <div class="hub-meta"><span class="hub-label">{{ featured.verdict }}</span><span>Published</span><span>Independently checked</span></div>
+    {% if featured.version_note %}<p class="rf-version-note" style="margin-top:8px">{{ featured.version_note }}</p>{% endif %}
+    <a class="rf-btn" href="{{ url_for('research.study', slug=featured.slug) }}">Read the finding →</a>
+  </div>
+  {% if featured.thumb %}
+  <a aria-label="{{ featured.thumb.aria }}" class="hub-thumb" href="{{ url_for('research.study', slug=featured.slug) }}">
+    <span class="rf-chart-top"><span class="rf-chart-title">{{ featured.thumb.title }}</span>{% if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif %}</span>
+    <ol>
+      {% for row in featured.thumb.rows %}
+      <li{% if row.approved %} class="rf-approved"{% endif %}>
+        <span class="hn">{{ row.label }}{% if row.note %} <span class="rf-approved-note">{{ row.note }}</span>{% endif %}</span>
+        <b>{{ row.value }}{% if row.range %} <small>{{ row.range }}</small>{% endif %}</b>
+        <span class="ht"><span class="hb" style="width:{{ row.width }}"></span>{% if row.gray %}<span class="hb gray" style="width:{{ row.gray }}"></span>{% endif %}{% if row.excluded %}<span class="rf-excluded" style="width:{{ row.excluded }}"></span>{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <span class="hub-legend"><span class="swgray"></span>{{ featured.thumb.legend }}</span>
+    <span class="hub-legend" style="margin-top:5px">Source: {{ featured.thumb.source }}</span>
+  </a>
+  {% endif %}
+</section>
+{% else %}
+<section aria-labelledby="empty-h" class="hub-empty">
+  <p class="rf-lbl">{{ hub.empty_featured.kicker }}</p>
+  <h2 id="empty-h">{{ hub.empty_featured.title }}</h2>
+  <p>{{ hub.empty_featured.text }}</p>
+  <a href="#building">{{ hub.empty_featured.link }}</a>
+</section>
+{% endif %}
+
+<section aria-labelledby="building-h" class="hub-sec" id="building">
+  <div class="rf-sechead"><span class="rf-num">01</span><h2 class="rf-h2" id="building-h">Building in the open</h2></div>
+  {% if hub.published %}<p class="hub-leadsec">Studies in progress, from the first public plan to publication.</p>{% endif %}
+  <ul class="hub-progress-grid{% if hub.in_progress|length == 1 %} single{% endif %}">
+    {% for item in hub.in_progress %}
+    <li class="hub-progress">
+      <p class="hub-meta">{{ item.theme.label }} {% if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif %}</p>
+      <h3>{{ item.title }}</h3>
+      <p class="hub-status">Status: <b>{{ item.status_label or item.progress or "Plan not yet published" }}</b></p>
+      <ol aria-label="Study progress" class="hub-track">
+        {% set steps = ["Plan published", "Analysis", "Independent check", "Published"] %}
+        {% set reached = item.progress in steps %}
+        {% set seen = namespace(done=reached) %}
+        {% for step in steps %}
+          {% if reached and step == item.progress %}
+          <li aria-current="step" class="current">{{ step }}</li>
+          {% set seen.done = false %}
+          {% elif reached and seen.done %}
+          <li class="done">{{ step }}</li>
+          {% else %}
+          <li>{{ step }}</li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+      <p class="hub-charter">
+        {% if item.plan_published %}
+          {% if hub.repo_public and item.plan_url %}
+          <a href="{{ item.plan_url }}">Plan published {{ item.plan_published }}</a>
+          {% else %}
+          <span class="rf-private-repo hub-private-plan">Plan published {{ item.plan_published }} <span class="rf-private-note">Plan goes public with the study</span></span>
+          {% endif %}
+        {% else %}
+        <span class="rf-private-repo hub-private-plan">{{ item.plan_status or "Plan not yet published" }}</span>
+        {% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="published-h" class="hub-sec" id="published">
+  <div class="rf-sechead"><span class="rf-num">02</span><h2 class="rf-h2" id="published-h">Published studies</h2></div>
+  {% if hub.published %}
+  <div aria-label="Filter published studies by theme" class="hub-filters" role="group">
+    <a href="{{ url_for('research.hub') }}#published" data-theme-filter="all" aria-pressed="{{ 'true' if selected_theme == 'all' else 'false' }}"{% if selected_theme == 'all' %} aria-current="true"{% endif %}>All</a>
+    {% for theme in themes %}
+    <a href="{{ url_for('research.hub', theme=theme.slug) }}#published" data-theme-filter="{{ theme.slug }}" aria-pressed="{{ 'true' if selected_theme == theme.slug else 'false' }}"{% if selected_theme == theme.slug %} aria-current="true"{% endif %}>{{ theme.label }}</a>
+    {% endfor %}
+  </div>
+  <p aria-live="polite" class="sr" id="hub-filter-status"></p>
+  <ul class="hub-pubs">
+    {% for item in published %}
+    <li class="hub-pub" data-theme="{{ item.theme.slug }}">
+      <div class="hub-meta"><a data-filter-link="{{ item.theme.slug }}" href="{{ url_for('research.hub', theme=item.theme.slug) }}#published">{{ item.theme.label }}</a><span>Published</span></div>
+      <h3><a href="{{ url_for('research.study', slug=item.slug) }}">{{ item.title }}</a></h3>
+      <p class="hp">{{ item.headline }} {% if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif %}</p>
+      <p class="hub-pubfoot"><span class="hub-label">{{ item.verdict }}</span><span>{{ item.meta }}</span><a href="{{ url_for('research.study', slug=item.slug) }}">Read the finding →</a></p>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="hub-noresults"{% if published %} hidden{% endif %}>No published studies for this theme yet.</p>
+  {% else %}
+  <div class="hub-empty-list">
+    <p><b>No published studies yet.</b></p>
+    <p>Once the first study’s checks are complete, its finding, data and code will be listed here. You can follow along in the meantime.</p>
+    <a href="#subscribe">Subscribe for updates →</a>
+  </div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="check-h" class="hub-sec" id="check">
+  <div class="rf-sechead"><span class="rf-num">03</span><h2 class="rf-h2" id="check-h">Check our work</h2></div>
+  <ul class="hub-check">
+    {% for card in hub.check_cards %}
+    <li>
+      <p class="rf-lbl">{{ card.kicker }}</p>
+      <h3>{{ card.title }}</h3>
+      <p>{{ card.text }}</p>
+      {% if hub.repo_public and hub.published %}
+        {% if card.kicker == "Rerun" %}<a href="{{ repo_url }}">Open the research repository ↗</a>
+        {% elif card.kicker == "Verify" %}<a href="#published">Find a published study →</a>
+        {% elif card.kicker == "Report" %}<a href="{{ repo_url }}/issues/new?template=rerun-different.yml">Report an issue ↗</a>
+        {% else %}<a href="{{ repo_url }}/blob/main/CONTRIBUTING.md">How to contribute ↗</a>
+        {% endif %}
+      {% else %}
+        <span class="hub-unavailable">Opens when the study is published</span>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="subscribe-h" class="hub-sec" id="subscribe">
+  <div class="rf-sechead"><span class="rf-num">04</span><h2 class="rf-h2" id="subscribe-h">Subscribe and follow</h2></div>
+  <div class="hub-subscribe">
+    <div>
+      <p class="rf-lbl">Newsletter</p>
+      <h3>Get new findings by email</h3>
+      <p>Occasional updates when a new study starts or its results are published.</p>
+      <a class="rf-btn" href="https://humanprogresslab.substack.com/subscribe">Subscribe on Substack ↗</a>
+    </div>
+    <div>
+      <p class="rf-lbl">X</p>
+      <h3>Follow the work as it happens</h3>
+      <p>Updates on new plans, published findings and corrections.</p>
+      <a class="rf-btn ghost" href="https://x.com/1000problemsai">Follow @1000problemsai ↗</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

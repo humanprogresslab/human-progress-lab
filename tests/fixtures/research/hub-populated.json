@@ -1,0 +1,112 @@
+{
+  "example": true,
+  "launch": false,
+  "repo_public": true,
+  "kicker": "Human Progress Lab",
+  "title": "HPL Research",
+  "intro": "HPL Research is an independent research program that publishes its data in the open. Every study shares the data, code and checks needed for anyone to reproduce its results.",
+  "banner_note": "Design mock of the research hub. Studies shown here illustrate the layout.",
+  "empty_featured": {
+    "kicker": "Featured finding",
+    "title": "The first finding is on its way",
+    "text": "No studies have been published yet. Our first study is in progress, and we will publish its results here whether or not the hypothesis holds.",
+    "link": "See the study in progress ↓"
+  },
+  "in_progress": [
+    {
+      "slug": "open-models",
+      "theme": {
+        "label": "AI for global health",
+        "slug": "ai-for-global-health"
+      },
+      "title": "Can open models review retracted citations?",
+      "progress": "Plan published",
+      "plan_published": "15 Jan 2027 (example date)"
+    }
+  ],
+  "published": [
+    {
+      "slug": "el-nino-dengue-forecast-check",
+      "title": "El Niño dengue watch list",
+      "theme": {
+        "label": "Climate and health",
+        "slug": "climate-and-health"
+      },
+      "headline": "In past El Niño years, dengue cases rose in 11 of 12 countries with enough records. Historical pattern, not a forecast.",
+      "verdict": "Partly supported",
+      "meta": "v1.0 · 29 Jan 2027 (example date)"
+    },
+    {
+      "slug": "open-models",
+      "title": "Can open models review retracted citations?",
+      "theme": {
+        "label": "AI for global health",
+        "slug": "ai-for-global-health"
+      },
+      "headline": "Example headline for a second published study.",
+      "verdict": "Supported",
+      "meta": "v1.0 · 29 Jan 2027 (example date)"
+    }
+  ],
+  "check_cards": [
+    {
+      "kicker": "Rerun",
+      "title": "Reproduce a study",
+      "text": "Download the data, open the project folder and run make rerun (placeholder command)."
+    },
+    {
+      "kicker": "Verify",
+      "title": "Trace a claim",
+      "text": "Every numbered claim links to its source and shows whether it was computed, checked against source, or rerun by someone outside."
+    },
+    {
+      "kicker": "Report",
+      "title": "Tell us what differs",
+      "text": "Open an issue with the claim ID, your environment and the result you got. We log corrections publicly."
+    },
+    {
+      "kicker": "Get credited",
+      "title": "Share your rerun",
+      "text": "Outside reruns are credited by name, with your permission, whether they matched or found a difference."
+    }
+  ],
+  "featured": {
+    "slug": "el-nino-dengue-forecast-check",
+    "title": "El Niño dengue watch list",
+    "theme": {
+      "label": "Climate and health",
+      "slug": "climate-and-health"
+    },
+    "headline": "In past El Niño years, dengue cases rose in 11 of 12 countries with enough records; Brazil had the largest median rise, at 80%.",
+    "verdict": "Partly supported",
+    "meta": "v1.0 · 29 Jan 2027 (example date)",
+    "thumb": {
+      "aria": "Example map of past El Niño dengue changes. Open the finding.",
+      "title": "Where dengue rose in past El Niño years (example)",
+      "legend": "Historical pattern, not a forecast. Countries without enough records are shown as no data.",
+      "source": "OpenDengue and NOAA Oceanic Niño Index, 2013–2024",
+      "rows": [
+        {
+          "label": "Brazil",
+          "value": "+80%",
+          "width": "80%"
+        },
+        {
+          "label": "Peru",
+          "value": "+65%",
+          "width": "65%"
+        },
+        {
+          "label": "Ecuador",
+          "value": "+60%",
+          "width": "60%"
+        },
+        {
+          "label": "Indonesia",
+          "value": "+52%",
+          "width": "52%"
+        }
+      ]
+    }
+  }
+}

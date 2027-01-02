@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% from "_research_macros.html" import ex, repo_or_text, file_or_pending with context %}
+{% block title %}{{ study.title }} · HPL Research{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{{ url_for('static', filename='research.css') }}">{% endblock %}
+{% block body_attrs %} class="research-page"{% endblock %}
+{% block main_class %}container rf{% if study.primary %} rf-primary{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='research.js') }}"></script>{% endblock %}
+{% block content %}
+{% set pending = study.state == "pending" %}
+{% set descriptive = study.state == "descriptive" %}
+{% if example %}
+<div class="rf-example-banner" id="example-banner" role="note"><strong>Example data. Not real findings.</strong><span>All figures marked “Example” are illustrative.</span></div>
+{% endif %}
+<nav aria-label="Breadcrumb" class="rf-crumb"><span><a href="{{ url_for('research.hub') }}">Research</a> / <b>{{ study.short_title or study.title }}</b></span></nav>
+
+{% if study.state == "pending" %}
+<div class="rf-banner" role="note" style="border-color:#8C867A;border-left-color:#8C867A;background:#F3EFE6"><strong>Results pending checks.</strong> The three checks were committed before running. The headline appears only when all three pass. We publish the result either way.</div>
+{% elif study.state == "check_failed" %}
+<div class="rf-banner" role="note"><strong>A check failed.</strong> {{ study.fail_banner or "A committed check failed. The full result is published below, with the failed check flagged next to the finding it affects. The headline is rewritten to match what the data supports. We publish the result either way." }}</div>
+{% elif study.state == "correction" %}
+<div class="rf-banner" role="note"><strong>{{ study.correction_banner_title or "Correction logged." }}</strong> {{ study.correction_banner }} <a href="#corrections">See the correction log</a></div>
+{% endif %}
+
+<header class="rf-head">
+  <p class="rf-kicker">{{ study.kicker }}</p>
+  <h1 class="rf-title">{{ study.title }}</h1>
+  <div class="rf-lead">
+    {% if pending %}
+    <div class="rf-headline is-pending"><span class="lbl">Headline finding</span><p>Results pending checks</p></div>
+    <div class="rf-slot rf-lead-slot"><p class="t">The chart that tests the headline</p><p>Results pending checks. The headline and this chart appear once all three checks have passed. We publish the result either way.</p></div>
+    {% else %}
+    <div class="rf-headline{% if study.state == 'check_failed' %} is-rewritten{% endif %}">
+      <span class="lbl">{{ study.headline_label or "Headline finding" }}</span>
+      <p>{{ study.headline }} {{ ex() }}</p>
+    </div>
+    {% if study.lead_chart %}
+      {% set chart = study.lead_chart %}{% set lead = true %}{% set show_table = false %}{% set chart_id = "lead-chart" %}
+      {% include "_research_chart.html" %}
+    {% endif %}
+    {% endif %}
+    <p class="rf-new"><span class="rf-lbl">What’s new here</span> {{ study.whats_new }} {{ ex() }}</p>
+  </div>
+  {% if study.example_note %}<p class="rf-example-study">{{ study.example_note }}</p>{% endif %}
+  <p class="rf-deck">{{ study.deck }}</p>
+  <p class="rf-release"><span>{{ study.release.label }}</span><span>{{ study.release.date }}</span><span class="doi">{{ study.release.doi or "DOI assigned when public" }}</span></p>
+  {% if study.release.version_note %}<p class="rf-version-note">{{ study.release.version_note }}</p>{% endif %}
+  <p class="rf-status">{% for item in study.status_line %}<span{% if item == "Independently checked" %} class="ok"{% endif %}>{{ item }}</span>{% endfor %}</p>
+  <div class="rf-study-progress">
+    <p class="rf-lbl">Study progress</p>
+    <ol aria-label="Study progress" class="hub-track">
+      {% for step in study.progress_steps %}
+      <li{% if step.status == "current" %} aria-current="step" class="current"{% elif step.status == "done" %} class="done"{% endif %}>{{ step.label }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+  <p class="rf-commit">{{ study.commit_line }} {{ repo_or_text(study.plan.commit_url, study.plan.commit_label) }}</p>
+</header>
+
+<div aria-label="Reuse the data" class="rf-reuse">
+  {% if pending %}
+  {{ repo_or_text(study.plan.url, "Study plan") }}
+  <div class="rf-cite"><span class="k">Data</span><span>The dataset, codebook and citation are published with the results.</span></div>
+  <span class="rf-dlline"><a href="#data-files">See planned files and licenses</a></span>
+  {% else %}
+  <div class="rf-dlmain">
+    {% if study.repo_public %}
+    <a class="rf-btn" download href="{{ study.download.url }}">Download the data (CSV) ↓</a>
+    {% else %}
+    <span class="rf-private-repo">Download the data (CSV) <span class="rf-private-note">Opens when the study is published</span></span>
+    {% endif %}
+    <span class="rf-dlline">License: <a class="rf-lic" href="{{ study.download.license_url }}">{{ study.download.license }}</a> · <a href="#data-files">All files and licenses</a></span>
+  </div>
+  <div class="rf-cite"><span class="k">Cite as</span><code>{{ study.cite }}</code><button class="rf-copy" data-copy="{{ study.cite }}" type="button">Copy</button></div>
+  {% if study.repo_public %}<a class="cb" href="{{ study.codebook_url }}">Codebook: every column explained →</a>{% else %}<span class="rf-private-repo">Codebook <span class="rf-private-note">Opens when the study is published</span></span>{% endif %}
+  {% endif %}
+</div>
+
+<div class="rf-layout">
+  <aside class="rf-rail">
+    <nav aria-label="On this page">
+      <p class="rf-lbl">On this page</p>
+      <ol>
+        <li><a href="#verdict"><span class="n">01</span><span>{% if descriptive %}Descriptive finding and checks{% else %}Hypothesis, verdict and checks{% endif %}</span></a></li>
+        <li><a href="#why"><span class="n">02</span><span>Why we studied this</span></a></li>
+        <li><a href="#findings"><span class="n">03</span><span>{% if pending %}What we'll show{% else %}Findings{% endif %}</span></a></li>
+        <li><a href="#use"><span class="n"> </span><span>What you can do with this</span></a></li>
+        <li><a href="#limits"><span class="n">04</span><span>What this can't tell you</span></a></li>
+        <li><a href="#claims"><span class="n">05</span><span>Claims and verification</span></a></li>
+        <li><a href="#data"><span class="n">06</span><span>Data and methods</span></a></li>
+        <li><a href="#share"><span class="n">07</span><span>Share and related</span></a></li>
+      </ol>
+    </nav>
+  </aside>
+  <div class="rf-main">
+    <section aria-labelledby="verdict-h" class="rf-verdict{% if descriptive %} rf-desc{% endif %}" id="verdict">
+      <h2 class="sr" id="verdict-h">{% if descriptive %}Descriptive finding and checks{% else %}Hypothesis and verdict{% endif %}</h2>
+      {% if descriptive %}
+      <div class="rf-v-hyp">
+        <p class="rf-desc-label">Descriptive finding · written after a first look at the data</p>
+        <p class="rf-desc-explain">{{ study.descriptive_explain or "We looked at the data before we settled on what this page describes, so this is not a test of a hypothesis registered in advance. The three checks were still committed before running." }}</p>
+        <p class="rf-written">Checks committed {{ repo_or_text(study.plan.commit_url, study.plan.commit_date ~ ", before running") }}</p>
+        <p class="rf-disproof"><b>We publish the result either way,</b> whether every check passes or one fails.</p>
+      </div>
+      <div class="rf-v-res">
+        <div class="rf-checksbox">
+          <p class="rf-lbl" id="checks-h">Checks we committed to before running</p>
+          <ol aria-labelledby="checks-h" class="rf-checks">
+            {% for check in study.checks %}
+            <li class="rf-check {{ check.status|lower }}"><span class="n">{{ loop.index }}</span><span class="t">{{ check.text }}<span class="d">Committed {{ repo_or_text(study.plan.commit_url, check.committed) }}, before running</span></span><span class="s">{{ check.status }}</span></li>
+            {% endfor %}
+          </ol>
+          <p class="rf-vmeta">{{ study.checks_note }} {{ ex() }}</p>
+        </div>
+      </div>
+      {% else %}
+      <div class="rf-v-hyp">
+        <p class="rf-lbl">Our hypothesis</p>
+        <p class="rf-hyp">“{{ study.hypothesis.text }}”</p>
+        <p class="rf-written">Written {{ repo_or_text(study.plan.commit_url, study.hypothesis.written) }} · {{ repo_or_text(study.plan.commit_url, study.hypothesis.commit_short) }}</p>
+        <p class="rf-disproof"><b>What would prove us wrong:</b> {{ study.hypothesis.disproof }}</p>
+      </div>
+      <div class="rf-v-res">
+        <p class="rf-lbl">Verdict</p>
+        <p class="rf-stamp {{ study.verdict.kind }}"><span aria-hidden="true" class="mk"><svg viewbox="0 0 14 14">{% if study.verdict.kind == "pending" %}<circle cx="7" cy="7" fill="currentColor" r="2"></circle>{% elif study.verdict.kind == "not" %}<path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.8"></path>{% elif study.verdict.kind == "supported" %}<path d="M2.5 7.2l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="1.6"></path>{% else %}<path d="M7 1.5a5.5 5.5 0 000 11z" fill="currentColor"></path><circle cx="7" cy="7" fill="none" r="5.5" stroke="currentColor" stroke-width="1.4"></circle>{% endif %}</svg></span>{{ study.verdict.label }}</p>
+        <p class="rf-vline">{{ study.verdict.text }}</p>
+        <p class="rf-vmeta">{{ ex() }} · We publish results either way.</p>
+      </div>
+      {% endif %}
+    </section>
+
+    {% if not descriptive %}
+    <section aria-label="Checks we committed to before running" class="rf-checks-wrap">
+      <div class="rf-checksbox">
+        <p class="rf-lbl" id="checks-h">Checks we committed to before running</p>
+        <ol aria-labelledby="checks-h" class="rf-checks">
+          {% for check in study.checks %}
+          <li class="rf-check {{ check.status|lower }}"><span class="n">{{ loop.index }}</span><span class="t">{{ check.text }}<span class="d">Committed {{ repo_or_text(study.plan.commit_url, check.committed) }}, before running</span></span><span class="s">{{ check.status }}</span></li>
+          {% endfor %}
+        </ol>
+        <p class="rf-vmeta">{{ study.checks_note }} {{ ex() }}</p>
+      </div>
+    </section>
+    {% endif %}
+
+    <section aria-labelledby="why-h" class="rf-sec" id="why">
+      <div class="rf-sechead"><span class="rf-num">02</span><h2 class="rf-h2" id="why-h">Why we studied this</h2></div>
+      <div class="rf-facts">
+        {% for fact in study.why.facts %}
+        <div class="rf-fact"><p class="rf-lbl">{{ fact.label }}</p><p class="big">{{ fact.big }}</p><p>{{ fact.text }} {{ ex() }}</p><span class="src">{{ fact.source }}</span></div>
+        {% endfor %}
+      </div>
+      <div class="rf-both"><p class="rf-lbl">Why both answers matter</p><p><b>If yes:</b> {{ study.why.if_yes }} <b>If no:</b> {{ study.why.if_no }}</p></div>
+      <details class="rf-charter" id="charter"{% if pending %} open{% endif %}>
+        <summary><span class="t">Study plan<small>Written and approved before any analysis · Plan published {{ repo_or_text(study.plan.commit_url, study.plan.published) }}</small></span><span class="pm"><span class="c">Read the plan ↓</span><span class="o">Hide the plan ↑</span></span></summary>
+        <div class="body">
+          <dl>
+            {% for row in study.why.plan_sections %}
+            <dt>{{ row.dt }}</dt><dd>{{ row.dd }}</dd>
+            {% endfor %}
+          </dl>
+          <p class="foot">{{ study.why.plan_foot }} {% if study.repo_public %}<a href="{{ study.plan.url }}">Plan in the repo →</a> · <a href="{{ study.plan.commit_url }}">Dated commit →</a>{% else %}<span class="rf-private-repo">Study plan <span class="rf-private-note">Plan goes public with the study</span></span>{% endif %}</p>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="find-h" class="rf-sec" id="findings">
+      <div class="rf-sechead"><span class="rf-num">03</span><h2 class="rf-h2" id="find-h">{% if pending %}What we'll show{% else %}Findings{% endif %}</h2></div>
+      {% if pending %}
+      <p class="rf-vmeta" style="margin-bottom:14px">Results pending checks. We publish the result either way.</p>
+      <ol class="rf-planned" style="list-style:none;padding:0;margin:0">
+        {% for item in study.planned_findings %}
+        <li><div><p class="n">{{ item.kicker }}</p><p class="s">{{ item.text }}</p></div><div class="rf-slot"><p class="t">Chart appears when checks are complete</p><p>Results pending checks.</p></div></li>
+        {% endfor %}
+      </ol>
+      {% else %}
+        {% for finding in study.findings %}
+        <article class="rf-finding">
+          <div class="txt">
+            <p class="rf-fnum">{{ finding.kicker }}</p>
+            <p class="rf-fsent">{{ finding.sentence }} {{ ex() }}</p>
+            {% if finding.fail_flag %}<p class="rf-failflag" role="note">{{ finding.fail_flag }}</p>{% endif %}
+            <p class="rf-fmeta">Claim {% for cid in finding.claim_ids %}<a href="#claim-{{ cid|lower }}">{{ cid }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+          </div>
+          {% if finding.chart %}
+            {% set chart = finding.chart %}{% set lead = false %}{% set show_table = true %}{% set chart_id = "finding-chart-" ~ loop.index %}
+            {% include "_research_chart.html" %}
+          {% endif %}
+        </article>
+        {% endfor %}
+      {% endif %}
+    </section>
+
+    <section aria-labelledby="use-h" class="rf-sec" id="use">
+      <div class="rf-sechead"><span class="rf-num"> </span><h2 class="rf-h2" id="use-h">What you can do with this</h2></div>
+      <ul class="rf-use">
+        {% for item in study.use %}
+        <li>
+          <p class="rf-lbl">{{ item.label }}</p>
+          <p>{{ item.text }}</p>
+          <p>{% if pending and item.label == "Researchers" %}{{ repo_or_text(item.href, "Data (CSV)", "Opens when the study is published") }}{% else %}<a href="{{ item.href }}">{{ item.action }}</a>{% endif %}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="rf-vmeta">{{ ex() }}</p>
+    </section>
+
+    <section aria-labelledby="limits-h" class="rf-sec" id="limits">
+      <div class="rf-sechead"><span class="rf-num">04</span><h2 class="rf-h2" id="limits-h">What this can't tell you</h2></div>
+      <ul class="rf-limits">
+        {% for item in study.limits %}
+        <li><span aria-hidden="true" class="m">—</span><span><b>{{ item.title }}</b> {{ item.text }}</span></li>
+        {% endfor %}
+      </ul>
+      <div class="rf-kdp">
+        <h3>Known data problems</h3>
+        <ul>{% for item in study.known_problems %}<li><b>{{ item.title }}</b> {{ item.text }}</li>{% endfor %}</ul>
+        <p class="rf-vmeta" style="margin-top:8px">{{ ex() }}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="claims-h" class="rf-sec" id="claims">
+      <div class="rf-sechead"><span class="rf-num">05</span><h2 class="rf-h2" id="claims-h">Claims and verification</h2></div>
+      {% if pending %}
+      <div class="rf-slot"><p class="t">Claims are listed here when results are published.</p><p>Each claim will have an ID, a source and a status: Computed, Checked against source, or Rerun by someone outside.</p></div>
+      {% else %}
+      <div class="rf-statuskey"><span class="rf-st computed">Computed</span><span class="rf-st checked">Checked against source</span><span class="rf-st outside">Rerun by someone outside</span></div>
+      <div class="rf-claims"><table><thead><tr><th>ID</th><th>Claim</th><th>Source</th><th>Status</th></tr></thead><tbody>
+        {% for claim in study.claims %}
+        <tr id="claim-{{ claim.id|lower }}"><td class="id">{{ claim.id }}</td><td class="cl">{{ claim.text }} {{ ex() }}</td><td class="src">{{ claim.source }}</td><td class="st"><span class="rf-st {{ 'computed' if claim.status == 'Computed' else ('outside' if claim.status == 'Rerun by someone outside' else 'checked') }}">{{ claim.status }}</span>{% if claim.note %}<span class="note" style="color:var(--secondary)">{{ claim.note }}</span>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody></table></div>
+      <h3 class="rf-sub">Reviews</h3>
+      <ul class="rf-reviews">{% for review in study.reviews %}<li><span class="who">{{ review.who }}</span><span>{{ review.text }} {% if study.repo_public %}<a href="{{ review.href }}">Report →</a>{% endif %}</span></li>{% endfor %}</ul>
+      {% endif %}
+      <h3 class="rf-sub" id="reruns">Reruns</h3>
+      {% if study.reruns %}
+      <ul class="rf-reruns">{% for item in study.reruns %}<li><span class="dt">{{ item.date }}</span><span>{{ item.who }}</span><span class="res">{{ item.result }}</span></li>{% endfor %}</ul>
+      {% else %}
+      <p class="rf-empty rf-reruns-empty">No outside reruns yet. Outside reruns will be listed here, matched or not, and credited by name.</p>
+      {% endif %}
+      <p class="rf-vmeta" style="margin-top:8px">Verification for now: Independently checked. {{ ex() }}</p>
+      {% if not pending %}
+      <div class="rf-rerun" id="check">
+        <h4>Check this yourself</h4>
+        <p>One command rebuilds every number, chart and table on this page from the saved source snapshot.</p>
+        <div class="rf-cmd"><code>{{ study.rerun_command }}</code><button class="rf-copy" data-copy="{{ study.rerun_command }}" type="button">Copy</button></div>
+        <p class="rf-expect">{{ study.rerun_note }}</p>
+        <div class="links">
+          {% if study.repo_public %}
+          <a href="{{ study.data_url }}">The data →</a><a href="{{ study.code_url }}">The scripts →</a><a href="{{ study.project_url }}">Project folder on GitHub →</a><a href="{{ study.codebook_url }}">Codebook →</a>
+          {% else %}
+          <span class="rf-private-repo">Data, scripts, project folder and codebook <span class="rf-private-note">Opens when the study is published</span></span>
+          {% endif %}
+        </div>
+        {% if study.repo_public %}<a class="rf-diff" href="{{ study.issue_rerun_url }}">I reran this and got something different →</a>{% endif %}
+      </div>
+      {% endif %}
+      <div class="rf-logs">
+        <div class="rf-log" id="corrections">
+          <h4>Correction log</h4>
+          <p class="d">Every correction, with what changed and who found it.</p>
+          {% if study.corrections %}
+          <table><thead><tr><th>Date</th><th>Claim</th><th>What changed</th><th>Credited</th></tr></thead><tbody>
+            {% for item in study.corrections %}<tr><td class="dt">{{ item.date }}</td><td>{{ item.claim }}</td><td>{{ item.change }}</td><td>{{ item.credited }}</td></tr>{% endfor %}
+          </tbody></table>
+          {% elif pending %}
+          <p class="rf-empty">No corrections. Results are not yet published.</p>
+          {% else %}
+          <p class="rf-empty">No corrections logged. If you find an error, {% if study.repo_public %}<a href="{{ study.issue_correction_url }}">open a correction issue</a>{% else %}report it when the study is published{% endif %}.</p>
+          {% endif %}
+        </div>
+        <div class="rf-log" id="changes">
+          <h4>Change log</h4>
+          <p class="d">Every dated change to this project, newest first.</p>
+          <table><thead><tr><th>Date</th><th>Version</th><th>Change</th></tr></thead><tbody>
+            {% for item in study.changelog %}<tr><td class="dt">{{ item.date }}</td><td>{{ item.version }}</td><td>{{ item.change }}</td></tr>{% endfor %}
+          </tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="data-h" class="rf-sec" id="data">
+      <div class="rf-sechead"><span class="rf-num">06</span><h2 class="rf-h2" id="data-h">Data and methods</h2></div>
+      <div class="rf-data">
+        <div class="rf-dcard">
+          <h4>{{ study.dataset.title }}</h4>
+          <dl>
+            <dt>Source</dt><dd>{{ study.dataset.source }}</dd>
+            <dt>Years</dt><dd>{{ study.dataset.years }}</dd>
+            {% if study.dataset.coverage %}<dt>Coverage</dt><dd>{{ study.dataset.coverage }}</dd>{% endif %}
+            <dt>Snapshot</dt><dd>{{ study.dataset.snapshot }} <span class="snap">{{ study.dataset.checksum }}</span></dd>
+          </dl>
+          <div class="rf-files" id="data-files">
+            <p class="rf-lbl">{% if pending %}Planned files and licenses{% else %}Files and licenses{% endif %}</p>
+            <ul>
+              {% for item in study.files %}
+              <li>
+                <span class="fname">{{ file_or_pending(item, pending) }}<span class="fdesc">{{ item.description }}{% if pending %} · available with results{% endif %}</span></span>
+                <span class="flic"><a class="rf-lic" href="{{ item.license_url }}">{{ item.license }}</a><span class="fdesc">{{ item.source }}</span></span>
+              </li>
+              {% endfor %}
+            </ul>
+            <p class="rf-vmeta">Each file carries its own license. A file derived from more than one source takes the license that covers all of them. Licenses shown here are for the example dataset.</p>
+          </div>
+          {% if not pending and study.repo_public %}
+          <div class="rf-dactions"><a href="{{ study.codebook_url }}">Codebook: every column explained →</a></div>
+          <div class="rf-reuse" style="border:0;padding:14px 0 0"><div class="rf-cite"><span class="k">Cite as</span><code>{{ study.cite }}</code><button class="rf-copy" data-copy="{{ study.cite }}" type="button">Copy</button></div></div>
+          {% endif %}
+          <p class="rf-vmeta">{{ ex() }}</p>
+          {% if study.spot_check and study.state == "published" %}
+          <div class="rf-ai" data-spot-check="{{ study.spot_check.mode }}">
+            <p class="rf-lbl">Built with AI extraction</p>
+            <p>{{ study.spot_check.intro or "A sample of extracted records was checked." }}</p>
+            <p>{{ study.spot_check.text }} {{ ex() }}</p>
+            {% if study.repo_public %}<p><a href="{{ study.spot_check.sample_url }}">See the spot-check sample →</a></p>{% endif %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="rf-methods">
+          <p class="rf-lbl">Methods</p>
+          <ul>{% for line in study.methods %}<li>{{ line }}</li>{% endfor %}</ul>
+          {% if study.repo_public %}<p style="margin-top:14px"><a href="{{ study.methods_url }}">Read the methods note →</a></p>{% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="share-h" class="rf-sec" id="share">
+      <div class="rf-sechead"><span class="rf-num">07</span><h2 class="rf-h2" id="share-h">Share and related</h2></div>
+      <div class="rf-share">
+        <div>
+          <p class="rf-lbl">Share card preview</p>
+          <div aria-label="Share card preview.{% if example %} Example data. Not real findings.{% endif %}" class="rf-card" role="img">
+            <div class="in">
+              {% if example %}<span class="ex">Example · not real findings.</span>{% endif %}
+              <p class="k">{{ study.kicker or "HPL Research" }}</p>
+              <div class="rule"></div>
+              <p class="t">{{ study.title }}</p>
+              <p class="h{% if pending %} pend{% endif %}">{% if pending %}Results pending checks{% else %}{{ study.headline }}{% endif %}</p>
+              <div class="ft"><b>Human Progress Lab</b><span>human-progress-lab.com/research</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="rf-sharebox">
+          <p class="rf-lbl">Share this finding</p>
+          <div class="rf-sharebtns">
+            <a href="https://x.com/intent/post?url={{ study.share_url }}">X</a>
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ study.share_url }}">LinkedIn</a>
+            <button data-copy="{{ study.share_url }}" type="button">Copy link</button>
+          </div>
+          <p class="rf-lbl">Related</p>
+          <ul class="rf-related">
+            {% if study.related_problem_url %}
+            <li><a href="{{ study.related_problem_url }}"><span><span class="t">{{ study.related_problem_title or "Related problem" }}</span><span class="s">The problem page in our catalog</span></span><span aria-hidden="true" class="ar">→</span></a></li>
+            {% elif study.theme %}
+            <li><a href="{{ url_for('research.hub', theme=study.theme.slug) }}"><span><span class="t">Theme: {{ study.theme.label }}</span><span class="s">Research on this theme in the HPL research index</span></span><span aria-hidden="true" class="ar">→</span></a></li>
+            {% endif %}
+            <li><a href="{{ url_for('research.hub') }}"><span><span class="t">All research projects</span><span class="s">The HPL research index</span></span><span aria-hidden="true" class="ar">→</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {% if study.baseline %}
+    <aside aria-labelledby="next-h" class="rf-next">
+      <p class="rf-lbl" id="next-h">Baseline</p>
+      <p class="t">{{ study.baseline.title }}</p>
+      <p class="m">{{ study.baseline.text }}</p>
+      <p class="m"><a href="{{ study.baseline.url }}">Read the note →</a></p>
+    </aside>
+    {% elif study.theme %}
+    <aside aria-labelledby="next-h" class="rf-next">
+      <p class="rf-lbl" id="next-h">Related research</p>
+      <p class="rf-theme"><a href="{{ url_for('research.hub', theme=study.theme.slug) }}">Theme: {{ study.theme.label }} →</a></p>
+    </aside>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

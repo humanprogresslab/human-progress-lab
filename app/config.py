@@ -425,6 +425,11 @@ class Config:
     # Optional homepage pin. When set to a catalog slug, that problem is the
     # featured dossier instead of the weekly ISO-week rotation.
     FEATURED_PROBLEM_SLUG = (os.environ.get("FEATURED_PROBLEM_SLUG") or "").strip()
+    # Research hub and findings pages. Default off: /research returns 404 and
+    # nothing on the rest of the site links there. Preview and local turn this
+    # on with HPL_RESEARCH_LIVE=1. Production stays off until the owner says go.
+    RESEARCH_LIVE = env_flag("HPL_RESEARCH_LIVE", False)
+    RESEARCH_DIR = (os.environ.get("RESEARCH_DIR") or str(BASE_DIR / "app" / "data" / "research")).strip()
     # Open roles pilot. Fetch is server-side only. Tests turn fetching off.
     OPEN_ROLES_ENABLED = env_flag("OPEN_ROLES_ENABLED", True)
     OPEN_ROLES_FETCH = env_flag("OPEN_ROLES_FETCH", True)
@@ -460,6 +465,8 @@ class TestConfig(Config):
     REVIEW_API_TOKEN = ""
     FEATURED_PROBLEM_SLUG = ""
     FEATURED_PROBLEM_SHORTLIST = FEATURED_PROBLEM_SHORTLIST
+    RESEARCH_LIVE = False
+    RESEARCH_DIR = str(BASE_DIR / "app" / "data" / "research")
     # Tests stay isolated from any POSTHOG_* values in the developer's shell.
     POSTHOG_KEY = ""
     POSTHOG_HOST = "https://us.i.posthog.com"

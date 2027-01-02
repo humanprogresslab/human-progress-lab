@@ -1,0 +1,19 @@
+{% macro ex() -%}
+{%- if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif -%}
+{%- endmacro %}
+
+{% macro repo_or_text(url, label, note="Plan goes public with the study") -%}
+{%- if study.repo_public and url -%}
+<a href="{{ url }}">{{ label }} ↗</a>
+{%- else -%}
+<span class="rf-private-repo">{{ label }} <span class="rf-private-note">{{ note }}</span></span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro file_or_pending(item, pending=false) -%}
+{%- if pending or not study.repo_public -%}
+<span class="rf-filepending">{{ item.name }}</span>
+{%- else -%}
+<a class="rf-filedl" download href="{{ item.url }}">{{ item.name }} ↓</a>
+{%- endif -%}
+{%- endmacro %}
