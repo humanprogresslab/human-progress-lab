@@ -1,0 +1,119 @@
+{% from "_research_macros.html" import ex with context %}
+{% set chart_id = chart_id or "chart" %}
+{% set lead = lead|default(false) %}
+{% set show_table = show_table|default(false) %}
+<figure class="rf-chart{% if chart.render_type != 'table' and chart.render_type != 'forecast_vs_actual' %} rf-dengue{% endif %}{% if lead %} rf-lead-chart{% endif %}{% if chart.render_type == 'map_small_multiples' %} mode-lead{% elif chart.render_type == 'country_map' %} mode-map{% elif chart.render_type == 'small_multiples' %} mode-multi{% endif %}" data-chart="pick" data-chart-type="{{ chart.type }}">
+  <div class="rf-chart-top"><p class="rf-chart-title">{{ chart.title }}</p>{{ ex() }}</div>
+  {% if chart.note %}<p class="rf-hist">{{ chart.note }}</p>{% endif %}
+
+  {% if chart.views %}
+  <div class="rf-chart-switch">
+    <div aria-label="{{ chart.views_label or 'Chart view' }}" class="rf-segments" role="group">
+      {% for view in chart.views %}
+      <button aria-controls="{{ chart_id }}-{{ view.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-chart-view="{{ view.id }}" type="button">{{ view.label }}</button>
+      {% endfor %}
+    </div>
+    {% if chart.views_note %}<span class="rf-chart-scope">{{ chart.views_note }}</span>{% endif %}
+  </div>
+  {% endif %}
+
+  {% set panels = chart.views if chart.views else [{"id": "default", "panel": chart.panel}] %}
+  {% for view in panels %}
+  {% set panel = view.panel %}
+  <div data-chart-panel="{{ view.id }}" id="{{ chart_id }}-{{ view.id }}"{% if chart.views and not loop.first %} hidden{% endif %}>
+    {% if chart.render_type == "table" or not chart.known %}
+    <p class="rf-vmeta">This chart type is shown as a table.</p>
+    <div class="rf-table rf-table-fallback">
+      <table>
+        <thead><tr>{% for col in panel.table.columns %}<th{% if not loop.first %} class="n"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in panel.table.rows %}
+          <tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif chart.render_type == "forecast_vs_actual" %}
+    <div class="rf-forecast">
+      <table>
+        <thead><tr><th>Country</th><th>Forecast</th><th>Observed</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for row in panel.rows %}
+          <tr>
+            <td><button aria-pressed="false" class="rf-forecast-row" data-pick data-read="{{ ('<b>' ~ row.country ~ '</b> · forecast ' ~ row.forecast ~ ' · observed ' ~ row.observed ~ ' · ' ~ row.result ~ (' · <span class=\'exread\'>Example</span>' if example else '')) | e }}" type="button">{{ row.country }}</button></td>
+            <td><span class="rf-mark forecast">{{ row.forecast }}</span></td>
+            <td><span class="rf-mark actual">{{ row.observed }}</span></td>
+            <td>{{ row.result }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      {% if chart.render_type in ("map_small_multiples", "country_map") %}
+      <div class="rf-mapwrap">
+        <p class="rf-axis-label">{{ chart.map_axis }}</p>
+        <ul class="rf-legend rf-maplegend">
+          {% for item in panel.map.legend %}
+          <li><span class="mapsw"{% if item.color %} style="background:{{ item.color }}"{% endif %}></span>{{ item.label }}</li>
+          {% endfor %}
+        </ul>
+        <svg aria-label="{{ chart.map_aria or chart.title }}" class="rf-world" role="group" viewbox="0 0 {{ panel.map.width }} {{ panel.map.height }}">
+          {% for path in panel.map.paths %}
+            {% if path.interactive %}
+            <path aria-label="{{ path.name }}, median change {{ path.change_label }}.{% if example %} Example data.{% endif %}" class="rf-country" d="{{ path.d }}" data-pick data-read="{{ (path.read ~ (' · <span class=\'exread\'>Example</span>' if example else '')) | e }}" fill="{{ path.fill }}" role="button" stroke="#F8F5EE" stroke-width="1" tabindex="0"><title>{{ path.name }}: {{ path.change_label }}{% if example %} (example){% endif %}</title></path>
+            {% else %}
+            <path aria-hidden="true" d="{{ path.d }}" fill="{{ path.fill }}" stroke="#F8F5EE" stroke-width="1"><title>{{ path.name }}: no data shown</title></path>
+            {% endif %}
+          {% endfor %}
+          {% for dot in panel.map.dots %}
+          <circle aria-hidden="true" class="rf-mapdot" cx="{{ dot.cx }}" cy="{{ dot.cy }}" fill="{{ dot.fill }}" r="6" stroke="#161614" stroke-width="1.5"></circle>
+          {% endfor %}
+        </svg>
+      </div>
+      {% endif %}
+
+      {% if chart.render_type == "country_map" %}
+      <div class="rf-rankwrap">
+        <p class="rf-axis-label">{{ chart.rank_axis or chart.map_axis }}</p>
+        <ol class="rf-ranks">
+          {% for country in panel.countries %}
+          <li><button aria-pressed="false" class="rf-rank" data-pick data-read="{{ (country.read ~ (' · <span class=\'exread\'>Example</span>' if example else '')) | e }}" type="button"><span class="rn">{{ loop.index }}</span><span>{{ country.name }}</span><span class="rt"><span style="width:{{ country.rank_width }};background:{{ country.color }}"></span></span><b>{{ country.change_label }}</b></button></li>
+          {% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+
+      {% if chart.render_type in ("map_small_multiples", "small_multiples") %}
+      {% set multiples = panel.lead_countries if chart.render_type == "map_small_multiples" else panel.multiples %}
+      <div class="rf-multiwrap">
+        <p class="rf-axis-label"><span class="rf-shkey"></span>{{ chart.series_axis }}</p>
+        <ul class="rf-multis{% if chart.render_type == 'map_small_multiples' %} leadmulti{% endif %}">
+          {% for country in multiples %}
+          <li><button aria-pressed="false" class="rf-multi" data-pick data-read="{{ (country.read ~ (' · <span class=\'exread\'>Example</span>' if example else '')) | e }}" type="button"><span class="mh"><b>{{ country.name }}</b><span>{{ country.change_label }}</span></span><svg aria-hidden="true" data-fixed="1" viewbox="0 0 {{ country.spark.width }} {{ country.spark.height }}">{% for shade in country.spark.shades %}<rect fill="#9E3F24" fill-opacity=".16" height="{{ shade.h }}" width="{{ shade.w }}" x="{{ shade.x }}" y="{{ shade.y }}"></rect>{% endfor %}<line stroke="#8C867A" stroke-dasharray="3 3" x1="{{ country.spark.left }}" x2="{{ country.spark.right }}" y1="{{ country.spark.baseline }}" y2="{{ country.spark.baseline }}"></line><polyline fill="none" points="{{ country.spark.points }}" stroke="#161614" stroke-width="2"></polyline><text font-size="14" x="{{ country.spark.left }}" y="{{ country.spark.label_y }}">{{ country.spark.year_start }}</text><text font-size="14" text-anchor="end" x="{{ country.spark.right }}" y="{{ country.spark.label_y }}">{{ country.spark.year_end }}</text></svg></button></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if show_table and chart.known and chart.render_type != "table" %}
+    <details class="rf-table"><summary>View as table</summary>
+      <table>
+        <thead><tr>{% for col in panel.table.columns %}<th{% if not loop.first %} class="n"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in panel.table.rows %}
+          <tr>{% for cell in row %}<td{% if not loop.first %} class="n"{% endif %}>{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <p aria-live="polite" class="rf-readout" data-hint="{verb} an item to see its values."><span class="hint"><span data-verb>Hover over or tap</span> an item to see its values.</span></p>
+  {% if chart.caption %}<figcaption class="rf-cap">{{ chart.caption }}</figcaption>{% endif %}
+  <p class="rf-chart-src"><span>Source: {{ chart.source }}</span><span class="rf-dlgroup">{% if study.repo_public and chart.csv_url %}<a class="dl" download href="{{ chart.csv_url }}">Get this chart's data (CSV) ↓</a>{% else %}<span class="rf-private-repo">Get this chart's data (CSV)</span>{% endif %}{% if chart.csv_license %} · <a class="rf-lic" href="{{ chart.csv_license_url }}">{{ chart.csv_license }}</a>{% endif %}</span></p>
+  {% if chart.views %}<span aria-live="polite" class="sr" data-chart-status></span>{% endif %}
+</figure>

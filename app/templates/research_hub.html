@@ -60,15 +60,16 @@
     <li class="hub-progress">
       <p class="hub-meta">{{ item.theme.label }} {% if example %}<span class="rf-ex" title="Example data. Not real findings.">Example</span>{% endif %}</p>
       <h3>{{ item.title }}</h3>
-      <p class="hub-status">Status: <b>{{ item.progress }}</b></p>
+      <p class="hub-status">Status: <b>{{ item.status_label or item.progress or "Plan not yet published" }}</b></p>
       <ol aria-label="Study progress" class="hub-track">
         {% set steps = ["Plan published", "Analysis", "Independent check", "Published"] %}
-        {% set seen = namespace(done=true) %}
+        {% set reached = item.progress in steps %}
+        {% set seen = namespace(done=reached) %}
         {% for step in steps %}
-          {% if step == item.progress %}
+          {% if reached and step == item.progress %}
           <li aria-current="step" class="current">{{ step }}</li>
           {% set seen.done = false %}
-          {% elif seen.done %}
+          {% elif reached and seen.done %}
           <li class="done">{{ step }}</li>
           {% else %}
           <li>{{ step }}</li>
@@ -76,10 +77,14 @@
         {% endfor %}
       </ol>
       <p class="hub-charter">
-        {% if hub.repo_public and item.plan_url %}
-        <a href="{{ item.plan_url }}">Plan published {{ item.plan_published }}</a>
+        {% if item.plan_published %}
+          {% if hub.repo_public and item.plan_url %}
+          <a href="{{ item.plan_url }}">Plan published {{ item.plan_published }}</a>
+          {% else %}
+          <span class="rf-private-repo hub-private-plan">Plan published {{ item.plan_published }} <span class="rf-private-note">Plan goes public with the study</span></span>
+          {% endif %}
         {% else %}
-        <span class="rf-private-repo hub-private-plan">Plan published {{ item.plan_published }} <span class="rf-private-note">Plan goes public with the study</span></span>
+        <span class="rf-private-repo hub-private-plan">{{ item.plan_status or "Plan not yet published" }}</span>
         {% endif %}
       </p>
     </li>

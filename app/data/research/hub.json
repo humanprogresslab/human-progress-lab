@@ -9,19 +9,20 @@
   "empty_featured": {
     "kicker": "Featured finding",
     "title": "The first finding is on its way",
-    "text": "No studies have been published yet. Our first study has a public plan, and we will publish its results here whether or not the hypothesis holds.",
+    "text": "No studies have been published yet. Our first study is in progress, and we will publish its results here whether or not the hypothesis holds.",
     "link": "See the study in progress ↓"
   },
   "in_progress": [
     {
-      "slug": "ai-claims-funnel",
+      "slug": "el-nino-dengue-forecast-check",
       "theme": {
-        "label": "AI for drug discovery",
-        "slug": "ai-for-drug-discovery"
+        "label": "Climate and health",
+        "slug": "climate-and-health"
       },
-      "title": "From AI claims to validation",
-      "progress": "Plan published",
-      "plan_published": "8 Jan 2027 (example date)"
+      "title": "El Niño dengue forecast check",
+      "progress": null,
+      "status_label": "Plan not yet published",
+      "plan_status": "Plan not yet published"
     }
   ],
   "published": [],

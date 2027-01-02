@@ -33,9 +33,9 @@
       <span class="lbl">{{ study.headline_label or "Headline finding" }}</span>
       <p>{{ study.headline }} {{ ex() }}</p>
     </div>
-    {% if study.funnel %}
-      {% set lead = true %}{% set table = false %}{% set chart_id = "funnel-lead" %}
-      {% include "_research_funnel.html" %}
+    {% if study.lead_chart %}
+      {% set chart = study.lead_chart %}{% set lead = true %}{% set show_table = false %}{% set chart_id = "lead-chart" %}
+      {% include "_research_chart.html" %}
     {% endif %}
     {% endif %}
     <p class="rf-new"><span class="rf-lbl">What’s new here</span> {{ study.whats_new }} {{ ex() }}</p>
@@ -181,35 +181,9 @@
             {% if finding.fail_flag %}<p class="rf-failflag" role="note">{{ finding.fail_flag }}</p>{% endif %}
             <p class="rf-fmeta">Claim {% for cid in finding.claim_ids %}<a href="#claim-{{ cid|lower }}">{{ cid }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
           </div>
-          {% if finding.chart == "funnel" %}
-            {% set lead = false %}{% set table = true %}{% set chart_id = "funnel-detail" %}
-            {% include "_research_funnel.html" %}
-          {% elif finding.chart == "coverage" %}
-          <figure class="rf-chart" data-chart="pick">
-            <div class="rf-chart-top"><p class="rf-chart-title">{{ finding.chart_title }}</p>{{ ex() }}</div>
-            <ol class="rf-funnel">
-              {% for row in finding.rows %}
-              <li><button aria-pressed="false" class="rf-funnel-row cov" data-pick data-read="&lt;b&gt;{{ row.label }}&lt;/b&gt; · {{ row.matched }} of {{ '{:,}'.format(row.base) }} traceable candidates matched · {{ row.pct }} coverage{% if example %} · &lt;span class='exread'&gt;Example&lt;/span&gt;{% endif %}" type="button"><span class="fn">{{ row.label }}</span><span class="fv">{{ row.pct }}</span><span class="ft"><span class="ff" style="width:{{ row.pct }}"></span></span><span class="fd">{{ row.matched }} of {{ '{:,}'.format(row.base) }} matched</span></button></li>
-              {% endfor %}
-            </ol>
-            <p aria-live="polite" class="rf-readout" data-hint="{verb} an item to see its values."><span class="hint"><span data-verb>Hover over or tap</span> an item to see its values.</span></p>
-            <figcaption class="rf-cap">{{ finding.caption }}</figcaption>
-            <p class="rf-chart-src"><span>Source: {{ study.funnel.source }}</span><span class="rf-dlgroup">{% if study.repo_public %}<a class="dl" download href="{{ finding.csv_url }}">Get this chart's data (CSV) ↓</a>{% else %}<span class="rf-private-repo">Get this chart's data (CSV)</span>{% endif %} · <a class="rf-lic" href="{{ finding.csv_license_url }}">{{ finding.csv_license }}</a></span></p>
-            <details class="rf-table"><summary>View as table</summary><table><thead><tr><th>Source</th><th class="n">Matched</th><th class="n">Coverage</th></tr></thead><tbody>{% for row in finding.rows %}<tr><td>{{ row.label }}</td><td class="n">{{ row.matched }}</td><td class="n">{{ row.pct }}</td></tr>{% endfor %}</tbody></table></details>
-          </figure>
-          {% elif finding.chart == "cohorts" %}
-          <figure class="rf-chart" data-chart="pick">
-            <div class="rf-chart-top"><p class="rf-chart-title">{{ finding.chart_title }}</p>{{ ex() }}</div>
-            <ol class="rf-cohorts">
-              {% for row in finding.rows %}
-              <li><button aria-pressed="false" class="rf-cohort" data-pick data-read="&lt;b&gt;{{ row.year }}&lt;/b&gt; · {{ row.proposed }} proposed · {{ row.traceable }} traceable · {{ row.lab }} tested in a lab · {{ row.trial }} entered a human trial · {{ row.approved }} approved{% if example %} · &lt;span class='exread'&gt;Example&lt;/span&gt;{% endif %}" type="button"><span class="ch"><b>{{ row.year }}</b><span>{{ row.proposed }} proposed · {{ row.traceable }} traceable</span></span><span class="cc"><span>Lab</span><span class="ct"><span style="width:{{ row.lab_w }}"></span></span><b>{{ row.lab }}</b></span><span class="cc"><span>Trial</span><span class="ct"><span style="width:{{ row.trial_w }}"></span></span><b>{{ row.trial }}</b></span><span class="cc rf-cohort-approved"><span>Approved</span><span class="ct"><span style="width:{{ row.approved_w }}"></span></span><b>{{ row.approved }}</b></span></button></li>
-              {% endfor %}
-            </ol>
-            <p aria-live="polite" class="rf-readout" data-hint="{verb} an item to see its values."><span class="hint"><span data-verb>Hover over or tap</span> an item to see its values.</span></p>
-            <figcaption class="rf-cap">{{ finding.caption }}</figcaption>
-            <p class="rf-chart-src"><span>Source: {{ study.funnel.source }}</span><span class="rf-dlgroup">{% if study.repo_public %}<a class="dl" download href="{{ finding.csv_url }}">Get this chart's data (CSV) ↓</a>{% else %}<span class="rf-private-repo">Get this chart's data (CSV)</span>{% endif %} · <a class="rf-lic" href="{{ finding.csv_license_url }}">{{ finding.csv_license }}</a></span></p>
-            <details class="rf-table"><summary>View as table</summary><table><thead><tr><th>First proposed</th><th class="n">Proposed</th><th class="n">Lab</th><th class="n">Trial</th><th class="n">Approved</th></tr></thead><tbody>{% for row in finding.rows %}<tr><td>{{ row.year }}</td><td class="n">{{ row.proposed }}</td><td class="n">{{ row.lab }}</td><td class="n">{{ row.trial }}</td><td class="n">{{ row.approved }}</td></tr>{% endfor %}</tbody></table></details>
-          </figure>
+          {% if finding.chart %}
+            {% set chart = finding.chart %}{% set lead = false %}{% set show_table = true %}{% set chart_id = "finding-chart-" ~ loop.index %}
+            {% include "_research_chart.html" %}
           {% endif %}
         </article>
         {% endfor %}
@@ -336,7 +310,7 @@
           {% if study.spot_check and study.state == "published" %}
           <div class="rf-ai" data-spot-check="{{ study.spot_check.mode }}">
             <p class="rf-lbl">Built with AI extraction</p>
-            <p>Some candidate records were extracted from papers with AI, and a sample of matches was then checked.</p>
+            <p>{{ study.spot_check.intro or "A sample of extracted records was checked." }}</p>
             <p>{{ study.spot_check.text }} {{ ex() }}</p>
             {% if study.repo_public %}<p><a href="{{ study.spot_check.sample_url }}">See the spot-check sample →</a></p>{% endif %}
           </div>
@@ -358,7 +332,7 @@
           <div aria-label="Share card preview.{% if example %} Example data. Not real findings.{% endif %}" class="rf-card" role="img">
             <div class="in">
               {% if example %}<span class="ex">Example · not real findings.</span>{% endif %}
-              <p class="k">HPL Research</p>
+              <p class="k">{{ study.kicker or "HPL Research" }}</p>
               <div class="rule"></div>
               <p class="t">{{ study.title }}</p>
               <p class="h{% if pending %} pend{% endif %}">{% if pending %}Results pending checks{% else %}{{ study.headline }}{% endif %}</p>

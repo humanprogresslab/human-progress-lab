@@ -117,7 +117,7 @@
   });
 
 
-  /* Reusable funnel, map and small-multiple charts */
+  /* Reusable map, small-multiple and table charts */
   document.querySelectorAll('[data-chart="pick"]').forEach(function (fig) {
     var items = Array.prototype.slice.call(fig.querySelectorAll('[data-pick]'));
     function pick(item) {
@@ -179,25 +179,39 @@
     apply(new URLSearchParams(location.search).get('theme') || 'all', false);
   })();
 
-  /* All diseases / Cancer only: synchronize the funnel views on the page */
-  document.querySelectorAll('[data-funnel-view]').forEach(function (button) {
+  /* Optional chart views from JSON: synchronize matching charts on the page */
+  document.querySelectorAll('[data-chart-view]').forEach(function (button) {
     button.addEventListener('click', function () {
-      var view = button.getAttribute('data-funnel-view');
-      document.querySelectorAll('.rf-funnel-chart').forEach(function (fig) {
-        fig.querySelectorAll('[data-funnel-view]').forEach(function (b) {
-          b.setAttribute('aria-pressed', b.getAttribute('data-funnel-view') === view ? 'true' : 'false');
+      var view = button.getAttribute('data-chart-view');
+      var label = button.textContent.trim();
+      document.querySelectorAll('[data-chart="pick"]').forEach(function (fig) {
+        if (!fig.querySelector('[data-chart-view="' + view + '"]')) return;
+        fig.querySelectorAll('[data-chart-view]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-chart-view') === view ? 'true' : 'false');
         });
-        fig.querySelectorAll('[data-funnel-panel]').forEach(function (panel) {
-          panel.hidden = panel.getAttribute('data-funnel-panel') !== view;
+        fig.querySelectorAll('[data-chart-panel]').forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-chart-panel') !== view;
         });
         fig.querySelectorAll('[data-pick]').forEach(function (item) {
           item.classList.remove('on');
-          item.setAttribute('aria-pressed', 'false');
+          if (item.tagName.toLowerCase() === 'button' || item.getAttribute('role') === 'button') {
+            item.setAttribute('aria-pressed', 'false');
+          }
         });
         resetReadout(fig);
+        var status = fig.querySelector('[data-chart-status]');
+        if (status) status.textContent = 'Showing ' + label + '.';
       });
-      var status = button.closest('.rf-funnel-chart').querySelector('[data-funnel-status]');
-      if (status) status.textContent = view === 'cancer' ? 'Showing cancer only.' : 'Showing all diseases.';
+    });
+    button.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var group = Array.prototype.slice.call(button.parentNode.querySelectorAll('[data-chart-view]'));
+      var index = group.indexOf(button);
+      var next = group[index + (e.key === 'ArrowRight' ? 1 : -1)];
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
+      next.click();
     });
   });
 

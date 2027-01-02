@@ -9,7 +9,7 @@
   "empty_featured": {
     "kicker": "Featured finding",
     "title": "The first finding is on its way",
-    "text": "No studies have been published yet. Our first study has a public plan, and we will publish its results here whether or not the hypothesis holds.",
+    "text": "No studies have been published yet. Our first study is in progress, and we will publish its results here whether or not the hypothesis holds.",
     "link": "See the study in progress ↓"
   },
   "in_progress": [
@@ -26,56 +26,7 @@
   ],
   "published": [
     {
-      "slug": "ai-claims-funnel",
-      "title": "From AI claims to validation",
-      "theme": {
-        "label": "AI for drug discovery",
-        "slug": "ai-for-drug-discovery"
-      },
-      "headline": "In a random sample of 500 papers from 2019–2022 covering all diseases, we traced 1,000 proposed candidates: half were tested in a lab and 80 reached human trials.",
-      "verdict": "Partly supported",
-      "meta": "v1 · sample; full census planned as v2 · 29 Jan 2027 (example date)",
-      "version_note": "v1 · sample; full census planned as v2",
-      "thumb": {
-        "aria": "Example funnel chart: 1,240 proposed candidates, of which 1,000 are traceable; 500 tested in a lab and 80 reached human trials. Open the finding.",
-        "title": "From AI paper to lab and trial, 2019–2022",
-        "legend": "500 papers proposed 1,240 candidates. Base: 1,000 traceable candidates. Gray segment: 240 can’t be traced (no molecule name or ID), excluded from the base. Every bar is measured against the 1,000 traceable candidates.",
-        "source": "OpenAlex, ChEMBL, ClinicalTrials.gov",
-        "rows": [
-          {
-            "label": "Molecules proposed by AI in papers",
-            "value": "1,240",
-            "width": "80.645%",
-            "gray": "calc(19.355% - 4px)"
-          },
-          {
-            "label": "Tested in a lab",
-            "value": "500",
-            "range": "(450–550)",
-            "width": "40.32%",
-            "excluded": "19.355%"
-          },
-          {
-            "label": "Entered a human trial",
-            "value": "80",
-            "range": "(65–95)",
-            "width": "6.45%",
-            "excluded": "19.355%"
-          },
-          {
-            "label": "Approved",
-            "value": "4",
-            "range": "(2–7)",
-            "width": "0.50%",
-            "excluded": "19.355%",
-            "approved": true,
-            "note": "Too early for most: approval typically takes about 10 years."
-          }
-        ]
-      }
-    },
-    {
-      "slug": "climate-example",
+      "slug": "el-nino-dengue-forecast-check",
       "title": "El Niño dengue watch list",
       "theme": {
         "label": "Climate and health",
@@ -83,6 +34,17 @@
       },
       "headline": "In past El Niño years, dengue cases rose in 11 of 12 countries with enough records. Historical pattern, not a forecast.",
       "verdict": "Partly supported",
+      "meta": "v1.0 · 29 Jan 2027 (example date)"
+    },
+    {
+      "slug": "open-models",
+      "title": "Can open models review retracted citations?",
+      "theme": {
+        "label": "AI for global health",
+        "slug": "ai-for-global-health"
+      },
+      "headline": "Example headline for a second published study.",
+      "verdict": "Supported",
       "meta": "v1.0 · 29 Jan 2027 (example date)"
     }
   ],
@@ -109,50 +71,40 @@
     }
   ],
   "featured": {
-    "slug": "ai-claims-funnel",
-    "title": "From AI claims to validation",
+    "slug": "el-nino-dengue-forecast-check",
+    "title": "El Niño dengue watch list",
     "theme": {
-      "label": "AI for drug discovery",
-      "slug": "ai-for-drug-discovery"
+      "label": "Climate and health",
+      "slug": "climate-and-health"
     },
-    "headline": "In a random sample of 500 papers from 2019–2022 covering all diseases, we traced 1,000 proposed candidates: half were tested in a lab and 80 reached human trials.",
+    "headline": "In past El Niño years, dengue cases rose in 11 of 12 countries with enough records; Brazil had the largest median rise, at 80%.",
     "verdict": "Partly supported",
-    "meta": "v1 · sample; full census planned as v2 · 29 Jan 2027 (example date)",
-    "version_note": "v1 · sample; full census planned as v2",
+    "meta": "v1.0 · 29 Jan 2027 (example date)",
     "thumb": {
-      "aria": "Example funnel chart: 1,240 proposed candidates, of which 1,000 are traceable; 500 tested in a lab and 80 reached human trials. Open the finding.",
-      "title": "From AI paper to lab and trial, 2019–2022",
-      "legend": "500 papers proposed 1,240 candidates. Base: 1,000 traceable candidates. Gray segment: 240 can’t be traced (no molecule name or ID), excluded from the base. Every bar is measured against the 1,000 traceable candidates.",
-      "source": "OpenAlex, ChEMBL, ClinicalTrials.gov",
+      "aria": "Example map of past El Niño dengue changes. Open the finding.",
+      "title": "Where dengue rose in past El Niño years (example)",
+      "legend": "Historical pattern, not a forecast. Countries without enough records are shown as no data.",
+      "source": "OpenDengue and NOAA Oceanic Niño Index, 2013–2024",
       "rows": [
         {
-          "label": "Molecules proposed by AI in papers",
-          "value": "1,240",
-          "width": "80.645%",
-          "gray": "calc(19.355% - 4px)"
+          "label": "Brazil",
+          "value": "+80%",
+          "width": "80%"
         },
         {
-          "label": "Tested in a lab",
-          "value": "500",
-          "range": "(450–550)",
-          "width": "40.32%",
-          "excluded": "19.355%"
+          "label": "Peru",
+          "value": "+65%",
+          "width": "65%"
         },
         {
-          "label": "Entered a human trial",
-          "value": "80",
-          "range": "(65–95)",
-          "width": "6.45%",
-          "excluded": "19.355%"
+          "label": "Ecuador",
+          "value": "+60%",
+          "width": "60%"
         },
         {
-          "label": "Approved",
-          "value": "4",
-          "range": "(2–7)",
-          "width": "0.50%",
-          "excluded": "19.355%",
-          "approved": true,
-          "note": "Too early for most: approval typically takes about 10 years."
+          "label": "Indonesia",
+          "value": "+52%",
+          "width": "52%"
         }
       ]
     }

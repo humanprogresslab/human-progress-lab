@@ -9,6 +9,7 @@ from pathlib import Path
 from flask import current_app, has_app_context
 
 from .config import BASE_DIR
+from .research_charts import prepare_chart
 
 RESEARCH_REPO = "https://github.com/humanprogresslab/Research"
 STUDY_STATES = (
@@ -91,99 +92,6 @@ def _require(data: dict, key: str, kind, path: str):
     return value
 
 
-def _fmt_int(value) -> str:
-    return f"{int(value):,}"
-
-
-def _pct(part, whole) -> str:
-    if not whole:
-        return "0%"
-    value = part / whole * 100
-    if abs(value - round(value)) < 0.05:
-        return f"{int(round(value))}%"
-    return f"{value:.1f}%"
-
-
-def _width(part, whole) -> str:
-    if not whole:
-        return "0%"
-    return f"{part / whole * 100:.2f}%"
-
-
-def _range_text(stage: dict) -> str:
-    rng = stage.get("range")
-    if not rng:
-        return ""
-    return f"({_fmt_int(rng['low'])}–{_fmt_int(rng['high'])})"
-
-
-def enrich_funnel_view(view: dict) -> dict:
-    """Add display fields for one funnel view. Untraceable stay out of the base."""
-    out = deepcopy(view)
-    stages = out.get("stages") or []
-    if len(stages) < 4:
-        raise ResearchDataError("funnel view needs four stages")
-    proposed = stages[0]
-    untraceable = out.get("untraceable") or {}
-    untraced_count = int(untraceable.get("count") or 0)
-    if untraceable.get("excluded_from_base") is not True:
-        raise ResearchDataError("untraceable candidates must be excluded from the base")
-    traceable = int(proposed.get("base") or (int(proposed["count"]) - untraced_count))
-    proposed_count = int(proposed["count"])
-    if traceable + untraced_count != proposed_count:
-        raise ResearchDataError("traceable + untraceable must equal proposed count")
-    out["traceable"] = traceable
-    out["proposed"] = proposed_count
-    out["untraceable_count"] = untraced_count
-    out["papers"] = int(out.get("papers") or 0)
-    traced_w = proposed_count and (traceable / proposed_count * 100) or 0
-    untraced_w = proposed_count and (untraced_count / proposed_count * 100) or 0
-    out["traced_width"] = f"{traced_w:.2f}%"
-    out["untraced_width"] = f"calc({untraced_w:.2f}% - 4px)"
-    out["excluded_width"] = f"{untraced_w:.2f}%"
-    prev = traceable
-    display_stages = []
-    for index, stage in enumerate(stages):
-        item = deepcopy(stage)
-        count = int(stage["count"])
-        item["count_label"] = _fmt_int(count)
-        item["range_label"] = _range_text(stage)
-        if index == 0:
-            item["bar_width"] = out["traced_width"]
-            item["detail"] = f"{_fmt_int(traceable)} traceable candidates = base for stage 2"
-            item["detail_short"] = f"{_fmt_int(traceable)} traceable = base"
-            item["pct_label"] = ""
-        else:
-            width = count / proposed_count * 100 if proposed_count else 0
-            if stage.get("id") == "approved" and count > 0:
-                width = max(width, 0.50)
-            item["bar_width"] = f"{width:.2f}%"
-            if index == 1:
-                base = int(stage.get("base") or traceable)
-                item["pct_label"] = f"{_pct(count, base)} of traceable candidates"
-            else:
-                item["pct_label"] = f"{_pct(count, prev)} of previous stage"
-            item["detail"] = item["pct_label"]
-            item["detail_short"] = item["pct_label"]
-            prev = count
-        display_stages.append(item)
-    out["stages"] = display_stages
-    out["note"] = (
-        f"Every bar is measured against the {_fmt_int(traceable)} traceable candidates. "
-        "Percentages on the right compare each stage with the one before."
-    )
-    out["caption"] = (
-        f"Example data from a random sample of {_fmt_int(out['papers'] or 500)} open-access papers, 2019–2022. "
-        f"{_fmt_int(proposed_count)} proposed candidates: {_fmt_int(traceable)} traceable and "
-        f"{_fmt_int(untraced_count)} that can’t be traced. Bars for traceable candidates are measured "
-        f"against the traceable segment of the first stage. Parentheses show ranges. The "
-        f"{_fmt_int(untraced_count)} untraceable candidates are excluded from the percentage base; "
-        "whether they advanced is unknown. Stage 2 is a percentage of traceable candidates; "
-        "stages 3 and 4 are percentages of the previous stage."
-    )
-    return out
-
-
 def validate_file_entry(item: dict, path: str) -> None:
     for key in ("name", "description", "license", "source"):
         if not item.get(key):
@@ -196,31 +104,18 @@ def validate_file_entry(item: dict, path: str) -> None:
         raise ResearchDataError(f"{path}: OpenAlex files need an open license")
 
 
-def validate_funnel(funnel: dict, path: str) -> None:
-    if not isinstance(funnel, dict):
-        raise ResearchDataError(f"{path}: funnel must be an object")
-    views = funnel.get("views")
-    if not isinstance(views, dict) or "all" not in views or "cancer" not in views:
-        raise ResearchDataError(f"{path}: funnel.views must include all and cancer")
-    for name, view in views.items():
-        stages = view.get("stages")
-        if not isinstance(stages, list) or len(stages) != 4:
-            raise ResearchDataError(f"{path}: funnel view {name} needs four stages")
-        for stage in stages:
-            if "count" not in stage:
-                raise ResearchDataError(f"{path}: stage missing count")
-            if stage.get("id") != "proposed":
-                rng = stage.get("range")
-                if not isinstance(rng, dict) or "low" not in rng or "high" not in rng:
-                    raise ResearchDataError(f"{path}: later stages need range.low/high")
-                if "base" not in stage:
-                    raise ResearchDataError(f"{path}: stage missing base")
-        untraceable = view.get("untraceable")
-        if not isinstance(untraceable, dict) or "count" not in untraceable:
-            raise ResearchDataError(f"{path}: untraceable count required")
-        if untraceable.get("excluded_from_base") is not True:
-            raise ResearchDataError(f"{path}: untraceable must be excluded from the base")
-        enrich_funnel_view(view)
+def validate_chart(chart: dict, path: str) -> None:
+    if not isinstance(chart, dict):
+        raise ResearchDataError(f"{path}: chart must be an object")
+    if not isinstance(chart.get("type"), str) or not chart.get("type"):
+        raise ResearchDataError(f"{path}: chart.type is required")
+    views = chart.get("views")
+    if views is not None:
+        if not isinstance(views, list) or not views:
+            raise ResearchDataError(f"{path}: chart.views must be a non-empty list")
+        for view in views:
+            if not isinstance(view, dict) or not view.get("id") or not view.get("label"):
+                raise ResearchDataError(f"{path}: each chart view needs id and label")
 
 
 def validate_study(data: dict, path: str = "study") -> dict:
@@ -241,8 +136,8 @@ def validate_study(data: dict, path: str = "study") -> dict:
         if not SLUG_RE.match(theme["slug"]):
             raise ResearchDataError(f"{path}: invalid theme slug")
     progress = data.get("progress")
-    if progress not in PROGRESS_STEPS:
-        raise ResearchDataError(f"{path}: progress must be one of {PROGRESS_STEPS}")
+    if progress not in (None, "") and progress not in PROGRESS_STEPS:
+        raise ResearchDataError(f"{path}: progress must be one of {PROGRESS_STEPS} or empty before the plan is published")
     files = data.get("files") or []
     if not isinstance(files, list) or not files:
         raise ResearchDataError(f"{path}: files list required")
@@ -263,8 +158,11 @@ def validate_study(data: dict, path: str = "study") -> dict:
     for check in checks:
         if check.get("status") not in CHECK_STATUSES:
             raise ResearchDataError(f"{path}: invalid check status")
-    if data.get("funnel"):
-        validate_funnel(data["funnel"], path)
+    if data.get("lead_chart"):
+        validate_chart(data["lead_chart"], path)
+    for finding in data.get("findings") or []:
+        if finding.get("chart"):
+            validate_chart(finding["chart"], path)
     if data["example"] is False:
         leftovers = find_placeholders(data)
         if leftovers:
@@ -283,9 +181,12 @@ def validate_hub(data: dict, path: str = "hub") -> dict:
     if not isinstance(data.get("published"), list):
         raise ResearchDataError(f"{path}: published must be a list")
     for study in data["in_progress"]:
-        if study.get("progress") not in PROGRESS_STEPS:
-            raise ResearchDataError(f"{path}: in-progress study needs a progress step")
-        if not study.get("plan_published"):
+        progress = study.get("progress")
+        if progress not in (None, "") and progress not in PROGRESS_STEPS:
+            raise ResearchDataError(f"{path}: in-progress study progress must be a known step or empty")
+        if progress in PROGRESS_STEPS and not study.get("plan_published") and progress != "Plan published":
+            raise ResearchDataError(f"{path}: in-progress study needs plan_published once the plan step is reached")
+        if progress == "Plan published" and not study.get("plan_published"):
             raise ResearchDataError(f"{path}: in-progress study needs plan_published")
     if data["example"] is False:
         leftovers = find_placeholders(data)
@@ -322,7 +223,7 @@ def list_study_slugs() -> list[str]:
         return []
     slugs = []
     for path in sorted(folder.glob("*.json")):
-        if path.name == "hub.json":
+        if path.name in ("hub.json", "world-map-paths.json"):
             continue
         slugs.append(path.stem)
     return slugs
@@ -333,13 +234,15 @@ def prepare_study(data: dict) -> dict:
     study["repo_url"] = RESEARCH_REPO
     study["progress_steps"] = progress_steps(study.get("progress"))
     study["repo_public"] = bool(study.get("repo_public")) and study.get("state") != "pending"
-    if study.get("funnel"):
-        views = {}
-        for name, view in study["funnel"]["views"].items():
-            views[name] = enrich_funnel_view(view)
-        study["funnel"]["views"] = views
-        study["funnel_all"] = views["all"]
-        study["funnel_cancer"] = views["cancer"]
+    if study.get("lead_chart"):
+        study["lead_chart"] = _with_license(prepare_chart(study["lead_chart"]))
+    findings = []
+    for finding in study.get("findings") or []:
+        item = dict(finding)
+        if item.get("chart"):
+            item["chart"] = _with_license(prepare_chart(item["chart"]))
+        findings.append(item)
+    study["findings"] = findings
     files = []
     for item in study.get("files") or []:
         entry = dict(item)
@@ -349,14 +252,23 @@ def prepare_study(data: dict) -> dict:
     return study
 
 
-def progress_steps(current: str) -> list[dict]:
+def _with_license(chart: dict | None) -> dict | None:
+    if not chart:
+        return chart
+    if chart.get("csv_license") and not chart.get("csv_license_url"):
+        chart["csv_license_url"] = LICENSE_URLS.get(chart["csv_license"], "")
+    return chart
+
+
+def progress_steps(current: str | None) -> list[dict]:
     steps = []
     seen_current = False
+    reached = current in PROGRESS_STEPS
     for label in PROGRESS_STEPS:
-        if label == current:
+        if reached and label == current:
             status = "current"
             seen_current = True
-        elif not seen_current:
+        elif reached and not seen_current:
             status = "done"
         else:
             status = ""
