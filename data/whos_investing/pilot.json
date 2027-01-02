@@ -1,0 +1,570 @@
+{
+  "status": "draft",
+  "checked_on": "2027-01-02",
+  "pages": [
+    {
+      "page_slug": "treating-obesity-and-widening-access-to-glp-1-medicines",
+      "page_title": "Making GLP-1 treatment available to more people with obesity worldwide",
+      "topic": "Obesity and GLP-1 medicines",
+      "match_note": "Direct match to the unpublished draft obesity and GLP-1 page. The listed companies develop or supply GLP-1 medicines for obesity; the funding includes two drug-development rounds and one grant aimed at lower-cost, heat-stable GLP-1 medicines.",
+      "companies": [
+        {
+          "name": "Novo Nordisk",
+          "ticker": "NVO",
+          "exchange": "NYSE",
+          "description": "Novo Nordisk supplies Wegovy (semaglutide) to reduce excess weight in obesity and is running a Phase 3 trial of CagriSema (cagrilintide plus semaglutide).",
+          "sources": [
+            {
+              "title": "DailyMed: Wegovy (semaglutide) prescribing information",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee06186f-2aa3-4990-a760-757579d8f77b",
+              "type": "drug_label",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "A Research Study to Look at How Well CagriSema Helps People Living With Obesity Lose Weight and Maintain Weight Loss in the Long-term (NCT07011667)",
+              "url": "https://clinicaltrials.gov/study/NCT07011667",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT07011667"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Eli Lilly",
+          "ticker": "LLY",
+          "exchange": "NYSE",
+          "description": "Eli Lilly supplies Zepbound (tirzepatide), which acts on GIP and GLP-1 receptors, to reduce excess body weight in adults with obesity or overweight.",
+          "sources": [
+            {
+              "title": "DailyMed: Zepbound (tirzepatide) prescribing information",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b",
+              "type": "drug_label",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Amgen",
+          "ticker": "AMGN",
+          "exchange": "Nasdaq",
+          "description": "Amgen is running a Phase 3 trial of maridebart cafraglutide (MariTide), which targets the GLP-1 and GIP pathways, in adults with obesity in Japan.",
+          "sources": [
+            {
+              "title": "Efficacy and Safety of Maridebart Cafraglutide in Adult Participants in Japan Who Have Obesity Disease (NCT06987695)",
+              "url": "https://clinicaltrials.gov/study/NCT06987695",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT06987695"
+            },
+            {
+              "title": "Amgen: The Story of Maridebart Cafraglutide (MariTide)",
+              "url": "https://www.amgen.com/stories/2026/05/the-story-of-maridebart-cafraglutide",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Roche",
+          "ticker": "RO",
+          "exchange": "SIX Swiss Exchange",
+          "description": "Roche is running a Phase 3 trial of enicepatide, a dual GLP-1 and GIP drug, in people with obesity or overweight and type 2 diabetes.",
+          "sources": [
+            {
+              "title": "A Clinical Study to Evaluate the Effects of Enicepatide (RO7795068) in Participants With Obesity or Overweight and Type 2 Diabetes (NCT07351058)",
+              "url": "https://clinicaltrials.gov/study/NCT07351058",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT07351058"
+            },
+            {
+              "title": "Roche: Share and Bond information",
+              "url": "https://www.roche.com/investors/bonds",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Viking Therapeutics",
+          "ticker": "VKTX",
+          "exchange": "Nasdaq",
+          "description": "Viking Therapeutics is running the Phase 3 SUNRISE 1 trial of oral VK2735, a dual GLP-1 and GIP drug, in adults with obesity.",
+          "sources": [
+            {
+              "title": "Oral VK2735 for Weight Management Phase 3 (SUNRISE 1) (NCT07868835)",
+              "url": "https://clinicaltrials.gov/study/NCT07868835",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT07868835"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ],
+      "funding": [
+        {
+          "recipient": "Applied Biotechnology Institute",
+          "type": "grant",
+          "amount": "$288,221",
+          "date": "2026-09-17",
+          "date_type": "award notice",
+          "funders": "National Institute of Diabetes and Digestive and Kidney Diseases (NIH)",
+          "description": "Small Business Innovation Research grant 1R43DK148203-01 to produce low-cost, heat-stable GLP-1 and GIP medicines in maize for diabetes and obesity.",
+          "sources": [
+            {
+              "title": "NIH RePORTER: grant 1R43DK148203-01",
+              "url": "https://reporter.nih.gov/project-details/11405484",
+              "type": "government_grant_record",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "Ambrosia Biosciences",
+          "type": "funding round",
+          "amount": "$100 million (committed capital)",
+          "date": "2026-03-31",
+          "date_type": "announcement",
+          "funders": "Co-led by Blue Owl Healthcare Opportunities, Redmile and Deep Track Capital",
+          "description": "Series B financing to advance an oral small-molecule GLP-1 drug into a Phase 1 trial and to continue work on other programs, within a portfolio for obesity and related heart and metabolic diseases.",
+          "sources": [
+            {
+              "title": "Ambrosia Biosciences announces $100 million Series B financing",
+              "url": "https://www.prnewswire.com/news-releases/ambrosia-biosciences-announces-100-million-oversubscribed-series-b-financing-to-advance-novel-small-molecule-cardiometabolic-pipeline-302729104.html",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "CORXEL Pharmaceuticals",
+          "type": "funding round",
+          "amount": "Up to $287 million",
+          "date": "2026-01-22",
+          "date_type": "announcement",
+          "funders": "New investors including SR One, TCGX, RA Capital Management, HBM Healthcare Investments and SymBiosis; existing investors RTW Investments and Hengdian Group Capital",
+          "description": "Series D1 financing to support CX11, an oral GLP-1 drug for people with obesity or overweight, and other cardiometabolic programs.",
+          "sources": [
+            {
+              "title": "CORXEL announces $287 million Series D1 financing",
+              "url": "https://www.globenewswire.com/news-release/2026/01/22/3223696/0/en/corxel-announces-287-million-series-d1-financing-to-further-advance-its-cardiometabolic-pipeline-including-oral-small-molecule-glp-1-receptor-agonist.html",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "page_slug": "finding-many-cancers-early-with-a-single-blood-test",
+      "page_title": "Finding many cancers early with a single blood test",
+      "topic": "Personalized cancer vaccines",
+      "match_note": "No close match exists in the live catalog or the local catalog drafts. This is the nearest cancer page because it covers multiple cancer types, as the personalized cancer vaccine programs below do. The page itself is about early detection with blood tests, while personalized cancer vaccines are treatments. Attaching this block to the page needs editorial review; a separate personalized cancer vaccine page would be a better fit.",
+      "companies": [
+        {
+          "name": "Moderna",
+          "ticker": "MRNA",
+          "exchange": "Nasdaq",
+          "description": "Moderna, with Merck, is testing intismeran autogene (mRNA-4157/V940), made from each patient's tumor mutations, in a Phase 3 lung cancer trial after surgery.",
+          "sources": [
+            {
+              "title": "A Study of Intismeran Autogene (V940) Plus Pembrolizumab (MK-3475) Versus Placebo Plus Pembrolizumab in Participants With Non-small Cell Lung Cancer (V940-002) (NCT06077760)",
+              "url": "https://clinicaltrials.gov/study/NCT06077760",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT06077760"
+            },
+            {
+              "title": "Merck and Moderna announce Phase 3 INTerpath-001 results, August 19, 2026",
+              "url": "https://news.modernatx.com/merck-and-moderna-announce-phase-3-interpath-001-trial-of-intismeran-plus-keytruda-met-endpoints-of-rfs-and-dmfs-in-melanoma",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Merck & Co.",
+          "ticker": "MRK",
+          "exchange": "NYSE",
+          "description": "Merck sponsors a Phase 3 trial of intismeran autogene (mRNA-4157/V940), developed with Moderna, plus pembrolizumab after surgery for non-small cell lung cancer.",
+          "sources": [
+            {
+              "title": "A Study of Intismeran Autogene (V940) Plus Pembrolizumab (MK-3475) Versus Placebo Plus Pembrolizumab in Participants With Non-small Cell Lung Cancer (V940-002) (NCT06077760)",
+              "url": "https://clinicaltrials.gov/study/NCT06077760",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT06077760"
+            },
+            {
+              "title": "Merck and Moderna announce Phase 3 INTerpath-001 results, August 19, 2026",
+              "url": "https://news.modernatx.com/merck-and-moderna-announce-phase-3-interpath-001-trial-of-intismeran-plus-keytruda-met-endpoints-of-rfs-and-dmfs-in-melanoma",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "BioNTech",
+          "ticker": "BNTX",
+          "exchange": "Nasdaq",
+          "description": "BioNTech collaborates on a Phase 2 trial of autogene cevumeran, an individualized treatment made from each patient's tumor and blood, after pancreatic cancer surgery.",
+          "sources": [
+            {
+              "title": "A Study of the Efficacy and Safety of Adjuvant Autogene Cevumeran Plus Atezolizumab and mFOLFIRINOX Versus mFOLFIRINOX Alone in Participants With Resected PDAC (NCT05968326)",
+              "url": "https://clinicaltrials.gov/study/NCT05968326",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT05968326"
+            },
+            {
+              "title": "Genentech clinical trials: adjuvant autogene cevumeran in pancreatic cancer",
+              "url": "https://genentech-clinicaltrials.com/en/studies/cancer/pancreatic-cancer/a-study-of-the-efficacy-and-safety-of-adjuvant-autogene-61203.html",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Roche",
+          "ticker": "RO",
+          "exchange": "SIX Swiss Exchange",
+          "description": "Genentech (Roche Group) sponsors the Phase 2 trial of autogene cevumeran with atezolizumab and chemotherapy after pancreatic cancer surgery, with BioNTech.",
+          "sources": [
+            {
+              "title": "A Study of the Efficacy and Safety of Adjuvant Autogene Cevumeran Plus Atezolizumab and mFOLFIRINOX Versus mFOLFIRINOX Alone in Participants With Resected PDAC (NCT05968326)",
+              "url": "https://clinicaltrials.gov/study/NCT05968326",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT05968326"
+            },
+            {
+              "title": "Genentech clinical trials: adjuvant autogene cevumeran in pancreatic cancer",
+              "url": "https://genentech-clinicaltrials.com/en/studies/cancer/pancreatic-cancer/a-study-of-the-efficacy-and-safety-of-adjuvant-autogene-61203.html",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "Roche: Share and Bond information",
+              "url": "https://www.roche.com/investors/bonds",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "Transgene",
+          "ticker": "TNG",
+          "exchange": "Euronext Paris",
+          "description": "Transgene is evaluating TG4050, an individualized cancer vaccine targeting each patient's tumor, in a randomized Phase 1/2 trial after head and neck cancer surgery.",
+          "sources": [
+            {
+              "title": "Transgene release on the randomized Phase 2 trial of TG4050, December 9, 2026",
+              "url": "https://www.transgene.com/wp-content/uploads/20261209_ImmunoPh2_EN.pdf",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "A Clinical Trial Evaluating TG4050 in Head and Neck Cancer (NCT04183166)",
+              "url": "https://clinicaltrials.gov/study/NCT04183166",
+              "type": "trial_registry",
+              "checked_on": "2027-01-02",
+              "clinicaltrials_gov_id": "NCT04183166"
+            },
+            {
+              "title": "Transgene release identifying Euronext Paris: TNG",
+              "url": "https://www.transgene.com/wp-content/uploads/20261209_ImmunoPh2_EN.pdf",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ],
+      "funding": [
+        {
+          "recipient": "UNC Lineberger Comprehensive Cancer Center",
+          "type": "grant",
+          "amount": "$40 million",
+          "date": "2026-09-15",
+          "date_type": "announcement",
+          "funders": "OpenAI Foundation",
+          "description": "Grant to generate data and train artificial intelligence models to identify cancer-cell targets and guide the development of personalized cancer vaccines.",
+          "sources": [
+            {
+              "title": "UNC Lineberger secures $40M from OpenAI Foundation to make cancer vaccines more effective",
+              "url": "https://news.unchealthcare.org/2026/09/unc-lineberger-secures-40m-from-openai-foundation-to-make-cancer-vaccines-more-effective/",
+              "type": "institution_press_release",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "NE1 Inc.",
+          "type": "grant",
+          "amount": "$388,656",
+          "date": "2026-09-08",
+          "date_type": "award notice",
+          "funders": "National Cancer Institute (NIH)",
+          "description": "Small Business Innovation Research grant 1R43CA306479-01 to develop MBRP-Vax, a personalized vaccine made from a patient's own tumor cells, for glioblastoma.",
+          "sources": [
+            {
+              "title": "NIH RePORTER: grant 1R43CA306479-01",
+              "url": "https://reporter.nih.gov/project-details/11253187",
+              "type": "government_grant_record",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "Dana-Farber Cancer Institute",
+          "type": "grant",
+          "amount": "$704,375",
+          "date": "2026-04-17",
+          "date_type": "award notice",
+          "funders": "National Cancer Institute (NIH)",
+          "description": "Fiscal year 2026 funding under grant 2R01CA229261-06A1 for a melanoma study combining immunotherapy with NeoVaxM, a personalized vaccine targeting features of a patient's tumor.",
+          "sources": [
+            {
+              "title": "NIH RePORTER: grant 2R01CA229261-06A1",
+              "url": "https://reporter.nih.gov/project-details/11293983",
+              "type": "government_grant_record",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ]
+    },
+    {
+      "page_slug": "supporting-overstretched-elder-care-workers-with-care-robots",
+      "page_title": "Supporting overstretched elder-care workers with care robots",
+      "topic": "Humanoid robots and elder care",
+      "match_note": "Close match. This existing page covers care robots that support elder-care workers and older people; it is not limited to humanoid robots. The entries below are tied to elder care or care work and include both humanoid and other care robots.",
+      "companies": [
+        {
+          "name": "Toyota Motor Corporation",
+          "ticker": "TM",
+          "exchange": "NYSE",
+          "description": "Toyota developed the Human Support Robot, a mobile robot with an arm that helps older people and people with disabilities at home, including fetching objects.",
+          "sources": [
+            {
+              "title": "Toyota: Human Support Robot, Daily Life Assistance",
+              "url": "https://www.toyota-global.com/innovation/partner_robot/robot/file/HSR_EN.pdf",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "UBTECH Robotics",
+          "ticker": "9880",
+          "exchange": "Hong Kong Stock Exchange",
+          "description": "UBTECH offers WELLI, a companion robot for older people that provides reminders, helps with medication management and communication with family, and delivers essential items.",
+          "sources": [
+            {
+              "title": "UBTECH: WELLI",
+              "url": "https://www.ubtrobot.com/en/healthcare/products/smart-companiod-robot/welli",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "UBTECH: Company profile and listing",
+              "url": "https://www.ubtrobot.com/en/about/company-profile",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "NVIDIA",
+          "ticker": "NVDA",
+          "exchange": "Nasdaq",
+          "description": "NVIDIA's Isaac GR00T robotics model and simulation tools are used by Enactic to develop Ena, a humanoid robot intended to assist with care work.",
+          "sources": [
+            {
+              "title": "NVIDIA case study: Enactic uses NVIDIA physical AI for a humanoid care assistant (in Japanese)",
+              "url": "https://www.nvidia.com/ja-jp/case-studies/enactic/",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SEC company tickers and exchanges",
+              "url": "https://www.sec.gov/files/company_tickers_exchange.json",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "CYBERDYNE",
+          "ticker": "7779",
+          "exchange": "Tokyo Stock Exchange",
+          "description": "CYBERDYNE offers HAL Lumbar Type Well-being (BB04), a wearable device that reduces strain on caregivers' lower backs and helps care recipients with weak legs.",
+          "sources": [
+            {
+              "title": "CYBERDYNE: HAL Lumbar Type for Well-being",
+              "url": "https://cyberdyne.jp/en/products/hal-lumbar-bb04",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "CYBERDYNE consolidated financial results, May 14, 2026",
+              "url": "https://cyberdyne.jp/media/25104/20260514_tanshin_eng.pdf",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "name": "SoftBank Group",
+          "ticker": "9984",
+          "exchange": "Tokyo Stock Exchange",
+          "description": "SoftBank Group's SoftBank Robotics offers a version of the humanoid Pepper+ robot for care facilities, which leads conversation and recreational activities for residents.",
+          "sources": [
+            {
+              "title": "SoftBank Robotics: Pepper+ for care facilities (in Japanese)",
+              "url": "https://www.softbankrobotics.com/jp/product/pepper-plus/caregiver/",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SoftBank Group: Group companies",
+              "url": "https://group.softbank/en/about/group",
+              "type": "company_website",
+              "checked_on": "2027-01-02"
+            },
+            {
+              "title": "SoftBank Group: General stock information",
+              "url": "https://group.softbank/en/ir/stock/info",
+              "type": "listing",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ],
+      "funding": [
+        {
+          "recipient": "Hello Robot",
+          "type": "grant",
+          "amount": "$1,011,827",
+          "date": "2026-09-17",
+          "date_type": "award notice",
+          "funders": "National Institute on Aging (NIH)",
+          "description": "Fiscal year 2026 funding under grant 2R44AG072982-04A1 for robotic support for older adults with mild cognitive impairment or early Alzheimer's disease, which also aims to support their professional caregivers and care partners.",
+          "sources": [
+            {
+              "title": "NIH RePORTER: grant 2R44AG072982-04A1",
+              "url": "https://reporter.nih.gov/project-details/11408722",
+              "type": "government_grant_record",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "Norbert Health",
+          "type": "funding round",
+          "amount": "$14 million",
+          "date": "2026-09-01",
+          "date_type": "announcement",
+          "funders": "William A. Marino with Cardinal Group, with participation from Exor Seeds, CareIT and angel investors",
+          "description": "Series A financing for software that turns robots into nursing assistants, currently used in skilled nursing facilities.",
+          "sources": [
+            {
+              "title": "Norbert Health raises $14 million Series A to power autonomous robotic nursing assistants",
+              "url": "https://www.prnewswire.com/news-releases/norbert-health-raises-14-million-series-a-to-power-autonomous-robotic-nursing-assistants-302865486.html",
+              "type": "company_press_release",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        },
+        {
+          "recipient": "Donut Robotics",
+          "type": "strategic investment",
+          "amount": "¥300 million",
+          "date": "2026-08-31",
+          "date_type": "announcement",
+          "funders": "Charm Care Corporation",
+          "description": "Charm Care, an operator of nursing homes, announced that it would subscribe for ¥300 million of newly issued Donut Robotics shares to develop and introduce humanoid robots, including cinnamon 1, in care settings.",
+          "sources": [
+            {
+              "title": "Charm Care Corporation: capital and business alliance with Donut Robotics (in Japanese)",
+              "url": "https://www.charmcc.jp/corp/information/article/53161",
+              "type": "investor_press_release",
+              "checked_on": "2027-01-02"
+            }
+          ],
+          "checked_on": "2027-01-02"
+        }
+      ]
+    }
+  ]
+}

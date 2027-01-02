@@ -36,7 +36,7 @@
   <link rel="icon" href="data:image/svg+xml,{{ favicon_svg|trim|urlencode }}" type="image/svg+xml">
   <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-400.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='fonts/libre-franklin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">{% block extra_stylesheets %}{% endblock %}
 </head>
 <body{% block body_attrs %}{% endblock %}>
   {% set atlas = atlas|default({'problem_count': 0, 'open_call_count': 0, 'updated_label': ''}) %}

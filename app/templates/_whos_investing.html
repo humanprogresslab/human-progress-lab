@@ -1,0 +1,81 @@
+{% if whos_investing %}
+<section class="whos-investing detail-section" id="whos-investing" aria-labelledby="whos-investing-heading">
+  <div class="wi-head">
+    <h2 id="whos-investing-heading">Who's investing</h2>
+    <p class="wi-intro">{{ whos_investing.intro }}</p>
+    <p class="wi-disclaimer">{{ whos_investing.disclaimer }}</p>
+  </div>
+  {% if whos_investing.companies %}
+  <div class="wi-part">
+    <h3 id="wi-companies">Public companies</h3>
+    <ul class="wi-list" aria-labelledby="wi-companies">
+      {% for company in whos_investing.companies %}
+      <li class="wi-row">
+        <div class="wi-id">
+          <h4>{{ company.name }}</h4>
+          {% if company.ticker %}
+          <span class="wi-ticker"{% if company.ticker.title %} title="{{ company.ticker.title }}"{% endif %}><span class="sr-only">Stock exchange and ticker: </span>{% if company.ticker.prefix %}{{ company.ticker.prefix }}:&nbsp;{% endif %}<span class="wi-code">{{ company.ticker.ticker }}</span></span>
+          {% endif %}
+        </div>
+        <div class="wi-body">
+          <p class="wi-description">{{ company.description }}</p>
+          {% if company.sources %}
+          <div class="wi-source-line">
+            <span class="wi-source-label">{{ company.source_heading }}</span>
+            {% for source in company.sources %}
+            {% set link = source.url|safe_url %}
+            {% if link %}
+            <a class="wi-source" href="{{ link }}" target="_blank" rel="noopener noreferrer" title="{{ source.title }}"><span>{{ source.label }}&nbsp;<span aria-hidden="true">↗</span><span class="sr-only">{{ source.accessible_rest }}</span></span></a>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if whos_investing.funding %}
+  <div class="wi-part">
+    <h3 id="wi-funding">Recent funding rounds and grants</h3>
+    <ul class="wi-list" aria-labelledby="wi-funding">
+      {% for item in whos_investing.funding %}
+      <li class="wi-row">
+        <div class="wi-funding-id">
+          <span class="wi-amount">
+            <span class="wi-amount-line">{% if item.amount.prefix %}<span class="wi-amount-prefix">{{ item.amount.prefix }}</span> {% endif %}<span class="wi-amount-value">{{ item.amount.value }}</span></span>
+            {% if item.amount.suffix %}<span class="wi-amount-note">{{ item.amount.suffix }}</span>{% endif %}
+          </span>
+          <time class="wi-date" datetime="{{ item.date }}">{{ item.date_label }}</time>
+        </div>
+        <div class="wi-body">
+          {% if item.kind %}<p class="wi-kind">{{ item.kind }}</p>{% endif %}
+          {% if item.description %}<p class="wi-description">{{ item.description }}</p>{% endif %}
+          {% if item.parties %}
+          <dl class="wi-parties">
+            {% for party in item.parties %}
+            <dt>{{ party.label }}</dt>
+            <dd>{{ party.value }}</dd>
+            {% endfor %}
+          </dl>
+          {% endif %}
+          {% if item.sources %}
+          <div class="wi-source-line">
+            <span class="wi-source-label">{{ item.source_heading }}</span>
+            {% for source in item.sources %}
+            {% set link = source.url|safe_url %}
+            {% if link %}
+            <a class="wi-source" href="{{ link }}" target="_blank" rel="noopener noreferrer" title="{{ source.title }}"><span>{{ source.label }}&nbsp;<span aria-hidden="true">↗</span><span class="sr-only">{{ source.accessible_rest }}</span></span></a>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endif %}

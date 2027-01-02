@@ -1,0 +1,243 @@
+/* Who's investing — Field Atlas, light only */
+.main .whos-investing {
+  background: var(--paper);
+  color: var(--ink);
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 26px;
+  scroll-margin-top: 24px;
+  overflow-wrap: break-word;
+}
+.main .whos-investing *, .main .whos-investing *::before, .main .whos-investing *::after { box-sizing: border-box; }
+.main .whos-investing h2 {
+  font-family: var(--serif);
+  font-size: 25.6px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.wi-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.main .whos-investing .wi-intro { padding-top: 4px; text-wrap: pretty; }
+@media (min-width: 721px) {
+  .wi-head {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    column-gap: 20px;
+    row-gap: 8px;
+    align-items: baseline;
+  }
+  .wi-head h2 { grid-column: 1; grid-row: 1; }
+  .main .whos-investing .wi-head .wi-intro { grid-column: 1 / -1; grid-row: 2; padding-top: 0; }
+  .main .whos-investing .wi-head .wi-disclaimer { grid-column: 2; grid-row: 1; }
+}
+.main .whos-investing .wi-disclaimer {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--secondary);
+}
+.main .whos-investing .wi-intro {
+  margin: 0;
+  max-width: 68ch;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.wi-part { margin-top: 20px; }
+.main .whos-investing h3 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+}
+.main .whos-investing .wi-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--ink);
+}
+.main .whos-investing .wi-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px 0 8px;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.wi-id, .wi-body { min-width: 0; }
+.wi-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.main .whos-investing h4 {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--ink);
+  max-width: 100%;
+}
+.wi-ticker {
+  display: inline-block;
+  max-width: 100%;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  letter-spacing: .02em;
+  color: var(--secondary);
+}
+.main .whos-investing .wi-description {
+  margin: 0;
+  max-width: 68ch;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.wi-funding-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.main .whos-investing .wi-amount {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.main .whos-investing .wi-date {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--secondary);
+}
+.main .whos-investing .wi-kind {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--secondary);
+  margin: 0 0 3px;
+}
+.main .whos-investing .wi-parties {
+  display: grid;
+  grid-template-columns: 82px minmax(0,1fr);
+  gap: 3px 8px;
+  margin: 3px 0 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+}
+.main .whos-investing .wi-parties dt { font-weight: 400; color: var(--secondary); }
+.main .whos-investing .wi-parties dd { margin: 0; color: var(--ink); min-width: 0; }
+.main .whos-investing .wi-source-line { margin: 2px 0 0; min-width: 0; }
+.main .whos-investing a.wi-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 4px 0;
+  border: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--terra);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: break-word;
+}
+.main .whos-investing a.wi-source:hover,
+.main .whos-investing a.wi-source:active { text-decoration-thickness: 2px; }
+.main .whos-investing a.wi-source:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (min-width: 721px) {
+  .main .whos-investing .wi-row {
+    grid-template-columns: 224px minmax(0, 1fr);
+    column-gap: 28px;
+    row-gap: 0;
+  }
+  .wi-id, .wi-funding-id { display: block; }
+  .wi-id .wi-ticker, .wi-funding-id .wi-date { display: block; margin-top: 3px; }
+  .main .whos-investing .wi-parties { grid-template-columns: 88px minmax(0,1fr); }
+}
+@media (min-width: 901px) {
+  .main .whos-investing .wi-row { grid-template-columns: 244px minmax(0, 1fr); column-gap: 32px; }
+}
+
+/* Multiple named sources share a wrapping line. */
+.main .whos-investing .wi-source-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+.wi-source-label {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 19px;
+  color: var(--secondary);
+}
+.main .whos-investing dl.wi-parties { margin-top: 8px; gap: 4px 10px; }
+.main .whos-investing .wi-kind { margin-bottom: 4px; }
+
+/* Exchange labels and qualified funding amounts */
+.wi-code { white-space: nowrap; }
+.main .whos-investing .wi-amount {
+  display: block;
+  font-size: 21px;
+  line-height: 1.2;
+}
+.wi-amount-line { display: block; }
+.wi-amount-prefix {
+  display: inline-block;
+  margin-right: 1px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.wi-amount-note {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  color: var(--ink);
+}
+.wi-funding-id {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 12px;
+  margin-bottom: 4px;
+}
+.wi-source-label { margin-right: -10px; }
+@media (min-width: 721px) {
+  .wi-funding-id { display: block; margin-bottom: 0; }
+}
+@media (max-width: 720px) {
+  .main .whos-investing .wi-amount:has(.wi-amount-note) { flex: 0 0 100%; }
+}
