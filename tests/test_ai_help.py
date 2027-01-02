@@ -81,17 +81,17 @@ def test_display_cuts_are_whole_research_sentences():
 def test_research_files_match_the_revised_hashes():
     expected = {
         "cutting-fresh-food-waste-in-grocery-supply-chains-with-ai-forecasting.json":
-            "50e80b37a5b9cff7c08090bc64cbfe5e9aa6ad73541538a0fe506eebe07eb8bd",
+            "005b6f7340d9452d7c3b5f6b57ae600af8d7b7f3afe2db421ec8c3399bcc8334",
         "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits.json":
             "00c3033273377f52023e9de7a7c32213c284de41899d8dd238596b80cce86f8d",
         "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json":
             "fe23ced58e2adb95e33fb2446671bc6b4935d4401f784acf680d39caed38df71",
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json":
-            "37fc06eed5c77648780e9889608cdc770b41d19855c53857f885fafebd3b0f5d",
+            "261695b9ad7e60e3fcbe761b8f547bca5cac0c4b2fc3590d2a8aedca2fedd115",
         "screening-for-dementia-early-and-cheaply.json":
             "a54416ea42a6db20eaef47eb333903ca587b723150165518d64709c1d7dc6367",
         "reaching-children-with-severe-wasting-with-therapeutic-food.json":
-            "24c92798a75160e55dcf93eae265df4f771a53423f07b022d1b65a00bff00acd",
+            "559a72619bda821cefbae47260e7c629f0459d36f39f065f82f86269042ec36f",
         "ledger.yml":
             "a904f03113779fd5ceba635f7098f8b14606fb1fc17726af3460d8e90456f058",
         "antimicrobial-resistance.json":
@@ -117,7 +117,7 @@ def test_research_files_match_the_revised_hashes():
         "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes.json":
             "a86e506a1ffa54883bfe30e7eb73c29e9500c55c58fd150ab7e86c58eb85d1cf",
         "long-duration-energy-storage.json":
-            "e492e7959f7389b72803df60b2cf2558331c3a0f25281034226e831104bfb304",
+            "dcb9bb9117095c1a765eb56f9e4d30d1cc1eef5c048b23fec7af8fd54af40e8d",
         "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation.json":
             "e852c4a2ae3da0ac791f80c08004c7ad43302960d24280af49008af021f490a7",
         "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems.json":
@@ -129,7 +129,7 @@ def test_research_files_match_the_revised_hashes():
         "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells.json":
             "044bdcd4356453586072a505ca20dd78c329a5f327586439631e45b5e46f2c36",
         "reducing-dependence-on-lithium-with-sodium-ion-batteries.json":
-            "583cd22495238efb9c4e4f953ddd9ed40e892952767ef8688521f56d43a7e815",
+            "5cfbc72f4bc1e2fb025c5b6de04a5e88d1880d6f60012b4d3eb10b6fec983347",
         "safe-drinking-water-and-sanitation-access.json":
             "f3bce60083c874601963b6798289e3618adac3ea7b1140ffc62412318b2b5fdc",
         "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a.json":
@@ -137,7 +137,7 @@ def test_research_files_match_the_revised_hashes():
         "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages.json":
             "44ffb1b8e3818bba02f17cf3815dd19312ae02921031a9ec52d418b6ec8a2b7e",
         "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy.json":
-            "0ec4ba77ba6f194c9dce959fdc705e5976881e68980e91ba870a9fba830a17d6",
+            "e1f2641245aa700b1c5ae1995cd96ff61bc6195e8229fc9cfce9f5e1f50366dd",
         "cutting-methane-emissions-from-cattle-with-feed-additives.json":
             "8b20f13e8c5b21d15308819565e7e61bcfca880bcea33e801100b1a69768e945",
         "destroying-pfas-forever-chemicals-in-water-and-waste.json":
@@ -147,7 +147,7 @@ def test_research_files_match_the_revised_hashes():
         "detecting-wildfires-early-enough-to-stop-them-from-spreading.json":
             "5c3d7c73a54ba1843d2064920e89dbdd30e0cd75a844c5bd47a80acbaee8c00a",
         "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs.json":
-            "5ab0785d0a8660f7972174c5eaa9913dff6c18bfef098900f4abe55ff59f49b8",
+            "8a469c9be5d0a6a13b6ac50d2420e1c8771de181de1d5b74d24bfe0d6e402f4c",
         "finding-and-fixing-hidden-leaks-in-urban-water-networks.json":
             "eb2e6be8a7d74587e8fd7a2cb978e5c63405b16e71b9444401e736deea25be21",
         "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca.json":
@@ -585,6 +585,35 @@ def test_empty_builder_datasets_render_without_an_empty_heading(db_path):
         assert 'class="ai-datasets"' not in row
 
 
+def test_skill_needed_row_is_hidden_when_a_task_has_no_skills(db_path):
+    tb = load_section(TB_SLUG)
+    assert tb is not None
+    assert tb["builder_tasks"]
+    assert all(not task["skills"] for task in tb["builder_tasks"])
+    client = _seeded(db_path).test_client()
+    html = client.get(f"/problems/{TB_SLUG}").get_data(as_text=True)
+    builders = html.split('id="ai-builders"', 1)[1].split('id="ai-limits"', 1)[0]
+    assert "Skill needed" not in builders
+    index = client.get("/ai-opportunities").get_data(as_text=True)
+    tb_rows = [
+        chunk for chunk in index.split('<li class="ai-index-row">')
+        if TB_SLUG in chunk
+    ]
+    assert tb_rows
+    for row in tb_rows:
+        assert "Skill needed" not in row
+    for slug in LIVE_SLUGS:
+        section = load_section(slug)
+        assert section is not None
+        assert section["builder_tasks"]
+        assert all(task["skills"] for task in section["builder_tasks"])
+        page = client.get(f"/problems/{slug}").get_data(as_text=True)
+        live_builders = page.split('id="ai-builders"', 1)[1].split('id="ai-limits"', 1)[0]
+        assert live_builders.count("Skill needed") == len(section["builder_tasks"])
+        for task in section["builder_tasks"]:
+            assert ", ".join(task["skills"]) in unescape(live_builders)
+
+
 def test_dataset_license_labels_cover_present_absent_long_and_unknown():
     assert dataset_license_label({"license": "CC BY 4.0"}) == "CC BY 4.0"
     assert dataset_license_label({}) == UNKNOWN_LICENSE_LABEL
@@ -611,7 +640,7 @@ def test_dataset_license_lines_render_on_problem_and_index_pages(db_path):
     wasting = client.get(f"/problems/{WASTING_SLUG}").get_data(as_text=True)
     wasting_text = unescape(wasting)
     assert "CC BY" in wasting_text
-    assert "Public spreadsheet downloaded successfully." in wasting_text
+    assert "Free public spreadsheet of monthly treatment records by province and district, January 2020 to October 2022." in wasting_text
     assert 'class="ai-dataset-meta"' in wasting
     cervical = unescape(
         client.get(

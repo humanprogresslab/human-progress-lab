@@ -5,7 +5,7 @@
   "last_reviewed": "2026-12-31",
   "already_working": [
     {
-      "who": "Lee and colleagues (ACS Applied Materials & Interfaces)",
+      "who": "Rodriguez, Lam and Hu (ACS Applied Materials & Interfaces)",
       "what": "Trained AI on computer simulations of atoms to predict how hot liquid salts carry heat and move inside advanced nuclear reactors.",
       "result": "The AI let researchers simulate these salts over longer periods than are easy to test or calculate otherwise. It remains a research tool.",
       "evidence_label": "Shown in studies",

@@ -33,8 +33,8 @@
       {
         "name": "Materials Project",
         "url": "https://next-gen.materialsproject.org/about/terms",
-        "license": "CC BY 4.0 (except GNoME-derived data, which is non-commercial, and other data with separate terms)",
-        "access_notes": "CC BY 4.0, except GNoME-derived data, which is non-commercial. Register to use Materials Project data, and give credit to the Materials Project. Some other data also have separate terms."
+        "license": "CC BY 4.0 (GNoME data: CC BY-NC 4.0)",
+        "access_notes": "CC BY 4.0, except the GNoME database, which is CC BY-NC 4.0 (non-commercial only). The API needs a free key. Credit the Materials Project, and contact them before re-packaging and publicly re-distributing the data."
       }
     ]
   },

@@ -43,7 +43,7 @@
         "name": "Improvements of Machine Learning Forecasting for Perishable Food Sales in Real-World Grocers - Dataset",
         "url": "https://doi.org/10.5281/zenodo.19139261",
         "license": "CC BY-NC-ND 4.0",
-        "access_notes": "DataCite lists CC BY-NC-ND 4.0. This allows non-commercial use with credit, but not sharing modified versions. The Zenodo page itself returned HTTP 403 to curl this run, so the license was checked through the DataCite API record for the same DOI."
+        "access_notes": "Licensed CC BY-NC-ND 4.0: free for non-commercial use with credit, but you can't share modified versions."
       }
     ]
   },

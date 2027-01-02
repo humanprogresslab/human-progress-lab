@@ -22,7 +22,7 @@ VERBATIM_RESEARCH = (
     "Build automated ways to collect road safety data in low- and middle-income countries, and report the results.",
     "Advance early pilot projects, the first projects to try an idea, such as iRAP's AiRAP project, whose pilot results have not yet been published.",
     "AiRAP works to improve access to AI and other data sources for road safety.",
-    "IARC launched it in November 2021 to support development, evaluation and validation of AI algorithms for detecting cervical precancer and cancer. The image bank page loads its content with JavaScript, so access terms and license could not be read this run.",
+    "Built by IARC in November 2021 to help develop, test and validate AI that detects cervical precancer and cancer. Check the access terms on the image bank's page before use.",
 )
 
 

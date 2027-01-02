@@ -20,9 +20,8 @@
       "result": "After a January 2026 correction, the article reports that A-Lab made 36 of 57 target materials over 17 days, and that four earlier reported successes were inconclusive. This was a research laboratory, not industrial production.",
       "evidence_label": "Shown in studies",
       "source_ids": [
-        "mat-alab",
-        "mat-alab-correction",
-        "mat-alab-corrected"
+        "mat-alab-corrected",
+        "mat-alab-correction"
       ]
     }
   ],
@@ -60,15 +59,6 @@
       "year": 2023,
       "venue": "Nature",
       "doi_or_url": "https://doi.org/10.1038/s41586-023-06735-9",
-      "verified_via": "Europe PMC REST API, this run"
-    },
-    {
-      "id": "mat-alab",
-      "title": "An autonomous laboratory for the accelerated synthesis of novel materials.",
-      "authors": "Szymanski NJ, Rendy B, Fei Y, Kumar RE, He T, Milsted D, McDermott MJ, Gallant M, Cubuk ED, Merchant A, Kim H, Jain A, Bartel CJ, Persson K, Zeng Y, Ceder G.",
-      "year": 2023,
-      "venue": "Nature",
-      "doi_or_url": "https://doi.org/10.1038/s41586-023-06734-w",
       "verified_via": "Europe PMC REST API, this run"
     },
     {

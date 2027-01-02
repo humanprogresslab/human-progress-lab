@@ -63,7 +63,7 @@
         "name": "Burundi: Severe acute malnutrition treatment admissions, 2020–2022",
         "url": "https://data.humdata.org/dataset/burundi-severe-acute-malnutrition",
         "license": "CC BY",
-        "access_notes": "Public spreadsheet downloaded successfully. Monthly treatment records by province and district; column names are in French. Historical data; give credit when reusing it."
+        "access_notes": "Free public spreadsheet of monthly treatment records by province and district, January 2020 to October 2022. Column names are in French. Give credit when you reuse it."
       },
       {
         "name": "World Bank: Prevalence of severe wasting among children under 5",
@@ -78,7 +78,6 @@
     "text": "UNICEF says there is not enough funded demand for therapeutic food to meet global needs, even though production capacity has grown. In two districts of Ethiopia, families most often named lack of awareness, limited time, lack of money and absence of family permission as barriers to treatment; finding more children does not pay for their food or help their families reach care.",
     "source_ids": [
       "wast-unicef",
-      "wast-unicef-report",
       "wast-ethiopia"
     ]
   },
