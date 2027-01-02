@@ -1,0 +1,135 @@
+{
+  "slug": "making-personalized-mrna-cancer-vaccines-available-to-more-patients-worldwide",
+  "problem_title": "Making personalized mRNA cancer vaccines available to more patients worldwide",
+  "status": "draft",
+  "last_reviewed": "2027-01-02",
+  "already_working": [
+    {
+      "who": "Zyrin and colleagues, in an independent comparison of computer tools for choosing vaccine targets",
+      "what": "Compared computer tools that predict which neoantigens, the pieces of protein found only in a patient's tumor, are likely to trigger an immune response.",
+      "result": "An independent comparison tested five programs or combinations of programs for predicting neoantigens and seven scoring tools, using data on neoantigens checked in laboratory experiments, and found that no single predictor consistently performed best across the groups of patients studied. The authors said that choosing only the highest-ranked protein fragments means finding substantially fewer of the known neoantigens.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "vaccines-eval"
+      ]
+    },
+    {
+      "who": "Hundal and colleagues at Washington University in St. Louis",
+      "what": "Built pVACtools, a free software toolkit that identifies and ranks possible neoantigens from the genetic code of a tumor, including targets caused by two genes joining together (gene fusions).",
+      "result": "The toolkit helps researchers find, rank and view possible neoantigens and design vaccines made from DNA or small pieces of protein. Its code is public on GitHub under the BSD 3-Clause Clear License.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pvactools-paper",
+        "pvactools-license"
+      ]
+    },
+    {
+      "who": "Gong and colleagues",
+      "what": "Built a tool that uses rules and natural language processing, a way for computers to read text, to screen electronic health records for patients who may qualify for cancer clinical trials.",
+      "result": "Since September 2022, the system has screened 98,348 patients across 29 cancer trials, identified 825 patients who appeared eligible and helped 117 patients enroll. The study covered cancer trials in general, not personalized cancer vaccine trials specifically.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "jcoci-matching"
+      ]
+    }
+  ],
+  "already_working_summary": "Artificial intelligence (AI) and other computer tools are used in research to help choose which neoantigens go into a personalized cancer vaccine, and to help match patients to cancer trials. An independent comparison found that no single tool for predicting neoantigens consistently performed best, and that choosing only the highest-ranked targets misses some known neoantigens. We found no evidence that AI tools improve outcomes for patients receiving personalized cancer vaccines, shorten the time needed to make them, or lower their cost.",
+  "open_for_builders": {
+    "tasks": [
+      "Early idea: Compare openly available tools for predicting neoantigens using public data on neoantigens checked in laboratory experiments, and report how often each tool puts known neoantigens near the top of its list.",
+      "Early idea: Test how well published neoantigen prediction tools work for the immune-system markers (HLA types) common in Southeast Asian populations, using tests planned before collecting the new results.",
+      "Early idea: Build a public website that lists registered personalized cancer vaccine trials from ClinicalTrials.gov, showing the type of cancer, trial phase, countries and estimated completion dates."
+    ],
+    "datasets": [
+      {
+        "name": "pVACtools: software toolkit to identify and rank cancer neoantigens (GitHub)",
+        "url": "https://github.com/griffithlab/pVACtools",
+        "license": "BSD 3-Clause Clear License",
+        "access_notes": "Free, openly licensed code for finding, ranking and viewing candidate neoantigens from tumor sequencing data. Some prediction programs it can call, such as NetMHCpan, have their own terms and may need separate registration. A 2020 paper about the toolkit listed an earlier license, the Non-Profit Open Software License 3.0; the license file on GitHub now shows the BSD 3-Clause Clear License."
+      },
+      {
+        "name": "NeoPredPipe: neoantigen prediction pipeline (GitHub)",
+        "url": "https://github.com/MathOnco/NeoPredPipe",
+        "license": "GNU Lesser General Public License v3.0 (LGPL-3.0)",
+        "access_notes": "Free, openly licensed pipeline that predicts candidate neoantigens from files of tumor mutations, for single or multi-region samples. It uses ANNOVAR and NetMHCpan, which have their own terms and may need separate registration. The repository was last updated in September 2024."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "making each vaccine, cost, and access to trials and care",
+    "text": "Each personalized vaccine is made for one patient, and a December 2026 review said the time industry currently needs ranges from 42 days to a targeted 6 to 8 weeks. The same review said costs exceed USD 100,000 per patient and that evidence on the economic effects on health care is still largely absent. A 2026 review of Southeast Asia listed possible barriers such as access to medical-quality analysis of tumors' genetic code, making each patient's vaccine to the standards required for patient use, financing and regulatory requirements. Better prediction of neoantigens does not by itself shorten production, lower cost, or provide laboratories and clinical trials where they are missing.",
+    "source_ids": [
+      "biomarker-mfg",
+      "frontiers-sea"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Published studies show that computer tools can rank possible neoantigens and help find patients for cancer trials, but an independent comparison found that no single tool for predicting neoantigens consistently performed best. We found no evidence that AI has improved outcomes for patients receiving personalized cancer vaccines."
+  },
+  "sources": [
+    {
+      "id": "vaccines-eval",
+      "title": "Evaluation of Computational Neoantigen Prioritization Strategies for Personalized Cancer Vaccines",
+      "authors": "Zyrin V, Mozheiko E, Valiev I, Lazarev A, Gevorkyan T, Murashko M, Okonechnikov K",
+      "year": 2026,
+      "venue": "Vaccines",
+      "doi_or_url": "https://doi.org/10.3390/vaccines14100857",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    },
+    {
+      "id": "pvactools-paper",
+      "title": "pVACtools: A Computational Toolkit to Identify and Visualize Cancer Neoantigens",
+      "authors": "Hundal J, Kiwala S, McMichael J, et al.",
+      "year": 2020,
+      "venue": "Cancer Immunology Research",
+      "doi_or_url": "https://doi.org/10.1158/2326-6066.cir-19-0401",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    },
+    {
+      "id": "pvactools-license",
+      "title": "griffithlab/pVACtools license",
+      "authors": "Griffith Lab, Washington University in St. Louis",
+      "year": 2026,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/griffithlab/pVACtools",
+      "verified_via": "HTTP 200, GitHub repository and license API, this run"
+    },
+    {
+      "id": "neopredpipe-license",
+      "title": "MathOnco/NeoPredPipe license",
+      "authors": "Schenck RO, Lakatos E, Gatenbee C, Graham TA, Anderson ARA",
+      "year": 2024,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/MathOnco/NeoPredPipe",
+      "verified_via": "HTTP 200, GitHub repository and license API, this run"
+    },
+    {
+      "id": "jcoci-matching",
+      "title": "Clinical Trial Patient Matching: A Real-Time, Common Data Model and Artificial Intelligence-Driven System for Semiautomated Patient Prescreening in Cancer Clinical Trials",
+      "authors": "Gong G, Liu J, Pandya S, et al.",
+      "year": 2026,
+      "venue": "JCO Clinical Cancer Informatics",
+      "doi_or_url": "https://doi.org/10.1200/cci-25-00262",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    },
+    {
+      "id": "biomarker-mfg",
+      "title": "From proof of concept to accelerated translation: manufacturing timelines, endpoint definitions, and immune context in personalized mRNA neoantigen vaccines",
+      "authors": "Wang Y, Liang Z, Zhang X, Zhao Y",
+      "year": 2026,
+      "venue": "Biomarker Research",
+      "doi_or_url": "https://doi.org/10.1186/s40364-026-01060-5",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    },
+    {
+      "id": "frontiers-sea",
+      "title": "Personalised neoantigen vaccines for precision oncology in Southeast Asia: clinical opportunities, infrastructure challenges, and policy perspectives",
+      "authors": "Gao Y, Wang Y, Li J",
+      "year": 2026,
+      "venue": "Frontiers in Immunology",
+      "doi_or_url": "https://doi.org/10.3389/fimmu.2026.1934309",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    }
+  ]
+}

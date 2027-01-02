@@ -91,7 +91,7 @@ def test_preview_boots_sqlite_catalog_and_writes(monkeypatch, tmp_path, caplog):
     assert home.status_code == 200
     html = home.get_data(as_text=True)
     assert "Preview build: test data" in html
-    assert "98 problems" in html
+    assert "99 problems" in html
     assert home.headers["Content-Security-Policy"] == (
         "default-src 'self'; img-src 'self' data: https:; "
         "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -101,7 +101,7 @@ def test_preview_boots_sqlite_catalog_and_writes(monkeypatch, tmp_path, caplog):
 
     metrics = client.get("/api/metrics")
     assert metrics.status_code == 200
-    assert metrics.get_json()["total_problems"] == 98
+    assert metrics.get_json()["total_problems"] == 99
 
     token_page = client.get("/signup")
     csrf = token_page.get_data(as_text=True).split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
@@ -124,7 +124,7 @@ def test_preview_boots_sqlite_catalog_and_writes(monkeypatch, tmp_path, caplog):
         ).fetchone()
     finally:
         conn.close()
-    assert problems == 98
+    assert problems == 99
     assert users is not None
 
     with app.app_context():
@@ -236,7 +236,7 @@ def test_preview_cli_init_db_stays_on_sqlite(monkeypatch, tmp_path):
     assert "postgresql://" not in result.output
     conn = sqlite3.connect(db_path)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 98
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 99
     finally:
         conn.close()
 
@@ -408,6 +408,6 @@ def test_local_dev_database_selection_unchanged(monkeypatch, tmp_path):
     assert "Preview build: test data" not in home.get_data(as_text=True)
     conn = sqlite3.connect(target)
     try:
-        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 98
+        assert conn.execute("SELECT COUNT(*) FROM problems").fetchone()[0] == 99
     finally:
         conn.close()

@@ -110,7 +110,7 @@ def test_pre_pr_sqlite_boot_creates_endorsements_idempotently(db_path):
     with app.app_context():
         init_db()
         assert init_db() == "no changes"
-    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 98
+    assert query(db_path, "SELECT COUNT(*) FROM problems")[0][0] == 99
     assert query(db_path, "SELECT COUNT(*) FROM problem_endorsements")[0][0] == 0
 
 
@@ -233,7 +233,7 @@ def test_metrics_include_matters_to_me_total(db_path):
     payload = client.get("/api/metrics").get_json()
     assert payload["matters_to_me"] == 2
     assert isinstance(payload["matters_to_me"], int)
-    assert payload["total_problems"] == 98
+    assert payload["total_problems"] == 99
 
 
 # ---------------------------------------------------------------- X intent helper
@@ -263,7 +263,7 @@ def test_x_intent_url_encoding_and_canonical_host(db_path):
 def test_x_share_text_stays_under_limit_for_all_catalog_problems(db_path):
     app = _seeded(db_path)
     rows = query(db_path, "SELECT * FROM problems ORDER BY id")
-    assert len(rows) == 98
+    assert len(rows) == 99
     with app.app_context():
         from app.db import get_db
         db = get_db()

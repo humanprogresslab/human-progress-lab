@@ -160,7 +160,7 @@ def test_batch_007_pages_descriptions_note_order_and_no_grants(db_path):
     client = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True).test_client()
     slugs = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")}
     assert set(NEW_PROBLEM_SLUGS) <= slugs
-    assert _count(db_path, "problems") == 98
+    assert _count(db_path, "problems") == 99
 
     grants = query(db_path, "SELECT grant_name, problem_slug FROM grants")
     assert all(row["grant_name"] != GRANT_NAME for row in grants)
@@ -252,7 +252,7 @@ def test_batch_007_seed_is_idempotent(db_path):
         for _ in range(3):
             assert init_db() == "no changes"
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == problems == 98
+    assert _count(db_path, "problems") == problems == 99
     assert _count(db_path, "research_notes") == notes
     assert _count(db_path, "problem_media") == media
     assert _count(db_path, "grants") == grants == 8
@@ -331,7 +331,7 @@ def test_batch_007_r2_database_upgrades_to_r3(db_path):
         assert all(item["brief_hint"] == "" for item in questions)
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 98
+    assert _count(db_path, "problems") == 99
 
 
 def test_batch_007_r3_database_upgrades_copy_edits(db_path):
@@ -379,7 +379,7 @@ def test_batch_007_r3_database_upgrades_copy_edits(db_path):
     assert OLD_TAU_SENTENCE not in dementia
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 98
+    assert _count(db_path, "problems") == 99
 
 
 def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
@@ -407,7 +407,7 @@ def test_batch_007_leaves_other_problem_pages_unchanged(db_path):
         for row in query(db_path, "SELECT slug FROM problems ORDER BY id")
         if row["slug"] not in NEW_PROBLEM_SLUGS
     ]
-    assert len(other_slugs) == 96
+    assert len(other_slugs) == 97
     before_html = {
         slug: _normalize_chrome(before_client.get(f"/problems/{slug}").get_data(as_text=True))
         for slug in other_slugs

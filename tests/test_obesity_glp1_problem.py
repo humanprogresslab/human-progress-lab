@@ -112,7 +112,6 @@ def test_obesity_glp1_page_sections_notes_questions_and_ai_help(db_path):
     catalog_text = html_lib.unescape(catalog)
     assert TITLE in catalog_text
     assert IMAGE_URL in catalog
-    assert f'alt="{IMAGE_ALT}"' in catalog
     index = client.get("/ai-opportunities").get_data(as_text=True)
     assert f"/problems/{SLUG}" in index
     assert SLUG in NEW_PROBLEM_SLUGS

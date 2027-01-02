@@ -60,7 +60,14 @@ def test_schema_and_seed(db_path):
         from app.seed_accepted_catalog_obesity_glp1 import (
             NEW_PROBLEM_SLUGS as OBESITY_GLP1_SLUGS,
         )
-        if p["slug"] in NEW_PROBLEM_SLUGS or p["slug"] in OBESITY_GLP1_SLUGS:
+        from app.seed_accepted_catalog_cancer_vaccines import (
+            NEW_PROBLEM_SLUGS as CANCER_VACCINES_SLUGS,
+        )
+        if (
+            p["slug"] in NEW_PROBLEM_SLUGS
+            or p["slug"] in OBESITY_GLP1_SLUGS
+            or p["slug"] in CANCER_VACCINES_SLUGS
+        ):
             assert all(r["status"] == "open" and r["brief_hint"] == "" for r in rows)
         else:
             assert all(r["status"] == "open" and r["brief_hint"] for r in rows)

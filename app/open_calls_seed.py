@@ -627,8 +627,13 @@ OPEN_CALL_PROMPTS: dict[str, list[tuple[str, str, str]]] = {
 
 from .seed_accepted_catalog_batch_007 import NEW_PROBLEMS as _BATCH_007_PROBLEMS
 from .seed_accepted_catalog_obesity_glp1 import NEW_PROBLEMS as _OBESITY_GLP1_PROBLEMS
+from .seed_accepted_catalog_cancer_vaccines import NEW_PROBLEMS as _CANCER_VACCINES_PROBLEMS
 
-for _problem in list(_BATCH_007_PROBLEMS) + list(_OBESITY_GLP1_PROBLEMS):
+for _problem in (
+    list(_BATCH_007_PROBLEMS)
+    + list(_OBESITY_GLP1_PROBLEMS)
+    + list(_CANCER_VACCINES_PROBLEMS)
+):
     OPEN_CALL_PROMPTS[_problem["slug"]] = [
         (item["question"], "", PU) for item in _problem.get("open_questions") or []
     ]

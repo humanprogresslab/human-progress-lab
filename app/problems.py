@@ -107,14 +107,23 @@ def _photo_alt_filter(value):
     if not text:
         return ""
     from .mustfix_copy import TEXTILE_NEW_CAPTION
-    from .seed_accepted_catalog_obesity_glp1 import IMAGE_ALT, IMAGE_CAPTION
+    from .seed_accepted_catalog_obesity_glp1 import (
+        IMAGE_ALT as OBESITY_IMAGE_ALT,
+        IMAGE_CAPTION as OBESITY_IMAGE_CAPTION,
+    )
+    from .seed_accepted_catalog_cancer_vaccines import (
+        IMAGE_ALT as CANCER_VACCINES_IMAGE_ALT,
+        IMAGE_CAPTION as CANCER_VACCINES_IMAGE_CAPTION,
+    )
 
     if text == TEXTILE_NEW_CAPTION:
         # Scoped to the one caption that uses the "Photo:" credit format, so
         # alt text on every other page stays byte-identical.
         return "Discarded clothing and other textiles (2014)."
-    if text == IMAGE_CAPTION:
-        return IMAGE_ALT
+    if text == OBESITY_IMAGE_CAPTION:
+        return OBESITY_IMAGE_ALT
+    if text == CANCER_VACCINES_IMAGE_CAPTION:
+        return CANCER_VACCINES_IMAGE_ALT
     cut = len(text)
     for marker in (" Title:", " Author:", " License:", " Source:", " https://", " http://"):
         index = text.find(marker)
