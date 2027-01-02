@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -327,12 +329,31 @@ def test_tickers_are_plain_text_and_source_links_are_external(db_path):
     assert "sec.gov/files/company_tickers_exchange.json" not in block
 
 
+def _page_fingerprint(html):
+    related = re.findall(r'<h4><a href="/problems/[^"]+">([^<]+)</a></h4>', html)
+    og = re.search(r'property="og:image" content="([^"]+)"', html)
+    canonical = re.search(r'rel="canonical" href="([^"]+)"', html)
+    updated = re.findall(r"Updated [^<]+", html)
+    return {
+        "python": sys.version.split()[0],
+        "sqlite": sqlite3.sqlite_version,
+        "og": og.group(1) if og else "",
+        "canonical": canonical.group(1) if canonical else "",
+        "updated": updated[:3],
+        "related": related[:3],
+        "style": 'href="/static/style.css">' in html,
+        "extra_css": "whos-investing.css" in html,
+    }
+
+
 def test_other_problem_pages_keep_baseline_html(db_path):
     client = _seeded(db_path).test_client()
     for slug, digest in OTHER_PAGES.items():
         html = _normalized(_html(client, slug))
         actual = hashlib.sha256(html.encode("utf-8")).hexdigest()
-        assert actual == digest, slug
+        assert actual == digest, (
+            f"{slug} hash {actual} != {digest}; {_page_fingerprint(html)}"
+        )
         assert 'id="whos-investing"' not in html
         assert "whos-investing.css" not in html
 
