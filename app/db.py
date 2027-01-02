@@ -1529,6 +1529,7 @@ def seed(conn, seed_demo_users: bool = True, commit: bool = True) -> list[str]:
     actions += seed_accepted_catalog_drafts(conn)
     actions += seed_accepted_catalog_drafts_v2(conn)
     actions += seed_accepted_catalog_batch_007(conn)
+    actions += seed_accepted_catalog_obesity_glp1(conn)
     from .content_review import apply_content_review_fixes
     actions += apply_content_review_fixes(conn)
     from .copy_findings import apply_copy_findings
@@ -2387,6 +2388,96 @@ def seed_accepted_catalog_batch_007(conn) -> list[str]:
     return []
 
 
+def seed_accepted_catalog_obesity_glp1(conn) -> list[str]:
+    """Insert the obesity / GLP-1 catalog problem and its research notes once.
+
+    Matches existing problems by slug. The problem is inserted only when the
+    slug is absent. Notes already present are left alone, so curator edits are
+    never overwritten. The stored description is the bundle description plus
+    the existing-work paragraph. Grants are omitted. Note timestamps decrease
+    in bundle order so the
+    existing newest-first sort still shows the bundle sequence. The marker is
+    written only after the existing catalog is present, so an empty unseeded
+    database does not skip this step later.
+    """
+    from datetime import datetime, timedelta, timezone
+
+    from .seed_accepted_catalog_obesity_glp1 import (
+        ACCEPTED_CATALOG_OBESITY_GLP1_KEY,
+        NEW_PROBLEMS,
+        catalog_description,
+    )
+
+    tables = _tables(conn)
+    if "problems" not in tables or "research_notes" not in tables:
+        return []
+    if _meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_KEY) is not None:
+        return []
+    if not _catalog_ready_for_updates(conn):
+        return []
+
+    inserted = 0
+    notes_inserted = 0
+
+    existing_titles = {
+        row[0].strip().lower()
+        for row in conn.execute("SELECT title FROM problems").fetchall()
+        if row[0]
+    }
+
+    oldest = conn.execute("SELECT MIN(updated_at) AS oldest FROM problems").fetchone()
+    oldest_raw = oldest[0] if oldest is not None else None
+    if hasattr(oldest_raw, "strftime"):
+        oldest_dt = oldest_raw
+        if oldest_dt.tzinfo is None:
+            oldest_dt = oldest_dt.replace(tzinfo=timezone.utc)
+    else:
+        oldest_text = str(oldest_raw or "")[:19]
+        try:
+            oldest_dt = datetime.strptime(oldest_text, "%Y-%m-%dT%H:%M:%S").replace(
+                tzinfo=timezone.utc
+            )
+        except ValueError:
+            oldest_dt = datetime.now(timezone.utc)
+    stamp_base = oldest_dt - timedelta(days=1)
+    problem_stamp = stamp_base.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    for problem in NEW_PROBLEMS:
+        slug = problem["slug"]
+        row = conn.execute(
+            "SELECT id FROM problems WHERE slug = ?", (slug,)
+        ).fetchone()
+        if row is None:
+            if problem["title"].strip().lower() in existing_titles:
+                continue
+            cur = conn.execute(
+                "INSERT INTO problems (slug, title, description, domain, status, priority, stage, progress, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (slug, problem["title"], catalog_description(problem), problem["domain"],
+                 problem["status"], problem["priority"], problem["stage"], int(problem["progress"]),
+                 problem_stamp, problem_stamp),
+            )
+            problem_id = cur.lastrowid
+            existing_titles.add(problem["title"].strip().lower())
+            inserted += 1
+        else:
+            problem_id = row[0]
+        notes = problem.get("research_notes") or []
+        for index, note in enumerate(notes):
+            if _note_present(conn, problem_id, note["title"]):
+                continue
+            stamped = (stamp_base - timedelta(seconds=index)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            _insert_note(conn, problem_id, note, stamped)
+            notes_inserted += 1
+
+    _set_meta(conn, ACCEPTED_CATALOG_OBESITY_GLP1_KEY, "done")
+    if inserted or notes_inserted:
+        return [
+            f"seeded {inserted} accepted catalog problems and {notes_inserted} research notes"
+        ]
+    return []
+
+
 def _refresh_batch_007_r3_copy(conn, problem_id, problem, previous) -> int:
     """Replace stored r3 note titles and the tau explanation when still unchanged."""
     updated = 0
@@ -2651,6 +2742,7 @@ def _init_sqlite(path: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
+        actions += seed_accepted_catalog_obesity_glp1(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)
@@ -2695,6 +2787,7 @@ def _init_postgres(url: str, seed_samples: bool, seed_demo_users: bool) -> str:
         actions += seed_accepted_catalog_drafts(conn)
         actions += seed_accepted_catalog_drafts_v2(conn)
         actions += seed_accepted_catalog_batch_007(conn)
+        actions += seed_accepted_catalog_obesity_glp1(conn)
         actions += seed_open_calls(conn)
         from .content_review import apply_content_review_fixes
         actions += apply_content_review_fixes(conn)

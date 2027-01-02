@@ -174,7 +174,7 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
             assert "Why it matters" not in framing
         elif why:
             assert heading == "Why it matters"
-    assert len(affected) == 39
+    assert len(affected) == 40
     titles = " ".join(row["title"].lower() + " " + row["slug"] for row in affected)
     for hint in EXISTING_WORK_HINTS:
         assert hint in titles, hint
@@ -183,7 +183,7 @@ def test_existing_work_heading_replaces_why_it_matters_prefix(db_path):
 def test_all_problem_pages_use_first_sentence_meta_descriptions(db_path):
     client = _seeded(db_path).test_client()
     rows = query(db_path, "SELECT slug, title, description FROM problems ORDER BY id")
-    assert len(rows) == 97
+    assert len(rows) == 98
     generic = []
     for row in rows:
         html = client.get(f"/problems/{row['slug']}").get_data(as_text=True)

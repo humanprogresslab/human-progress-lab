@@ -63,7 +63,7 @@ def _handle_route(route):
 def test_media_captions_do_not_overlap_the_next_heading(live_app):
     base, db_path = live_app
     rows = query(db_path, "SELECT slug FROM problems ORDER BY id")
-    assert len(rows) == 97
+    assert len(rows) == 98
     slugs = [row["slug"] for row in rows]
     for slug in LONG_CAPTION_SLUGS:
         assert slug in slugs
@@ -79,8 +79,12 @@ def test_media_captions_do_not_overlap_the_next_heading(live_app):
                 page.set_viewport_size({"width": width, "height": 900})
                 for slug in slugs:
                     page.goto(f"{base}/problems/{slug}", wait_until="domcontentloaded")
-                    page.wait_for_selector("figure.media-item")
                     page.wait_for_selector(".detail-layout .framing-title")
+                    if page.locator("figure.media-item").count() == 0:
+                        if slug in LONG_CAPTION_SLUGS:
+                            failures.append((width, slug, {"reason": "expected a visible caption"}))
+                        continue
+                    page.wait_for_selector("figure.media-item")
                     result = page.evaluate(
                         """() => {
                           const figures = [...document.querySelectorAll('figure.media-item')];

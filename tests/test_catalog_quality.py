@@ -155,9 +155,10 @@ def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     client = app.test_client()
 
-    assert _count(db_path, "problems") == 97
+    assert _count(db_path, "problems") == 98
     # Existing catalog rows may have only an image or only a video; the 13
     # backfilled problems and 5 Biosecurity problems must have both.
+    # The obesity / GLP-1 page was seeded with an empty media list.
     covered = {row["slug"] for row in query(
         db_path,
         "SELECT DISTINCT p.slug FROM problems p "
@@ -165,7 +166,7 @@ def test_fresh_db_has_97_problems_with_media_and_local_images(db_path):
     )}
     assert len(covered) == 97
     uncovered = {row["slug"] for row in query(db_path, "SELECT slug FROM problems")} - covered
-    assert uncovered == set()
+    assert uncovered == {"treating-obesity-and-widening-access-to-glp-1-medicines"}
     for slug in BACKFILL_SLUGS + BIOSECURITY_SLUGS:
         types = {row["media_type"] for row in _media_for_slug(db_path, slug)}
         assert types == {"image", "video"}, slug
@@ -238,7 +239,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     _simulate_live_56_problem_v6_db(db_path)
 
     create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
-    assert _count(db_path, "problems") == 97
+    assert _count(db_path, "problems") == 98
     covered = query(
         db_path,
         "SELECT COUNT(DISTINCT problem_id) AS c FROM problem_media",
@@ -278,7 +279,7 @@ def test_upgrade_from_live_56_problem_v6_db_is_idempotent(db_path):
     app = create_app(TestConfig, DATABASE=str(db_path), SEED_SAMPLE_DATA=True)
     with app.app_context():
         assert init_db() == "no changes"
-    assert _count(db_path, "problems") == 97
+    assert _count(db_path, "problems") == 98
     assert _count(db_path, "problem_media") == media_count
     assert _count(db_path, "research_notes") == note_count
     dupes = query(

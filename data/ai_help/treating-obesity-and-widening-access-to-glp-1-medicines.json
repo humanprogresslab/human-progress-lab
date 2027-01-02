@@ -1,0 +1,119 @@
+{
+  "slug": "treating-obesity-and-widening-access-to-glp-1-medicines",
+  "problem_title": "Making GLP-1 treatment available to more people with obesity worldwide",
+  "status": "draft",
+  "last_reviewed": "2027-01-02",
+  "already_working": [
+    {
+      "who": "Abegaz and Frietze, using US health records from All of Us, a national health research program",
+      "what": "Built computer models that learn patterns from past data to predict weight and blood sugar results after adults started GLP-1 medicines.",
+      "result": "In one study using past records from 11,420 adults (a retrospective cohort study), the best models correctly predicted for 89% to 90% of people whether their BMI would be below 30 at follow-up. The models were tested only on the same dataset, and the authors said they need testing in other health systems before routine use.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ml-glp1-response"
+      ]
+    }
+  ],
+  "already_working_summary": "Artificial intelligence (AI) research on GLP-1 medicines and obesity is still early. One 2026 study used computer models to learn from past US health records and predict weight results after people started GLP-1 medicines, but it was not tested in other health systems or in routine care. No evidence was found that AI tools already help people stay on treatment, match people to the right medicine in routine care, or widen access to GLP-1 medicines.",
+  "open_for_builders": {
+    "tasks": [
+      "Early idea: Test whether machine learning models that predict GLP-1 weight results on one dataset still work in other health systems and countries.",
+      "Early idea: Build and test a tool that uses public Medicaid prescription data and state obesity survey data to track how GLP-1 use and obesity change over time.",
+      "Early idea: Study whether reminders or support tools help people keep taking GLP-1 medicines in several countries, including low- and middle-income countries, and measure whether fewer people stop."
+    ],
+    "datasets": [
+      {
+        "name": "CDC BRFSS (US Behavioral Risk Factor Surveillance System): Nutrition, Physical Activity, and Obesity",
+        "url": "https://data.cdc.gov/Nutrition-Physical-Activity-and-Obesity/Nutrition-Physical-Activity-and-Obesity-Behavioral/hn4x-zwk7",
+        "license": "Public Domain",
+        "access_notes": "Free public data on adult weight status, diet and physical activity from a US state telephone survey, by state and year, last updated 24 September 2026. Weight and height are self-reported. Download it as a CSV spreadsheet file from https://data.cdc.gov/api/v3/views/hn4x-zwk7/export.csv?accessType=DOWNLOAD."
+      },
+      {
+        "name": "CMS (US Centers for Medicare & Medicaid Services) Medicaid State Drug Utilization Data, 2026",
+        "url": "https://download.medicaid.gov/data/sdud2026_updated11242026.csv",
+        "license": "US public domain (CC0 public domain label)",
+        "access_notes": "Free public CSV spreadsheet file of Medicaid prescriptions and spending by state, drug and quarter, updated 24 November 2026. It covers only Medicaid, the US health insurance program for people with low incomes, does not record why a drug was prescribed, and hides counts below 11. Earlier years are available as separate yearly files."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "high cost, limited availability and limited insurance coverage",
+    "text": "WHO said in December 2025 that GLP-1 medicines are much less available in low- and middle-income countries, and it projected that these therapies would reach fewer than 10% of those who could benefit by 2030. KFF, a US health policy research organization, reported that cost limits insurance coverage of GLP-1s for obesity in the United States, and 56% of US adults who had used GLP-1 drugs said they were difficult to afford. Predicting who will respond does not lower the price, make the medicine available in a country, or change whether insurance pays.",
+    "source_ids": [
+      "kff-medicaid",
+      "kff-poll",
+      "who-glp1",
+      "who-qa"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "One published study using past US health records (a retrospective cohort study) shows that computer models can predict weight results after GLP-1 treatment in a single dataset. They were not tested in other health systems, and no evidence was found of routine use or of AI improving access to treatment."
+  },
+  "sources": [
+    {
+      "id": "ml-glp1-response",
+      "title": "Machine learning algorithms for predicting glycemic control and weight loss outcomes in GLP-1 receptor agonist users",
+      "authors": "Abegaz TM, Frietze G",
+      "year": 2026,
+      "venue": "Frontiers in Artificial Intelligence",
+      "doi_or_url": "https://doi.org/10.3389/frai.2026.1861563",
+      "verified_via": "Europe PMC REST API and Crossref REST API, this run"
+    },
+    {
+      "id": "kff-medicaid",
+      "title": "Medicaid Coverage of and Spending on GLP-1s",
+      "authors": "KFF",
+      "year": 2026,
+      "venue": "KFF",
+      "doi_or_url": "https://www.kff.org/medicaid/medicaid-coverage-of-and-spending-on-glp-1s/",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "kff-poll",
+      "title": "KFF Health Tracking Poll: Prescription Drug Costs, Views on Trump Administration Actions, and GLP-1 Use",
+      "authors": "KFF",
+      "year": 2025,
+      "venue": "KFF",
+      "doi_or_url": "https://www.kff.org/public-opinion/kff-health-tracking-poll-prescription-drug-costs-views-on-trump-administration-actions-and-glp-1-use/",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "who-glp1",
+      "title": "WHO issues global guideline on the use of GLP-1 medicines in treating obesity",
+      "authors": "World Health Organization",
+      "year": 2025,
+      "venue": "World Health Organization",
+      "doi_or_url": "https://www.who.int/news/item/01-12-2025-who-issues-global-guideline-on-the-use-of-glp-1-medicines-in-treating-obesity",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "brfss-meta",
+      "title": "Nutrition, Physical Activity, and Obesity - Behavioral Risk Factor Surveillance System",
+      "authors": "Centers for Disease Control and Prevention",
+      "year": 2026,
+      "venue": "data.cdc.gov",
+      "doi_or_url": "https://data.cdc.gov/api/views/hn4x-zwk7.json",
+      "verified_via": "HTTP 200, data.cdc.gov metadata API, this run"
+    },
+    {
+      "id": "sdud-meta",
+      "title": "State Drug Utilization Data 2026",
+      "authors": "Centers for Medicare & Medicaid Services",
+      "year": 2026,
+      "venue": "data.medicaid.gov",
+      "doi_or_url": "https://download.medicaid.gov/data/sdud2026_updated11242026.csv",
+      "verified_via": "HTTP 200 on the CSV download; license read from the dataset metadata saved during the GLP-1 feasibility check",
+      "license_quote_source": "sdud-meta"
+    },
+    {
+      "id": "who-qa",
+      "title": "Obesity: GLP-1 therapies",
+      "authors": "World Health Organization",
+      "year": 2025,
+      "venue": "World Health Organization",
+      "doi_or_url": "https://www.who.int/news-room/questions-and-answers/item/obesity-glp-1-therapies",
+      "verified_via": "HTTP 200, this run"
+    }
+  ]
+}

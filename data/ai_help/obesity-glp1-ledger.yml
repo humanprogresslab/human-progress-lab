@@ -1,0 +1,534 @@
+# Claim Ledger — Obesity / GLP-1 problem page and its "Where AI can help" section (draft)
+# Prepared: 2027-01-02 (America/Buenos_Aires)
+# Every quote is script-verified word-for-word against src/<source_id>.txt
+
+claims:
+  - id: OG-001
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "In 2024, 1 in 7 people (1.1 billion) in the world were living with obesity."
+    source_id: who-obesity
+    quote: "In 2024, 1 in 7 people (1.1 billion) in the world were living with obesity."
+  - id: OG-002
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Worldwide adult obesity has more than doubled since 1990, and adolescent obesity has quadrupled."
+    source_id: who-obesity
+    quote: "Worldwide adult obesity has more than doubled since 1990, and adolescent obesity has quadrupled."
+  - id: OG-003
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "In 2023, higher-than-optimal BMI caused an estimated 3.7 million deaths."
+    source_id: who-obesity
+    quote: "In 2023, higher-than-optimal BMI caused an estimated 3.7 million deaths by increasing the number of deaths from diseases such as cardiovascular diseases, diabetes and cancers"
+  - id: OG-004
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "NCD-RisC used 4,050 studies with measured height and weight on 232 million participants, 1980 to 2024."
+    source_id: ncdrisc-nature
+    quote: "We used 4,050 population-based studies with measured height and weight data on 232 million participants to assess the worldwide dynamics of obesity from 1980 to 2024."
+  - id: OG-005
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "In adults, the rise in obesity slowed in high-income western countries, followed by a plateau or possibly a small reversal in some countries."
+    source_id: ncdrisc-nature
+    quote: "In adults, the rise in obesity slowed down in high-income western countries about a decade after children, followed by a plateau or possibly a small reversal of the rise in some countries (for example, Spain)."
+  - id: OG-006
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "In most low-income and middle-income countries, the annual change in obesity prevalence has remained stable or increased."
+    source_id: ncdrisc-nature
+    quote: "In most low-income and middle-income countries, the annual absolute change in prevalence has remained stable or increased over time, even though prevalence has surpassed that of high-income countries."
+  - id: OG-007
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO released its first guideline on GLP-1 therapies for treating obesity as a chronic, relapsing disease."
+    source_id: who-glp1
+    quote: "the World Health Organization (WHO) has released its first guideline on the use of Glucagon-Like Peptide-1 (GLP-1) therapies for treating obesity as a chronic, relapsing disease."
+  - id: OG-008
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO conditionally recommended GLP-1 therapies may be used by adults, excluding pregnant women, for long-term treatment of obesity."
+    source_id: who-glp1
+    quote: "GLP-1 therapies may be used by adults, but excluding pregnant women, for the long-term treatment of obesity."
+  - id: OG-009
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO said the recommendation is conditional due to limited data on long-term efficacy and safety, maintenance and discontinuation, costs, health-system preparedness and equity."
+    source_id: who-glp1
+    quote: "the recommendation is conditional due to limited data on their long-term efficacy and safety, maintenance and discontinuation, their current costs, inadequate health-system preparedness, and potential equity implications."
+  - id: OG-010
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO projected GLP-1 therapies would reach fewer than 10% of those who could benefit by 2030."
+    source_id: who-glp1
+    quote: "Even with rapid expansion in production, GLP-1 therapies are projected to reach fewer than 10% of those who could benefit by 2030."
+  - id: OG-011
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO called for urgent action on manufacturing, affordability, and system readiness."
+    source_id: who-glp1
+    quote: "WHO calls for urgent action on manufacturing, affordability, and system readiness to meet global needs."
+  - id: OG-012
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "11% of US adults currently take GLP-1 medications for weight loss in 2026, up from 3% in 2024; 15% have ever used them."
+    source_id: gallup
+    quote: "The percentage of U.S. adults who currently take GLP-1 medications for weight loss purposes has risen to 11% in 2026, up significantly from 3% in 2024. And 15% report having used the medicine for weight loss at some point"
+  - id: OG-013
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "18% of current US GLP-1 users use a compounded or custom-mixed version."
+    source_id: gallup
+    quote: "Brand-name GLP-1 medications such as Ozempic or Wegovy comprise 66% of current usage, compared with 18% using a compounded or custom-mixed version of the medicine."
+  - id: OG-014
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Coverage of GLP-1s for obesity treatment in Medicaid, ACA Marketplace plans, and most large employer firms remains limited, and Medicare coverage for obesity is prohibited under current law."
+    source_id: kff-medicaid
+    quote: "coverage of GLP-1s for obesity treatment in Medicaid, ACA Marketplace plans , and most large employer firms remains limited, and GLP-1 coverage in Medicare for treatment of obesity is prohibited under current law."
+  - id: OG-015
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Medicaid coverage of GLP-1 drugs for obesity is optional for states."
+    source_id: kff-medicaid
+    quote: "Medicaid coverage of GLP-1 drugs for obesity treatment is optional for states, while coverage for other indications (diabetes, cardiovascular disease, and sleep apnea) is required."
+  - id: OG-016
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "13 state Medicaid programs covered GLP-1s for obesity under fee-for-service as of January 2026; 16 covered as of October 2025."
+    source_id: kff-medicaid
+    quote: "Obesity drug coverage in Medicaid remains limited, with 13 state Medicaid programs covering GLP-1s for obesity treatment under fee-for-service (FFS) as of January 2026."
+  - id: OG-017
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Some employers and state Medicaid programs are restricting coverage; covered GLP-1s are typically subject to prior authorization."
+    source_id: kff-medicaid
+    quote: "some employers and state Medicaid programs are now restricting coverage, despite recognizing their effectiveness at treating obesity."
+  - id: OG-018
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "When covered, GLP-1s are typically subject to utilization controls such as prior authorization."
+    source_id: kff-medicaid
+    quote: "When covered, GLP-1s are typically subject to utilization controls such as prior authorization, which can further limit access."
+  - id: OG-019
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "56% of US GLP-1 users said the drugs were difficult to afford; 27% had insurance but paid the whole cost themselves."
+    source_id: kff-poll
+    quote: "over half (56%) of users say these drugs were difficult to afford, including one in four who say they were “very difficult” to afford. About a quarter (27%) of GLP-1 users report having insurance but paying the whole cost of the medication themselves."
+  - id: OG-020
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Circulation analysis compared 7 states that expanded Medicaid GLP-1 coverage for weight loss with 23 that did not, using BRFSS 2020-2024."
+    source_id: circ-16686
+    quote: "Using Behavioral Risk Factor Surveillance System data (2020-2024), we conducted a difference-in-differences analysis comparing 7 states that expanded Medicaid coverage of GLP-1RAs for weight loss between 1/1/2023 and 1/1/2024 (intervention) with 23 states that did not (control)."
+  - id: OG-021
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Severe obesity fell from 10.6% to 8.5% in intervention states and rose from 9.7% to 10.1% in control states, a differential reduction of 2.5 percentage points."
+    source_id: circ-16686
+    quote: "severe obesity declined from 10.6% to 8.5% in the intervention states, while increasing from 9.7% to 10.1% in control states, resulting in a significant differential reduction in severe obesity (adjusted DiD -2.5 pp [95% CI -4.6 , -0.5])."
+  - id: OG-022
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Circulation analysis found no significant difference for overall obesity."
+    source_id: circ-16686
+    quote: "Expanded GLP-1RA coverage for weight loss was also associated with a differential reduction in mean BMI (DiD -0.65 kg/m 2 [-1.2, -0.09]), but not overall obesity (Table)."
+  - id: OG-023
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The authors wrote that the observed gains may be lost as states reverse coverage in response to rising costs."
+    source_id: circ-16686
+    quote: "However, the observed gains may be lost as states reverse coverage in response to rising costs."
+  - id: OG-024
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Five state Medicaid programs withdrew coverage of GLP-1 drugs for obesity in late 2025 and January 2026."
+    source_id: cureus-withdrawal
+    quote: "Five state Medicaid programs withdrew coverage of glucagon-like peptide-1 receptor agonists (GLP-1 RAs) for obesity in late 2025 and January 2026"
+  - id: OG-025
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Compared with 12 continuing states, withdrawal was associated with an 84.7% decline in obesity-indicated dispensing."
+    source_id: cureus-withdrawal
+    quote: "Compared with 12 continuing states, withdrawal was associated with an 84.7% decline in obesity-indicated dispensing"
+  - id: OG-026
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The withdrawal study used quarterly Medicaid data for 50 states and DC from 2021 through the first quarter of 2026."
+    source_id: cureus-withdrawal
+    quote: "This quasi-experimental study used quarterly Medicaid State Drug Utilization Data for 50 states and the District of Columbia from 2021 through the first quarter of 2026."
+  - id: OG-027
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Indian drugmakers launched generic semaglutide after the molecule went off patent in India."
+    source_id: bs-india-generics
+    quote: "announced the launch of their generic versions of semaglutide injection used for diabetes and weight management following the molecule behind products like Ozempic and Wegovy going off patent in India."
+  - id: OG-028
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "One generic for chronic weight management had weekly therapy costs of approximately 900 to 2,000 rupees."
+    source_id: bs-india-generics
+    quote: "Weekly therapy costs from initiation to the highest dose, ranges from approximately ₹900 to ₹2,000 for Noveltreat"
+  - id: OG-029
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Indian generic Noveltreat is indicated for chronic weight management in adults."
+    source_id: bs-india-generics
+    quote: "Noveltreat is indicated for chronic weight management in adults as an adjunct to a reduced calorie diet and increased physical activity"
+  - id: OG-030
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "On 28 April 2026, Health Canada authorized the first generic semaglutide approved in the G7, for type 2 diabetes."
+    source_id: hc-generic-apr
+    quote: "This is the first generic semaglutide authorized by Health Canada, and the first to be approved in the G7."
+  - id: OG-031
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "On 29 June 2026, Health Canada authorized a first generic semaglutide injection for weight loss."
+    source_id: hc-generic-jun
+    quote: "Today, Health Canada authorized a first generic semaglutide injection for weight loss."
+  - id: OG-032
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Canadian generic for weight loss is indicated for patients 12 years and over."
+    source_id: hc-generic-jun
+    quote: "This semaglutide injection is indicated for the once-weekly treatment of patients 12 years and over, as a supplement to a reduced-calorie diet and increased physical activity for chronic weight management."
+  - id: OG-033
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Health Canada said generic availability is expected to have potential cost savings."
+    source_id: hc-generic-jun
+    quote: "The availability of generic drugs is expected to have a positive impact in Canada, including potential cost savings for patients and the healthcare system."
+  - id: OG-034
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Semaglutide injection products were first added to the FDA shortage list in March 2022 for Wegovy and August 2022 for Ozempic."
+    source_id: fda-shortage
+    quote: "Semaglutide injection products were first added to Food and Drug Administration’s (FDA’s) drug shortage list in March 2022 for Wegovy and August 2022 for Ozempic."
+  - id: OG-035
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "FDA determined that the semaglutide injection product shortage is resolved."
+    source_id: fda-shortage
+    quote: "FDA has determined that the semaglutide injection product shortage is resolved."
+  - id: OG-036
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Compounded drugs are not FDA approved and are not reviewed for safety, effectiveness or quality before marketing."
+    source_id: fda-compounded
+    quote: "compounded drugs are not FDA approved. This means the agency does not review compounded drugs for safety, effectiveness or quality before they are marketed."
+  - id: OG-037
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "As of 31 October 2026, FDA had received more than 1,150 adverse event reports for compounded semaglutide and more than 900 for compounded tirzepatide."
+    source_id: fda-compounded
+    quote: "As of Oct. 31, 2026, the FDA has received more than: 1,150 reports of adverse events associated with compounded semaglutide. 900 reports of adverse events associated with compounded tirzepatide."
+  - id: OG-038
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "After stopping weight management medications, average monthly weight regain was 0.4 kg; regain was faster than after behavioural programmes by 0.3 kg monthly."
+    source_id: bmj-regain
+    quote: "The average monthly rate of weight regain was 0.4 kg (95% confidence interval (CI) 0.3 to 0.5)"
+  - id: OG-039
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "All cardiometabolic markers were projected to return to baseline within 1.4 years after cessation."
+    source_id: bmj-regain
+    quote: "All cardiometabolic markers were projected to return to baseline within 1.4 years after the cessation of WMM."
+  - id: OG-040
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Weight regain was faster after weight management medications than after behavioural programmes, by 0.3 kg monthly."
+    source_id: bmj-regain
+    quote: "Weight regain was faster after WMM than after BWMP (by 0.3 kg (0.22 to 0.34) monthly), independent of initial weight loss."
+  - id: OG-041
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The BMJ review included 37 studies with 9,341 participants."
+    source_id: bmj-regain
+    quote: "37 studies (63 intervention arms, 9341 participants) were included."
+  - id: OG-042
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Among US patients without type 2 diabetes, 53.1% discontinued by year one and 75.0% by year two."
+    source_id: eclinm-discontinuation
+    quote: "53.1% and 75.0% in those without T2DM (n = 113,509)"
+  - id: OG-043
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Among patients with type 2 diabetes, 40.9% discontinued by year one and 57.2% by year two."
+    source_id: eclinm-discontinuation
+    quote: "Among patients with T2DM (n = 62,021), 40.9% discontinued by year one and 57.2% by year two"
+  - id: OG-044
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Of those without type 2 diabetes who discontinued, 42.2% reinitiated within one year."
+    source_id: eclinm-discontinuation
+    quote: "vs 42.2% and 54.1% without T2DM (n = 31,627)"
+  - id: OG-045
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The authors said the extent to which drug supply, insurance coverage, and clinical factors account for these patterns warrants further study."
+    source_id: eclinm-discontinuation
+    quote: "the extent to which drug supply, insurance coverage, and clinical factors account for these patterns warrants further study."
+  - id: OG-046
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Lean mass change versus placebo was -8.3 percentage points for pooled tirzepatide and -6.06 for semaglutide 2.4 mg."
+    source_id: cureus-lean-mass
+    quote: "pooled tirzepatide versus placebo, -8.3 percentage points (95% confidence interval {CI}: -10.6 to -6.1); semaglutide 1.0 mg versus placebo, -3.81 (-6.57 to -1.06); and semaglutide 2.4 mg versus placebo, -6.06 (-8.79 to -3.33)."
+  - id: OG-047
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "DXA-derived lean mass is not synonymous with skeletal-muscle mass or function, and reductions should not by themselves be interpreted as harmful muscle loss."
+    source_id: cureus-lean-mass
+    quote: "DXA-derived lean mass is not synonymous with skeletal-muscle mass or function, and these reductions should not by themselves be interpreted as evidence of sarcopenia or clinically harmful muscle loss."
+  - id: OG-048
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The machine learning study was a retrospective cohort study using All of Us data."
+    source_id: ml-glp1-response
+    quote: "We conducted a retrospective cohort study using data from the All of Us Research Program."
+  - id: OG-049
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The weight loss outcome cohort included 11,420 adults; weight improvement was defined as BMI below 30."
+    source_id: ml-glp1-response
+    quote: "a weight loss outcome cohort ( n = 11,420)"
+  - id: OG-050
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The best models reached accuracy of 0.89 to 0.90 for weight loss outcome prediction."
+    source_id: ml-glp1-response
+    quote: "RF and XGBoost achieving the highest discrimination (AUC ≈ 0.94) and accuracy (0.89–0.90)."
+  - id: OG-051
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The authors said these applications remain exploratory and require prospective external validation before routine clinical use."
+    source_id: ml-glp1-response
+    quote: "these applications remain exploratory and require prospective external validation before implementation in routine clinical decision-making workflows."
+  - id: OG-052
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Weight improvement was defined as achieving a BMI below 30."
+    source_id: ml-glp1-response
+    quote: "weight improvement was defined as achieving a body mass index (BMI) &lt;30 kg/m²."
+  - id: OG-053
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "GLP-1 medicines were first developed for type 2 diabetes and are now also used to treat obesity."
+    source_id: kff-medicaid
+    quote: "GLP-1 (glucagon-like peptide-1) drugs were originally developed to help people with type 2 diabetes manage blood sugar levels but have gained widespread  attention  for their effectiveness as a treatment for obesity."
+  - id: OG-054
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Limited coverage of GLP-1s for obesity is due to their cost."
+    source_id: kff-medicaid
+    quote: "Due to their cost, however, coverage of GLP-1s for obesity treatment in Medicaid,  ACA Marketplace plans , and  most large employer firms  remains limited"
+  - id: OG-055
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "16 state Medicaid programs covered GLP-1s for obesity as of October 2025."
+    source_id: kff-medicaid
+    quote: "KFF’s 2025 Medicaid budget survey found 16 state Medicaid programs covered GLP-1s for obesity treatment as of October 2025"
+  - id: OG-056
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "KFF: 12% of adults currently took a GLP-1; most users said insurance covered at least some of the cost."
+    source_id: kff-poll
+    quote: "One in five (18%) adults now report having ever taken a GLP-1 agonist, including 12% who say they are currently taking this type of medication (a 6 percentage point increase from 18 months ago). Even though most GLP-1 users say their insurance covered at least some of the cost, over half (56%) of users say these drugs were difficult to afford"
+  - id: OG-057
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Gallup surveyed 5,065 US adults online from 28 May to 5 June 2026."
+    source_id: gallup
+    quote: "The results are based on a web survey of 5,065 U.S. adults, conducted May 28-June 5, 2026, using the probability-based Gallup Panel encompassing all 50 states and the District of Columbia."
+  - id: OG-058
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Ozempic and Wegovy are well-known brand names of GLP-1 medicines."
+    source_id: gallup
+    quote: "Brand-name GLP-1 medications such as Ozempic or Wegovy comprise 66% of current usage"
+  - id: OG-059
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Circulation analysis included nonpregnant adults aged 26–64 with household incomes at or below 138% of the federal poverty level."
+    source_id: circ-16686
+    quote: "We included nonpregnant adults aged 26-64 with household incomes ≤138% of the federal poverty level, the Medicaid eligibility threshold in all study states."
+  - id: OG-060
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Severe obesity was defined as BMI of 40 or more and overall obesity as BMI of 30 or more."
+    source_id: circ-16686
+    quote: "The primary outcome was prevalence of severe obesity (BMI≥40 kg/m 2); secondary outcomes were obesity prevalence (BMI≥30 kg/m 2) and mean BMI."
+  - id: OG-061
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The discontinuation study used US insurance claims for adults aged 18–64 with BMI of 25 or more who started these medicines from January 2019 to June 2025."
+    source_id: eclinm-discontinuation
+    quote: "We conducted a retrospective cohort study of adults aged 18-64 years with BMI ≥25 kg/m2 who initiated liraglutide or semaglutide (glucagon-like peptide-1 receptor agonists [GLP-1RAs]) or tirzepatide (a dual glucose-dependent insulinotropic polypeptide [GIP]/GLP-1 receptor agonist) between January 2019 and June 2025 in Komodo Health claims data (USA), with 12 months of continuous enrollment before and at least 6 months after the index fill."
+  - id: OG-062
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Among patients without type 2 diabetes who stopped, 42.2% restarted within one year."
+    source_id: eclinm-discontinuation
+    quote: "Of patients with T2DM who discontinued (n = 14,135), 53.3% reinitiated within one year and 65.9% within two years, vs 42.2% and 54.1% without T2DM (n = 31,627)."
+  - id: OG-063
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The withdrawal study measured reimbursed prescriptions per 1,000 enrollees per quarter."
+    source_id: cureus-withdrawal
+    quote: "The main outcome was reimbursed prescriptions for obesity-indicated GLP-1 RAs per 1,000 enrollees per quarter."
+  - id: OG-064
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The withdrawal study did not observe clinical outcomes."
+    source_id: cureus-withdrawal
+    quote: "Ninth, reimbursement was measured before rebates, and clinical outcomes were not observed, so neither net savings nor clinical harms could be estimated."
+  - id: OG-065
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "FDA says adverse events from compounded GLP-1 drugs are likely underreported."
+    source_id: fda-compounded
+    quote: "However, federal law does not require state-licensed pharmacies that are not outsourcing facilities to submit adverse events to FDA so it is likely that adverse events from compounded versions of these drugs are underreported."
+  - id: OG-066
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Canadian generic approved in April 2026 was for adults with type 2 diabetes."
+    source_id: hc-generic-apr
+    quote: "Like existing products, this semaglutide injection is indicated for the once-weekly treatment of adult patients with type 2 diabetes to manage blood sugar levels."
+  - id: OG-067
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Health Canada announced the first approval on 28 April 2026."
+    source_id: hc-generic-apr
+    quote: "April 28, 2026 | Ottawa, Ontario"
+  - id: OG-068
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The BMJ review covers weight management medications in general."
+    source_id: bmj-regain
+    quote: "To quantify and compare the rate of weight regain after cessation of weight management medications (WMMs) in adults with overweight or obesity."
+  - id: OG-069
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Stopping weight management medication was followed by rapid weight regain and reversal of benefits."
+    source_id: bmj-regain
+    quote: "This review found that cessation of WMM is followed by rapid weight regain and reversal of beneficial effects on cardiometabolic markers."
+  - id: OG-070
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The lean mass review covered randomized trials in adults with overweight, obesity or type 2 diabetes."
+    source_id: cureus-lean-mass
+    quote: "We systematically reviewed randomized controlled trials in adults with overweight, obesity, and/or type 2 diabetes."
+  - id: OG-071
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The lean mass review found measurable loss of lean mass during weight reduction."
+    source_id: cureus-lean-mass
+    quote: "Randomized evidence therefore supports measurable lean-mass loss during incretin-associated weight reduction, but sparse network geometry, heterogeneous estimands, selected body-composition substudies, and incomplete reporting preclude a reliable comparative treatment ranking."
+  - id: OG-072
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Obesity is a long-term disease influenced by environmental, social and biological factors."
+    source_id: who-obesity
+    quote: "Obesity is a chronic disease resulting from complex interactions between environmental and psychosocial influences and biological susceptibility."
+  - id: OG-073
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "BMI is calculated from a person's weight and height."
+    source_id: who-obesity
+    quote: "A diagnosis of overweight or obesity is made by measuring a person’s weight and height and by calculating their body mass index (BMI): weight (kg)/height² (m²). Other measures, such as waist circumference, can also be used to identify overweight or obesity."
+  - id: OG-074
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "In adults, obesity is a BMI of 30 or more."
+    source_id: who-obesity
+    quote: "obesity is a BMI greater than or equal to 30."
+  - id: OG-075
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Obesity affects people in all regions."
+    source_id: who-obesity
+    quote: "Obesity affects people in all regions of the world"
+  - id: OG-076
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO recommends GLP-1 therapies as part of a comprehensive approach."
+    source_id: who-glp1
+    quote: "WHO issues conditional recommendations for using these therapies to support people living with obesity in overcoming this serious health challenge, as part of a comprehensive approach that includes healthy diets, regular physical activity and support from health professionals."
+  - id: OG-077
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Liraglutide, semaglutide and tirzepatide are medicines covered by the WHO guideline."
+    source_id: who-glp1
+    quote: "This guideline provides recommendations specifically for three agents used in the long-term treatment of obesity in adults: liraglutide, semaglutide and tirzepatide."
+  - id: OG-078
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "GLP-1 therapies can help treat obesity."
+    source_id: who-glp1
+    quote: "While the efficacy of these therapies in treating obesity and improving metabolic and other outcomes was evident"
+  - id: OG-079
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Generic semaglutide is a version of a brand-name medicine."
+    source_id: hc-generic-apr
+    quote: "The generic versions of semaglutide are complex synthetic products that are pharmaceutically equivalent to the brand name biologic drug."
+  - id: OG-080
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The FDA shortage decision is dated 21 February 2025."
+    source_id: fda-shortage
+    quote: "February 21, 2025"
+  - id: OG-081
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The machine learning models were trained and tested on parts of the same dataset."
+    source_id: ml-glp1-response
+    quote: "For each outcome, the dataset was randomly partitioned into training (80%) and testing (20%) subsets using stratified sampling to preserve the original class distribution."
+  - id: OG-082
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "GLP-1 medicines mimic a natural hormone that helps regulate blood sugar and appetite."
+    source_id: who-qa
+    quote: "GLP-1 therapies (glucagon-like peptide-1 receptor agonists) are a class of medications that mimic the natural GLP-1 hormone, which helps regulate blood sugar and appetite."
+  - id: OG-083
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "GLP-1 medicines are not available everywhere and are much less available in low- and middle-income countries."
+    source_id: who-qa
+    quote: "No, GLP-1 therapies are not available everywhere. Factors influencing their availability are production capacity, registration in countries, cost, and supply issues. Availability is highest in high-income countries, although shortages have occurred due to high demand. Availability is much lower in low- and middle-income countries."
+  - id: OG-084
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "GLP-1 medicines should not replace healthy diets and physical activity."
+    source_id: who-qa
+    quote: "No, while GLP-1 therapies are used for the treatment of people with obesity, they should not replace other means of weight control. Maintaining a healthy diet and regular physical activity are important components of any obesity chronic care programme."
+  - id: OG-085
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO says medicines alone will not solve obesity."
+    source_id: who-glp1
+    quote: "the WHO guideline emphasizes that medicines alone will not solve the problem."
+  - id: OG-086
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "FDA describes compounded GLP-1 medicines as possibly appropriate when an approved drug cannot meet a patient's needs or is unavailable."
+    source_id: fda-compounded
+    quote: "A compounded drug might be appropriate if a patient’s medical need cannot be met by an FDA-approved drug, or the FDA-approved drug is not commercially available."
+  - id: OG-087
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Ozempic and Wegovy are brand names of semaglutide."
+    source_id: hc-generic-apr
+    quote: "The semaglutide injection submission filed by Dr. Reddy's Laboratories is a generic version of the brand name drug Ozempic."
+  - id: OG-088
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Semaglutide is sold under the brand names Ozempic and Wegovy."
+    source_id: bs-india-generics
+    quote: "generic versions of semaglutide injection used for diabetes and weight management following the molecule behind products like Ozempic and Wegovy going off patent in India."
+  - id: OG-089
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "BRFSS is an ongoing state-based telephone interview survey."
+    source_id: cdc-brfss
+    quote: "The data come from the Behavioral Risk Factor Surveillance System, an ongoing state-based, telephone interview survey conducted by CDC and state health departments."
+  - id: OG-090
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "CDC obesity estimates from BRFSS are based on self-reported weight and height."
+    source_id: cdc-brfss
+    quote: "These maps are based on self-reported weight and height from the Behavioral Risk Factor Surveillance System (BRFSS)."
+  - id: OG-091
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The CDC dataset can be downloaded as a CSV file."
+    source_id: brfss-csv-sample
+    quote: "\"YearStart\",\"YearEnd\",\"LocationAbbr\",\"LocationDesc\",\"Datasource\""
+  - id: OG-092
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Medicaid State Drug Utilization Data are available as CSV and count prescriptions and dollars reimbursed by state and drug."
+    source_id: sdud-meta
+    quote: "Drug utilization data are reported by states for covered outpatient drugs that are paid for by state Medicaid agencies since the start of the Medicaid Drug Rebate Program. The data includes state, drug name, National Drug Code, number of prescriptions and dollars reimbursed."
+  - id: OG-093
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Medicaid dataset is distributed in CSV format."
+    source_id: sdud-meta
+    quote: "\"format\":\"csv\""
+  - id: OG-094
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Medicaid prescription data do not record why a drug was prescribed."
+    source_id: cureus-withdrawal
+    quote: "the SDUD do not record the indication for which a prescription was written."
+  - id: OG-095
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "CMS has suppressed Medicaid prescription data cells with fewer than 11 prescriptions."
+    source_id: kff-medicaid
+    quote: "CMS has suppressed SDUD cells with fewer than 11 prescriptions"
+  - id: OG-096
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Medicaid prescription data for earlier years are available as separate yearly files."
+    source_id: sdud-earlier-years
+    quote: "\"title\": \"State Drug Utilization Data 2025\""
+  - id: OG-097
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "NCD Risk Factor Collaboration is a network of health scientists around the world."
+    source_id: ncdrisc-about
+    quote: "NCD Risk Factor Collaboration (NCD-RisC) is a network of health scientists around the world that provides rigorous and timely data on major risk factors for non-communicable diseases for all of the world’s countries."
+  - id: OG-098
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO lists pooled procurement, tiered pricing and voluntary licensing as strategies to expand access."
+    source_id: who-glp1
+    quote: "The guideline calls on the global community to consider strategies to expand access, such as pooled procurement, tiered pricing, and voluntary licensing among others."
+  - id: OG-099
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "Lean body mass measured by DXA includes muscle, water and other non-fat soft tissues."
+    source_id: cureus-lean-mass
+    quote: "DXA lean mass includes skeletal muscle together with water and other non-fat soft tissues"
+  - id: OG-100
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The Circulation report describes its design as a quasi-experimental analysis."
+    source_id: circ-16686-title
+    quote: "State Medicaid GLP-1RA Coverage Decisions and Population-Level Severe Obesity: A Quasi-Experimental Analysis"
+  - id: OG-101
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The BMJ study of weight regain is a systematic review and meta-analysis."
+    source_id: bmj-regain
+    quote: "Design Systematic review and meta-analysis"
+  - id: OG-102
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The lean mass review is titled as a systematic review."
+    source_id: cureus-lean-mass
+    quote: "A Systematic Review With Prespecified Network Meta-Analysis Feasibility Assessment"
+  - id: OG-103
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "WHO's director-general described obesity as a chronic disease that can be treated with comprehensive and lifelong care."
+    source_id: who-glp1
+    quote: "Our new guidance recognizes that obesity is a chronic disease that can be treated with comprehensive and lifelong care"
+  - id: OG-104
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "FDA does not review compounded drugs for safety, effectiveness or quality before they are marketed."
+    source_id: fda-compounded
+    quote: "compounded drugs are not FDA approved. This means the agency does not review compounded drugs for safety, effectiveness or quality before they are marketed."
+  - id: OG-105
+    slug: treating-obesity-and-widening-access-to-glp-1-medicines
+    claim: "The withdrawal study compared dispensing in states that withdrew coverage with dispensing in states that continued it."
+    source_id: cureus-withdrawal
+    quote: "Difference-in-differences and event-study models compared dispensing in states that withdrew coverage with dispensing in states that continued it"
+
+dataset_licenses:
+  - {"slug": "treating-obesity-and-widening-access-to-glp-1-medicines", "dataset": "CDC BRFSS: Nutrition, Physical Activity, and Obesity", "status": "confirmed", "license": "Public Domain", "exact_license_text": "\"name\" : \"Public Domain\"", "url": "https://data.cdc.gov/api/views/hn4x-zwk7.json", "verified_via": "HTTP 200, data.cdc.gov metadata API. CSV export via the v3 API returned HTTP 200.", "checked": "2027-01-02"}
+  - {"slug": "treating-obesity-and-widening-access-to-glp-1-medicines", "dataset": "CMS Medicaid State Drug Utilization Data, 2026", "status": "confirmed", "license": "US public domain (CC0 public domain label)", "exact_license_text": "license\": \"https:\\/\\/www.usa.gov\\/publicdomain\\/label\\/1.0\\/\"", "url": "https://download.medicaid.gov/data/sdud2026_updated11242026.csv", "verified_via": "HTTP 200 on the CSV download. License read from the 2026 SDUD metadata saved in the GLP-1 feasibility check.", "checked": "2027-01-02"}
