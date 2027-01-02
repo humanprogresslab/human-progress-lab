@@ -1,0 +1,72 @@
+{
+  "slug": "destroying-pfas-forever-chemicals-in-water-and-waste",
+  "problem_title": "Destroying PFAS ('forever chemicals') in water and waste",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Science of the Total Environment (2022)",
+      "what": "Built AI that learns patterns from data to predict how easily different PFAS, chemicals that remain in the environment for a very long time, break apart under treatment using ultraviolet light.",
+      "result": "The best model closely matched measurements of how easily these chemicals broke down in the lab and showed that most newer PFAS alternatives still resist this treatment. This was a computer study and has not been tested in treatment plants.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pfas-defluor"
+      ]
+    }
+  ],
+  "already_working_summary": "AI has been used in computer studies using laboratory results to predict which PFAS molecules resist chemical breakdown. We found no source showing AI directly improving large-scale PFAS destruction plants.",
+  "open_for_builders": {
+    "tasks": [
+      "Train models on larger lab datasets to predict whether breakdown methods fully destroy PFAS or leave smaller harmful byproducts behind.",
+      "Build open tools that combine water-monitoring records with industrial site data to prioritize where PFAS treatment is needed most."
+    ],
+    "datasets": [
+      {
+        "name": "U.S. EPA Unregulated Contaminant Monitoring Rule (UCMR) Occurrence Data",
+        "url": "https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule",
+        "license": "US public domain (EPA Standard Open Data License)",
+        "access_notes": "Free public drinking-water monitoring downloads from the U.S. EPA covering PFAS and other contaminants; EPA's standard data license places the data it produces in the public domain unless stated otherwise."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "high energy use and uncertain large-scale destruction",
+    "text": "The US Environmental Protection Agency's 2026 guidance notes continuing uncertainty about three ways to destroy or dispose of large amounts of PFAS: burning them, putting them in landfills, or injecting them underground. Breaking the strong chemical bonds in PFAS safely at large scale requires energy and suitable treatment equipment, which software cannot provide.",
+    "source_ids": [
+      "pfas-epa"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed AI studies can predict molecular breakdown in the lab, but commercial PFAS destruction remains constrained by energy, cost, and safety uncertainties."
+  },
+  "sources": [
+    {
+      "id": "pfas-defluor",
+      "title": "Insight into the defluorination ability of per- and polyfluoroalkyl substances based on machine learning and quantum chemical computations.",
+      "authors": "Cao H, Peng J, Zhou Z, Sun Y, Wang Y, Liang Y.",
+      "year": 2022,
+      "venue": "The Science of the total environment",
+      "doi_or_url": "https://doi.org/10.1016/j.scitotenv.2021.151018",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pfas-epa",
+      "title": "Interim Guidance on the Destruction and Disposal of PFAS and Materials Containing PFAS",
+      "authors": "U.S. Environmental Protection Agency",
+      "year": 2026,
+      "venue": "U.S. EPA",
+      "doi_or_url": "https://www.epa.gov/pfas/interim-guidance-destroying-and-disposing-certain-pfas-and-pfas-containing-materials-are-not",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "pfas-ucmr",
+      "title": "Occurrence Data from the Unregulated Contaminant Monitoring Rule",
+      "authors": "U.S. Environmental Protection Agency",
+      "year": null,
+      "venue": "U.S. EPA",
+      "doi_or_url": "https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    }
+  ]
+}

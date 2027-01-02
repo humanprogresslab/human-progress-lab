@@ -1,0 +1,63 @@
+{
+  "slug": "recycling-treated-wastewater-into-safe-drinking-water",
+  "problem_title": "Recycling treated wastewater into safe drinking water",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Environmental Science & Technology (2021)",
+      "what": "Tested AI that learns patterns from data to predict how well fine filters remove small amounts of chemical pollution from water.",
+      "result": "The AI predicted that filters block larger molecules, and the researchers warned that testing AI on data too similar to the data it learned from can make it look more accurate than it is. The study did not show the AI running in a full-scale plant that turns wastewater into drinking water.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ww-ro"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can help predict how well filters remove small amounts of pollution from water, but the results must be tested carefully. We found no source showing AI routinely checking safety in plants that turn wastewater into drinking water.",
+  "open_for_builders": {
+    "tasks": [
+      "Build and carefully test AI that predicts when filters clog and how much energy wastewater treatment plants use.",
+      "Build tools that read water-quality sensors as measurements arrive and warn early when cleaning or filtering fails."
+    ],
+    "datasets": [
+      {
+        "name": "U.S. EPA Unregulated Contaminant Monitoring Rule (UCMR) Occurrence Data",
+        "url": "https://www.epa.gov/dwucmr/occurrence-data-unregulated-contaminant-monitoring-rule",
+        "license": "US public domain (EPA Standard Open Data License)",
+        "access_notes": "Free U.S. EPA drinking-water monitoring data covering trace contaminants; EPA's standard data license places the data it produces in the public domain unless stated otherwise."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "public trust, treatment costs and strict safety rules",
+    "text": "A review in Progress in Polymer Science notes that people can remain uneasy about drinking water made from wastewater, even where filters work well. Building treatment plants and earning community trust and regulatory approval cannot be solved by software.",
+    "source_ids": [
+      "ww-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed studies test AI on membrane filtration data, but warn that data leakage often inflates reported performance and real-world plant proof is scarce."
+  },
+  "sources": [
+    {
+      "id": "ww-ro",
+      "title": "Predicting Micropollutant Removal by Reverse Osmosis and Nanofiltration Membranes: Is Machine Learning Viable?",
+      "authors": "Jeong N, Chung TH, Tong T.",
+      "year": 2021,
+      "venue": "Environmental science & technology",
+      "doi_or_url": "https://doi.org/10.1021/acs.est.1c04041",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ww-bot",
+      "title": "A review of polymeric membranes and processes for potable water reuse.",
+      "authors": "Warsinger DM, Chakraborty S, Tow EW, Plumlee MH, Bellona C, Loutatidou S, Karimi L, Mikelonis AM, Achilli A, Ghassemi A, Padhye LP, Snyder SA, Curcio S, Vecitis C, Arafat HA, Lienhard JH.",
+      "year": 2016,
+      "venue": "Progress in polymer science",
+      "doi_or_url": "https://doi.org/10.1016/j.progpolymsci.2018.01.004",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

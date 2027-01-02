@@ -1,0 +1,90 @@
+{
+  "slug": "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment",
+  "problem_title": "Removing arsenic from drinking water with low-cost rural treatment",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Podgorski and Berg (Science, 2020)",
+      "what": "Trained AI on over 50,000 measurements of underground water and 11 environmental factors to predict places where arsenic, a poison, is likely to be found worldwide.",
+      "result": "The global map flagged both known and undocumented risk zones and estimated 94 million to 220 million people may be exposed, 94% of them in Asia. It guides where to test rather than replacing well tests.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ars-global"
+      ]
+    },
+    {
+      "who": "Lombard and colleagues (Environmental Science & Technology, 2021)",
+      "what": "Built AI to estimate arsenic risk in private wells, which are not covered by federal drinking-water rules, across the 48 connected US states.",
+      "result": "The models performed best at identifying low-arsenic areas and caught only about one-third of high-arsenic wells in testing. They are designed to support public health studies, not replace household testing.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ars-uswells"
+      ]
+    }
+  ],
+  "already_working_summary": "AI maps help pinpoint regions where groundwater arsenic is likely so health teams can prioritize well testing. AI does not test individual household wells or remove arsenic from water.",
+  "open_for_builders": {
+    "tasks": [
+      "Build more detailed maps of arsenic risk in rural areas of South Asia and Latin America where few wells have been tested.",
+      "Create simple mobile tools that pair low-cost field test kits with maintenance reminders for community arsenic filters."
+    ],
+    "datasets": [
+      {
+        "name": "USGS Arsenic and Drinking Water resources and data",
+        "url": "https://www.usgs.gov/mission-areas/water-resources/science/arsenic-and-drinking-water",
+        "license": "U.S. Public Domain",
+        "access_notes": "Public U.S. Geological Survey groundwater arsenic studies and data; USGS-authored data are in the U.S. Public Domain."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "rural well testing, safe water access and filter upkeep",
+    "text": "The World Health Organization states that the most important step is providing safe water to prevent further exposure to arsenic. Delivering and maintaining low-cost rural filters requires local funding and ongoing community support.",
+    "source_ids": [
+      "ars-who"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed global and U.S. AI maps are strong tools for targeting testing, though U.S. private-well models still miss many high-arsenic wells."
+  },
+  "sources": [
+    {
+      "id": "ars-global",
+      "title": "Global threat of arsenic in groundwater.",
+      "authors": "Podgorski J, Berg M.",
+      "year": 2020,
+      "venue": "Science (New York, N.Y.)",
+      "doi_or_url": "https://doi.org/10.1126/science.aba1510",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ars-uswells",
+      "title": "Machine Learning Models of Arsenic in Private Wells Throughout the Conterminous United States As a Tool for Exposure Assessment in Human Health Studies.",
+      "authors": "Lombard MA, Bryan MS, Jones DK, Bulka C, Bradley PM, Backer LC, Focazio MJ, Silverman DT, Toccalino P, Argos M, Gribble MO, Ayotte JD.",
+      "year": 2021,
+      "venue": "Environmental science & technology",
+      "doi_or_url": "https://doi.org/10.1021/acs.est.0c05239",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ars-who",
+      "title": "Arsenic fact sheet",
+      "authors": "World Health Organization",
+      "year": null,
+      "venue": "WHO",
+      "doi_or_url": "https://www.who.int/news-room/fact-sheets/detail/arsenic",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "ars-usgs-lic",
+      "title": "USGS Copyrights and Credits",
+      "authors": "U.S. Geological Survey",
+      "year": null,
+      "venue": "USGS",
+      "doi_or_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "verified_via": "HTTP 200 via httpFetch, this run (states U.S. Public Domain)"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "slug": "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes",
+  "problem_title": "Recycling hard-to-recycle PET plastics with engineered enzymes",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Lu and colleagues, University of Texas at Austin (Nature, 2022)",
+      "what": "Used AI that studies the shapes of proteins to change an enzyme, a natural substance that speeds up chemical reactions, so it could break down used plastic bottles.",
+      "result": "The resulting enzyme, called FAST-PETase, quickly broke down untreated plastic made from polyethylene terephthalate (PET) in lab tests, across a wider range of temperatures and acidity. The study did not show that commercial plants could use it profitably.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pet-fast"
+      ]
+    },
+    {
+      "who": "Researchers publishing in Journal of Hazardous Materials (2023)",
+      "what": "Used AI and comparisons with related enzymes to change another plastic-breaking enzyme so it works in higher heat.",
+      "result": "For a harder, more tightly packed form of PET, the changed enzyme worked best at 75–80°C, compared with 65°C for the original. It has not been proven in industrial plants.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pet-cryst"
+      ]
+    }
+  ],
+  "already_working_summary": "Laboratory studies show that AI can help design faster enzymes that break down PET plastic and withstand heat. Making this profitable in commercial recycling plants remains unfinished.",
+  "open_for_builders": {
+    "tasks": [
+      "Design enzymes that break down harder PET bottles and mixed polyester clothing without costly heating beforehand.",
+      "Build AI that predicts how long these enzymes last and how much recycling costs per tonne in industrial facilities."
+    ],
+    "datasets": [
+      {
+        "name": "RCSB Protein Data Bank (PDB)",
+        "url": "https://www.rcsb.org/",
+        "license": "CC0 1.0",
+        "access_notes": "Open 3D protein structure archive under CC0 1.0 Public Domain Dedication, including solved PETase and hydrolase structures."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "collecting and sorting plastic, and the low price of new plastic",
+    "text": "A 2023 study notes that even enzymes that withstand heat struggle with many common types of PET plastic. Recycling still requires collecting waste, sorting mixed and dirty materials, and competing with cheap new plastic.",
+    "source_ids": [
+      "pet-cryst"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed Nature and follow-up studies prove AI can engineer stronger PET-breaking enzymes in the lab, though commercial factory deployment still faces sorting and cost barriers."
+  },
+  "sources": [
+    {
+      "id": "pet-fast",
+      "title": "Machine learning-aided engineering of hydrolases for PET depolymerization.",
+      "authors": "Lu H, Diaz DJ, Czarnecki NJ, Zhu C, Kim W, Shroff R, Acosta DJ, Alexander BR, Cole HO, Zhang Y, Lynd NA, Ellington AD, Alper HS.",
+      "year": 2022,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-022-04599-z",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pet-cryst",
+      "title": "Rational redesign of thermophilic PET hydrolase LCCICCG to enhance hydrolysis of high crystallinity polyethylene terephthalates.",
+      "authors": "Ding Z, Xu G, Miao R, Wu N, Zhang W, Yao B, Guan F, Huang H, Tian J.",
+      "year": 2023,
+      "venue": "Journal of hazardous materials",
+      "doi_or_url": "https://doi.org/10.1016/j.jhazmat.2023.131386",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pet-pdb",
+      "title": "RCSB PDB Usage Policies",
+      "authors": "wwPDB / RCSB PDB",
+      "year": null,
+      "venue": "RCSB PDB",
+      "doi_or_url": "https://www.rcsb.org/pages/usage-policy",
+      "verified_via": "HTTP 200 via httpFetch, this run (states CC0 1.0)"
+    }
+  ]
+}

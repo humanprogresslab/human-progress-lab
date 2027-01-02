@@ -1,0 +1,57 @@
+{
+  "slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm",
+  "problem_title": "Preventing after-harvest losses with affordable cold storage for small-scale farmers",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [],
+  "already_working_summary": "We found no evidence in studies reviewed by other scientists that AI directly reduces spoilage in cold storage used by small farmers. Existing AI studies mainly cover exported food or use computer-generated data rather than data from small farms.",
+  "open_for_builders": {
+    "tasks": [
+      "Test low-cost AI that predicts how long food will stay fresh in small farms' solar-powered cold rooms, helping operators decide which crates to sell first.",
+      "Build simple tools that manage solar power and batteries to keep cold rooms at safe temperatures during cloudy periods."
+    ],
+    "datasets": [
+      {
+        "name": "FAO Food Loss and Waste Database",
+        "url": "https://www.fao.org/platform-food-loss-waste/flw-data/en/",
+        "license": "CC BY 4.0 (FAO default terms)",
+        "access_notes": "FAO's general terms license data in its corporate statistical databases under CC BY 4.0 unless the specific database says otherwise, and require credit to FAO. The food loss page itself does not state a separate license; the database draws on reports from several organizations."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "cooling costs, unreliable power and local management",
+    "text": "A 2025 review estimates that East Africa loses up to 50% of its nutritious fruits and vegetables because of problems with management, funding and knowledge. AI cannot build solar-powered cold rooms, lower equipment costs or pay for cooling services for small farmers.",
+    "source_ids": [
+      "cold-eafrica"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "No verified field studies show AI reducing spoilage in smallholder cold storage; the core barriers are affordable cooling hardware, power, and financing."
+  },
+  "sources": [
+    {
+      "id": "cold-egypt",
+      "title": "Machine Learning-Based Prediction of Post-Harvest Losses in Egyptian Strawberry Exports: Cold Chain Analytics, Shelf-Life Estimation, and Export Rejection Risk Modeling",
+      "authors": "Elmessery WM, Elwakeel AE, Dessoky ES, Ahmed AF, Shams MY.",
+      "year": 2026,
+      "venue": "Journal of Food Science",
+      "doi_or_url": "https://doi.org/10.1111/1750-3841.71320",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "cold-eafrica",
+      "title": "Food Loss and Waste Reduction in Specific Fruit and Vegetable Value Chains in Eastern Africa",
+      "authors": "Owino W, Kahenya P, Wafula E, Otieno G.",
+      "year": 2025,
+      "venue": "Foods",
+      "doi_or_url": "https://doi.org/10.3390/foods14223938",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ],
+  "already_working_summary_source_ids": [
+    "cold-egypt",
+    "cold-eafrica"
+  ]
+}

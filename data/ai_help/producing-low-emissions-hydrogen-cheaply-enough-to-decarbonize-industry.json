@@ -1,0 +1,72 @@
+{
+  "slug": "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry",
+  "problem_title": "Producing low-emissions hydrogen cheaply enough to cut carbon emissions from industry",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Kim and colleagues (Advanced Materials)",
+      "what": "Used AI to choose which mixtures of metals to test in the lab for splitting water to produce hydrogen.",
+      "result": "A mixture of platinum, ruthenium and nickel needed less extra electrical force to produce hydrogen than pure platinum. This mixture has not been proven in commercial machines that make hydrogen from water.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "h2-active"
+      ]
+    }
+  ],
+  "already_working_summary": "Laboratory studies show that AI that learns patterns from data can help choose materials that speed up splitting water into hydrogen. We found no source showing that materials designed with AI have cut costs in commercial hydrogen plants.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that searches for materials made from common, low-cost metals to help produce hydrogen, instead of rare metals such as platinum.",
+      "Build AI that predicts how quickly parts of hydrogen-making machines wear out when running on changing amounts of wind and solar power."
+    ],
+    "datasets": [
+      {
+        "name": "FAIR-Chem / Open Catalyst datasets and models",
+        "url": "https://github.com/FAIR-Chem/fairchem",
+        "license": "MIT",
+        "access_notes": "Open-source repository from Meta FAIR with large atomic-simulation datasets for catalyst screening."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "costly clean electricity and hydrogen-making machines that wear out",
+    "text": "A 2022 review notes that making hydrogen by splitting water requires long-lasting materials made from common elements, an efficient process, and affordable electricity from renewable sources. Better AI cannot build wind farms, power grids, or factories that make these machines.",
+    "source_ids": [
+      "h2-review"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI has sped up lab catalyst searches in peer-reviewed studies, but industrial hydrogen costs are still governed by clean electricity prices and electrolyzer hardware."
+  },
+  "sources": [
+    {
+      "id": "h2-active",
+      "title": "Searching for an Optimal Multi-Metallic Alloy Catalyst by Active Learning Combined with Experiments.",
+      "authors": "Kim M, Ha MY, Jung WB, Yoon J, Shin E, Kim ID, Lee WB, Kim Y, Jung HT.",
+      "year": 2022,
+      "venue": "Advanced materials (Deerfield Beach, Fla.)",
+      "doi_or_url": "https://doi.org/10.1002/adma.202108900",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "h2-review",
+      "title": "Water electrolysis: from textbook knowledge to the latest scientific strategies and industrial developments.",
+      "authors": "Chatenet M, Pollet BG, Dekel DR, Dionigi F, Deseure J, Millet P, Braatz RD, Bazant MZ, Eikerling M, Staffell I, Balcombe P, Shao-Horn Y, Schäfer H.",
+      "year": 2022,
+      "venue": "Chemical Society reviews",
+      "doi_or_url": "https://doi.org/10.1039/d0cs01079k",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "h2-fairchem",
+      "title": "FAIR-Chem License",
+      "authors": "Meta, Inc. and affiliates",
+      "year": null,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/FAIR-Chem/fairchem",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE.md, this run (states MIT)"
+    }
+  ]
+}

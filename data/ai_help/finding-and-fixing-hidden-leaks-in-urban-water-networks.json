@@ -1,0 +1,90 @@
+{
+  "slug": "finding-and-fixing-hidden-leaks-in-urban-water-networks",
+  "problem_title": "Finding and fixing hidden leaks in urban water networks",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Water Research (2024)",
+      "what": "Trained AI on pipe sound recordings from a real-world water network to tell leak noises apart from normal flow.",
+      "result": "Creating modified versions of the recordings for training improved the recognition of leaks by over 7%. The study tested recorded sounds; it did not measure water savings across a city.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "leak-watres"
+      ]
+    },
+    {
+      "who": "Researchers publishing in Science of the Total Environment (2022)",
+      "what": "Used AI with low-cost vibration sensors mounted on water pipes to detect hidden leaks.",
+      "result": "The low-cost vibration sensors helped detect leaks. The study did not measure whether water utilities use this approach widely.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "leak-mems"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show AI can spot leak sounds and vibrations in real water pipe recordings. Independent public data on how much water utilities save after deploying AI leak tools remains scarce.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that finds leaks from sound and stays accurate when moved to new cities with different pipe materials, soil types, and traffic noise.",
+      "Publish independently checked records of real water leaks, keeping the data used to train AI separate from the data used to test it."
+    ],
+    "datasets": [
+      {
+        "name": "BattLeDIM: Battle of the Leakage Detection and Isolation Methods",
+        "url": "https://zenodo.org/records/4017659",
+        "license": "CC-BY 4.0",
+        "access_notes": "Open Zenodo benchmark of simulated water network pressure, flow, and leak events for testing detection algorithms."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "aging pipes and lack of money for repairs",
+    "text": "A 2024 Water Research study notes that despite recent investments in sensing, pipe leakage remains a major problem in aging water networks. Finding a hidden leak saves no water unless utilities have crews and budgets to dig up and replace old pipes.",
+    "source_ids": [
+      "leak-aging"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed studies demonstrate AI leak detection on real-world pipe audio and sensor benchmarks, though physical pipe replacement remains the main constraint."
+  },
+  "sources": [
+    {
+      "id": "leak-watres",
+      "title": "Advancing deep learning-based acoustic leak detection methods towards application for water distribution systems from a data-centric perspective.",
+      "authors": "Wu Y, Ma X, Guo G, Jia T, Huang Y, Liu S, Fan J, Wu X.",
+      "year": 2024,
+      "venue": "Water research",
+      "doi_or_url": "https://doi.org/10.1016/j.watres.2024.121999",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "leak-mems",
+      "title": "Data-driven application of MEMS-based accelerometers for leak detection in water distribution networks.",
+      "authors": "Tariq S, Bakhtawar B, Zayed T.",
+      "year": 2022,
+      "venue": "The Science of the total environment",
+      "doi_or_url": "https://doi.org/10.1016/j.scitotenv.2021.151110",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "leak-aging",
+      "title": "Domain-informed variational neural networks and support vector machines based leakage detection framework to augment self-healing in water distribution networks.",
+      "authors": "McMillan L, Fayaz J, Varga L.",
+      "year": 2024,
+      "venue": "Water research",
+      "doi_or_url": "https://doi.org/10.1016/j.watres.2023.120983",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "leak-battledim",
+      "title": "Dataset of BattLeDIM: Battle of the Leakage Detection and Isolation Methods",
+      "authors": "Vrachimis SG, Eliades DG, Taormina R, et al.",
+      "year": 2020,
+      "venue": "Zenodo",
+      "doi_or_url": "https://zenodo.org/records/4017659",
+      "verified_via": "DataCite API HTTP 200 (DOI 10.5281/zenodo.4017659), this run (states cc-by-4.0)"
+    }
+  ]
+}

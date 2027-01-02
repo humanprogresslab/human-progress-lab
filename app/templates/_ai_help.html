@@ -21,8 +21,42 @@
   <div class="ai-help-part" id="ai-working">
     <div class="section-head">
       <h3>Where AI is used or tested</h3>
-      <span class="muted small section-count">{% if ai_help.already_working %}{{ ai_help.already_working|length }} sourced use{{ '' if ai_help.already_working|length == 1 else 's' }}{% else %}None listed yet{% endif %}</span>
+      {% if ai_help.already_working %}
+      <span class="muted small section-count">{{ ai_help.already_working|length }} sourced use{{ '' if ai_help.already_working|length == 1 else 's' }}</span>
+      {% elif not ai_help.already_working_summary %}
+      <span class="muted small section-count">None listed yet</span>
+      {% endif %}
     </div>
+    {% if not ai_help.already_working and ai_help.already_working_summary %}
+    <div class="ai-summary">
+      <p class="ai-summary-text">{{ ai_help.already_working_summary }}</p>
+      {% if ai_help.summary_sources %}
+      <p class="ai-summary-cites"><span>Sources:</span>
+        {% for source in ai_help.summary_sources %}
+        <a href="#ai-source-{{ source.number }}" aria-label="Source {{ source.number }}: {{ source.label }}">[{{ source.number }}]</a>
+        {% endfor %}
+      </p>
+      <ol class="ai-sources">
+        {% for source in ai_help.summary_sources %}
+        <li id="ai-source-{{ source.number }}">
+          <span class="ai-source-num">[{{ source.number }}]</span>
+          <div>
+            {% set link = source.url|safe_url %}
+            {% if link %}
+            <a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ source.label }} ↗<span class="sr-only"> (opens in a new tab)</span></a>
+            {% else %}
+            <span>{{ source.label }}</span>
+            {% endif %}
+            {% if source.title %}<span class="ai-source-title">{{ source.title }}</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </div>
+    {% elif not ai_help.already_working %}
+    <p class="ai-working-empty">No sourced AI use is listed for this problem yet. <a href="{{ url_for('main.problem_detail', problem_ref=problem.slug or problem.id, _anchor='new-thread') }}">Suggest a sourced use</a>.</p>
+    {% endif %}
     {% for item in ai_help.already_working %}
     <article class="ai-use">
       <p class="ai-use-meta">
@@ -61,19 +95,16 @@
         <p class="ai-task-research">{{ task.title }}</p>
         {% endif %}
         <dl class="ai-task-facts">
+          {% if task.datasets %}
           <div>
             <dt>Datasets</dt>
             <dd>
-              {% if task.datasets %}
-                {% for dataset in task.datasets %}
-                  {% set link = dataset.url|safe_url %}
-                  {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ dataset.name }} ↗<span class="sr-only"> (opens in a new tab)</span></a>{% else %}{{ dataset.name }}{% endif %}{% if not loop.last %} · {% endif %}
-                {% endfor %}
-              {% else %}
-                No public dataset linked yet
-              {% endif %}
+              {% set datasets = task.datasets %}
+              {% include "_ai_datasets.html" %}
             </dd>
           </div>
+          {% endif %}
+          {% if task.skills %}
           <div>
             <dt>Skill needed</dt>
             <dd>
@@ -83,6 +114,7 @@
               {% endfor %}
             </dd>
           </div>
+          {% endif %}
         </dl>
       </div>
       <div class="ai-task-action">

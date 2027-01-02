@@ -1,0 +1,79 @@
+{
+  "slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals",
+  "problem_title": "Detecting sepsis early enough to treat it in hospitals",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Adams and colleagues, across five US hospitals",
+      "what": "Evaluated TREWS, an AI system that warns of sepsis, a dangerous reaction to infection, while monitoring 590,736 patients at five hospitals.",
+      "result": "Among 6,877 patients with sepsis flagged before receiving antibiotics, prompt responses to alerts were linked to fewer hospital deaths. The difference was 3.3 percentage points, but this study does not prove that the alerts saved lives.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "sep-trews"
+      ]
+    },
+    {
+      "who": "Wong and colleagues, at Michigan Medicine (University of Michigan)",
+      "what": "Tested the widely used Epic Sepsis Model at Michigan Medicine across 38,455 hospital stays.",
+      "result": "Using past hospital records, the study found that the model missed 67% of patients with sepsis. It also triggered alerts for 18% of all hospitalized patients, creating a heavy burden of alarms for staff.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "sep-epic"
+      ]
+    }
+  ],
+  "already_working_summary": "AI alerts are used in hundreds of hospitals to detect sepsis, a dangerous reaction to infection. Results vary widely between different AI tools.",
+  "open_for_builders": {
+    "tasks": [
+      "Run independent tests at several hospitals to measure whether open AI warning tools reduce deaths and avoid false alarms.",
+      "Design alerts that explain their reasons to nurses and doctors without sending so many warnings that staff start to ignore them."
+    ],
+    "datasets": [
+      {
+        "name": "PhysioNet / Computing in Cardiology Challenge 2019 (Early Prediction of Sepsis)",
+        "url": "https://physionet.org/content/challenge-2019/1.0.0/",
+        "license": "CC BY 4.0",
+        "access_notes": "Public download from PhysioNet. Users must credit the source."
+      },
+      {
+        "name": "MIMIC-IV Clinical Database (PhysioNet)",
+        "url": "https://physionet.org/content/mimiciv/",
+        "license": "PhysioNet Credentialed Health Data License 1.5.0",
+        "access_notes": "Restricted access. Researchers must be approved by PhysioNet, complete research training and sign a data use agreement. They may use the data only for lawful scientific research, cannot share access, and must not try to identify people."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "too many alarms and limited hospital staff",
+    "text": "An independent study at Michigan Medicine found that a widely used model missed 67% of sepsis cases. It alerted on 18% of all hospitalized patients, and acting on any alert still requires staff time, quick lab tests and antibiotics.",
+    "source_ids": [
+      "sep-epic",
+      "sep-trews"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "strong",
+    "reason": "Large prospective and external validation studies across hundreds of thousands of hospital stays directly measure real-world sepsis AI performance, showing both promise when paired with rapid clinician action and clear failure modes."
+  },
+  "sources": [
+    {
+      "id": "sep-trews",
+      "title": "Prospective, multi-site study of patient outcomes after implementation of the TREWS machine learning-based early warning system for sepsis",
+      "authors": "Adams R, Henry KE, Sridharan A, et al.",
+      "year": 2022,
+      "venue": "Nature Medicine",
+      "doi_or_url": "https://doi.org/10.1038/s41591-022-01894-0",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "sep-epic",
+      "title": "External Validation of a Widely Implemented Proprietary Sepsis Prediction Model in Hospitalized Patients",
+      "authors": "Wong A, Otles E, Donnelly JP, et al.",
+      "year": 2021,
+      "venue": "JAMA Internal Medicine",
+      "doi_or_url": "https://doi.org/10.1001/jamainternmed.2021.2626",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

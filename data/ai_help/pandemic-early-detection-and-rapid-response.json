@@ -1,0 +1,69 @@
+{
+  "slug": "pandemic-early-detection-and-rapid-response",
+  "problem_title": "Pandemic early detection and rapid response",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Thadani and colleagues, Harvard Medical School and University of Oxford",
+      "what": "Built EVEscape, an AI tool that predicts which viral changes help viruses avoid the immune system.",
+      "result": "Using only genetic data available before 2020, EVEscape predicted changes in the COVID-19 virus as well as large laboratory tests did. It also worked for other viruses, but it is a forecasting tool rather than a complete outbreak detection system.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pan-evescape"
+      ]
+    }
+  ],
+  "already_working_summary": "AI trained on past viral genetic data can predict changes that help viruses escape the body's defenses. We found no peer-reviewed evidence that AI alone can close global gaps in detecting and responding to outbreaks.",
+  "open_for_builders": {
+    "tasks": [
+      "Build small, open AI tools that detect unusual wastewater or patient test results and run on basic laboratory computers.",
+      "Build AI that finds early signs of outbreaks in local news and hospital reports across many languages, with few false alarms."
+    ],
+    "datasets": [
+      {
+        "name": "EVEscape Viral Escape Scores",
+        "url": "https://github.com/OATML-Markslab/EVEscape",
+        "license": "MIT",
+        "access_notes": "The data come from the authors' MIT-licensed GitHub repo. Users must keep the copyright and license notice. Some scores use viral data from GISAID, a separate virus-sharing database."
+      },
+      {
+        "name": "NCBI Virus / GenBank",
+        "url": "https://www.ncbi.nlm.nih.gov/labs/virus/",
+        "license": "Public domain (US government work)",
+        "access_notes": "Open viral sequence database maintained by NIH/NCBI; standard GenBank records carry no copyright restrictions."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "limited labs, funding and sharing of data",
+    "text": "A 2026 review says pandemic preparedness needs widespread local testing of viral genes, lasting laboratory capacity and cooperation between countries. Money, management and worker shortages limit these efforts. AI cannot detect outbreaks when samples are never collected or shared, and it cannot manufacture vaccines or protective equipment.",
+    "source_ids": [
+      "pan-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed work shows AI can forecast viral escape mutations from sequence data, while real-world early detection and rapid response remain constrained by physical surveillance, data sharing, and manufacturing capacity."
+  },
+  "sources": [
+    {
+      "id": "pan-evescape",
+      "title": "Learning from prepandemic data to forecast viral escape",
+      "authors": "Thadani NN, Gurev S, Notin P, et al.",
+      "year": 2023,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-023-06617-0",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pan-bot",
+      "title": "Emerging Biological Threats in the Twenty-First Century: A Narrative Review Integrating One Health, Genomic Surveillance, and Laboratory Biosecurity for Pandemic Preparedness",
+      "authors": "Hassan SA, Guled BA, Omar AI.",
+      "year": 2026,
+      "venue": "Infection and Drug Resistance",
+      "doi_or_url": "https://doi.org/10.2147/idr.s638751",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

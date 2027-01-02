@@ -1,0 +1,63 @@
+{
+  "slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing",
+  "problem_title": "Breeding climate- and stress-tolerant staple crops with targeted deoxyribonucleic acid (DNA) edits",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Chuai and colleagues, Tongji University",
+      "what": "Built DeepCRISPR, an AI tool that predicts how well CRISPR, a gene-editing method, will cut DNA at the intended spot.",
+      "result": "DeepCRISPR outperformed earlier computer tools at predicting both intended and unintended DNA cuts. It has not been shown to improve harvests of crops facing heat, drought or other stresses.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "crop-crispr"
+      ]
+    }
+  ],
+  "already_working_summary": "AI helps researchers plan gene edits and avoid cutting DNA in the wrong places. We found no peer-reviewed evidence that AI-designed, gene-edited staple crops are widely grown on small farms.",
+  "open_for_builders": {
+    "tasks": [
+      "Train AI to design gene edits for crops that millions of people rely on for food, such as rice, cassava, sorghum and millet.",
+      "Build open AI tools that use weather and harvest records to suggest gene edits that could help crops survive stress."
+    ],
+    "datasets": [
+      {
+        "name": "3,000 Rice Genomes Project (IRRI / NCBI)",
+        "url": "https://snp-seek.irri.org/",
+        "license": "Permissive license under The Toronto Statement",
+        "access_notes": "Downloading and using the 3,000 Rice Genomes variant data means agreeing to follow the spirit of the Toronto Statement, a 2009 agreement on sharing research data. The original IRRI site is offline and points to a mirror and this download page."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "costly safety approvals and limited seed access",
+    "text": "A 2026 study of South Africa, Kenya, Nigeria and Argentina described expensive approvals requiring several trials, extensive data and lengthy reviews. The same study found that no government or other public organization had developed any of the gene-edited crops that South Africa lists as approved for general farming. Better AI design cannot replace repeated field trials, rules for checking safety or a way to get seeds to small farmers.",
+    "source_ids": [
+      "crop-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI clearly improves computational CRISPR guide design, but moving climate-tolerant edited staple crops to farmers' fields is mainly constrained by multi-year field validation, regulation, and seed distribution."
+  },
+  "sources": [
+    {
+      "id": "crop-crispr",
+      "title": "DeepCRISPR: optimized CRISPR guide RNA design by deep learning",
+      "authors": "Chuai G, Ma H, Yan J, et al.",
+      "year": 2018,
+      "venue": "Genome Biology",
+      "doi_or_url": "https://doi.org/10.1186/s13059-018-1459-4",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "crop-bot",
+      "title": "Regulatory barriers to food system innovation: genome editing governance, smallholder access, and food security in South Africa",
+      "authors": "Ngcinela S, Tekana SS",
+      "year": 2027,
+      "venue": "GM Crops & Food",
+      "doi_or_url": "https://doi.org/10.1080/21645698.2026.2753861",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

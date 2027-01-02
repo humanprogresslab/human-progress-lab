@@ -1,0 +1,108 @@
+{
+  "slug": "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca",
+  "problem_title": "Giving communities earlier warnings of floods and extreme weather with AI forecasts",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Lam and colleagues, Google DeepMind (Science, 2023)",
+      "what": "Built GraphCast, AI trained on past global weather records to predict weather 10 days ahead.",
+      "result": "GraphCast makes a forecast in under one minute. In tests, it outperformed a leading conventional forecasting system on 90% of 1,380 comparisons, and it helped predict cyclones and extreme temperatures.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "flood-graphcast"
+      ]
+    },
+    {
+      "who": "Nearing and colleagues, Google Research (Nature, 2024)",
+      "what": "Built an AI river-flood forecasting model designed to predict extreme floods in areas without measurements from local rivers.",
+      "result": "The AI predicted extreme floods up to five days ahead in areas without measurements from local rivers. Its predictions were as reliable as, or more reliable than, same-day forecasts from Europe's main global flood system.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "flood-nearing"
+      ]
+    },
+    {
+      "who": "Google",
+      "what": "Provides Flood Hub, a service that forecasts floods.",
+      "result": "Google says Flood Hub is free and public, with forecasts updated daily. Google reports that these AI forecasts cover 2 billion people in over 150 countries, in areas at risk of significant floods.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "flood-hub"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show AI weather and flood models run much faster than traditional simulations and match or beat leading forecasting systems, including in regions without river gauges. Google also provides free, public AI flood forecasts through Flood Hub.",
+  "open_for_builders": {
+    "tasks": [
+      "Adapt global AI weather and flood models to warn neighborhoods about sudden floods and overflowing city drains.",
+      "Build simple tools that turn AI forecasts and their uncertainty into clear local-language text messages and radio warnings."
+    ],
+    "datasets": [
+      {
+        "name": "Caravan: A global community dataset for large-sample hydrology",
+        "url": "https://doi.org/10.5281/zenodo.7540792",
+        "license": "CC-BY 4.0",
+        "access_notes": "Open Zenodo dataset combining streamflow, weather, and catchment attributes across thousands of global river basins."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "reaching people with alerts, shelters and disaster response",
+    "text": "The World Meteorological Organization's Early Warnings for All push aims to cover everyone by 2027, because accurate forecasts only save lives when local agencies can reach people and communities have safe places to evacuate.",
+    "source_ids": [
+      "flood-wmo"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "strong",
+    "reason": "Peer-reviewed Science and Nature studies show AI models outperforming top operational global weather and flood benchmarks across thousands of targets and unmeasured basins."
+  },
+  "sources": [
+    {
+      "id": "flood-graphcast",
+      "title": "Learning skillful medium-range global weather forecasting.",
+      "authors": "Lam R, Sanchez-Gonzalez A, Willson M, Wirnsberger P, Fortunato M, Alet F, Ravuri S, Ewalds T, Eaton-Rosen Z, Hu W, Merose A, Hoyer S, Holland G, Vinyals O, Stott J, Pritzel A, Mohamed S, Battaglia P.",
+      "year": 2023,
+      "venue": "Science (New York, N.Y.)",
+      "doi_or_url": "https://doi.org/10.1126/science.adi2336",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "flood-nearing",
+      "title": "Global prediction of extreme floods in ungauged watersheds.",
+      "authors": "Nearing G, Cohen D, Dube V, Gauch M, Gilon O, Harrigan S, Hassidim A, Klotz D, Kratzert F, Metzger A, Nevo S, Pappenberger F, Prudhomme C, Shalev G, Shenzis S, Tekalign TY, Weitzner D, Matias Y.",
+      "year": 2024,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-024-07145-1",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "flood-wmo",
+      "title": "Early Warnings for All",
+      "authors": "World Meteorological Organization",
+      "year": null,
+      "venue": "WMO",
+      "doi_or_url": "https://wmo.int/activities/early-warnings-all",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "flood-caravan",
+      "title": "Caravan - A global community dataset for large-sample hydrology",
+      "authors": "Kratzert F, Nearing G, Addor N, et al.",
+      "year": 2023,
+      "venue": "Zenodo",
+      "doi_or_url": "https://doi.org/10.5281/zenodo.7540792",
+      "verified_via": "DataCite API HTTP 200, this run (states cc-by-4.0)"
+    },
+    {
+      "id": "flood-hub",
+      "title": "Flood Forecasting",
+      "authors": "Google Research",
+      "year": null,
+      "venue": "Google Research",
+      "doi_or_url": "https://sites.research.google/gr/floodforecasting/",
+      "verified_via": "HTTP 200 via httpFetch and curl, this run (accessed 2026-12-31)"
+    }
+  ]
+}

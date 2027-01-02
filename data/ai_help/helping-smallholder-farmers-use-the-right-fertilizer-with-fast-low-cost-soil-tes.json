@@ -1,0 +1,72 @@
+{
+  "slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes",
+  "problem_title": "Helping small-scale farmers use the right fertilizer with fast, low-cost soil testing",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Hengl and colleagues, Innovative Solutions for Decision Agriculture (iSDA)",
+      "what": "Combined soil samples and satellite data to build Africa-wide soil maps with details down to 30-meter squares.",
+      "result": "The maps estimate soil acidity, carbon and plant nutrients at three depths across Africa. Their predictions can still differ from the results of testing a farmer's own field.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "soil-isda"
+      ]
+    },
+    {
+      "who": "Authors of a review in Sensors (2025)",
+      "what": "Reviewed studies that use AI to estimate soil nutrients from the light reflected by soil.",
+      "result": "AI that learns patterns from data improved nutrient estimates by finding patterns in the reflected light. The scanners do not measure nutrients directly, so their readings still need careful preparation before analysis.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "soil-spec"
+      ]
+    }
+  ],
+  "already_working_summary": "AI creates open soil maps across Africa, and studies show it can also speed up soil testing with portable scanners. Farmers still need local checks of these estimates and affordable fertilizer to grow more food.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that adjusts low-cost portable soil scanners to local soils using only a few laboratory tests.",
+      "Create tools that give farmers advice in their own language, combining soil maps, crop choices and local fertilizer prices."
+    ],
+    "datasets": [
+      {
+        "name": "iSDAsoil 30 m African Soil Property Maps",
+        "url": "https://doi.org/10.1038/s41598-021-85639-y",
+        "license": "CC BY 4.0",
+        "access_notes": "Free under CC BY 4.0, which requires giving credit. Connecting software directly to the data requires registering for access. Some map layers come from third parties."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "local testing, fertilizer prices and credit",
+    "text": "Light scanners do not measure soil nutrients directly, and their readings change with soil conditions, so they need laboratory results for comparison. Even with a fast soil test, small farmers need fertilizer they can afford and credit to buy it before planting.",
+    "source_ids": [
+      "soil-spec"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Continent-scale AI soil maps are publicly available across Africa, and studies show AI can estimate soil nutrients from light reflected by soil, though there is little field proof of widespread gains in small farms' harvests."
+  },
+  "sources": [
+    {
+      "id": "soil-isda",
+      "title": "African soil properties and nutrients mapped at 30 m spatial resolution using two-scale ensemble machine learning",
+      "authors": "Hengl T, Miller MAE, Križan J, Shepherd KD, Sila A, Kilibarda M, Antonijević O, Glušica L, Dobermann A, Haefele SM, McGrath SP, Acquah GE, Collinson J, Parente L, Sheykhmousa M, Saito K, Johnson JM, Chamberlin J, Silatsa FBT, Yemefack M, Wendt J, MacMillan RA, Wheeler I, Crouch J.",
+      "year": 2021,
+      "venue": "Scientific Reports",
+      "doi_or_url": "https://doi.org/10.1038/s41598-021-85639-y",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "soil-spec",
+      "title": "Prediction of Soil Properties Using Vis-NIR Spectroscopy Combined with Machine Learning: A Review",
+      "authors": "Shin SK, Lee SJ, Park JH.",
+      "year": 2025,
+      "venue": "Sensors",
+      "doi_or_url": "https://doi.org/10.3390/s25165045",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

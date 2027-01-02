@@ -1,0 +1,189 @@
+{
+  "slug": "reaching-children-with-severe-wasting-with-therapeutic-food",
+  "problem_title": "Treating every child with severe wasting using ready-to-use therapeutic food",
+  "status": "draft",
+  "last_reviewed": "2027-01-02",
+  "already_working": [
+    {
+      "who": "Medialdea and colleagues, studying children in Matam, Senegal",
+      "what": "Trained computer models to distinguish children with severe wasting from well-nourished children using arm photos.",
+      "result": "In one study of 410 children, the best models sorted about 92% to 93% correctly. The team marked points on each child and edited the photos, and the study compared only two distinct groups.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wast-senegal"
+      ]
+    },
+    {
+      "who": "Watkins, Odallo and Yu, testing the MERON tool in Kenya",
+      "what": "Tested AI that assesses children's nutrition from photos of their faces.",
+      "result": "In one study, a version trained on 3,167 children in Kenya correctly classified 60% of cases. The authors said further training and validation needed a larger sample with more extreme cases.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wast-meron"
+      ]
+    },
+    {
+      "who": "Tadesse and colleagues, forecasting malnutrition in Kenya",
+      "what": "Used health records and satellite data to forecast acute malnutrition across areas of Kenya.",
+      "result": "On past Kenyan data, AI models made better six-month forecasts than an average of recent months. Microsoft said in 2026 that the work remained a proof of concept.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wast-kenya",
+        "wast-microsoft"
+      ]
+    },
+    {
+      "who": "Fahim and colleagues, studying one hospital in Dhaka, Bangladesh",
+      "what": "Used AI on past hospital records to predict weight gain in 2,183 children hospitalized with severe wasting.",
+      "result": "The models were 60% accurate on average at predicting whether children gained more than 5% or 15% of their weight. This single study tested predictions on past records, not decisions made by health workers.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wast-bangladesh"
+      ]
+    },
+    {
+      "who": "Sánchez-Martínez and colleagues, in the Diffa region of Niger",
+      "what": "Used AI that learns patterns from data to predict weight gain in children treated as outpatients for acute malnutrition.",
+      "result": "This secondary analysis came from a non-randomized controlled trial of 535 children, 241 with severe acute malnutrition and 294 with moderate acute malnutrition. In the test set, the combined model identified 84% of children with low weight gain.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wast-niger"
+      ]
+    }
+  ],
+  "already_working_summary": "AI has been tested for finding malnourished children from photos, forecasting where malnutrition will rise, and predicting weight gain during treatment. Each example here comes from research. The screening results come from single studies in one country, and the weight-gain studies come from Bangladesh and Niger. No evidence was found that AI directly forecasts demand for therapeutic food in routine use or helps community health workers make treatment decisions.",
+  "open_for_builders": {
+    "tasks": [
+      "Early idea: Build a tool that combines malnutrition forecasts with clinic stocks to predict how much ready-to-use therapeutic food each area needs, and test it on past deliveries.",
+      "Early idea: Build and test a tool that works without internet to help community health workers follow children receiving treatment and decide whom to refer for further care.",
+      "Early idea: Test photo-based screening on everyday phone photos in several countries, including children with moderate malnutrition, and compare it with standard arm measurements."
+    ],
+    "datasets": [
+      {
+        "name": "Burundi: Severe acute malnutrition treatment admissions, 2020–2022",
+        "url": "https://data.humdata.org/dataset/burundi-severe-acute-malnutrition",
+        "license": "CC BY",
+        "access_notes": "Free public spreadsheet of monthly treatment records by province and district, January 2020 to October 2022. Column names are in French. Give credit when you reuse it."
+      },
+      {
+        "name": "World Bank: Prevalence of severe wasting among children under 5",
+        "url": "https://data.worldbank.org/indicator/SH.SVR.WAST.ZS",
+        "license": "CC BY 4.0",
+        "access_notes": "Public World Development Indicators data by country and year. Some years and countries have no value. It measures how common severe wasting is, not deliveries or stocks of therapeutic food. The same data can be downloaded as JSON from https://api.worldbank.org/v2/country/all/indicator/SH.SVR.WAST.ZS?format=json."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "too little funding and barriers that keep families from treatment",
+    "text": "UNICEF says there is not enough funded demand for therapeutic food to meet global needs, even though production capacity has grown. In two districts of Ethiopia, families most often named lack of awareness, limited time, lack of money and absence of family permission as barriers to treatment; finding more children does not pay for their food or help their families reach care.",
+    "source_ids": [
+      "wast-unicef",
+      "wast-ethiopia"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Published studies in Senegal, Kenya and Bangladesh show that computer models can support screening, forecasting and predicting weight gain, with mixed results. None of the included evidence shows routine use or that these tools increased the number of children receiving therapeutic food."
+  },
+  "sources": [
+    {
+      "id": "wast-senegal",
+      "title": "Geometric morphometrics approach for classifying children's nutritional status on out of sample data",
+      "authors": "Medialdea L, Arribas-Gil A, Pérez-Romero Á, et al.",
+      "year": 2025,
+      "venue": "Scientific Reports",
+      "doi_or_url": "https://doi.org/10.1038/s41598-025-85718-4",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "wast-meron",
+      "title": "Artificial intelligence for the practical assessment of nutritional status in emergencies",
+      "authors": "Watkins B, Odallo L, Yu J",
+      "year": 2024,
+      "venue": "Expert Systems",
+      "doi_or_url": "https://doi.org/10.1111/exsy.13550",
+      "verified_via": "Crossref REST API, this run"
+    },
+    {
+      "id": "wast-kenya",
+      "title": "Forecasting acute childhood malnutrition in Kenya using machine learning and diverse sets of indicators",
+      "authors": "Tadesse GA, Ferguson L, Robinson C, et al.",
+      "year": 2025,
+      "venue": "PLOS ONE",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0322959",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "wast-bangladesh",
+      "title": "Predictors of weight gain in under-five children with severe acute malnutrition: A machine learning analysis of a tertiary care hospital dataset",
+      "authors": "Fahim SM, Massara P, Das S, et al.",
+      "year": 2026,
+      "venue": "Clinical nutrition ESPEN",
+      "doi_or_url": "https://doi.org/10.1016/j.clnesp.2026.103119",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "wast-niger",
+      "title": "Using Machine Learning to Fight Child Acute Malnutrition and Predict Weight Gain During Outpatient Treatment with a Simplified Combined Protocol",
+      "authors": "Sánchez-Martínez LJ, Charle-Cuéllar P, Gado AA, et al.",
+      "year": 2024,
+      "venue": "Nutrients",
+      "doi_or_url": "https://doi.org/10.3390/nu16234213",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "wast-microsoft",
+      "title": "Africa needs AI that serves its priorities",
+      "authors": "Microsoft",
+      "year": 2026,
+      "venue": "Microsoft Source EMEA",
+      "doi_or_url": "https://news.microsoft.com/source/emea/features/africa-needs-ai-that-serves-its-priorities/",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "wast-unicef",
+      "title": "Ready-to-use therapeutic food (RUTF) market and supply update",
+      "authors": "UNICEF Supply Division",
+      "year": 2025,
+      "venue": "UNICEF Supply Division",
+      "doi_or_url": "https://www.unicef.org/supply/reports/ready-use-therapeutic-food-rutf-market-and-supply-update",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "wast-unicef-report",
+      "title": "Ready-to-Use Therapeutic Food – Market and Supply Update, December 2025",
+      "authors": "UNICEF Supply Division",
+      "year": 2025,
+      "venue": "UNICEF Supply Division",
+      "doi_or_url": "https://www.unicef.org/supply/media/24886/file/RUTF-Market-Supply-Update-2025.pdf",
+      "verified_via": "HTTP 200, this run"
+    },
+    {
+      "id": "wast-hdx-burundi",
+      "title": "Burundi: Severe Acute Malnutrition",
+      "authors": "OCHA Burundi",
+      "year": 2022,
+      "venue": "Humanitarian Data Exchange",
+      "doi_or_url": "https://data.humdata.org/api/3/action/package_show?id=burundi-severe-acute-malnutrition",
+      "verified_via": "HTTP 200, HDX REST API, this run"
+    },
+    {
+      "id": "wast-wb",
+      "title": "World Development Indicators: Prevalence of severe wasting, weight for height (% of children under 5)",
+      "authors": "World Bank",
+      "year": 2026,
+      "venue": "World Bank Data Catalog",
+      "doi_or_url": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators",
+      "verified_via": "HTTP 200, World Bank Data Catalog and indicator API, this run"
+    },
+    {
+      "id": "wast-ethiopia",
+      "title": "Barriers and Factors Associated With Treatment Coverage of Severe Acute Malnutrition Among Children 6-59 Months in Agrarian and Pastoralist Areas of Ethiopia",
+      "authors": "Biru B, Huybregts L, Tamiru D, et al.",
+      "year": 2026,
+      "venue": "Maternal & Child Nutrition",
+      "doi_or_url": "https://doi.org/10.1111/mcn.70219",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

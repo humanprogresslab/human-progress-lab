@@ -43,7 +43,7 @@
         "name": "Cervical Cancer Image Bank of the International Agency for Research on Cancer",
         "url": "https://screening.iarc.who.int/cervicalimagebank.php",
         "license": "license not confirmed",
-        "access_notes": "IARC launched it in November 2021 to support development, evaluation and validation of AI algorithms for detecting cervical precancer and cancer. The image bank page loads its content with JavaScript, so access terms and license could not be read this run."
+        "access_notes": "Built by IARC in November 2021 to help develop, test and validate AI that detects cervical precancer and cancer. Check the access terms on the image bank's page before use."
       }
     ]
   },

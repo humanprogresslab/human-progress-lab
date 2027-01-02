@@ -1,0 +1,90 @@
+{
+  "slug": "warning-vulnerable-people-about-dangerous-heat-before-it-strikes",
+  "problem_title": "Warning vulnerable people about dangerous heat before it strikes",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Science of the Total Environment (2023)",
+      "what": "Trained national and regional AI models in Japan to predict daily heat-related ambulance calls from weather and the effects of several hot days.",
+      "result": "Regional models closely predicted daily emergency call surges, helping planners anticipate demand. The study tested past records of emergency calls rather than measuring lives saved after deployment.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "heat-japan"
+      ]
+    },
+    {
+      "who": "Researchers publishing in PLOS ONE (2018)",
+      "what": "Used AI to analyze six years of emergency-room visits for heat illness, together with 19 types of weather data, to find when to issue heat warnings.",
+      "result": "Heat illness rose sharply when temperatures reached 32.58°C for two days in a row or when the heat index, a measure combining temperature and humidity, reached 79.64. These levels could help decide when to issue local alerts.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "heat-mars"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show AI can predict surges in heat-related ambulance calls and set health-based warning thresholds from hospital records. We found no source proving AI heat alerts alone lowered deaths in routine city operations.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that estimates heat risk in each neighborhood using weather, housing, tree cover and the number of older residents.",
+      "Create easy-to-use alerts in local languages that reach outdoor workers and isolated older residents who do not use smartphone apps."
+    ],
+    "datasets": [
+      {
+        "name": "Caravan global weather and catchment time-series archive",
+        "url": "https://doi.org/10.5281/zenodo.7540792",
+        "license": "CC-BY 4.0",
+        "access_notes": "Open Zenodo archive including daily meteorological variables useful for regional heat-exposure modeling."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "cooling access, worker protections and community outreach",
+    "text": "The World Health Organization notes that heat stress is a leading cause of weather-related deaths and worsens heart, lung, and chronic illnesses. Warnings cannot protect people who lack air conditioning, shaded rest breaks, safe housing, or local check-ins.",
+    "source_ids": [
+      "heat-who"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed studies show AI can predict heat-related emergency demand and set warning thresholds, but real-world mortality reductions depend on cooling and outreach."
+  },
+  "sources": [
+    {
+      "id": "heat-japan",
+      "title": "Effects of heatwave features on machine-learning-based heat-related ambulance calls prediction models in Japan.",
+      "authors": "Ke D, Takahashi K, Takakura J, Takara K, Kamranzad B.",
+      "year": 2023,
+      "venue": "The Science of the total environment",
+      "doi_or_url": "https://doi.org/10.1016/j.scitotenv.2023.162283",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "heat-mars",
+      "title": "Defining heatwave thresholds using an inductive machine learning approach.",
+      "authors": "Park J, Kim J.",
+      "year": 2018,
+      "venue": "PloS one",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0206872",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "heat-who",
+      "title": "Climate change: Heat and health fact sheet",
+      "authors": "World Health Organization",
+      "year": null,
+      "venue": "WHO",
+      "doi_or_url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "flood-caravan",
+      "title": "Caravan - A global community dataset for large-sample hydrology",
+      "authors": "Kratzert F, Nearing G, Addor N, et al.",
+      "year": 2023,
+      "venue": "Zenodo",
+      "doi_or_url": "https://doi.org/10.5281/zenodo.7540792",
+      "verified_via": "DataCite API HTTP 200, this run (states cc-by-4.0)"
+    }
+  ]
+}

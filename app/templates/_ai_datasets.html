@@ -1,0 +1,15 @@
+{% if datasets %}
+<ul class="ai-datasets">
+  {% for dataset in datasets %}
+  <li class="ai-dataset">
+    {% set link = dataset.url|safe_url %}
+    {% if link %}
+    <a class="ai-dataset-link" href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ dataset.name }} ↗<span class="sr-only"> (opens in a new tab)</span></a>
+    {% else %}
+    <span class="ai-dataset-name">{{ dataset.name }}</span>
+    {% endif %}
+    <p class="ai-dataset-meta"><span class="sr-only">License and access: </span>{{ dataset.license }}{% if dataset.access_note %}&nbsp;· {{ dataset.access_note }}{% endif %}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

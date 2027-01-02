@@ -89,19 +89,16 @@
       {% endif %}
       <p class="prob">Problem: <a href="{{ task.problem_url }}">{{ task.problem_title }}</a></p>
       <dl class="ai-task-facts">
+        {% if task.datasets %}
         <div>
           <dt>Datasets</dt>
           <dd>
-            {% if task.datasets %}
-              {% for dataset in task.datasets %}
-                {% set link = dataset.url|safe_url %}
-                {% if link %}<a href="{{ link }}" target="_blank" rel="noopener noreferrer">{{ dataset.name }} ↗<span class="sr-only"> (opens in a new tab)</span></a>{% else %}{{ dataset.name }}{% endif %}{% if not loop.last %} · {% endif %}
-              {% endfor %}
-            {% else %}
-              No public dataset linked yet
-            {% endif %}
+            {% set datasets = task.datasets %}
+            {% include "_ai_datasets.html" %}
           </dd>
         </div>
+        {% endif %}
+        {% if task.skills %}
         <div>
           <dt>Skill needed</dt>
           <dd>
@@ -111,6 +108,7 @@
             {% endfor %}
           </dd>
         </div>
+        {% endif %}
       </dl>
     </div>
     <div class="ai-index-action">

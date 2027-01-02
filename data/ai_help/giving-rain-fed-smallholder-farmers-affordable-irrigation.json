@@ -1,0 +1,90 @@
+{
+  "slug": "giving-rain-fed-smallholder-farmers-affordable-irrigation",
+  "problem_title": "Giving rain-fed small-scale farmers affordable irrigation",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Remote Sensing (2021)",
+      "what": "Used AI that learns patterns from data to examine Landsat and Sentinel satellite images to map irrigated versus rain-fed farmland in Mpumalanga Province, South Africa.",
+      "result": "This use of satellite images helped identify where irrigation already exists to guide water planning. It maps farmland rather than putting pumps in farmers' hands.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "irr-rf"
+      ]
+    },
+    {
+      "who": "Goap and colleagues (Computers and Electronics in Agriculture, 2018)",
+      "what": "Built a freely available irrigation system that combines soil-moisture sensors, weather forecasts and AI to predict how much water a field needs.",
+      "result": "The prototype automated irrigation scheduling from local field and weather data, though large-scale adoption by low-income small-scale farmers was not demonstrated.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "irr-iot"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show AI can map irrigated land from satellites and schedule watering from field sensors. We found no evidence that AI alone makes irrigation hardware affordable for small-scale farmers who depend on rain.",
+  "open_for_builders": {
+    "tasks": [
+      "Use free satellite images to map where farms that depend on rain have water at different times of year and could use solar pumps.",
+      "Build low-cost advice sent by text message or voice that tells farmers when to water without expensive sensors in their fields."
+    ],
+    "datasets": [
+      {
+        "name": "USGS Earth observation and water resources data (Landsat / USGS)",
+        "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+        "license": "U.S. Public Domain",
+        "access_notes": "USGS-authored satellite and water datasets are in the U.S. Public Domain and freely downloadable for irrigation mapping."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "pump costs, water access and lack of maintenance",
+    "text": "A 2020 study in Tanzania notes that many irrigation projects in Africa south of the Sahara stop working when they are not maintained. Farmers need affordable pumps, credit, reliable water sources and local repair services before software helps.",
+    "source_ids": [
+      "irr-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Satellite mapping and sensor prototypes are shown in studies, but the main barriers for rain-fed smallholders are hardware costs, financing, and maintenance."
+  },
+  "sources": [
+    {
+      "id": "irr-rf",
+      "title": "Application of the Random Forest Classifier to Map Irrigated Areas Using Google Earth Engine.",
+      "authors": "Magidi J, Nhamo L, Mpandeli S, Mabhaudhi T.",
+      "year": 2021,
+      "venue": "Remote sensing",
+      "doi_or_url": "https://doi.org/10.3390/rs13050876",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "irr-iot",
+      "title": "An IoT based smart irrigation management system using Machine learning and open source technologies",
+      "authors": "Goap A, Sharma D, Shukla AK, Rama Krishna C.",
+      "year": 2018,
+      "venue": "Computers and Electronics in Agriculture.",
+      "doi_or_url": "https://doi.org/10.1016/j.compag.2018.09.040",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "irr-bot",
+      "title": "Farmer-Led Irrigation and its Impacts on Smallholder Farmers' Crop Income: Evidence from Southern Tanzania.",
+      "authors": "Osewe M, Liu A, Njagi T.",
+      "year": 2020,
+      "venue": "International journal of environmental research and public health",
+      "doi_or_url": "https://doi.org/10.3390/ijerph17051512",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ars-usgs-lic",
+      "title": "USGS Copyrights and Credits",
+      "authors": "U.S. Geological Survey",
+      "year": null,
+      "venue": "USGS",
+      "doi_or_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+      "verified_via": "HTTP 200 via httpFetch, this run (states U.S. Public Domain)"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "slug": "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed",
+  "problem_title": "Detecting methane super-emitters from space so leaks can be fixed",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Růžička and colleagues (Scientific Reports, 2023)",
+      "what": "Built AI that finds clouds of methane gas in images taken from aircraft, and shared a labeled collection of those images for other researchers.",
+      "result": "Existing methods raise many false alarms and need people to review their results. In tests, the new AI raised fewer false alarms than a standard detection method.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ch4-starcop"
+      ]
+    },
+    {
+      "who": "Researchers publishing in Journal of Environmental Management (2025)",
+      "what": "Combined two types of AI to find and outline very large methane leaks in satellite images.",
+      "result": "The system found large clouds of methane without people tracing their outlines. The study did not measure whether the leaks were later repaired.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ch4-tropomi"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can find clouds of methane gas, which warms the climate, in images from aircraft and satellites. Getting leaks fixed still depends on the companies that operate the equipment and on regulators.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that works with different satellites and reliably finds methane leaks in cloudy conditions and over bright or rugged land.",
+      "Build open tools that connect detected methane leaks to the companies responsible and check whether those leaks stop."
+    ],
+    "datasets": [
+      {
+        "name": "Carbon Mapper Open Data Portal",
+        "url": "https://data.carbonmapper.org/",
+        "license": "Carbon Mapper Terms of Use (non-commercial, attribution, share-alike)",
+        "access_notes": "Public portal. The Carbon Mapper Terms of Use, updated January 13, 2026, allow non-commercial use with credit to Carbon Mapper, and require shared copies to use the same non-commercial terms. Commercial use needs a separate agreement."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "getting operators to fix leaks and enforcing rules",
+    "text": "A 2019 study in Nature noted that there is little data on large methane leaks from individual sites, which makes it harder to decide how to stop them. Finding a leak from space still leaves the need for site workers or regulators to close valves and repair faulty equipment.",
+    "source_ids": [
+      "ch4-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed studies demonstrate automated methane plume detection from airborne and satellite data, though emission cuts still hinge on operator action and enforcement."
+  },
+  "sources": [
+    {
+      "id": "ch4-starcop",
+      "title": "Semantic segmentation of methane plumes with multi-band light-spectrum machine learning models.",
+      "authors": "Růžička V, Mateo-Garcia G, Gómez-Chova L, Vaughan A, Guanter L, Markham A.",
+      "year": 2023,
+      "venue": "Scientific reports",
+      "doi_or_url": "https://doi.org/10.1038/s41598-023-44918-6",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ch4-tropomi",
+      "title": "The integration of vision transformers and SAM for automated methane super-emitter detection using TROPOMI data.",
+      "authors": "Marjani M, Mahdianpari M, Varon DJ, Mohammadimanesh F.",
+      "year": 2025,
+      "venue": "Journal of environmental management",
+      "doi_or_url": "https://doi.org/10.1016/j.jenvman.2025.127034",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "ch4-bot",
+      "title": "California's methane super-emitters.",
+      "authors": "Duren RM, Thorpe AK, Foster KT, Rafiq T, Hopkins FM, Yadav V, Bue BD, Thompson DR, Conley S, Colombi NK, Frankenberg C, McCubbin IB, Eastwood ML, Falk M, Herner JD, Croes BE, Green RO, Miller CE.",
+      "year": 2019,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-019-1720-3",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}
