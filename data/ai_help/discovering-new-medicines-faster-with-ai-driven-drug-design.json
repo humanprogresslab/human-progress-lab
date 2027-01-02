@@ -1,0 +1,87 @@
+{
+  "slug": "discovering-new-medicines-faster-with-ai-driven-drug-design",
+  "problem_title": "Discovering new medicines faster with artificial intelligence (AI)-driven drug design",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Jumper and colleagues, DeepMind",
+      "what": "Built AlphaFold, an AI system that predicts the three-dimensional shapes of proteins.",
+      "result": "In an international competition, AlphaFold usually predicted protein shapes about as well as laboratory methods could determine them. Knowing a protein's shape does not guarantee a safe and effective medicine.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "drug-alphafold"
+      ]
+    },
+    {
+      "who": "Ren and colleagues, Insilico Medicine",
+      "what": "Used AI to find a protein involved in lung scarring and design a drug that acts on it.",
+      "result": "An early safety trial with 78 healthy people found the drug candidate safe enough for further testing, with chance deciding who received the drug or an inactive treatment and neither participants nor researchers knowing which. The trial did not test whether the drug helps patients.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "drug-insilico"
+      ]
+    }
+  ],
+  "already_working_summary": "AlphaFold predicted the shapes of proteins in an international research competition, and an AI-designed drug candidate reached early safety trials in people. These studies do not show that the AI-designed drug helps patients.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI models that predict whether a drug will reach diseased tissue without harming healthy tissue.",
+      "Create shared tests for how well AI predicts harmful effects of drugs on people before those drugs enter human trials."
+    ],
+    "datasets": [
+      {
+        "name": "AlphaFold Protein Structure Database (EMBL-EBI)",
+        "url": "https://alphafold.ebi.ac.uk/",
+        "license": "CC BY 4.0",
+        "access_notes": "Available for academic and commercial use with credit to AlphaFold. Use is also subject to EMBL-EBI terms."
+      },
+      {
+        "name": "ChEMBL Bioactivity Database",
+        "url": "https://www.ebi.ac.uk/chembl/",
+        "license": "CC BY-SA 3.0 Unported",
+        "access_notes": "Public database download from EMBL-EBI. Credit ChEMBL and share adapted versions under the same license."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "most drug candidates fail in human trials",
+    "text": "Sun and colleagues note that 90% of drug development involving human studies fails, partly because early research overlooks how drugs behave in the human body. AI can shorten early drug design, but human trials still take years and can fail because of unexpected biological effects or harm.",
+    "source_ids": [
+      "drug-sun"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "AI clearly accelerates protein-structure prediction and early molecule design into Phase I trials, but proof that AI improves late-stage clinical success rates or yields approved drugs is still pending."
+  },
+  "sources": [
+    {
+      "id": "drug-alphafold",
+      "title": "Highly accurate protein structure prediction with AlphaFold",
+      "authors": "Jumper J, Evans R, Pritzel A, et al.",
+      "year": 2021,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-021-03819-2",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "drug-insilico",
+      "title": "A small-molecule TNIK inhibitor targets fibrosis in preclinical and clinical models",
+      "authors": "Ren F, Aliper A, Chen J, et al.",
+      "year": 2025,
+      "venue": "Nature Biotechnology",
+      "doi_or_url": "https://doi.org/10.1038/s41587-024-02143-0",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "drug-sun",
+      "title": "Why 90% of clinical drug development fails and how to improve it?",
+      "authors": "Sun D, Gao W, Hu H, Zhou S",
+      "year": 2022,
+      "venue": "Acta Pharmaceutica Sinica B",
+      "doi_or_url": "https://doi.org/10.1016/j.apsb.2022.02.002",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

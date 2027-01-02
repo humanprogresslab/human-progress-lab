@@ -7,6 +7,7 @@ file show nothing. Early-idea uses are listed under Open for builders.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -56,6 +57,15 @@ INDEX_COPY = {
 PRIORITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+LIMIT_SENTENCE_RE = re.compile(r".+?(?:[.!?](?=\s|$)|$)")
+UNKNOWN_LICENSE_LABEL = "License not stated, check source"
+UNKNOWN_LICENSES = {
+    "unknown",
+    "not stated",
+    "license not confirmed",
+    "license not stated",
+}
+log = logging.getLogger(__name__)
 
 # Whole sentences selected from Research JSON for page length (1–2 per example).
 # Each string must appear unchanged in the source file.
@@ -278,9 +288,72 @@ def _resolved_sources(raw: dict, source_ids) -> list[dict]:
         resolved.append({
             "id": source_id,
             "label": source_label(source),
+            "title": (source.get("title") or "").strip(),
             "url": href,
             "doi_or_url": source.get("doi_or_url") or "",
         })
+    return resolved
+
+
+def dataset_access_note(dataset: dict) -> str:
+    """Read the stored access note. Prefer a non-empty access_note if both spellings exist."""
+    note = dataset.get("access_note")
+    if isinstance(note, str) and note.strip():
+        return note.strip()
+    notes = dataset.get("access_notes")
+    if isinstance(notes, str) and notes.strip():
+        return notes.strip()
+    return ""
+
+
+def dataset_license_label(dataset: dict) -> str:
+    raw = dataset.get("license")
+    text = raw.strip() if isinstance(raw, str) else ""
+    if not text or text.lower() in UNKNOWN_LICENSES:
+        return UNKNOWN_LICENSE_LABEL
+    return text
+
+
+def _builder_datasets(raw: dict) -> list[dict]:
+    datasets = []
+    for dataset in (raw.get("open_for_builders") or {}).get("datasets") or []:
+        if not isinstance(dataset, dict):
+            continue
+        datasets.append({
+            "name": dataset.get("name") or "",
+            "url": dataset.get("url") or "",
+            "license": dataset_license_label(dataset),
+            "access_note": dataset_access_note(dataset),
+        })
+    return datasets
+
+
+def summary_sources_for_section(raw: dict) -> list[dict]:
+    """Resolve already_working_summary_source_ids against the section sources.
+
+    Skip duplicates and unresolved IDs before numbering. Missing source IDs
+    are logged so editors can fix them. An absent field yields no sources.
+    """
+    source_ids = raw.get("already_working_summary_source_ids")
+    if not isinstance(source_ids, list) or not source_ids:
+        return []
+    by_id = _sources_by_id(raw)
+    resolved = []
+    seen = set()
+    for source_id in source_ids:
+        if not source_id or source_id in seen:
+            continue
+        seen.add(source_id)
+        if source_id not in by_id:
+            log.warning(
+                "Unresolved already_working_summary source id %s on %s",
+                source_id,
+                raw.get("slug") or "",
+            )
+            continue
+        item = _resolved_sources(raw, [source_id])[0]
+        item["number"] = len(resolved) + 1
+        resolved.append(item)
     return resolved
 
 
@@ -304,6 +377,31 @@ def _use_item(raw: dict, item: dict, result_sentences: list[str], item_id: str) 
     }
 
 
+def _split_limit_sentences(text: str) -> list[str]:
+    return [part.strip() for part in LIMIT_SENTENCE_RE.findall((text or "").strip()) if part.strip()]
+
+
+def limits_for_section(raw: dict, slug: str) -> list[str]:
+    """Read Where AI won't help lines from the section JSON.
+
+    Prefer an explicit ``limits`` list when present. Otherwise split
+    ``where_ai_wont_help.text`` into sentences so the existing bullet markup
+    stays the same. Fall back to DISPLAY_CUTS only when the JSON has no text.
+    """
+    wont = raw.get("where_ai_wont_help")
+    if isinstance(wont, dict):
+        lines = wont.get("limits")
+        if isinstance(lines, list):
+            cleaned = [str(item).strip() for item in lines if str(item).strip()]
+            if cleaned:
+                return cleaned
+        text = (wont.get("text") or "").strip()
+        if text:
+            return _split_limit_sentences(text)
+    cuts = DISPLAY_CUTS.get(slug) or {}
+    return list(cuts.get("limits") or [])
+
+
 def load_section(slug: str) -> dict | None:
     raw = _load_raw(slug)
     if raw is None:
@@ -325,12 +423,7 @@ def load_section(slug: str) -> dict | None:
         item["short_title"] = use_titles[index] if index < len(use_titles) else item["title"]
     for item in early:
         item["short_title"] = item.get("short_title") or item["title"]
-    datasets = []
-    for dataset in (raw.get("open_for_builders") or {}).get("datasets") or []:
-        datasets.append({
-            "name": dataset.get("name") or "",
-            "url": dataset.get("url") or "",
-        })
+    datasets = _builder_datasets(raw)
     tasks = []
     task_texts = (raw.get("open_for_builders") or {}).get("tasks") or []
     task_ids = TASK_IDS.get(slug) or []
@@ -351,11 +444,13 @@ def load_section(slug: str) -> dict | None:
             "skill_help": [SKILL_HELP[name] for name in skills if name in SKILL_HELP],
             "status": "open",
         })
-    limits = cuts.get("limits") or []
+    limits = limits_for_section(raw, slug)
     limit_sources = _resolved_sources(
         raw, (raw.get("where_ai_wont_help") or {}).get("source_ids")
     )
-    if not already and not tasks and not early and not limits:
+    summary = (raw.get("already_working_summary") or "").strip()
+    summary_sources = summary_sources_for_section(raw) if summary and not already else []
+    if not already and not tasks and not early and not limits and not summary:
         return None
     return {
         "problem_slug": slug,
@@ -363,6 +458,8 @@ def load_section(slug: str) -> dict | None:
         "problem_title": raw.get("problem_title") or "",
         "last_reviewed": raw.get("last_reviewed") or "",
         "already_working": already,
+        "already_working_summary": summary,
+        "summary_sources": summary_sources,
         "early_ideas": early,
         "builder_tasks": tasks,
         "limits": limits,

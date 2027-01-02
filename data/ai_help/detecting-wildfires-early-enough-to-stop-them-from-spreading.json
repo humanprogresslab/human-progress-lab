@@ -1,0 +1,105 @@
+{
+  "slug": "detecting-wildfires-early-enough-to-stop-them-from-spreading",
+  "problem_title": "Detecting wildfires early enough to stop them from spreading",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Sensors (2022)",
+      "what": "Collected 6,000 drone images of wildfires and trained AI to spot smoke when fires begin.",
+      "result": "The AI could detect early smoke in drone images, but small or poor-quality collections of images can make it less reliable in real forests.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "fire-yolo"
+      ]
+    },
+    {
+      "who": "Ghali and colleagues (Sensors, 2022)",
+      "what": "Tested AI that detects and outlines wildfires in drone images.",
+      "result": "The models identified fire zones in aerial test images, but performance in day-to-day decisions about sending firefighters was not evaluated.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "fire-uav"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can spot early smoke and flames in images from drones and cameras. Stopping a fire still requires firefighters to arrive quickly, especially when plants are dry.",
+  "open_for_builders": {
+    "tasks": [
+      "Cut false alarms from fog, dust, and farm burns in mountain-top camera and satellite smoke detectors.",
+      "Combine real-time satellite hot-spot feeds with wind and drought maps to prioritize which new ignitions could grow fastest overnight."
+    ],
+    "datasets": [
+      {
+        "name": "FLAME (Fire Luminosity Airborne-based Machine learning Evaluation) dataset",
+        "url": "https://doi.org/10.21227/qad6-r683",
+        "license": "CC-BY 4.0",
+        "access_notes": "Open IEEE DataPort aerial drone wildfire RGB and thermal imagery dataset for training fire-detection models."
+      },
+      {
+        "name": "NASA FIRMS (Fire Information for Resource Management System)",
+        "url": "https://firms.modaps.eosdis.nasa.gov/",
+        "license": "NASA open data; no restrictions on use or redistribution",
+        "access_notes": "Free near-real-time global data from NASA satellites showing active fires. NASA data can be reused and shared without restrictions; NASA asks users to credit the source. Downloading older data requires signing in or confirming an email address."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "severe drought, dry fuels and limited fire crews",
+    "text": "A 2024 Nature study found that drought fuels overnight burning across North America, with 99% of overnight events tied to large fires over 10 square kilometers. Spotting a fire early does not clear dry brush or add firefighting crews when extreme weather drives rapid spread.",
+    "source_ids": [
+      "fire-nature"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed vision studies show promising smoke and fire detection from aerial imagery, though real-world false alarms and severe drought conditions remain major limits."
+  },
+  "sources": [
+    {
+      "id": "fire-yolo",
+      "title": "A Wildfire Smoke Detection System Using Unmanned Aerial Vehicle Images Based on the Optimized YOLOv5.",
+      "authors": "Mukhiddinov M, Abdusalomov AB, Cho J.",
+      "year": 2022,
+      "venue": "Sensors (Basel, Switzerland)",
+      "doi_or_url": "https://doi.org/10.3390/s22239384",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "fire-uav",
+      "title": "Deep Learning and Transformer Approaches for UAV-Based Wildfire Detection and Segmentation.",
+      "authors": "Ghali R, Akhloufi MA, Mseddi WS.",
+      "year": 2022,
+      "venue": "Sensors (Basel, Switzerland)",
+      "doi_or_url": "https://doi.org/10.3390/s22051977",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "fire-nature",
+      "title": "Drought triggers and sustains overnight fires in North America.",
+      "authors": "Luo K, Wang X, de Jong M, Flannigan M.",
+      "year": 2024,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-024-07028-5",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "fire-flame",
+      "title": "FLAME dataset: Aerial Imagery Pile burn detection using drones (UAVs)",
+      "authors": "Shamsoshoara A, Afghah F, Razi A, et al.",
+      "year": 2020,
+      "venue": "IEEE DataPort",
+      "doi_or_url": "https://doi.org/10.21227/qad6-r683",
+      "verified_via": "DataCite API HTTP 200, this run (states cc-by-4.0)"
+    },
+    {
+      "id": "fire-firms",
+      "title": "NASA FIRMS: Fire Information for Resource Management System",
+      "authors": "NASA LANCE",
+      "year": null,
+      "venue": "NASA",
+      "doi_or_url": "https://firms.modaps.eosdis.nasa.gov/",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    }
+  ]
+}

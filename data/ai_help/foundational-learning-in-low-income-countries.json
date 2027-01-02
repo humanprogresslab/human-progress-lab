@@ -1,0 +1,81 @@
+{
+  "slug": "foundational-learning-in-low-income-countries",
+  "problem_title": "Foundational learning in low-income countries",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Muralidharan, Singh, and Ganimian, in urban India",
+      "what": "Evaluated Mindspark, an after-school learning program that adjusts lessons to each middle-school student, in a study that used a lottery to choose participants.",
+      "result": "After 4.5 months, students who won access scored higher in math and Hindi than those who did not. The study took place after school in cities, so it does not show how the program would work in primary classrooms.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "edu-mindspark"
+      ]
+    },
+    {
+      "who": "De Simone, Tiberti, Barron Rodriguez, and Manolio, World Bank, in Nigeria",
+      "what": "Evaluated a six-week virtual tutoring program using Microsoft Copilot powered by GPT-4 for first-year senior secondary students in a trial that chose by chance which students received the tutoring.",
+      "result": "Students improved in English and on a broader test covering English, AI knowledge and computer skills. Girls and students who started with higher scores gained the most, and the trial did not study younger children.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "edu-nigeria"
+      ]
+    }
+  ],
+  "already_working_summary": "Trials in India and Nigeria that used chance to decide who received the program show that learning software and AI tutoring can improve test scores in schools with limited resources. Both trials involved older students, so it remains unclear whether similar tools help young children learn basic reading and math across a whole country.",
+  "open_for_builders": {
+    "tasks": [
+      "Test offline AI reading and math tutors in local languages with children aged 6 to 10 in low-income public schools, choosing by chance which children receive them.",
+      "Build low-cost AI assistants that help teachers plan lessons and group students by skill level without requiring every child to have a device."
+    ],
+    "datasets": [
+      {
+        "name": "World Bank Education Statistics (EdStats)",
+        "url": "https://datacatalog.worldbank.org/",
+        "license": "CC BY 4.0",
+        "access_notes": "Public World Bank dataset. Users must give credit."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "national policy priorities, teacher support, and school systems",
+    "text": "A 2025 survey covered 931 senior education officials in 35 low- and middle-income countries. National policymakers gave relatively low priority to basic learning skills. Software cannot replace government commitment, trained teachers, reliable electricity or well-organized teaching across school systems.",
+    "source_ids": [
+      "edu-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Two randomized controlled trials in India and Nigeria show real learning gains from adaptive and generative-AI instruction, though neither tested nationwide primary-school foundational reading and numeracy."
+  },
+  "sources": [
+    {
+      "id": "edu-mindspark",
+      "title": "Disrupting Education? Experimental Evidence on Technology-Aided Instruction in India",
+      "authors": "Muralidharan K, Singh A, Ganimian AJ",
+      "year": 2019,
+      "venue": "American Economic Review",
+      "doi_or_url": "https://doi.org/10.1257/aer.20171112",
+      "verified_via": "OpenAlex DOI lookup + Crossref, this run"
+    },
+    {
+      "id": "edu-nigeria",
+      "title": "From Chalkboards to Chatbots: Evaluating the Impact of Generative AI on Learning Outcomes in Nigeria",
+      "authors": "De Simone ME, Tiberti F, Barron Rodriguez M, Manolio F",
+      "year": 2025,
+      "venue": "World Bank Policy Research Working Paper",
+      "doi_or_url": "https://doi.org/10.1596/1813-9450-11125",
+      "verified_via": "Crossref + OpenAlex DOI lookup, this run"
+    },
+    {
+      "id": "edu-bot",
+      "title": "Understanding education policy preferences: Survey experiments with policymakers in 35 developing countries",
+      "authors": "Crawfurd L, Hares S, Minardi A, Sandefur J",
+      "year": 2025,
+      "venue": "World Development",
+      "doi_or_url": "https://doi.org/10.1016/j.worlddev.2025.107140",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

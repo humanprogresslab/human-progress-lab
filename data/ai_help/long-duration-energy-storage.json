@@ -1,0 +1,87 @@
+{
+  "slug": "long-duration-energy-storage",
+  "problem_title": "Long-duration energy storage",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Severson and colleagues, Stanford, MIT, and Toyota Research Institute",
+      "what": "Used AI that learns patterns from data on early charging and use data from 124 commercial lithium-ion batteries to predict their lifetimes.",
+      "result": "Using the first 100 charging and discharging rounds, the best model predicted battery lifetime with a 9.1% error. The study tested these batteries in a lab, not systems that store grid electricity for several days.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ldes-severson"
+      ]
+    },
+    {
+      "who": "Attia and colleagues, Stanford, MIT, and Toyota Research Institute",
+      "what": "Used AI to choose each new fast-charging experiment based on the results of earlier tests.",
+      "result": "The system found long-lasting charging methods among 224 candidates in 16 days, compared with more than 500 days for testing every method. This shows faster laboratory testing, not a working long-term storage system on the electricity grid.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "ldes-attia"
+      ]
+    }
+  ],
+  "already_working_summary": "AI has helped predict how long lithium-ion batteries will last and sped up laboratory tests of charging methods. There is little direct evidence from peer-reviewed studies that AI has solved the problem of storing electricity for days or seasons.",
+  "open_for_builders": {
+    "tasks": [
+      "Adapt these AI tools to other ways of storing energy for long periods, such as iron-air batteries, liquid-based batteries and stored heat.",
+      "Build open tests that compare how well AI forecasts and manages stored electricity during several days with little wind or sunlight."
+    ],
+    "datasets": [
+      {
+        "name": "MIT-Stanford-TRI Fast-Charging Battery Cycling Dataset (124 LFP/graphite cells)",
+        "url": "https://doi.org/10.1038/s41560-019-0356-8",
+        "license": "CC BY 4.0",
+        "access_notes": "Official Toyota Research Institute dataset of 124 commercial batteries tested through repeated charging. Users must give credit."
+      },
+      {
+        "name": "Materials Project",
+        "url": "https://next-gen.materialsproject.org/about/terms",
+        "license": "CC BY 4.0 (except GNoME-derived data, which is non-commercial, and other data with separate terms)",
+        "access_notes": "CC BY 4.0, except GNoME-derived data, which is non-commercial. Register to use Materials Project data, and give credit to the Materials Project. Some other data also have separate terms."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "cost of storing energy and energy lost",
+    "text": "Sepulveda and colleagues modelled electricity systems with very low carbon emissions and found that storage costs and energy losses were the main factors. A system storing electricity would need to cost $20 or less for each kilowatt-hour it can store to cut electricity costs by at least 10%. Meeting that target requires cheaper equipment and manufacturing, which software alone cannot provide.",
+    "source_ids": [
+      "ldes-sepulveda"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Strong peer-reviewed AI results exist for lithium-ion battery testing and lifetime prediction, but direct evidence on AI improving multi-day or seasonal long-duration storage systems is still limited."
+  },
+  "sources": [
+    {
+      "id": "ldes-severson",
+      "title": "Data-driven prediction of battery cycle life before capacity degradation",
+      "authors": "Severson KA, Attia PM, Jin N, et al.",
+      "year": 2019,
+      "venue": "Nature Energy",
+      "doi_or_url": "https://doi.org/10.1038/s41560-019-0356-8",
+      "verified_via": "OpenAlex DOI lookup + Nature Energy page HTTP 200, this run"
+    },
+    {
+      "id": "ldes-attia",
+      "title": "Closed-loop optimization of fast-charging protocols for batteries with machine learning",
+      "authors": "Attia PM, Grover A, Jin N, et al.",
+      "year": 2020,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-020-1994-5",
+      "verified_via": "Europe PMC REST API + OpenAlex DOI lookup, this run"
+    },
+    {
+      "id": "ldes-sepulveda",
+      "title": "The design space for long-duration energy storage in decarbonized power systems",
+      "authors": "Sepulveda NA, Jenkins JD, Edington A, Mallapragada DS, Lester RK",
+      "year": 2021,
+      "venue": "Nature Energy",
+      "doi_or_url": "https://doi.org/10.1038/s41560-021-00796-8",
+      "verified_via": "OpenAlex DOI lookup + Nature Energy page HTTP 200, this run"
+    }
+  ]
+}

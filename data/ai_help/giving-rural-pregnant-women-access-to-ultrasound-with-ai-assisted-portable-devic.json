@@ -1,0 +1,63 @@
+{
+  "slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic",
+  "problem_title": "Giving rural pregnant women access to ultrasound with artificial intelligence (AI)-assisted portable devices",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Stringer and colleagues, in Lusaka, Zambia, and Chapel Hill, North Carolina",
+      "what": "Evaluated a battery-powered ultrasound device whose built-in AI uses simple sweeps across the abdomen to estimate the stage of pregnancy.",
+      "result": "In a study of 400 pregnancies, the estimates of beginners using AI were off by an average of 3.2 days, compared with 3.0 days for specialists. Results were similar in Zambia and North Carolina.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "us-stringer"
+      ]
+    }
+  ],
+  "already_working_summary": "AI can help inexperienced health workers use low-cost portable ultrasound machines to estimate how far along a pregnancy is. We found no evidence that this approach is routinely used in rural pregnancy clinics across a whole country.",
+  "open_for_builders": {
+    "tasks": [
+      "Extend AI ultrasound tools to detect twins and pregnancy complications, then test them on new patients in rural clinics.",
+      "Build offline AI that runs on low-power devices and learns from pregnancy scans taken locally in low- and middle-income countries."
+    ],
+    "datasets": [
+      {
+        "name": "HC18 Grand Challenge Fetal Head Circumference Ultrasound Dataset",
+        "url": "https://hc18.grand-challenge.org/",
+        "license": "CC BY 4.0",
+        "access_notes": "Open access. Users must give credit."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "device costs, staff training and follow-up care",
+    "text": "A 2026 review says poor facilities, a need for staff training and unresolved rules limit AI ultrasound in places with few resources. An accurate scan only saves lives if clinics can afford the devices and can send high-risk pregnancies to staffed maternity care.",
+    "source_ids": [
+      "us-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "A strong prospective diagnostic accuracy study in Zambia and the US proves novice users can match experts for gestational age, while broader complication detection and health-system rollout remain in pilot stages."
+  },
+  "sources": [
+    {
+      "id": "us-stringer",
+      "title": "Diagnostic Accuracy of an Integrated AI Tool to Estimate Gestational Age From Blind Ultrasound Sweeps",
+      "authors": "Stringer JSA, Pokaprakarn T, Prieto JC, et al.",
+      "year": 2024,
+      "venue": "JAMA",
+      "doi_or_url": "https://doi.org/10.1001/jama.2024.10770",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "us-bot",
+      "title": "Artificial Intelligence-Assisted Fetal Ultrasound in Low-Resource Settings: Opportunities, Challenges, and Future Directions",
+      "authors": "Kumari P, Meena R.",
+      "year": 2026,
+      "venue": "Cureus",
+      "doi_or_url": "https://doi.org/10.7759/cureus.114172",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

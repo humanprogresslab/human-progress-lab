@@ -1,0 +1,72 @@
+{
+  "slug": "cutting-methane-emissions-from-cattle-with-feed-additives",
+  "problem_title": "Cutting methane emissions from cattle with feed additives",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Journal of Dairy Science (2022)",
+      "what": "Trained AI on 43,519 records from 3,483 dairy cows in 10 countries to estimate methane emissions from routine farm measurements.",
+      "result": "The study tested a cheaper way to estimate emissions without measuring each cow directly. It did not show whether commercial farms could rely on these estimates.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "cattle-rf"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can estimate methane from cows using ordinary farm records instead of expensive direct measurements. We found no source showing AI directly making feed additives cheaper or easier to give to cows that graze outdoors.",
+  "open_for_builders": {
+    "tasks": [
+      "Build low-cost AI that uses routine records of milk and animal feed to estimate whether additives reduce methane.",
+      "Use AI to search for new substances that reduce methane in cows' stomachs and keep working for grazing cattle."
+    ],
+    "datasets": [
+      {
+        "name": "RCSB Protein Data Bank (for rumen methanogen enzyme targets)",
+        "url": "https://www.rcsb.org/",
+        "license": "CC0 1.0",
+        "access_notes": "Open global archive of 3D protein structures under CC0 1.0 Public Domain Dedication, usable for computational screening of methane-inhibitor targets."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "additive costs, grazing delivery and farmer incentives",
+    "text": "A 2022 review describes several ways to reduce methane from cows, including feed additives made from seaweed or other substances, and changes to diet and breeding. It notes that few options are available for grazing cattle that do not receive extra feed. Wider use requires affordable solutions and ways to deliver them to cattle.",
+    "source_ids": [
+      "cattle-review"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI helps estimate cow emissions from farm proxies in research datasets, but the core barriers to feed additives are cost, pasture delivery, and farm economics."
+  },
+  "sources": [
+    {
+      "id": "cattle-rf",
+      "title": "Integrating heterogeneous across-country data for proxy-based random forest prediction of enteric methane in dairy cattle.",
+      "authors": "Negussie E, González-Recio O, Battagin M, Bayat AR, Boland T, de Haas Y, Garcia-Rodriguez A, Garnsworthy PC, Gengler N, Kreuzer M, Kuhla B, Lassen J, Peiren N, Pszczola M, Schwarm A, Soyeurt H, Vanlierde A, Yan T, Biscarini F.",
+      "year": 2022,
+      "venue": "Journal of dairy science",
+      "doi_or_url": "https://doi.org/10.3168/jds.2021-20158",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "cattle-review",
+      "title": "Invited review: Current enteric methane mitigation options.",
+      "authors": "Beauchemin KA, Ungerfeld EM, Abdalla AL, Alvarez C, Arndt C, Becquet P, Benchaar C, Berndt A, Mauricio RM, McAllister TA, Oyhantçabal W, Salami SA, Shalloo L, Sun Y, Tricarico J, Uwizeye A, De Camillis C, Bernoux M, Robinson T, Kebreab E.",
+      "year": 2022,
+      "venue": "Journal of dairy science",
+      "doi_or_url": "https://doi.org/10.3168/jds.2022-22091",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pet-pdb",
+      "title": "RCSB PDB Usage Policies",
+      "authors": "wwPDB / RCSB PDB",
+      "year": null,
+      "venue": "RCSB PDB",
+      "doi_or_url": "https://www.rcsb.org/pages/usage-policy",
+      "verified_via": "HTTP 200 via httpFetch, this run (states CC0 1.0)"
+    }
+  ]
+}

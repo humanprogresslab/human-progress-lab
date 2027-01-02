@@ -7,8 +7,19 @@ from pathlib import Path
 
 from html import unescape
 
+import pytest
+
 from app import create_app
-from app.ai_help import AI_EXPANDED_EARLIER, DISPLAY_CUTS, INDEX_COPY, load_section
+from app.ai_help import (
+    AI_EXPANDED_EARLIER,
+    DISPLAY_CUTS,
+    INDEX_COPY,
+    UNKNOWN_LICENSE_LABEL,
+    dataset_access_note,
+    dataset_license_label,
+    load_section,
+    summary_sources_for_section,
+)
 from app.config import TestConfig
 from conftest import query
 
@@ -23,9 +34,16 @@ SHORT_TITLE_SLUGS = (
     "cutting-road-traffic-deaths-in-low-and-middle-income-countries-with-ai-road-safety-audits",
 )
 DEMENTIA_SLUG = "screening-for-dementia-early-and-cheaply"
+WASTING_SLUG = "reaching-children-with-severe-wasting-with-therapeutic-food"
 LIVE_SLUGS = SHORT_TITLE_SLUGS + (DEMENTIA_SLUG,)
+TB_SLUG = "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays"
+COLD_SLUG = "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm"
+SECTION_SLUGS = tuple(sorted(
+    path.stem for path in DATA.glob("*.json") if path.name != "short_titles.json"
+))
+SECTION_FIXTURES = ROOT / "tests" / "fixtures" / "ai_help_sections"
 INDEX_PLASMA = "plasma (the superheated gas inside fusion machines)"
-OTHER_SLUG = "antimicrobial-resistance"
+OTHER_SLUG = "restoring-mobility-for-people-with-paralysis-using-wearable-robotic-exoskeletons"
 BASELINE_CSP = (
     "default-src 'self'; img-src 'self' data: https:; "
     "frame-src https://www.youtube-nocookie.com https://*.substack.com; "
@@ -72,8 +90,90 @@ def test_research_files_match_the_revised_hashes():
             "37fc06eed5c77648780e9889608cdc770b41d19855c53857f885fafebd3b0f5d",
         "screening-for-dementia-early-and-cheaply.json":
             "a54416ea42a6db20eaef47eb333903ca587b723150165518d64709c1d7dc6367",
+        "reaching-children-with-severe-wasting-with-therapeutic-food.json":
+            "24c92798a75160e55dcf93eae265df4f771a53423f07b022d1b65a00bff00acd",
         "ledger.yml":
-            "c4ee4e56d9a40c828a07eb7ed558b2284e2243c232daa1214b585688ecb1d017",
+            "a904f03113779fd5ceba635f7098f8b14606fb1fc17726af3460d8e90456f058",
+        "antimicrobial-resistance.json":
+            "dab7a158b897230929be3ea9d036a88e91dae7b1fca84bb7994d7ff81167f289",
+        "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing.json":
+            "63a47436bbd00b5b13020502b96645608cc7fa210471d8db8775bdce302d4e5c",
+        "carbon-dioxide-removal-at-scale.json":
+            "879dd640fe54af63780adaa8c9cd68363e826f693114ac6abde6adecea6a3a20",
+        "detecting-sepsis-early-enough-to-treat-it-in-hospitals.json":
+            "207673fc18c353cfe3fd3aa92462501572e6ec347afad53eceb5aa3dc8fe927c",
+        "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai.json":
+            "a6fa81c0271cae41c2c323441deab3a9f4a7a29bbc26586dc66094f43904cc55",
+        "discovering-new-medicines-faster-with-ai-driven-drug-design.json":
+            "6b74a1b046180618f159b6f165c1eaffe4acd7d5ad338ffd3326faffc185d627",
+        "finding-many-cancers-early-with-a-single-blood-test.json":
+            "648840264a61079ec85ab48169b5bf3914945f46e7b6b11d13f906c1b67d82c2",
+        "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays.json":
+            "554a2aa6da50414a629864db834065ce2759765ee575d39b1cfbec0620c3bd97",
+        "foundational-learning-in-low-income-countries.json":
+            "ba19cb6911624f97247cd775817616abb427a7dd505164f2080d9cf15afdb65c",
+        "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic.json":
+            "ae504dc8c4c78e08846cea6c4d1fb7e0bc88e2344d1daecd038b61117e2ff028",
+        "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes.json":
+            "a86e506a1ffa54883bfe30e7eb73c29e9500c55c58fd150ab7e86c58eb85d1cf",
+        "long-duration-energy-storage.json":
+            "e492e7959f7389b72803df60b2cf2558331c3a0f25281034226e831104bfb304",
+        "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation.json":
+            "e852c4a2ae3da0ac791f80c08004c7ad43302960d24280af49008af021f490a7",
+        "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems.json":
+            "db8936989a875fb3306ea7a9c0776ccf726fe5c9ab050d245292990aaad61d5f",
+        "pandemic-early-detection-and-rapid-response.json":
+            "a7de42db4456c249cac091e636ea16dea3758e657230c5cc274be4158f5158c7",
+        "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm.json":
+            "708615520378426daefb47de2fed5c4819776588053925d09bff590eab089cdc",
+        "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells.json":
+            "044bdcd4356453586072a505ca20dd78c329a5f327586439631e45b5e46f2c36",
+        "reducing-dependence-on-lithium-with-sodium-ion-batteries.json":
+            "583cd22495238efb9c4e4f953ddd9ed40e892952767ef8688521f56d43a7e815",
+        "safe-drinking-water-and-sanitation-access.json":
+            "f3bce60083c874601963b6798289e3618adac3ea7b1140ffc62412318b2b5fdc",
+        "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a.json":
+            "4d7fdf51cb4c60a35583091cf8a57f7fa5ead76eac0c63bbdb8a9bdad8b7936d",
+        "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages.json":
+            "44ffb1b8e3818bba02f17cf3815dd19312ae02921031a9ec52d418b6ec8a2b7e",
+        "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy.json":
+            "0ec4ba77ba6f194c9dce959fdc705e5976881e68980e91ba870a9fba830a17d6",
+        "cutting-methane-emissions-from-cattle-with-feed-additives.json":
+            "8b20f13e8c5b21d15308819565e7e61bcfca880bcea33e801100b1a69768e945",
+        "destroying-pfas-forever-chemicals-in-water-and-waste.json":
+            "0b41ae154d1eb490ebcd4283335b577e0002edf4ca2f835e0540e9917625663a",
+        "detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed.json":
+            "28c9e9842f34d079fb93559ceb55e122715e43feb5f7e47955d9ba9e7700b787",
+        "detecting-wildfires-early-enough-to-stop-them-from-spreading.json":
+            "5c3d7c73a54ba1843d2064920e89dbdd30e0cd75a844c5bd47a80acbaee8c00a",
+        "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs.json":
+            "5ab0785d0a8660f7972174c5eaa9913dff6c18bfef098900f4abe55ff59f49b8",
+        "finding-and-fixing-hidden-leaks-in-urban-water-networks.json":
+            "eb2e6be8a7d74587e8fd7a2cb978e5c63405b16e71b9444401e736deea25be21",
+        "giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca.json":
+            "6d7905d690bf4581dcb38dc18e431ff5015ad77ba1021e34b4060670118bfcad",
+        "giving-rain-fed-smallholder-farmers-affordable-irrigation.json":
+            "9bfdb0f1fddaf8e89f6ce2c4f327db0606d83c0df230842324db709acdb3723c",
+        "making-steel-without-coal-using-green-hydrogen.json":
+            "ed93aa8e1068270801156f23ade00b996bb3d83bead4789cf20ad8ffe8ee1bb1",
+        "producing-low-carbon-cement-and-concrete-at-commercial-scale.json":
+            "80b356245b65e5c838a8aba050ce5d5564640c354779f0df22eeac968f70aafd",
+        "producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry.json":
+            "71b1a477bcd7d81abfa167071594ff462b8872397f5205d908a475bff27bbd21",
+        "producing-nitrogen-fertilizer-with-low-carbon-ammonia.json":
+            "5b330c1a3848472e704ed3f0c3e6b52a1fb16c37758717f74568265c3e516bea",
+        "recovering-critical-battery-minerals-through-large-scale-battery-recycling.json":
+            "953a7d1bb3396bde9ac0e1d35d02ab4df30108c8556955ca33af0b7a3b26b530",
+        "recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes.json":
+            "10036e96ad703bebfc744e4d0eed3d58f35e05d3485044012adb9ee8385f209a",
+        "recycling-treated-wastewater-into-safe-drinking-water.json":
+            "bc9ac28707b30b27a455ef03b71f9895406f30ca68e89822e4b2c138b1c37123",
+        "removing-arsenic-from-drinking-water-with-low-cost-rural-treatment.json":
+            "7b3f9018ad6521bf6eb3059fed3184d08e4fc2e24c7c99dbfe756faf21d2a39e",
+        "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots.json":
+            "37185f16e1d6b0aa060e645b7796cc486716772d7a2774efd27d0a0a217ab352",
+        "warning-vulnerable-people-about-dangerous-heat-before-it-strikes.json":
+            "af0a1acc9a52969bd9e9052c1317dd86e336650acb71cd75145e65ed3c72932b",
     }
     for name, digest in expected.items():
         data = (DATA / name).read_bytes()
@@ -85,6 +185,12 @@ def test_ledger_is_kept_with_the_data():
     assert "ledger: hpl-ai-sections-samples" in ledger
     assert "cerv-ave-africa" in ledger
     assert DEMENTIA_SLUG in ledger
+    assert WASTING_SLUG in ledger
+    assert "B3-001" in ledger
+    assert "B1-001" in ledger
+    assert "B2-001" in ledger
+    assert "B1-067" in ledger
+    assert "B2-062" in ledger
 
 
 def test_section_renders_on_the_live_pages(db_path):
@@ -142,7 +248,7 @@ def test_other_pages_show_no_section_and_no_empty_state(db_path):
     assert "nothing proven yet" not in html.lower()
     slugs = [row["slug"] for row in query(db_path, "SELECT slug FROM problems")]
     for slug in slugs:
-        if slug in LIVE_SLUGS:
+        if slug in SECTION_SLUGS:
             continue
         page = client.get(f"/problems/{slug}").get_data(as_text=True)
         assert 'id="ai-help"' not in page, slug
@@ -179,7 +285,7 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
     text = unescape(html)
     assert "<h1>AI opportunities</h1>" in html
     expected = []
-    for slug in LIVE_SLUGS:
+    for slug in SECTION_SLUGS:
         section = load_section(slug)
         for task in section["builder_tasks"]:
             task = {**task, **INDEX_COPY.get(task["id"], {})}
@@ -208,11 +314,11 @@ def test_index_lists_only_real_tasks_with_working_links(db_path):
     health = client.get("/ai-opportunities?domain=Health").get_data(as_text=True)
     assert "cervical-clinic-phones" in health or "Test whether AI reading of cervix photos" in health
     assert "fusion-disruption-models" not in health
-    empty = client.get("/ai-opportunities?domain=Education").get_data(as_text=True)
-    assert "No tasks match these filters." in empty
-    assert "Clear filters" in empty
+    education = client.get("/ai-opportunities?domain=Education").get_data(as_text=True)
+    assert "foundational-learning-in-low-income-countries" in education
+    assert "No tasks match these filters." not in education
     index = client.get("/ai-opportunities").get_data(as_text=True)
-    assert "domain=Education" not in index
+    assert "domain=Education" in index
     assert ">Clear filters<" not in index
     assert "Open AI tasks for builders" in index
     assert "Real problems where AI could help, each with a public dataset to start from. Each task opens on its problem page. You only need an account to share results." in index
@@ -336,6 +442,7 @@ def test_short_titles_follow_problem_order_and_keep_research_sentences():
         "demonstrating-net-energy-fusion-power-for-clean-firm-electricity.json",
         "eliminating-cervical-cancer-through-hpv-vaccination-and-screening.json",
         "screening-for-dementia-early-and-cheaply.json",
+        "reaching-children-with-severe-wasting-with-therapeutic-food.json",
         "ledger.yml",
     ):
         assert (DATA / name).is_file()
@@ -383,3 +490,219 @@ def test_index_dementia_task_stands_alone(db_path):
     assert "these studies covered" not in index
     page = unescape(client.get(f"/problems/{DEMENTIA_SLUG}").get_data(as_text=True))
     assert "Test AI dementia screening in more countries and groups than these studies covered." in page
+
+
+def _ai_help_section(html: str) -> str:
+    start = html.index('<section class="ai-help')
+    end = html.index("</section>", start) + len("</section>")
+    return html[start:end]
+
+
+def test_existing_ai_help_sections_keep_the_same_limits_text(db_path):
+    client = _seeded(db_path).test_client()
+    for slug in LIVE_SLUGS:
+        html = client.get(f"/problems/{slug}").get_data(as_text=True)
+        raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+        section = load_section(slug)
+        assert section["limits"] == DISPLAY_CUTS[slug]["limits"]
+        assert " ".join(section["limits"]) == raw["where_ai_wont_help"]["text"]
+        page = unescape(html)
+        for sentence in section["limits"]:
+            assert sentence in page
+
+
+def test_wasting_page_shows_where_ai_wont_help_text(db_path):
+    raw = json.loads((DATA / f"{WASTING_SLUG}.json").read_text(encoding="utf-8"))
+    text = raw["where_ai_wont_help"]["text"]
+    section = load_section(WASTING_SLUG)
+    assert section is not None
+    assert section["limits"]
+    assert " ".join(section["limits"]) == text
+    client = _seeded(db_path).test_client()
+    html = client.get(f"/problems/{WASTING_SLUG}").get_data(as_text=True)
+    page = unescape(html)
+    assert 'id="ai-help"' in html
+    assert 'id="ai-limits"' in html
+    limits = unescape(html.split('id="ai-limits"', 1)[1].split("</div>", 1)[0])
+    assert "<li>" in limits
+    for sentence in section["limits"]:
+        assert sentence in page
+        assert f"<li>{sentence}</li>" in limits
+    assert "UNICEF says there is not enough funded demand for therapeutic food" in page
+    assert "finding more children does not pay for their food" in page
+
+
+def test_limits_fall_back_to_display_cuts_when_json_text_is_missing():
+    from app.ai_help import limits_for_section
+
+    slug = LIVE_SLUGS[0]
+    raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+    stripped = dict(raw)
+    stripped["where_ai_wont_help"] = {"source_ids": raw["where_ai_wont_help"]["source_ids"]}
+    assert limits_for_section(stripped, slug) == DISPLAY_CUTS[slug]["limits"]
+    assert limits_for_section(raw, slug) == DISPLAY_CUTS[slug]["limits"]
+
+
+@pytest.mark.parametrize("slug", SECTION_SLUGS)
+def test_every_section_page_shows_where_ai_wont_help_text(db_path, slug):
+    raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+    text = raw["where_ai_wont_help"]["text"]
+    section = load_section(slug)
+    assert section is not None
+    assert section["limits"]
+    assert " ".join(section["limits"]) == text
+    client = _seeded(db_path).test_client()
+    html = client.get(f"/problems/{slug}").get_data(as_text=True)
+    page = unescape(html)
+    assert 'id="ai-limits"' in html
+    limits = unescape(html.split('id="ai-limits"', 1)[1].split("</div>", 1)[0])
+    for sentence in section["limits"]:
+        assert sentence in page
+        assert f"<li>{sentence}</li>" in limits
+
+
+def test_empty_builder_datasets_render_without_an_empty_heading(db_path):
+    section = load_section(TB_SLUG)
+    assert section is not None
+    assert section["datasets"] == []
+    assert section["builder_tasks"]
+    client = _seeded(db_path).test_client()
+    html = client.get(f"/problems/{TB_SLUG}").get_data(as_text=True)
+    builders = html.split('id="ai-builders"', 1)[1].split('id="ai-limits"', 1)[0]
+    assert "Datasets" not in builders
+    assert "No public dataset linked yet" not in builders
+    assert 'class="ai-datasets"' not in builders
+    index = client.get("/ai-opportunities").get_data(as_text=True)
+    # The TB rows are the only index tasks with no datasets.
+    tb_rows = [
+        chunk for chunk in index.split('<li class="ai-index-row">')
+        if TB_SLUG in chunk
+    ]
+    assert tb_rows
+    for row in tb_rows:
+        assert "Datasets" not in row
+        assert "No public dataset linked yet" not in row
+        assert 'class="ai-datasets"' not in row
+
+
+def test_dataset_license_labels_cover_present_absent_long_and_unknown():
+    assert dataset_license_label({"license": "CC BY 4.0"}) == "CC BY 4.0"
+    assert dataset_license_label({}) == UNKNOWN_LICENSE_LABEL
+    assert dataset_license_label({"license": None}) == UNKNOWN_LICENSE_LABEL
+    assert dataset_license_label({"license": "   "}) == UNKNOWN_LICENSE_LABEL
+    assert dataset_license_label({"license": "unknown"}) == UNKNOWN_LICENSE_LABEL
+    assert dataset_license_label({"license": "License not confirmed"}) == UNKNOWN_LICENSE_LABEL
+    long_license = (
+        "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International "
+        "(CC BY-NC-SA 4.0)"
+    )
+    assert dataset_license_label({"license": long_license}) == long_license
+    assert dataset_access_note({"access_notes": "Public spreadsheet download"}) == (
+        "Public spreadsheet download"
+    )
+    assert dataset_access_note({"access_note": "Request access from WHO"}) == (
+        "Request access from WHO"
+    )
+    assert dataset_access_note({}) == ""
+
+
+def test_dataset_license_lines_render_on_problem_and_index_pages(db_path):
+    client = _seeded(db_path).test_client()
+    wasting = client.get(f"/problems/{WASTING_SLUG}").get_data(as_text=True)
+    wasting_text = unescape(wasting)
+    assert "CC BY" in wasting_text
+    assert "Public spreadsheet downloaded successfully." in wasting_text
+    assert 'class="ai-dataset-meta"' in wasting
+    cervical = unescape(
+        client.get(
+            "/problems/eliminating-cervical-cancer-through-hpv-vaccination-and-screening"
+        ).get_data(as_text=True)
+    )
+    assert UNKNOWN_LICENSE_LABEL in cervical
+    assert "license not confirmed" not in cervical
+    long_license = ""
+    long_slug = ""
+    for slug in SECTION_SLUGS:
+        raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+        for dataset in (raw.get("open_for_builders") or {}).get("datasets") or []:
+            license_text = dataset.get("license") or ""
+            if len(license_text) > len(long_license):
+                long_license = license_text
+                long_slug = slug
+    assert len(long_license) > 40
+    page = unescape(client.get(f"/problems/{long_slug}").get_data(as_text=True))
+    assert long_license in page
+    index = unescape(client.get("/ai-opportunities").get_data(as_text=True))
+    assert "CC BY" in index
+    assert UNKNOWN_LICENSE_LABEL in index
+    missing_note = client.get(f"/problems/{WASTING_SLUG}").get_data(as_text=True)
+    assert "· </p>" not in missing_note
+
+
+def test_already_working_summary_shows_only_when_the_list_is_empty(db_path):
+    client = _seeded(db_path).test_client()
+    wasting_raw = json.loads((DATA / f"{WASTING_SLUG}.json").read_text(encoding="utf-8"))
+    wasting = load_section(WASTING_SLUG)
+    assert wasting["already_working"]
+    assert wasting["already_working_summary"] == wasting_raw["already_working_summary"]
+    assert wasting["summary_sources"] == []
+    wasting_html = client.get(f"/problems/{WASTING_SLUG}").get_data(as_text=True)
+    assert wasting_raw["already_working_summary"] not in unescape(wasting_html)
+    assert 'class="ai-summary-text"' not in wasting_html
+    assert "5 sourced uses" in wasting_html
+
+    cold_raw = json.loads((DATA / f"{COLD_SLUG}.json").read_text(encoding="utf-8"))
+    cold = load_section(COLD_SLUG)
+    assert cold["already_working"] == []
+    assert cold["already_working_summary"] == cold_raw["already_working_summary"]
+    assert [source["id"] for source in cold["summary_sources"]] == (
+        cold_raw["already_working_summary_source_ids"]
+    )
+    cold_html = client.get(f"/problems/{COLD_SLUG}").get_data(as_text=True)
+    cold_text = unescape(cold_html)
+    assert cold_raw["already_working_summary"] in cold_text
+    assert 'class="ai-summary-text"' in cold_html
+    assert "None listed yet" not in cold_html.split('id="ai-working"', 1)[1].split(
+        'id="ai-builders"', 1
+    )[0]
+    assert 'href="#ai-source-1"' in cold_html
+    assert 'id="ai-source-1"' in cold_html
+    assert 'href="#ai-source-2"' in cold_html
+
+    unresolved = dict(cold_raw)
+    unresolved["already_working_summary_source_ids"] = ["missing-source"]
+    assert summary_sources_for_section(unresolved) == []
+    absent = dict(cold_raw)
+    absent.pop("already_working_summary_source_ids")
+    assert summary_sources_for_section(absent) == []
+
+
+def test_new_section_builder_tasks_are_listed_on_the_index(db_path):
+    client = _seeded(db_path).test_client()
+    html = client.get("/ai-opportunities").get_data(as_text=True)
+    text = unescape(html)
+    new_slugs = [slug for slug in SECTION_SLUGS if slug not in LIVE_SLUGS]
+    assert WASTING_SLUG in new_slugs
+    assert len(new_slugs) == 41
+    for slug in new_slugs:
+        section = load_section(slug)
+        assert section and section["builder_tasks"], slug
+        for task in section["builder_tasks"]:
+            assert task["title"] in text, task["id"]
+            assert f"/problems/{slug}?ai_task={task['id']}#ai-task-{task['id']}" in html
+
+
+def test_pandemic_evescape_dataset_links_to_the_github_repo(db_path):
+    slug = "pandemic-early-detection-and-rapid-response"
+    raw = json.loads((DATA / f"{slug}.json").read_text(encoding="utf-8"))
+    urls = [dataset.get("url") or "" for dataset in raw["open_for_builders"]["datasets"]]
+    assert "https://github.com/OATML-Markslab/EVEscape" in urls
+    assert all("evescape.org" not in url for url in urls)
+    client = _seeded(db_path).test_client()
+    page = client.get(f"/problems/{slug}").get_data(as_text=True)
+    index = client.get("/ai-opportunities").get_data(as_text=True)
+    assert "evescape.org" not in page
+    assert "evescape.org" not in index
+    assert "https://github.com/OATML-Markslab/EVEscape" in page
+    assert "https://github.com/OATML-Markslab/EVEscape" in index
+    assert "MIT" in unescape(page)

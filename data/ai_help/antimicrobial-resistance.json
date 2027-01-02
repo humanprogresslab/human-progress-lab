@@ -1,0 +1,105 @@
+{
+  "slug": "antimicrobial-resistance",
+  "problem_title": "Antimicrobial resistance",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Weis and colleagues, across four medical institutions",
+      "what": "Trained AI to predict antibiotic resistance using lab measurements of the molecules in bacteria.",
+      "result": "Tests on three common bacteria showed that AI could help predict antibiotic resistance. In a review of past records for 63 patients, the tool would have changed treatment for nine, benefiting eight.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "amr-weis"
+      ]
+    },
+    {
+      "who": "Wong and colleagues, MIT and partner labs",
+      "what": "Used AI to search more than 12 million chemicals for potential antibiotics that are unlikely to harm human cells.",
+      "result": "After testing 283 chemicals in the lab, the team found a new group of antibiotics that fought drug-resistant bacteria in mice. These findings have not yet been tested in people.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "amr-wong"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI that learns patterns from data could help predict antibiotic resistance and find new antibiotic candidates. We found no source showing these AI tools guiding routine hospital prescriptions or producing an approved new antibiotic.",
+  "open_for_builders": {
+    "tasks": [
+      "Test these AI tools on new patients in hospitals in low- and middle-income countries, where bacteria and lab equipment may differ.",
+      "Build freely available AI tools that flag antibiotics likely to harm people or quickly become ineffective, before labs spend money making them."
+    ],
+    "datasets": [
+      {
+        "name": "DRIAMS (Database of Resistance Information on Antimicrobials and MALDI-TOF Mass Spectra)",
+        "url": "https://doi.org/10.5061/dryad.bzkh1899q",
+        "license": "CC0-1.0",
+        "access_notes": "Public download from Dryad; laboratory measurements of bacteria linked to their resistance to antibiotics."
+      },
+      {
+        "name": "CARD (Comprehensive Antibiotic Resistance Database)",
+        "url": "https://card.mcmaster.ca/download",
+        "license": "CC-BY 4.0",
+        "access_notes": "Free download from McMaster University; information on genes that make bacteria resistant to antibiotics, and tools to find them."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "too little funding for new antibiotics",
+    "text": "The World Health Organization says the world faces a crisis in developing medicines against infections, with few new ones on the way. Testing a new antibiotic in people and saving it for severe infections requires funding and government support, which better AI cannot provide.",
+    "source_ids": [
+      "amr-who"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed studies show strong lab, mouse, and retrospective clinical results for AI in antibiotic discovery and rapid resistance prediction, but routine clinical deployment and approved AI-discovered antibiotics are not yet demonstrated."
+  },
+  "sources": [
+    {
+      "id": "amr-weis",
+      "title": "Direct antimicrobial resistance prediction from clinical MALDI-TOF mass spectra using machine learning",
+      "authors": "Weis C, Cuénod A, Rieck B, et al.",
+      "year": 2022,
+      "venue": "Nature Medicine",
+      "doi_or_url": "https://doi.org/10.1038/s41591-021-01619-9",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "amr-wong",
+      "title": "Discovery of a structural class of antibiotics with explainable deep learning",
+      "authors": "Wong F, Zheng EJ, Valeri JA, et al.",
+      "year": 2024,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-023-06887-8",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "amr-who",
+      "title": "Antimicrobial resistance fact sheet",
+      "authors": "World Health Organization",
+      "year": 2025,
+      "venue": "WHO",
+      "doi_or_url": "https://www.who.int/news-room/fact-sheets/detail/antimicrobial-resistance",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "amr-driams-dryad",
+      "title": "DRIAMS: Database of Resistance Information on Antimicrobials and MALDI-TOF Mass Spectra",
+      "authors": "Weis C, et al.",
+      "year": 2022,
+      "venue": "Dryad",
+      "doi_or_url": "https://doi.org/10.5061/dryad.bzkh1899q",
+      "verified_via": "Dryad API v2 HTTP 200, this run (states CC0-1.0)"
+    },
+    {
+      "id": "amr-card",
+      "title": "Comprehensive Antibiotic Resistance Database (CARD) Downloads",
+      "authors": "McMaster University",
+      "year": null,
+      "venue": "CARD",
+      "doi_or_url": "https://card.mcmaster.ca/download",
+      "verified_via": "HTTP 200 via httpFetch, this run (states CC-BY 4.0)"
+    }
+  ]
+}

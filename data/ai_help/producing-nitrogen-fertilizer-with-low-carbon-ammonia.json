@@ -1,0 +1,72 @@
+{
+  "slug": "producing-nitrogen-fertilizer-with-low-carbon-ammonia",
+  "problem_title": "Producing nitrogen fertilizer with low-carbon ammonia",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Nature Communications (2025)",
+      "what": "Used AI simulations to study how a substance containing barium helps make ammonia, a main ingredient in nitrogen fertilizer.",
+      "result": "The simulations showed that this substance changes as it takes in nitrogen and releases ammonia. This could help design better materials for making ammonia, but it was an early computer study.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "nh3-md"
+      ]
+    }
+  ],
+  "already_working_summary": "Computer simulations using AI help researchers understand and compare materials that could make ammonia with less energy. We found no source showing AI cutting emissions in commercial fertilizer plants today.",
+  "open_for_builders": {
+    "tasks": [
+      "Search for common metals that help make ammonia at lower pressure and temperature, so smaller plants can run on changing wind and solar power.",
+      "Build AI that plans factory production to match changes in the price of electricity from wind and solar power."
+    ],
+    "datasets": [
+      {
+        "name": "FAIR-Chem / Open Catalyst datasets and models",
+        "url": "https://github.com/FAIR-Chem/fairchem",
+        "license": "MIT",
+        "access_notes": "Open-source catalyst simulation repository from Meta FAIR applicable to nitrogen-reduction and ammonia catalyst screening."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "expensive clean hydrogen and the need to replace factories that use fossil fuels",
+    "text": "A 2024 review notes that factories still mainly make ammonia in a process requiring high pressure and temperature, using hydrogen produced from fossil fuels. Cutting emissions from fertilizer requires affordable hydrogen made with renewable electricity, new factories, and policies that keep fertilizer affordable for farmers.",
+    "source_ids": [
+      "nh3-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed simulations use AI to study milder ammonia catalysts, but commercial fertilizer decarbonization hinges on clean hydrogen cost and industrial plant buildout."
+  },
+  "sources": [
+    {
+      "id": "nh3-md",
+      "title": "Machine learning-driven molecular dynamics unveils a bulk phase transformation driving ammonia synthesis on barium hydride.",
+      "authors": "Tosello Gardini A, Raucci U, Parrinello M.",
+      "year": 2025,
+      "venue": "Nature communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-025-57688-8",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "nh3-bot",
+      "title": "Catalytic Nitrogen Fixation Using Well-Defined Molecular Catalysts under Ambient or Mild Reaction Conditions.",
+      "authors": "Tanabe Y, Nishibayashi Y.",
+      "year": 2024,
+      "venue": "Angewandte Chemie (International ed. in English)",
+      "doi_or_url": "https://doi.org/10.1002/anie.202406404",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "h2-fairchem",
+      "title": "FAIR-Chem License",
+      "authors": "Meta, Inc. and affiliates",
+      "year": null,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/FAIR-Chem/fairchem",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE.md, this run (states MIT)"
+    }
+  ]
+}

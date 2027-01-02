@@ -1,0 +1,74 @@
+{
+  "slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai",
+  "problem_title": "Diagnosing crop pests and diseases for small-scale farmers with smartphone artificial intelligence (AI)",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "PlantVillage (Penn State University), the UN Food and Agriculture Organization (FAO), the International Institute of Tropical Agriculture (IITA), and the International Maize and Wheat Improvement Center (CIMMYT), tested in cassava fields in Tanzania",
+      "what": "Evaluated Nuru, an AI smartphone app that identifies diseases and pests in cassava, a starchy root crop.",
+      "result": "On single leaves, Nuru was 65% accurate, compared with 40% to 58% for farm advisers and 18% to 31% for farmers. This field study measured how well it identified disease, not whether farmers grew more food.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pest-nuru"
+      ]
+    },
+    {
+      "who": "Mohanty, Hughes, and Salathé, EPFL and Penn State University",
+      "what": "Trained an AI that recognizes images on 54,306 public leaf images from 14 crops.",
+      "result": "The model was 99.35% accurate on new images taken under controlled conditions. The later Nuru field study found much lower accuracy on real farms.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pest-pv",
+        "pest-nuru"
+      ]
+    }
+  ],
+  "already_working_summary": "Smartphone AI apps such as PlantVillage Nuru have been tested in Tanzanian farms, where Nuru spotted cassava diseases better than local farm advisers and farmers. AI performs much worse on real farm photos than on carefully taken lab photos, and there is limited evidence that it increases harvests.",
+  "open_for_builders": {
+    "tasks": [
+      "Collect photos of crop diseases taken on low-cost phones under different lighting and on different local crops, and use them to compare AI tools.",
+      "Build voice-guided advice that works without internet, uses local languages and suggests safe, affordable local treatments."
+    ],
+    "datasets": [
+      {
+        "name": "PlantVillage Leaf Image Dataset (54,306 images, 14 crops, 26 diseases)",
+        "url": "https://doi.org/10.3389/fpls.2016.01419",
+        "license": "CC BY-SA 3.0",
+        "access_notes": "Public dataset. Users must give credit and share adapted versions under the same license."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "unreliable field results and costly treatments",
+    "text": "The image model reached 99.35% accuracy on controlled lab images, while PlantVillage Nuru reached 65% on single leaves in Tanzanian fields. Even when an app correctly identifies a pest, small farmers still need smartphones, advice in their own language and affordable treatments.",
+    "source_ids": [
+      "pest-pv",
+      "pest-nuru"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Field studies show smartphone AI apps can beat human extension workers at identifying cassava diseases, though accuracy falls outside controlled photos and measured yield or income gains are still needed."
+  },
+  "sources": [
+    {
+      "id": "pest-nuru",
+      "title": "Accuracy of a Smartphone-Based Object Detection Model, PlantVillage Nuru, in Identifying the Foliar Symptoms of the Viral Diseases of Cassava-CMD and CBSD",
+      "authors": "Mrisho LM, Mbilinyi NA, Ndalahwa M, et al.",
+      "year": 2020,
+      "venue": "Frontiers in Plant Science",
+      "doi_or_url": "https://doi.org/10.3389/fpls.2020.590889",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pest-pv",
+      "title": "Using Deep Learning for Image-Based Plant Disease Detection",
+      "authors": "Mohanty SP, Hughes DP, Salathé M",
+      "year": 2016,
+      "venue": "Frontiers in Plant Science",
+      "doi_or_url": "https://doi.org/10.3389/fpls.2016.01419",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

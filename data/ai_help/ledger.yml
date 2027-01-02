@@ -518,6 +518,842 @@ claims:
     source_id: wast-niger
     quote: "The ensemble model achieved a success rate of 84% (78/93) at the identification of individuals below <6.5 g/kg/day in the test set."
 
+  - id: B1-001
+    slug: antimicrobial-resistance
+    claim: "Weis et al. trained classifiers on over 300,000 mass spectra and 750,000 resistance phenotypes from four medical institutions, achieving AUCs of 0.80, 0.74, and 0.74 on S. aureus, E. coli, and K. pneumoniae."
+    source_id: amr-weis
+    quote: "This dataset combines more than 300,000 mass spectra with more than 750,000 antimicrobial resistance phenotypes from four medical institutions. Validation on a panel of clinically important pathogens, including Staphylococcus aureus, Escherichia coli and Klebsiella pneumoniae, resulting in areas under the receiver operating characteristic curve of 0.80, 0.74 and 0.74, respectively"
+  - id: B1-002
+    slug: antimicrobial-resistance
+    claim: "In a retrospective clinical case study of 63 patients, the model would have changed clinical treatment in nine cases, eight of which (89%) would have been beneficial."
+    source_id: amr-weis
+    quote: "Furthermore, a retrospective clinical case study of 63 patients found that implementing this approach would have changed the clinical treatment in nine cases, which would have been beneficial in eight cases (89%)."
+  - id: B1-003
+    slug: antimicrobial-resistance
+    claim: "Wong et al. used graph neural networks to predict antibiotic activity and cytotoxicity for 12,076,365 compounds and empirically tested 283 compounds, finding a structural class active against MRSA that reduced bacterial titres in mouse infection models."
+    source_id: amr-wong
+    quote: "applied ensembles of graph neural networks to predict antibiotic activity and cytotoxicity for 12,076,365 compounds."
+  - id: B1-004
+    slug: antimicrobial-resistance
+    claim: "One discovered structural class is selective against MRSA and vancomycin-resistant enterococci and reduces bacterial titres in mouse models."
+    source_id: amr-wong
+    quote: "Of these structural classes of compounds, one is selective against methicillin-resistant S. aureus (MRSA) and vancomycin-resistant enterococci, evades substantial resistance, and reduces bacterial titres in mouse models of MRSA skin and systemic thigh infection."
+  - id: B1-005
+    slug: antimicrobial-resistance
+    claim: "WHO states that the world faces an antimicrobial research and development crisis with few new medicines in the pipeline."
+    source_id: amr-who
+    quote: "The world faces an antimicrobial research and development crisis, with few new medicines in the pipeline."
+  - id: B1-006
+    slug: antimicrobial-resistance
+    claim: "CARD data is freely available under CC-BY 4.0."
+    source_id: amr-card
+    quote: "freely available under the Creative Commons CC-BY license version 4.0"
+  - id: B1-007
+    slug: long-duration-energy-storage
+    claim: "Severson et al. generated a dataset of 124 commercial LFP/graphite cells and achieved 9.1% test error predicting cycle life from the first 100 cycles and 4.9% error classifying cycle life from the first 5 cycles."
+    source_id: ldes-severson
+    quote: "Our best models achieve 9.1% test error for quantitatively predicting cycle life using the first 100 cycles (exhibiting a median increase of 0.2% from initial capacity) and 4.9% test error using the first 5 cycles for classifying cycle life into two groups."
+  - id: B1-008
+    slug: long-duration-energy-storage
+    claim: "Attia et al. identified high-cycle-life charging protocols among 224 candidates in 16 days compared with over 500 days using exhaustive search."
+    source_id: ldes-attia
+    quote: "Using this methodology, we rapidly identify high-cycle-life charging protocols among 224 candidates in 16 days (compared with over 500 days using exhaustive search without early prediction), and subsequently validate the accuracy and efficiency of our optimization approach."
+  - id: B1-009
+    slug: long-duration-energy-storage
+    claim: "Sepulveda et al. found that energy storage capacity cost and discharge efficiency are the most important parameters, and energy capacity costs must be <= $20/kWh to reduce electricity costs by >= 10%."
+    source_id: ldes-sepulveda
+    quote: "Our findings show that energy storage capacity cost and discharge efficiency are the most important performance parameters. Charge/discharge capacity cost and charge efficiency play secondary roles. Energy capacity costs must be ≤US$20 kWh –1 to reduce electricity costs by ≥10%."
+  - id: B1-010
+    slug: foundational-learning-in-low-income-countries
+    claim: "In urban India, Mindspark lottery winners scored 0.37 SD higher in math and 0.23 SD higher in Hindi over 4.5 months, with greater relative gains for academically weaker students."
+    source_id: edu-mindspark
+    quote: "Lottery winners scored 0.37 σ higher in math and 0.23 σ higher in Hindi over just a 4.5-month period. IV estimates suggest that attending the program for 90 days would increase math and Hindi test scores by 0.6 σ and 0.39 σ respectively. We find similar absolute test score gains for all students, but much greater relative gains for academically-weaker students."
+  - id: B1-011
+    slug: foundational-learning-in-low-income-countries
+    claim: "In a 6-week RCT in Nigeria using Microsoft Copilot (GPT-4), students improved by 0.31 SD overall and 0.23 SD in English, with largest effects for female students and higher baseline performers."
+    source_id: edu-nigeria
+    quote: "The intervention demonstrated a significant improvement of 0.31 standard deviation on an assessment that included English topics aligned with the Nigerian curriculum, knowledge of artificial intelligence and digital skills. The effect on English, the main outcome of interest, was of 0.23 standard deviations."
+  - id: B1-012
+    slug: foundational-learning-in-low-income-countries
+    claim: "A survey of 931 senior education officials in 35 LMICs found national policymakers place relatively low value on action to address foundational skills."
+    source_id: edu-bot
+    quote: "We report on a new survey of 931 senior government officials working on education in 35 low- and middle-income countries. We show with survey experiments that national policymakers place relatively low value on action to address foundational skills."
+  - id: B1-013
+    slug: safe-drinking-water-and-sanitation-access
+    claim: "Wilson et al. used sensor data from 42 Afridev handpumps over 14 months in western Kenya to show sensors and ensemble ML could increase uptime from ~70% to >99% and save 7% on levelized water cost."
+    source_id: wat-wilson
+    quote: "we used sensor data from 42 Afridev-brand handpumps observed for 14 months in western Kenya to demonstrate how sensors and supervised ensemble machine learning could be used to increase total fleet uptime from a best-practices baseline of about 70% to >99%."
+  - id: B1-014
+    slug: safe-drinking-water-and-sanitation-access
+    claim: "An LSTM model predicted failures of rural solar-powered electronic water taps in sub-Saharan Africa with 78.54% accuracy."
+    source_id: wat-lstm
+    quote: "With the proposed model, the failures of the solar-powered taps due to abnormal events can be successfully predicted well in advance, with an accuracy of 78.54%."
+  - id: B1-015
+    slug: safe-drinking-water-and-sanitation-access
+    claim: "Across 6,190 piped schemes and handpumps in 11 African countries, 61% of handpumps generated no revenue in 2024."
+    source_id: wat-rev
+    quote: "This study offers empirical insights based on 11,957 years of verified revenue data from 6,190 piped schemes and handpumps in 11 countries (2021-2024). Handpumps generated a median annual revenue of USD26 with non-payment and outliers excluded, though 61% generated no revenue in 2024."
+  - id: B1-016
+    slug: safe-drinking-water-and-sanitation-access
+    claim: "WHO reports that in 2024, 74% of the global population used a safely managed drinking-water service."
+    source_id: wat-who
+    quote: "In 2024, 74% of the global population (approximately 6 billion people) used a safely managed drinking-water service"
+  - id: B1-017
+    slug: carbon-dioxide-removal-at-scale
+    claim: "Open DAC 2023 performed quantum chemistry calculations for thousands of MOFs accounting for adsorbed H2O and MOF deformation, enabling machine learning screening."
+    source_id: cdr-odac
+    quote: "Previous screening of MOFs for DAC relied on empirical force fields and ignored adsorbed H 2 O and MOF deformation. We performed quantum chemistry calculations overcoming these restrictions for thousands of MOFs. The resulting data enable efficient descriptions using machine learning."
+  - id: B1-018
+    slug: carbon-dioxide-removal-at-scale
+    claim: "Large-scale solid-sorbent DAC deployment remains constrained by sorbent degradation and high cost and energy of regeneration."
+    source_id: cdr-bot
+    quote: "Solid sorbent-based direct air capture (DAC) is a promising pathway for durable carbon dioxide removal (CDR), but large-scale deployment remains constrained by sorbent degradation and the high cost and energy associated with temperature-vacuum swing adsorption (TVSA)."
+  - id: B1-019
+    slug: pandemic-early-detection-and-rapid-response
+    claim: "EVEscape trained on pre-2020 sequences was as accurate as high-throughput experimental scans at anticipating SARS-CoV-2 pandemic variation and generalized to influenza, HIV, Lassa, and Nipah."
+    source_id: pan-evescape
+    quote: "We demonstrate that EVEscape, trained on sequences available before 2020, is as accurate as high-throughput experimental scans at anticipating pandemic variation for SARS-CoV-2 and is generalizable to other viruses including influenza, HIV and understudied viruses with pandemic potential such as Lassa and Nipah."
+  - id: B1-020
+    slug: pandemic-early-detection-and-rapid-response
+    claim: "Strengthening global biosecurity requires decentralized genomic surveillance, sustained local laboratory capacity, and international cooperation, constrained by financing, governance, and workforce limits."
+    source_id: pan-bot
+    quote: "We argue that strengthening global biosecurity will require decentralized genomic surveillance, sustained local laboratory capacity, and equitable international cooperation, while noting that the feasibility of these measures depends on financing, governance, and workforce constraints that are not yet fully resolved in the literature."
+  - id: B1-021
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "In Klein et al.'s validation set of 4,077 participants, specificity was 99.5%, overall sensitivity was 51.5% (16.8% stage I to 90.1% stage IV), and CSO accuracy was 88.7%."
+    source_id: mced-klein
+    quote: "Specificity for cancer signal detection was 99.5% [95% confidence interval (CI): 99.0% to 99.8%]. Overall sensitivity for cancer signal detection was 51.5% (49.6% to 53.3%); sensitivity increased with stage [stage I: 16.8% (14.5% to 19.5%), stage II: 40.4% (36.8% to 44.1%), stage III: 77.0% (73.4% to 80.3%), stage IV: 90.1% (87.5% to 92.2%)]."
+  - id: B1-022
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "Overall accuracy of cancer signal origin prediction in true positives was 88.7%."
+    source_id: mced-klein
+    quote: "Overall accuracy of CSO prediction in true positives was 88.7% (87.0% to 90.2%)."
+  - id: B1-023
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "In PATHFINDER, a cancer signal was detected in 92 of 6,621 participants (1.4%): 35 true positives (38%) and 57 false positives (62%), with median time to resolution of 162 days for false positives."
+    source_id: mced-schrag
+    quote: "A cancer signal was detected in 92 (1·4%) of 6621 participants with analysable results. 35 (38%) participants were diagnosed with cancer (true positives) and 57 (62%) had no cancer diagnosis (false positives)."
+  - id: B1-024
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "Median time to diagnostic resolution in PATHFINDER was 162 days in false-positive participants."
+    source_id: mced-schrag
+    quote: "median time to diagnostic resolution was 79 days (IQR 37-219): 57 days (33-143) in true-positive and 162 days (44-248) in false-positive participants."
+  - id: B1-025
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "In the NHS-Galleri randomized trial (N = 142,250), the primary endpoint of reducing stage III/IV cancer diagnoses was not met, though specificity was 99.50% to 99.60% and 937 participants had MCED-detected cancers."
+    source_id: mced-nhsgalleri
+    quote: "We reported elsewhere that the primary endpoint of a reduction in the incidence of stage III/IV cancer diagnoses in the intervention arm versus control arm was not met."
+  - id: B1-026
+    slug: finding-many-cancers-early-with-a-single-blood-test
+    claim: "NHS-Galleri randomized 142,250 participants aged 50-77, detected 937 primary cancers, and had specificity of 99.50% to 99.60%."
+    source_id: mced-nhsgalleri
+    quote: "In aggregate, 937 participants had MCED-detected primary cancers."
+  - id: B1-027
+    slug: discovering-new-medicines-faster-with-ai-driven-drug-design
+    claim: "AlphaFold demonstrated accuracy competitive with experimental structures in a majority of cases in CASP14."
+    source_id: drug-alphafold
+    quote: "We validated an entirely redesigned version of our neural network-based model, AlphaFold, in the challenging 14th Critical Assessment of protein Structure Prediction (CASP14) 15 , demonstrating accuracy competitive with experimental structures in a majority of cases and greatly outperforming other methods."
+  - id: B1-028
+    slug: discovering-new-medicines-faster-with-ai-driven-drug-design
+    claim: "Insilico Medicine completed target discovery to preclinical candidate nomination for INS018_055 in roughly 18 months and validated safety in a Phase I trial of 78 healthy participants."
+    source_id: drug-insilico
+    quote: "Its safety and tolerability as well as pharmacokinetics were validated in a randomized, double-blinded, placebo-controlled phase I clinical trial (NCT05154240) involving 78 healthy participants. A separate phase I trial in China, CTR20221542, also demonstrated comparable safety and pharmacokinetic profiles. This work was completed in roughly 18 months from target discovery to preclinical candidate nomination"
+  - id: B1-029
+    slug: discovering-new-medicines-faster-with-ai-driven-drug-design
+    claim: "Ninety percent of clinical drug development fails, partly because optimization emphasizes potency while overlooking tissue exposure and selectivity."
+    source_id: drug-sun
+    quote: "Ninety percent of clinical drug development fails despite implementation of many successful strategies, which raised the question whether certain aspects in target validation and drug optimization are overlooked?"
+  - id: B1-030
+    slug: screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a
+    claim: "In Abràmoff et al.'s 900-patient pivotal trial, the autonomous AI system achieved 87.2% sensitivity and 90.7% specificity and became the first FDA-authorized autonomous AI diagnostic system."
+    source_id: dr-abramoff
+    quote: "The AI system exceeded all pre-specified superiority endpoints at sensitivity of 87.2% (95% CI, 81.8-91.2%) (>85%), specificity of 90.7% (95% CI, 88.3-92.7%) (>82.5%), and imageability rate of 96.1% (95% CI, 94.6-97.3%)"
+  - id: B1-031
+    slug: screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a
+    claim: "FDA authorized the system as the first autonomous AI diagnostic system in medicine."
+    source_id: dr-abramoff
+    quote: "making it, the first FDA authorized autonomous AI diagnostic system in any field of medicine"
+  - id: B1-032
+    slug: screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a
+    claim: "In the ACCESS randomized trial, exam completion was 100% (n=81) with autonomous AI vs 22% (n=83) in control, and follow-through after abnormal results was 64% (16/25) vs 22%."
+    source_id: dr-wolf
+    quote: "Diabetic eye exam completion rate was significantly higher (100%, 95%CI: 95.5%, 100%) in the intervention group (n = 81) than the control group (n = 83) (22%, 95%CI: 14.2%, 32.4%)(p < 0.001). In the intervention arm, 25/81 participants had an abnormal result, of whom 64% (16/25) completed follow-through with an eye care provider, compared to 22% in the control arm (p < 0.001)."
+  - id: B1-033
+    slug: finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+    claim: "Across 23,954 participants in Dhaka, Bangladesh, all five commercial AI algorithms outperformed radiologists and cut Xpert tests by 50% at >90% sensitivity, while performing worse in adults >60 and those with prior TB."
+    source_id: tb-qin
+    quote: "Chest x-rays from 23 954 individuals were included in the analysis. All five AI algorithms significantly outperformed the radiologists."
+  - id: B1-034
+    slug: finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+    claim: "All five AI algorithms reduced required Xpert tests by 50% while maintaining sensitivity above 90%, and performed worse in older age groups and prior TB."
+    source_id: tb-qin
+    quote: "All five AI algorithms reduced the number of Xpert tests required by 50% while maintaining a sensitivity above 90%. All AI algorithms performed worse among older age groups (>60 years) and people with a history of tuberculosis."
+  - id: B1-035
+    slug: finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+    claim: "In Lusaka, Zambia (1,890 images), InferRead DR Chest reached AUC 0.81 overall and 39.2% specificity at 90.3% sensitivity, with lower AUC in prior TB (0.71) and HIV-positive participants (0.77)."
+    source_id: tb-zambia
+    quote: "The overall area under the curve (AUC) was 0.81 (95% CI: 0.78-0.83). Among individuals with a history of previous TB and those who were HIV positive, the AUCs were 0.71 (95% CI: 0.63-0.79) and 0.77 (95% CI: 0.72-0.82), respectively. At a sensitivity of 90.3% (95% CI: 86.3%-93.5%), InferRead DR Chest achieved a specificity of 39.2% (95% CI: 36.8%-41.7%) at TB score cut point of 0.12."
+  - id: B1-036
+    slug: finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+    claim: "WHO reports that over 80% of TB cases and deaths are in low- and middle-income countries."
+    source_id: tb-who
+    quote: "Over 80% of cases and deaths are in low- and middle-income countries."
+  - id: B1-037
+    slug: giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic
+    claim: "In 400 pregnancies in Lusaka, Zambia, and Chapel Hill, NC, novice users with the AI portable ultrasound achieved MAE of 3.2 days vs 3.0 days for credentialed sonographers."
+    source_id: us-stringer
+    quote: "In the primary evaluation window, the AI-enabled device met criteria for equivalence to the study standard, with an MAE (SE) of 3.2 (0.1) days vs 3.0 (0.1) days (difference, 0.2 days [95% CI, -0.1 to 0.5])."
+  - id: B1-038
+    slug: giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic
+    claim: "Performance was consistent across the Zambia and North Carolina cohorts."
+    source_id: us-stringer
+    quote: "Performance was consistent in prespecified subgroups, including the Zambia and North Carolina cohorts and those with high body mass index."
+  - id: B1-039
+    slug: giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic
+    claim: "Widespread implementation of AI-assisted fetal ultrasound remains constrained by dataset representation, infrastructure, connectivity, workforce training, and regulatory issues."
+    source_id: us-bot
+    quote: "However, widespread implementation remains constrained by limited representation of low-resource populations in training datasets, insufficient prospective multicenter validation, infrastructure and connectivity limitations, workforce training requirements, and unresolved regulatory, ethical, and governance issues."
+  - id: B1-040
+    slug: detecting-sepsis-early-enough-to-treat-it-in-hospitals
+    claim: "TREWS monitored 590,736 patients across five hospitals; among 6,877 sepsis patients, clinician confirmation within 3 hours was associated with 3.3% absolute (18.7% relative) lower adjusted in-hospital mortality."
+    source_id: sep-trews
+    quote: "During the study, 590,736 patients were monitored by TREWS across five hospitals. We focused our analysis on 6,877 patients with sepsis who were identified by the alert before initiation of antibiotic therapy. Adjusting for patient presentation and severity, patients in this group whose alert was confirmed by a provider within 3 h of the alert had a reduced in-hospital mortality rate (3.3%, confidence interval (CI) 1.7, 5.1%, adjusted absolute reduction, and 18.7%, CI 9.4, 27.0%, adjusted relative reduction)"
+  - id: B1-041
+    slug: detecting-sepsis-early-enough-to-treat-it-in-hospitals
+    claim: "In external validation across 38,455 hospitalizations at Michigan Medicine, the Epic Sepsis Model had AUC 0.63, missed 67% of sepsis patients (1,709 of 2,552), and alerted on 18% of all hospitalizations."
+    source_id: sep-epic
+    quote: "The ESM had a hospitalization-level area under the receiver operating characteristic curve of 0.63 (95% CI, 0.62-0.64)."
+  - id: B1-042
+    slug: detecting-sepsis-early-enough-to-treat-it-in-hospitals
+    claim: "The Epic Sepsis Model missed 1,709 of 2,552 sepsis patients (67%) while alerting on 6,971 of 38,455 hospitalizations (18%)."
+    source_id: sep-epic
+    quote: "The ESM also did not identify 1709 patients with sepsis (67%) despite generating alerts for an ESM score of 6 or higher for 6971 of all 38 455 hospitalized patients (18%), thus creating a large burden of alert fatigue."
+  - id: B1-043
+    slug: making-animal-free-dairy-proteins-at-scale-through-precision-fermentation
+    claim: "ART was demonstrated on simulated datasets and experimental metabolic engineering projects producing biofuels, hoppy beer flavor, fatty acids, and tryptophan."
+    source_id: pf-art
+    quote: "We demonstrate the capabilities of ART on simulated data sets, as well as experimental data from real metabolic engineering projects producing renewable biofuels, hoppy flavored beer without hops, fatty acids, and tryptophan."
+  - id: B1-044
+    slug: making-animal-free-dairy-proteins-at-scale-through-precision-fermentation
+    claim: "Caseins and lactoferrin require modifications unavailable in microbial hosts, AI cannot yet co-optimize yield, folding, and PTM accuracy, and scale-up robustness remains underexplored."
+    source_id: pf-milk
+    quote: "caseins and lactoferrin require intracellular phosphorylation and glycosylation unavailable in microbial hosts. AI accelerates process optimization but cannot yet co-optimize yield, folding fidelity, and PTM accuracy, a key frontier for next-generation engineering. Scale-up robustness, glycoengineering consistency, and regulatory definition remain underexplored."
+  - id: B1-045
+    slug: breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing
+    claim: "DeepCRISPR unifies sgRNA on-target and off-target prediction with deep learning and surpasses prior in silico tools."
+    source_id: crop-crispr
+    quote: "Here we present DeepCRISPR, a comprehensive computational platform to unify sgRNA on-target and off-target site prediction into one framework with deep learning, surpassing available state-of-the-art in silico tools."
+  - id: B1-046
+    slug: breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing
+    claim: "South Africa's biosafety regulatory pathway requires sequential trials, data generation, and lengthy review with substantial compliance costs, with no public-sector developer in the general-release record."
+    source_id: crop-bot
+    quote: "the paper finds a persistent concentration of crop general-release approvals among private firms and no public-sector crop developer in the published general-release record. Official fees represent only a small part of the regulatory burden: the pathway also requires sequential trials, data generation and lengthy review, while historical South African evidence indicates substantial total compliance costs."
+  - id: B1-047
+    slug: diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai
+    claim: "PlantVillage Nuru diagnosed cassava diseases with 65% accuracy on single leaves vs 40-58% for extension agents and 18-31% for farmers, rising to 74-88% with six leaves per plant."
+    source_id: pest-nuru
+    quote: "Nuru could diagnose symptoms of cassava diseases at a higher accuracy (65% in 2020) than the agricultural extension agents (40-58%) and farmers (18-31%). Nuru's accuracy in diagnosing cassava disease and pest symptoms, in the field, was enhanced significantly by increasing the number of leaves assessed to six leaves per plant (74-88%)."
+  - id: B1-048
+    slug: diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai
+    claim: "On 54,306 leaf images collected under controlled conditions across 14 crops and 26 diseases, the deep learning model achieved 99.35% accuracy."
+    source_id: pest-pv
+    quote: "Using a public dataset of 54,306 images of diseased and healthy plant leaves collected under controlled conditions, we train a deep convolutional neural network to identify 14 crop species and 26 diseases (or absence thereof). The trained model achieves an accuracy of 99.35% on a held-out test set, demonstrating the feasibility of this approach."
+  - id: B1-049
+    slug: preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm
+    claim: "The Egyptian strawberry post-harvest loss ML framework was trained on a physics-calibrated synthetic dataset of 800 export shipments."
+    source_id: cold-egypt
+    quote: "The framework was trained on a physics-calibrated synthetic dataset of 800 Egyptian export"
+  - id: B1-050
+    slug: preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm
+    claim: "In East Africa, up to 50% of nutritious fruits and vegetables are lost due to systemic constraints in governance, financing, and knowledge."
+    source_id: cold-eafrica
+    quote: "high FLW of fruits and vegetables continues to persist in many parts of Africa due to systemic constraints related to limitations in governance, financing and knowledge. It is estimated that up to 50% of nutritious fruits and vegetables are lost and yet supply hardly meets demand."
+  - id: B1-051
+    slug: helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes
+    claim: "iSDAsoil produced a 30 m resolution soil information system for Africa using two-scale 3D ensemble machine learning predicting pH, organic carbon, N, P, K, and micronutrients at three depths."
+    source_id: soil-isda
+    quote: "In this paper we describe production of a 30 m resolution Soil Information System of the African continent using, to date, the most comprehensive compilation of soil samples"
+  - id: B1-052
+    slug: helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes
+    claim: "Vis-NIR spectroscopy does not directly measure soil nutrients, and ML models such as PLSR and SVMR enhance estimation accuracy by capturing complex spectral patterns."
+    source_id: soil-spec
+    quote: "Since Vis-NIR spectroscopy does not directly measure nutrient levels in soil, improving estimation accuracy is essential."
+  - id: B1-053
+    slug: helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes
+    claim: "Machine learning models such as PLSR and SVMR enhance estimation accuracy of Vis-NIR soil spectra."
+    source_id: soil-spec
+    quote: "Machine learning-based modeling techniques such as partial least-squares regression (PLSR) and support vector machine regression (SVMR) enhance estimation accuracy by capturing complex patterns of spectral data."
+  - id: B1-054
+    slug: raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells
+    claim: "On 9,387 simulated inorganic perovskite devices, XGBoost reached R^2 of 0.9998 and identified bulk defect density, Sn-Pb ratio, and carrier mobility as dominant efficiency bottlenecks."
+    source_id: perov-ml
+    quote: "trained on a rigorously curated dataset of 9387 simulated devices. Benchmarking multiple algorithms revealed that the optimal XGBoost regressor achieved exceptional predictive fidelity with an r 2 of 0.9998."
+  - id: B1-055
+    slug: raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells
+    claim: "Instability of wide-bandgap perovskites remains a critical barrier for perovskite/silicon tandem cells, with encapsulated devices retaining 86.8% after 1,622 hours under heat and humidity."
+    source_id: perov-bot
+    quote: "Perovskite/silicon tandem solar cells could overcome this bottleneck, but the instability of wide-bandgap perovskites remains a critical barrier"
+  - id: B1-056
+    slug: raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells
+    claim: "Encapsulated perovskite/silicon tandem devices retained 86.8% after 1,622 hours at 85 C."
+    source_id: perov-bot
+    quote: "Encapsulated devices retain 86.8% after 1,622 hours under 85 °C"
+  - id: B1-057
+    slug: reducing-dependence-on-lithium-with-sodium-ion-batteries
+    claim: "ML narrowed battery candidate pools by orders of magnitude and delivered experimentally confirmed conductors and electrolytes, but validation is uneven and moving to full cells is the weakest link."
+    source_id: na-ml
+    quote: "At the materials level, ML has narrowed candidate pools by orders of magnitude and delivered experimentally confirmed conductors and electrolytes, several of which have been carried into laboratory full cells."
+  - id: B1-058
+    slug: reducing-dependence-on-lithium-with-sodium-ion-batteries
+    claim: "An audit of battery ML prediction-experiment comparisons found real but uneven validation."
+    source_id: na-ml
+    quote: "An audit of prediction-experiment comparisons finds real but uneven validation, with several discrepancies traced to avoidable methodological choices."
+  - id: B1-059
+    slug: reducing-dependence-on-lithium-with-sodium-ion-batteries
+    claim: "A hybrid ML-DFT study evaluated a NASICON-type Na4Hf2(SiO4)3 solid-state electrolyte candidate for sodium-ion batteries."
+    source_id: na-sse
+    quote: "This study evaluated the potential of a NASICON-type Na 4 Hf 2 (SiO 4 ) 3 compound as a promising SSE by using ML techniques in conjunction with density functional theory (DFT)."
+  - id: B1-060
+    slug: reducing-dependence-on-lithium-with-sodium-ion-batteries
+    claim: "Practical applications of sodium-ion batteries remain restricted by poor rate capability and limited cycling stability."
+    source_id: na-bot
+    quote: "the development of sodium-ion batteries, yet their practical applications remain restricted by poor rate capability and limited cycling stability."
+  - id: B1-061
+    slug: making-clean-firm-power-widely-available-with-enhanced-geothermal-systems
+    claim: "Pachalieva et al.'s physics-informed ML simulator for underground reservoir pressure management ran 400,000 times faster than the physics-based simulator."
+    source_id: egs-pach
+    quote: "We constructed and tested a sufficiently accurate simulator that is 400 000 times faster than the underlying physics-based simulator, allowing for near real-time analysis and robust uncertainty quantification."
+  - id: B1-062
+    slug: making-clean-firm-power-widely-available-with-enhanced-geothermal-systems
+    claim: "Gudala et al.'s fully connected neural network forecasted production-well temperature evolution in a fractured geothermal reservoir."
+    source_id: egs-gudala
+    quote: "It is found that the developed FCN model can be utilized to forecast the temporal variation of temperature in the production well to a desired level using FCN."
+  - id: B1-063
+    slug: making-clean-firm-power-widely-available-with-enhanced-geothermal-systems
+    claim: "High drilling costs leave the future of EGS unclear, and drilling costs would need to decrease by ~60% relative to 2020 to become competitive in European electricity markets."
+    source_id: egs-bot
+    quote: "Enhanced geothermal systems can provide constant, reliable electricity and heat with minimal emissions, but high drilling costs and uncertain cost reductions leave their future unclear."
+  - id: B1-064
+    slug: making-clean-firm-power-widely-available-with-enhanced-geothermal-systems
+    claim: "Drilling costs would need to decrease by approximately 60% relative to 2020 costs for EGS to become competitive in electricity markets."
+    source_id: egs-bot
+    quote: "If drilling costs were to decrease by approximately 60% relative to 2020 costs, the technology would become competitive in electricity markets, greatly expanding its market opportunity."
+
+  - id: B1-065
+    slug: detecting-sepsis-early-enough-to-treat-it-in-hospitals
+    claim: "The Epic Sepsis Model is implemented at hundreds of US hospitals."
+    source_id: sep-epic
+    quote: "The Epic Sepsis Model (ESM), a proprietary sepsis prediction model, is implemented at hundreds of US hospitals."
+  - id: B1-066
+    slug: finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays
+    claim: "Only qXR and CAD4TB met the WHO triage target at 90% sensitivity."
+    source_id: tb-qin
+    quote: "Only qXR (74·3% specificity [95% CI 73·3-74·9]) and CAD4TB (72·9% specificity [72·3-73·5]) met the TPP at 90% sensitivity."
+  - id: B1-067
+    slug: reducing-dependence-on-lithium-with-sodium-ion-batteries
+    claim: "The sodium compound Na4Hf2(SiO4)3 was verified to be mechanically, dynamically, and thermally stable."
+    source_id: na-sse
+    quote: "Na 4 Hf 2 (SiO 4 ) 3 , one of the best candidates, was chosen for a thorough DFT analysis and was verified to be mechanically, dynamically, and thermally stable."
+  - id: B2-001
+    slug: building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+    claim: "Deep learning potentials were trained on 141,278 LiF and 238,610 FLiBe structures to predict molten salt heat and transport properties for Gen IV nuclear reactor designs."
+    source_id: nuc-molten
+    quote: "we employ training using Deep Potential Smooth Edition (DPSE) neural networks to learn from large datasets of 141,278 structures with 70 atoms for LiF and 238,610 structures with 91 atoms for FLiBe molten salts."
+  - id: B2-002
+    slug: building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+    claim: "Mask R-CNN was trained on 400 electron microscopy images with over 34,000 cavities to measure radiation-induced alloy swelling with 0.30% mean absolute error."
+    source_id: nuc-swelling
+    quote: "We have assembled a database of labeled cavity images which includes 400 images, > 34 k discrete cavities, and numerous alloy compositions and irradiation conditions."
+  - id: B2-003
+    slug: building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+    claim: "A 2023 review identifies two obstacles blocking AI scaling in nuclear reactors: insufficient experimental data and poor interpretability of deep learning."
+    source_id: nuc-review
+    quote: "The existing obstacles that prevent the further fusion of AI and nuclear reactor technologies so that they can be scaled to real-world problems are classified into two categories: (1) data issues: insufficient experimental data increases the possibility of data distribution drift and data imbalance; (2) black-box dilemma: methods such as deep learning have poor interpretability."
+  - id: B2-004
+    slug: producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry
+    claim: "Active learning paired with lab experiments found a Pt0.65Ru0.30Ni0.05 alloy catalyst with a 54.2 mV hydrogen evolution overpotential, outperforming pure platinum."
+    source_id: h2-active
+    quote: "An optimal metal precursor composition of Pt 0.65 Ru 0.30 Ni 0.05 exhibits an HER overpotential of 54.2 mV, which is superior to that of the pure Pt catalyst."
+  - id: B2-005
+    slug: producing-low-emissions-hydrogen-cheaply-enough-to-decarbonize-industry
+    claim: "A Chemical Society Reviews paper states water electrolysis viability hinges on durable earth-abundant catalyst materials, overall process efficiency, and green electricity."
+    source_id: h2-review
+    quote: "The viability of water electrolysis still hinges on the availability of durable earth-abundant electrocatalyst materials and the overall process efficiency."
+  - id: B2-006
+    slug: finding-and-fixing-hidden-leaks-in-urban-water-networks
+    claim: "In a real-world water distribution system, data augmentation with IAAFT improved deep learning acoustic leak recognition accuracy by over 7%."
+    source_id: leak-watres
+    quote: "Acoustic signals from a real-world WDS are augmented, and the efficacy is validated using convolutional neural network classifiers to identify the spectrograms of acoustic signals."
+  - id: B2-007
+    slug: finding-and-fixing-hidden-leaks-in-urban-water-networks
+    claim: "IAAFT augmentation improved acoustic leak recognition accuracy by over 7%."
+    source_id: leak-watres
+    quote: "Among the techniques, IAAFT stands out, significantly increasing data volume and diversity, improving recognition accuracy by over 7%."
+  - id: B2-008
+    slug: finding-and-fixing-hidden-leaks-in-urban-water-networks
+    claim: "Despite recent investments in sensing technologies, pipe leakage remains a major challenge, especially in developed nations with aging water infrastructure."
+    source_id: leak-aging
+    quote: "Despite recent investments in sensing technologies, pipe leakage remains a significant challenge for the water sector, particularly in developed nations like the UK, which suffer from aging water infrastructure."
+  - id: B2-009
+    slug: destroying-pfas-forever-chemicals-in-water-and-waste
+    claim: "Gradient boosting models predicted PFAS defluorination under UV-generated hydrated electrons (R2 test = 0.944) and showed most emerging PFOS alternatives resist reductive defluorination."
+    source_id: pfas-defluor
+    quote: "For the emerging PFAS the best model showed that most compounds, such as potential alternatives of perfluorooctane sulfonic acid, were recalcitrant to reductive defluorination, whereas perfluoroalkyl ether carboxylic acids had relatively stronger defluorination"
+  - id: B2-010
+    slug: destroying-pfas-forever-chemicals-in-water-and-waste
+    claim: "EPA's 2026 interim guidance notes current science and associated uncertainties for three large-scale PFAS destruction and disposal technologies: thermal destruction, landfills, and underground injection."
+    source_id: pfas-epa
+    quote: "It provides information on the current state of science and associated uncertainties for three large-scale capacity technologies that can destroy PFAS or control PFAS release into the environment: thermal destruction, landfills, and underground injection."
+  - id: B2-011
+    slug: removing-arsenic-from-drinking-water-with-low-cost-rural-treatment
+    claim: "Podgorski and Berg used random forest machine learning on over 50,000 groundwater measurements to map global arsenic risk, estimating 94 million to 220 million people are potentially exposed, 94% in Asia."
+    source_id: ars-global
+    quote: "By combining the global arsenic prediction model with household groundwater-usage statistics, we estimate that 94 million to 220 million people are potentially exposed to high arsenic concentrations in groundwater, the vast majority (94%) being in Asia."
+  - id: B2-012
+    slug: removing-arsenic-from-drinking-water-with-low-cost-rural-treatment
+    claim: "Machine learning models predicted arsenic risk in unregulated U.S. private wells and performed best at identifying areas with low arsenic concentrations."
+    source_id: ars-uswells
+    quote: "Overall, the models perform best at identifying areas with low concentrations of arsenic in private wells."
+  - id: B2-013
+    slug: removing-arsenic-from-drinking-water-with-low-cost-rural-treatment
+    claim: "WHO states the most important action is preventing exposure by providing a safe water supply for drinking, food preparation, and crop irrigation."
+    source_id: ars-who
+    quote: "The most important action in affected communities is the prevention of further exposure to arsenic by the provision of a safe water supply for drinking, food preparation and irrigation of food crops."
+  - id: B2-014
+    slug: recycling-treated-wastewater-into-safe-drinking-water
+    claim: "Evaluating XGBoost on reverse osmosis and nanofiltration micropollutant removal showed that data leakage from improper splitting leads to falsely high prediction accuracy."
+    source_id: ww-ro
+    quote: "Our results demonstrate that data leakage leads to falsely high prediction accuracy."
+  - id: B2-015
+    slug: recycling-treated-wastewater-into-safe-drinking-water
+    claim: "A Progress in Polymer Science review notes that while membrane advances enable potable water reuse, public perception can be a challenge."
+    source_id: ww-bot
+    quote: "Although public perception can be a challenge, potable reuse is often the least energy-intensive method of providing additional drinking water to water stressed regions."
+  - id: B2-016
+    slug: giving-rain-fed-smallholder-farmers-affordable-irrigation
+    claim: "A Random Forest classifier on Landsat and Sentinel imagery in Google Earth Engine distinguished irrigated from rainfed farmland in Mpumalanga Province, South Africa."
+    source_id: irr-rf
+    quote: "This study applied a non-parametric machine learning algorithm, the random forest, to process and classify irrigated areas using images acquired by the Landsat and Sentinel satellites, for Mpumalanga Province in Africa."
+  - id: B2-017
+    slug: giving-rain-fed-smallholder-farmers-affordable-irrigation
+    claim: "An open-source IoT and machine learning system combined field soil-moisture sensors with web weather forecasts to predict crop irrigation needs."
+    source_id: irr-iot
+    quote: "This paper presents an open-source technology based smart system to predict the irrigation requirements of a field using the sensing of ground parameter like soil moisture, soil temperature, and environmental conditions along with the weather forecast data from the Internet."
+  - id: B2-018
+    slug: giving-rain-fed-smallholder-farmers-affordable-irrigation
+    claim: "A 2020 study in Tanzania notes that irrigation projects in sub-Saharan Africa are mostly unsustainable because of lack of maintenance by users or government planners."
+    source_id: irr-bot
+    quote: "Irrigation projects in sub-Saharan Africa are mostly unsustainable because of lack of maintenance by their users or government planners."
+  - id: B2-019
+    slug: detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed
+    claim: "The STARCOP study released an annotated hyperspectral methane plume dataset from AVIRIS-NG to train machine learning models and address high false-positive rates and manual intervention."
+    source_id: ch4-starcop
+    quote: "Detection of methane plumes in remote sensing data is possible, but the existing approaches exhibit high false positive rates and need manual intervention."
+  - id: B2-020
+    slug: detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed
+    claim: "A 2025 study integrated vision transformers and SAM for automated methane super-emitter detection using TROPOMI satellite data."
+    source_id: ch4-tropomi
+    quote: "The integration of vision transformers and SAM for automated methane super-emitter detection using TROPOMI data."
+  - id: B2-021
+    slug: detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed
+    claim: "Duren et al. (Nature 2019) note that point-source methane data are sparse and typically lack sufficient spatial and temporal resolution to guide mitigation."
+    source_id: ch4-bot
+    quote: "However, data on point-source emissions are sparse and typically lack sufficient spatial and temporal resolution to guide their mitigation and to accurately assess their magnitude"
+  - id: B2-022
+    slug: giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca
+    claim: "GraphCast predicts hundreds of global weather variables for 10 days in under 1 minute and outperforms top operational deterministic systems on 90% of 1,380 verification targets."
+    source_id: flood-graphcast
+    quote: "GraphCast significantly outperforms the most accurate operational deterministic systems on 90% of 1380 verification targets, and its forecasts support better severe event prediction, including tropical cyclone tracking, atmospheric rivers, and extreme temperatures."
+  - id: B2-023
+    slug: giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca
+    claim: "Nearing et al. (Nature 2024) showed AI flood forecasting in ungauged watersheds at up to five-day lead time matches or beats zero-day nowcasts from Copernicus GloFAS."
+    source_id: flood-nearing
+    quote: "Here we show that artificial intelligence-based forecasting achieves reliability in predicting extreme riverine events in ungauged watersheds at up to a five-day lead time that is similar to or better than the reliability of nowcasts (zero-day lead time) from a current state-of-the-art global modelling system (the Copernicus Emergency Management Service Global Flood Awareness System)."
+  - id: B2-024
+    slug: giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca
+    claim: "WMO's Early Warnings for All initiative aims to protect everyone on Earth with life-saving early warning systems by the end of 2027."
+    source_id: flood-wmo
+    quote: "Early Warnings for All is a groundbreaking initiative to ensure that everyone on Earth is protected from hazardous weather, water, or climate events through life-saving early warning systems by the end of 2027"
+  - id: B2-025
+    slug: detecting-wildfires-early-enough-to-stop-them-from-spreading
+    claim: "An improved YOLOv5 model was trained on a 6,000-image drone dataset for early wildfire smoke detection."
+    source_id: fire-yolo
+    quote: "In this study, we propose an early wildfire smoke detection system using unmanned aerial vehicle (UAV) images based on an improved YOLOv5. First, we curated a 6000-wildfire image dataset using existing UAV images."
+  - id: B2-026
+    slug: detecting-wildfires-early-enough-to-stop-them-from-spreading
+    claim: "A 2024 Nature study found drought conditions promote overnight burning in North America, with 99% of overnight events linked to large fires over 1,000 hectares."
+    source_id: fire-nature
+    quote: "A total of 99% of OBEs were associated with large fires (>1,000 ha) and at least one OBE was identified in 20% of these large fires."
+  - id: B2-027
+    slug: warning-vulnerable-people-about-dangerous-heat-before-it-strikes
+    claim: "Machine learning models in Japan predicted daily heat-related ambulance calls at national and regional levels using heatwave features like accumulated heat stress."
+    source_id: heat-japan
+    quote: "This study developed an effective method to predict the number of daily heat-related ambulance calls. Both national- and regional-level models were developed to evaluate the performance of machine-learning-based methods on heat-related ambulance call prediction."
+  - id: B2-028
+    slug: warning-vulnerable-people-about-dangerous-heat-before-it-strikes
+    claim: "Inductive machine learning (MARS) on 2011–2016 emergency-department heat-illness visits identified two sharp warning thresholds: maximum daily temperature >= 32.58 C for 2 days and heat index >= 79.64."
+    source_id: heat-mars
+    quote: "For all emergency department visitors, two thresholds (a maximum daily temperature ≥ 32.58°C for 2 consecutive days and a heat index ≥ 79.64) were selected based on the dramatic rise of morbidity at these points."
+  - id: B2-029
+    slug: warning-vulnerable-people-about-dangerous-heat-before-it-strikes
+    claim: "WHO notes heat stress is a leading cause of weather-related deaths and can worsen cardiovascular disease, diabetes, mental health, and asthma."
+    source_id: heat-who
+    quote: "Heat stress is a leading cause of weather-related deaths and can exacerbate underlying illnesses including cardiovascular disease, diabetes, mental health, asthma, and can increase the risk of accidents and transmission of some infectious diseases."
+  - id: B2-030
+    slug: cutting-methane-emissions-from-cattle-with-feed-additives
+    claim: "A 10-country dairy dataset of 43,519 records from 3,483 cows was used to test random forest models predicting enteric methane from farm proxies instead of costly direct animal measurements."
+    source_id: cattle-rf
+    quote: "Data on CH 4 emissions and proxies for CH 4 from 20 herds were provided by 10 countries. The integrated data set contained 43,519 records from 3,483 cows, with 18.7% missing data points imputed using k-nearest neighbor"
+  - id: B2-031
+    slug: cutting-methane-emissions-from-cattle-with-feed-additives
+    claim: "A 2022 Journal of Dairy Science review covers enteric methane mitigation strategies including 3-nitrooxypropanol, macroalgae, and dietary and pasture management."
+    source_id: cattle-review
+    quote: "rumen manipulation (supplementation of ionophores, 3-nitrooxypropanol, macroalgae, alternative electron acceptors, and phytochemicals), and selection of low-CH 4 -producing animals."
+  - id: B2-032
+    slug: producing-low-carbon-cement-and-concrete-at-commercial-scale
+    claim: "Supervised machine learning (bagging) predicted compressive strength of concrete containing supplementary cementitious materials (fly ash and slag) with R2 = 0.92."
+    source_id: cement-ml
+    quote: "Compared to the other employed approaches, the bagging model was more effective in predicting results, with an R 2 value of 0.92."
+  - id: B2-033
+    slug: producing-low-carbon-cement-and-concrete-at-commercial-scale
+    claim: "Davis et al. (Science 2018) note steel and cement manufacturing are difficult to decarbonize due to growing demand, long development lead times, and long-lived industrial infrastructure."
+    source_id: cement-davis
+    quote: "Rapidly growing demand for these services, combined with long lead times for technology development and long lifetimes of energy infrastructure, make decarbonization of these services both essential and urgent."
+  - id: B2-034
+    slug: recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes
+    claim: "Lu et al. (Nature 2022) used a structure-based machine learning algorithm to engineer FAST-PETase with five mutations for PET depolymerization."
+    source_id: pet-fast
+    quote: "Here, we use a structure-based, machine learning algorithm to engineer a robust and active PET hydrolase. Our mutant and scaffold combination (FAST-PETase: functional, active, stable and tolerant PETase) contains five mutations compared to wild-type PETase"
+  - id: B2-035
+    slug: recycling-hard-to-recycle-pet-plastics-with-engineered-enzymes
+    claim: "A 2023 Journal of Hazardous Materials study notes PET-degrading enzymes handle low-crystallinity (~8%) PET well but show weak breakdown of more common high-crystallinity (30–50%) PET."
+    source_id: pet-cryst
+    quote: "However, PET-degrading enzymes, even thermophilic PETase, can effectively degrade low-crystallinity (∼8%) PETs, but exhibit weak depolymerization of more common, high-crystallinity (30-50%) PETs."
+  - id: B2-036
+    slug: recovering-critical-battery-minerals-through-large-scale-battery-recycling
+    claim: "A 2023 Journal of Intelligent Manufacturing study used online sensing and machine learning to assist disassembly of varied, hazardous end-of-life lithium-ion batteries."
+    source_id: batrec-dis
+    quote: "The End-of-life (EOL) LIBs are in various sizes and shapes, which create significant challenges to automate a few unit operations (e.g., disassembly at the cell level) of the recycling process."
+  - id: B2-037
+    slug: recovering-critical-battery-minerals-through-large-scale-battery-recycling
+    claim: "An iScience techno-economic study found EV battery recycling profitability ranges from -$21.43 to +$21.91 per kWh and strongly depends on transport distances, wages, pack design, and recycling method."
+    source_id: batrec-econ
+    quote: "We show that recycling can be economically viable, with cost/profit ranging from (-21.43 - +21.91) $·kWh -1 but strongly depends on transport distances, wages, pack design and recycling method."
+  - id: B2-038
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "Google DeepMind's GNoME graph neural networks predicted 2.2 million crystal structures below the current stability threshold."
+    source_id: mat-gnome
+    quote: "Building on 48,000 stable crystals identified in continuing studies 15-17 , improved efficiency enables the discovery of 2.2 million structures below the current convex hull, many of which escaped previous human chemical intuition."
+  - id: B2-039
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "After the January 2026 correction, the A-Lab article reports 36 compounds from a set of 57 targets over 17 days. The uncorrected claim of 41 of 58 is not used."
+    source_id: mat-alab-corrected
+    quote: "Over 17 days of continuous operation, the A-Lab realized 36 compounds from a set of 57 targets including a variety of oxides and phosphates that were identified using large-scale ab initio phase-stability data from the Materials Project and Google DeepMind."
+  - id: B2-040
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "Cheetham and Seshadri (2024) examined GNoME's claims and found scant evidence for compounds fulfilling novelty, credibility, and utility."
+    source_id: mat-critique
+    quote: "We examine the claims of this work here, unfortunately finding scant evidence for compounds that fulfill the trifecta of novelty, credibility, and utility."
+  - id: B2-041
+    slug: making-steel-without-coal-using-green-hydrogen
+    claim: "Combining optimization and machine learning across over 300 global locations showed competitive green-hydrogen steel aligns with strong solar and wind, high-quality iron ore, and low wages."
+    source_id: steel-map
+    quote: "Through analysing over 300 locations by combined use of optimisation and machine learning, we show that competitive renewables-based steel production is located nearby the tropic of Capricorn and Cancer, characterised by superior solar with supplementary onshore wind, in addition to high-quality iron ore and low steelworker wages."
+  - id: B2-042
+    slug: making-steel-without-coal-using-green-hydrogen
+    claim: "The steel sector accounts for 7% of global energy-related CO2 emissions, and large-scale green steel requires abundant suitable iron ore and renewable power."
+    source_id: steel-map
+    quote: "The steel sector currently accounts for 7% of global energy-related CO 2 emissions and requires deep reform to disconnect from fossil fuels."
+  - id: B2-043
+    slug: producing-nitrogen-fertilizer-with-low-carbon-ammonia
+    claim: "Machine learning-driven molecular dynamics simulations showed barium hydride transforms internally into a superionic mixed compound during two-step chemical-looping ammonia synthesis."
+    source_id: nh3-md
+    quote: "Using machine learning-driven molecular dynamics simulations, we confirm this picture for the ammonia synthesis catalysed by BaH 2 ."
+  - id: B2-044
+    slug: producing-nitrogen-fertilizer-with-low-carbon-ammonia
+    claim: "Industrial ammonia is made by the Haber-Bosch process using fossil-fuel hydrogen under harsh conditions."
+    source_id: nh3-bot
+    quote: "Ammonia (NH 3 ) is industrially produced from dinitrogen (N 2 ) and dihydrogen (H 2 ) by the Haber-Bosch process, although H 2 is prepared from fossil fuels, and the reaction requires harsh conditions."
+  - id: B2-045
+    slug: removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots
+    claim: "A YOLOX blue-laser weeding robot in corn seedling fields achieved average detection rates of 92.45% for corn seedlings and 88.94% for weeds at 0.2 m/s on flat ground."
+    source_id: weed-laser
+    quote: "At a driving speed of 0.2 m·s -1 on flat ground, the weed robot's average detection rate for corn seedlings and weeds was 92.45% and 88.94%"
+  - id: B2-046
+    slug: removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots
+    claim: "Carbon Robotics markets its AI-powered LaserWeeder G2 commercially to farms, claiming up to 80% cost reduction without herbicides or hand labor (vendor-reported)."
+    source_id: weed-carbon
+    quote: "Cut Costs by up to 80% Eliminate hand labor, reduce costs, and address labor shortages — all without herbicides or mechanical cultivation."
+  - id: B2-047
+    slug: automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages
+    claim: "A Mask R-CNN vision model for a strawberry-harvesting robot achieved 95.78% average detection precision and 95.41% recall on 100 test images."
+    source_id: harv-straw
+    quote: "Fruit detection results of 100 test images showed that the average detection precision rate was 95.78%, the recall rate was 95.41%"
+  - id: B2-048
+    slug: automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages
+    claim: "A 2026 greenhouse tomato cluster harvesting robot integrated a lightweight YOLOv8n vision model with an Intel RealSense D435 depth camera and a six-axis dual-claw arm."
+    source_id: harv-tomato
+    quote: "The robotic system integrated a rail-guided mobile platform, a six-axis manipulator, a dual-claw harvesting end-effector, and a ROS-based distributed control"
+  - id: B2-049
+    slug: automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages
+    claim: "A field-tested strawberry harvesting robot paper highlights persistent barriers: low work efficiency, low success rate, fruit damage, unstable lighting, and high cost."
+    source_id: harv-bot
+    quote: "to overcome the robotic harvesting problems identified by previous studies, such as low work efficiency, low success rate, fruit damage, difficulty of detection in unstable illumination and high cost."
+  - id: B2-050
+    slug: giving-communities-earlier-warnings-of-floods-and-extreme-weather-with-ai-foreca
+    claim: "As of December 31, 2026, Google says Flood Hub is free and public, with forecasts updated daily. Google reports that these AI forecasts cover 2 billion people in over 150 countries, in areas at risk of significant floods."
+    source_id: flood-hub
+    quote: "All information in Flood Hub is free of charge, publicly available, and can be shared over social networks. Forecasts are updated daily. These AI-powered forecasts cover 2B people in over 150 countries, in areas at risk for significant flood events."
+  - id: B2-051
+    slug: building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+    claim: "The swelling model had a mean absolute error of 0.30 percentage points in leave-out cross-validation."
+    source_id: nuc-swelling
+    quote: "swelling mean absolute error based on random leave-out cross-validation of 0.30 (0.03) percent swelling."
+  - id: B2-052
+    slug: building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy
+    claim: "The Department of Energy says significant technology development and licensing risks remain in bringing advanced small modular reactor designs to market, and government support is required."
+    source_id: nuc-doe
+    quote: "Significant technology development and licensing risks remain in bringing advanced SMR designs to market and government support is required to achieve domestic deployment of SMRs by the late 2020s or early 2030s."
+  - id: B2-053
+    slug: finding-and-fixing-hidden-leaks-in-urban-water-networks
+    claim: "The leak study used low-cost vibration sensors and machine learning models to classify leak and no-leak cases."
+    source_id: leak-mems
+    quote: "In this regard, we have investigated the application of cost-effective MEMS-based accelerometers."
+  - id: B2-054
+    slug: finding-and-fixing-hidden-leaks-in-urban-water-networks
+    claim: "Machine learning models were developed to classify leak and no-leak cases from vibration signals."
+    source_id: leak-mems
+    quote: "Two individual [KNN and Decision Tree] and two ensembles [Random Forest and Adaboost (Decision Tree)] based machine learning models were developed for the accurate classification of the leak and no-leak cases using extracted features; and separate models were developed for metal and non-metal pipes."
+  - id: B2-055
+    slug: detecting-wildfires-early-enough-to-stop-them-from-spreading
+    claim: "Deep learning and vision transformers were used to detect and outline wildfires in aerial images."
+    source_id: fire-uav
+    quote: "The obtained results are promising and show the efficiency of using Deep Learning and vision transformers for wildfire classification and segmentation."
+  - id: B2-056
+    slug: removing-arsenic-from-drinking-water-with-low-cost-rural-treatment
+    claim: "The US private-well model at 10 μg/L had overall accuracy of 91.2%, sensitivity of 33.9%, and specificity of 98.2% on testing data."
+    source_id: ars-uswells
+    quote: "The BRT 10 μg/L model estimates for testing data have an overall accuracy of 91.2%, sensitivity of 33.9%, and specificity of 98.2%."
+  - id: B2-057
+    slug: recycling-treated-wastewater-into-safe-drinking-water
+    claim: "The model understood size exclusion, the blocking of larger molecules, but its knowledge of electrostatic interactions and adsorption was limited."
+    source_id: ww-ro
+    quote: "We reveal that XGBoost possesses an adequate understanding of size exclusion, but its knowledge of electrostatic interactions and adsorption is limited."
+  - id: B2-058
+    slug: detecting-methane-super-emitters-from-space-so-leaks-can-be-fixed
+    claim: "HyperSTARCOP outperformed a matched-filter baseline and reduced false positives."
+    source_id: ch4-starcop
+    quote: "Our HyperSTARCOP model outperforms strong matched filter baseline by over 25% in F1 score, while reducing its false positive rate per classified tile by over 41.83%."
+  - id: B2-059
+    slug: making-steel-without-coal-using-green-hydrogen
+    claim: "Davis and colleagues note that long lifetimes of energy infrastructure make decarbonization of steel and cement manufacturing essential and urgent."
+    source_id: cement-davis
+    quote: "Rapidly growing demand for these services, combined with long lead times for technology development and long lifetimes of energy infrastructure, make decarbonization of these services both essential and urgent."
+  - id: B2-060
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "The January 2026 author correction says the platform came to the correct conclusion in 36 of its 40 reported successes, with 4 compounds inconclusive."
+    source_id: mat-alab-correction
+    quote: "In addition, we have manually re-analyzed the diffraction patterns and have confirmed that the prediction platform came to the correct conclusion in 36 of its 40 reported successes, with 4 compounds being inconclusive."
+  - id: B2-061
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "The correction says the original novelty claims were meant to indicate materials new to the prediction platform, not necessarily new to science."
+    source_id: mat-alab-correction
+    quote: "We acknowledge that the original claims of material novelty were subject to misinterpretation—their intention was to indicate that the materials were new to the prediction platform, not necessarily new to science."
+  - id: B2-062
+    slug: discovering-useful-new-materials-faster-with-ai-and-autonomous-labs
+    claim: "The corrected article reports that A-Lab realized 36 compounds from a set of 57 targets over 17 days."
+    source_id: mat-alab-corrected
+    quote: "Over 17 days of continuous operation, the A-Lab realized 36 compounds from a set of 57 targets including a variety of oxides and phosphates that were identified using large-scale ab initio phase-stability data from the Materials Project and Google DeepMind."
+
 dataset_licenses:
   - {"slug": "reaching-children-with-severe-wasting-with-therapeutic-food", "dataset": "Burundi: Severe acute malnutrition treatment admissions, 2020–2022", "status": "confirmed", "license": "CC BY", "exact_license_text": "\"license_title\": \"Creative Commons Attribution International (CC BY)\"", "url": "https://data.humdata.org/api/3/action/package_show?id=burundi-severe-acute-malnutrition", "verified_via": "HTTP 200, HDX REST API. The downloadable spreadsheet also returned HTTP 200. The HTML dataset page returned HTTP 202.", "checked": "2027-01-02"}
   - {"slug": "reaching-children-with-severe-wasting-with-therapeutic-food", "dataset": "World Bank: Prevalence of severe wasting among children under 5", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "This dataset is licensed under Creative Commons Attribution 4.0", "url": "https://datacatalog.worldbank.org/search/dataset/0037712/World-Development-Indicators", "verified_via": "HTTP 200, World Bank Data Catalog.", "checked": "2027-01-02"}
+
+dataset_licenses_r2:
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "dataset": "3,000 Rice Genomes Project (IRRI / NCBI)", "status": "confirmed", "license": "Permissive license under The Toronto Statement", "exact_license_text": "This SNP , indel, and large SV dataset is released using the permissive license stated in The Toronto Statement from the Toronto International Data Release Workshop Authors (Nature 461, 168-170(10 September 2009), doi:10.1038/461168a By downloading and using this dataset in part or in its entirety, you agree to abide to the spirit of the Toronto Statement.", "url": "https://s3.amazonaws.com/3kricegenome/README-3kRG-SNPs-Permissive-License.txt", "verified_via": "Followed the offline IRRI site to its legacy download page and read the linked license file.", "checked": "2026-12-31"}
+  - {"slug": "carbon-dioxide-removal-at-scale", "dataset": "Open DAC 2023 Dataset", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "The OpenDAC 2023 (ODAC23) dataset is licensed under a Creative Commons Attribution 4.0 License .", "url": "https://facebookresearch.github.io/fairchem/odac23/", "verified_via": "Read the official FAIR Chemistry documentation for ODAC23.", "checked": "2026-12-31"}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "dataset": "PhysioNet / Computing in Cardiology Challenge 2019 (Early Prediction of Sepsis)", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "Creative Commons Attribution 4.0 International Public License", "url": "https://physionet.org/content/challenge-2019/1.0.0/", "verified_via": "Read the access and license section of the official PhysioNet dataset page.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://physionet.org/content/challenge-2019/1.0.0/", "text": "Anyone can access the files, as long as they conform to the terms of the specified license."}]}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "dataset": "MIMIC-IV Clinical Database (PhysioNet)", "status": "confirmed", "license": "PhysioNet Credentialed Health Data License 1.5.0", "exact_license_text": "PhysioNet Credentialed Health Data License 1.5.0", "url": "https://physionet.org/content/mimiciv/3.1/", "verified_via": "Read the access and license section of the official PhysioNet dataset page and read the linked license for version 3.1.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://physionet.org/content/mimiciv/3.1/", "text": "Only credentialed users who sign the DUA can access the files."}, {"url": "https://physionet.org/content/mimiciv/3.1/", "text": "CITI Data or Specimens Only Research"}, {"url": "https://physionet.org/content/mimiciv/view-license/3.1/", "text": "The LICENSEE will not share access to PhysioNet restricted data with anyone else."}, {"url": "https://physionet.org/content/mimiciv/view-license/3.1/", "text": "The LICENSEE will use the data for the sole purpose of lawful use in scientific research and no other."}]}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "dataset": "PlantVillage Leaf Image Dataset (54,306 images, 14 crops, 26 diseases)", "status": "confirmed", "license": "CC BY-SA 3.0", "exact_license_text": "license: cc-by-sa-3.0", "url": "https://huggingface.co/datasets/mohanty/PlantVillage/raw/main/README.md", "verified_via": "Read the license metadata in the dataset card and API of the Hugging Face copy linked as the recommended download by the original authors' GitHub repository.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://huggingface.co/api/datasets/mohanty/PlantVillage", "text": "license:cc-by-sa-3.0"}]}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "dataset": "AlphaFold Protein Structure Database (EMBL-EBI)", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "Data is available for academic and commercial use, under a CC-BY-4.0 license.", "url": "https://alphafold.ebi.ac.uk/assets/License-Disclaimer.pdf", "verified_via": "Downloaded and read the official AlphaFold Protein Structure Database license and disclaimer PDF.", "checked": "2026-12-31"}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "dataset": "ChEMBL Bioactivity Database", "status": "confirmed", "license": "CC BY-SA 3.0 Unported", "exact_license_text": "Creative Commons Attribution-ShareAlike 3.0 Unported", "url": "https://ftp.ebi.ac.uk/pub/databases/chembl/ChEMBLdb/latest/LICENSE", "verified_via": "Read the title of the LICENSE file in the official current ChEMBL download directory.", "checked": "2026-12-31"}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "dataset": "The Cancer Genome Atlas (TCGA) via NCI Genomic Data Commons", "status": "confirmed", "license": "NIH Genomic Data Sharing Policy (open and controlled access)", "exact_license_text": "The GDC requires that users obtain authorization from the National Center for Biotechnology Information (NCBI) Database of Genotypes and Phenotypes (dbGaP) for accessing controlled data.", "url": "https://gdc.cancer.gov/access-data/data-access-policies", "verified_via": "Read the official GDC data access policies and the GDC answer on commercial and academic use. GDC states access and use policies rather than a named open license.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://gdc.cancer.gov/access-data/data-access-policies", "text": "Any user accessing GDC open data must adhere to the NIH Genomic Data Sharing (GDS) Policy which indicates that investigators who download unrestricted-access data from NIH-designated data repositories should: Not attempt to identify individual human research participants from whom the data were obtained. Acknowledge in all oral or written presentations, disclosures, or publications the specific dataset(s) or applicable accession number(s) and the NIH-designated data repositories through which the investigator accessed any data."}, {"url": "https://gdc.cancer.gov/can-gdc-data-be-used-commercial-and-academic-tools", "text": "GDC data available as open-access data can be used with proper accreditation. Use of controlled-access data requires dbGaP access and users must abide by the data use agreement (DUA) associated with the study."}]}
+  - {"slug":"finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays","dataset":"NIH Montgomery County and Shenzhen Chest X-ray TB Datasets","status":"removed","license":"no named license; restricted: not for redistribution","exact_license_text":"Please do not share the data set outside of your research group/organization, but forward new data set requests to us","url":"https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Montgomery-County-CXR-Set/MontgomerySet/NLM-MontgomeryCXRSet-ReadMe.pdf","verified_via":"Removed from the section's builder datasets on January 2, 2027. FINAL-CHECK-v2.md records that both NIH readme files name no license and ask users not to share the images outside their research group or organization. This record is kept only to document the removal.","checked":"2027-01-02","additional_evidence":[{"url":"https://data.lhncbc.nlm.nih.gov/public/Tuberculosis-Chest-X-ray-Datasets/Shenzhen-Hospital-CXR-Set/NLM-ChinaCXRSet-ReadMe.docx","text":"The Shenzhen readme has the same sharing condition with slightly different wording, according to FINAL-CHECK-v2.md."}]}
+  - {"slug": "foundational-learning-in-low-income-countries", "dataset": "World Bank Education Statistics (EdStats)", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "This dataset is licensed under Creative Commons Attribution 4.0", "url": "https://datacatalog.worldbank.org/search/dataset/0038480/education-statistics", "verified_via": "Read the Data Access and Licensing section of the official World Bank Education Statistics catalog page.", "checked": "2026-12-31"}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "dataset": "HC18 Grand Challenge Fetal Head Circumference Ultrasound Dataset", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "Creative Commons Attribution 4.0 International", "url": "https://api.datacite.org/dois/10.5281/zenodo.1327317", "verified_via": "The HC18 challenge page and Zenodo returned HTTP 403. Read the DataCite record for the authors' Zenodo dataset, which links to the HC18 challenge; a second Zenodo record for the same challenge also states CC BY 4.0.", "checked": "2026-12-31"}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "dataset": "iSDAsoil 30 m African Soil Property Maps", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "While API access is completely free under our licence , we ask that you read our terms of use before signing up to use our APIs.", "url": "https://www.isda-africa.com/isdasoil/developer/", "verified_via": "Read the official iSDAsoil developer page; the word 'licence' links to https://creativecommons.org/licenses/by/4.0/. Also checked the official iSDAsoil terms of use.", "checked": "2026-12-31"}
+  - {"slug": "long-duration-energy-storage", "dataset": "MIT-Stanford-TRI Fast-Charging Battery Cycling Dataset (124 LFP/graphite cells)", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "CC BY 4.0 January 23, 2019", "url": "https://data.matr.io/", "verified_via": "Read the official Toyota Research Institute dataset catalog with WebFetch. The license appears under the dataset titled 'Data-driven prediction of battery cycle life before capacity degradation', described as 124 commercial lithium-ion batteries.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://data.matr.io/", "text": "This dataset, used in our publication “Data-driven prediction of battery cycle life before capacity degradation”, consists of 124 commercial lithium-ion batteries cycled to failure under fast-charging conditions."}]}
+  - {"slug":"long-duration-energy-storage","dataset":"Materials Project","status":"confirmed","license":"CC BY 4.0 (except GNoME-derived data, which is non-commercial, and other data with separate terms)","exact_license_text":"","url":"https://legacy.materialsproject.org/terms","verified_via":"Updated to match the current section files and the license ruling given after FINAL-CHECK-v2.md: CC BY 4.0, except GNoME-derived data, which is non-commercial. The final check records that the current terms page returned HTTP 403 and the legacy terms page returned HTTP 503; indexed text of the legacy terms indicated CC BY 4.0 with attribution. Its official documentation confirms that some data, including GNoME, have separate terms: https://docs.materialsproject.org/materials-project-data-lakehouse/access-controlled-data. The legacy terms were last updated January 4, 2012; the current terms should be checked in a browser before publication.","checked":"2027-01-02"}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "dataset": "UniProtKB Protein Sequence and Functional Information Database", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "We have chosen to apply the Creative Commons Attribution 4.0 International (CC BY 4.0) License to all copyrightable parts of our databases.", "url": "https://rest.uniprot.org/help/license", "verified_via": "Read the official UniProt help API because the corresponding web page requires JavaScript.", "checked": "2026-12-31"}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "dataset": "US DOE Geothermal Data Repository (GDR) / Utah FORGE Datasets", "status": "confirmed", "license": "CC BY 4.0, unless otherwise noted", "exact_license_text": "Content is available under Creative Commons Attribution 4.0 unless otherwise noted.", "url": "https://gdr.openei.org/", "verified_via": "Read the footer of the official DOE Geothermal Data Repository home page; the license text links to Creative Commons Attribution 4.0.", "checked": "2026-12-31"}
+  - {"slug":"pandemic-early-detection-and-rapid-response","dataset":"EVEscape Viral Escape Scores","status":"confirmed","license":"MIT","exact_license_text":"MIT License\n\nCopyright (c) 2022 Marks Lab and OATML.","url":"https://github.com/OATML-Markslab/EVEscape/blob/main/LICENSE","verified_via":"The section now links to the authors' GitHub repository, https://github.com/OATML-Markslab/EVEscape. The repository and its LICENSE file returned HTTP 200, and the GitHub API identifies the repository license as MIT. The repository README states 'This project is available under the MIT license.' Some scores use GISAID data. This confirms the repository license, not a separate license for the EVEscape website.","checked":"2027-01-02"}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "dataset": "FAO Food Loss and Waste Database", "status": "confirmed", "license": "CC BY 4.0 (FAO default terms)", "exact_license_text": "Unless specified otherwise in their metadata or webpage, all datasets disseminated through FAO corporate statistical databases (see examples in Annex 1) are licensed under the Creative Commons Attribution-4.0 International licence (CC BY 4.0)", "url": "https://www.fao.org/contact-us/terms/db-terms-of-use/en/", "verified_via": "Read FAO's official statistical database terms and FAO Statistics' cross-cutting data dissemination page, which lists the Food Loss and Waste database among its databases. This confirmation relies on the general FAO terms, not a dataset-specific license statement.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://www.fao.org/statistics/data-dissemination/agrifood-systems/en", "text": "DATABASE Food loss and Food waste The Food Loss and Waste database contains data and information from openly accessible reports and studies measuring food loss and waste across food products, stages of the value chain, and geographical areas."}]}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "dataset": "Perovskite Database Project", "status": "confirmed", "license": "CC BY 4.0, unless otherwise noted", "exact_license_text": "Unless otherwise noted, the data in the database are available under the Creative Commons Attribution 4.0 International license and the code is available under the MIT license", "url": "https://www.perovskitedatabase.com/how-to-cite/", "verified_via": "Read the License section of the official Perovskite Database How to cite/License page.", "checked": "2026-12-31"}
+  - {"slug":"reducing-dependence-on-lithium-with-sodium-ion-batteries","dataset":"Materials Project","status":"confirmed","license":"CC BY 4.0 (except GNoME-derived data, which is non-commercial, and other data with separate terms)","exact_license_text":"","url":"https://legacy.materialsproject.org/terms","verified_via":"Updated to match the current section files and the license ruling given after FINAL-CHECK-v2.md: CC BY 4.0, except GNoME-derived data, which is non-commercial. The final check records that the current terms page returned HTTP 403 and the legacy terms page returned HTTP 503; indexed text of the legacy terms indicated CC BY 4.0 with attribution. Its official documentation confirms that some data, including GNoME, have separate terms: https://docs.materialsproject.org/materials-project-data-lakehouse/access-controlled-data. The legacy terms were last updated January 4, 2012; the current terms should be checked in a browser before publication.","checked":"2027-01-02"}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "dataset": "Water Point Data Exchange (WPdx)", "status": "confirmed", "license": "CC BY 4.0", "exact_license_text": "You are licensing this data to the Water Point Data Exchange under the Creative Commons Attribution 4.0 license", "url": "https://www.waterpointdata.org/data-submission-policy/", "verified_via": "Read the provider agreement on the official WPdx data submission policy page and checked access on the official access data page.", "checked": "2026-12-31", "additional_evidence": [{"url": "https://www.waterpointdata.org/access-data/", "text": "Both are fully free and open to explore and download."}]}
+  - {"slug":"screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a","dataset":"EyePACS / Kaggle Diabetic Retinopathy Detection Dataset","status":"confirmed","license":"Subject to Competition Rules; use limited to the purpose and duration of the competition","exact_license_text":"Subject to Competition Rules","url":"https://www.kaggle.com/c/diabetic-retinopathy-detection/data","verified_via":"Read the license field of the official Kaggle competition data page with WebFetch, then read the official competition rules with WebFetch.","checked":"2026-12-31","additional_evidence":[{"url":"https://www.kaggle.com/competitions/diabetic-retinopathy-detection/rules","text":"Unless otherwise permitted by the terms of the Competition Website, Participants must use the Data solely for the purpose and duration of the Competition"},{"url":"https://www.kaggle.com/c/diabetic-retinopathy-detection/data","text":"the rules do not allow sharing of the data outside of Kaggle"},{"url":"https://www.kaggle.com/competitions/diabetic-retinopathy-detection/rules","text":"Participants agree that participation in the Competition shall not be construed as having or being granted a license (expressly, by implication, estoppel, or otherwise) under, or any right of ownership in, any of the Data."}]}
+
+text_edits_r2:
+  - {"slug": "antimicrobial-resistance", "field": "already_working[0].what", "before": "Trained machine learning classifiers to predict antibiotic resistance directly from routine hospital lab mass-spectra readings of bacteria.", "after": "Trained AI to predict antibiotic resistance using lab measurements of the molecules in bacteria."}
+  - {"slug": "antimicrobial-resistance", "field": "already_working[0].result", "before": "In validation on three major pathogens, the models reached scores of 0.74 to 0.80 on a standard accuracy scale where 1.0 is perfect. In a retrospective review of 63 patients, the tool would have changed treatment in nine cases, eight of which would have been beneficial.", "after": "Tests on three common bacteria showed that AI could help predict antibiotic resistance more quickly. In a retrospective clinical case study of 63 patients, the tool would have changed treatment for nine, benefiting eight."}
+  - {"slug": "antimicrobial-resistance", "field": "already_working[1].what", "before": "Used explainable graph neural networks to screen more than 12 million chemical compounds for antibiotic activity and low toxicity to human cells.", "after": "Used AI to search more than 12 million chemicals for potential antibiotics that are unlikely to harm human cells."}
+  - {"slug": "antimicrobial-resistance", "field": "already_working[1].result", "before": "After lab tests on 283 compounds, the team found a new structural class active against drug-resistant Staphylococcus aureus that cut bacterial levels in mouse skin and thigh infections. These are preclinical lab and mouse results, not human trials.", "after": "After testing 283 chemicals in the lab, the team found a new group of antibiotics that fought drug-resistant bacteria in mice. These findings have not yet been tested in people."}
+  - {"slug": "antimicrobial-resistance", "field": "already_working_summary", "before": "Machine learning has sped up antibiotic resistance prediction from routine lab spectra and helped find new antibiotic candidates in lab and mouse studies. We found no source showing these AI tools in routine hospital prescribing or yielding an approved new antibiotic yet.", "after": "Studies show that machine learning could speed up predictions of antibiotic resistance and help find new antibiotic candidates. We found no source showing these AI tools guiding routine hospital prescriptions or producing an approved new antibiotic."}
+  - {"slug": "antimicrobial-resistance", "field": "open_for_builders.tasks[0]", "before": "Validate mass-spectra resistance models prospectively in low- and middle-income hospital labs, where bacterial strains and equipment differ from European cohorts.", "after": "Test these AI tools on new patients in hospitals in low- and middle-income countries, where bacteria and lab equipment may differ."}
+  - {"slug": "antimicrobial-resistance", "field": "open_for_builders.tasks[1]", "before": "Build open models that flag likely antibiotic toxicity and resistance escape early, before costly lab synthesis.", "after": "Build freely available AI tools that flag antibiotics likely to harm people or quickly become ineffective, before labs spend money making them."}
+  - {"slug": "antimicrobial-resistance", "field": "where_ai_wont_help.bottleneck", "before": "weak commercial incentives and scarce clinical development", "after": "too little funding for new antibiotics"}
+  - {"slug": "antimicrobial-resistance", "field": "where_ai_wont_help.text", "before": "The World Health Organization says the world faces an antimicrobial research and development crisis, with few new medicines in the pipeline. Even when AI suggests promising molecules, bringing a new antibiotic through human trials and keeping it held in reserve depends on funding models and policy, not better algorithms.", "after": "The World Health Organization says the world faces a crisis in developing medicines against infections, with few new ones on the way. Testing a new antibiotic in people and saving it for severe infections requires funding and government support, which better AI cannot provide."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "already_working[0].what", "before": "Developed DeepCRISPR, a deep learning platform that predicts both on-target editing efficiency and unintended off-target cuts for CRISPR guide RNAs in a single model.", "after": "Built DeepCRISPR, an AI tool that predicts how well CRISPR, a gene-editing method, will cut DNA at the intended spot."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "already_working[0].result", "before": "DeepCRISPR surpassed prior computational guide-design tools and automatically learned sequence and epigenetic features linked to editing efficacy. This is an in-silico design tool, not field proof of climate-resilient crop harvests.", "after": "DeepCRISPR outperformed earlier computer tools at predicting both intended and unintended DNA cuts. It has not been shown to improve harvests of crops facing heat, drought or other stresses."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "already_working_summary", "before": "Deep learning models help researchers design more accurate CRISPR gene-editing guides and reduce unintended DNA cuts in the lab. We found no peer-reviewed evidence showing AI-designed genome-edited staple crops deployed at scale on small-scale farms yet.", "after": "AI helps researchers plan gene edits and avoid cutting DNA in the wrong places. We found no peer-reviewed evidence that AI-designed, gene-edited staple crops are widely grown on small farms."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "open_for_builders.tasks[0]", "before": "Train plant-specific CRISPR guide-design and trait-prediction models for staple crops such as rice, cassava, sorghum, and millet, since most gene-editing models are trained on human cells.", "after": "Train AI to design gene edits for staple crops such as rice, cassava, sorghum and millet, since most current models learn from human cells."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "open_for_builders.tasks[1]", "before": "Build open genomic-selection models that link field-trial weather and yield data to candidate stress-tolerance gene edits.", "after": "Build open AI tools that use weather and harvest records to suggest gene edits that could help crops survive stress."}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "where_ai_wont_help.bottleneck", "before": "biosafety regulation, compliance costs, field trials, and seed distribution", "after": "costly safety approvals and limited seed access"}
+  - {"slug": "breeding-climate-and-stress-tolerant-staple-crops-with-genome-editing", "field": "where_ai_wont_help.text", "before": "A 2026 study comparing genome-editing governance in South Africa, Kenya, Nigeria, and Argentina found that strict regulatory pathways require sequential trials, extensive data, and lengthy reviews with high compliance costs, leaving zero public-sector crop developers in South Africa's published general-release approval record. Better DNA-edit design cannot replace multi-season field trials, proportionate regulation, or seed systems that reach small-scale farmers.", "after": "A 2026 study of South Africa, Kenya, Nigeria and Argentina described expensive approvals requiring several trials, extensive data and lengthy reviews. The same study found no public-sector developers among South Africa's published approvals for general release of gene-edited crops. Better AI design cannot replace repeated field trials, reasonable rules or a way to get seeds to small farmers."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "already_working[0].what", "before": "Ran quantum chemistry calculations on thousands of metal-organic frameworks, porous crystal materials that trap carbon dioxide, to train machine learning models for direct air capture.", "after": "Built a dataset on thousands of sponge-like materials that can trap carbon dioxide, and used it to support machine learning research."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "already_working[0].result", "before": "The Open DAC 2023 dataset accounts for water vapor and material flexing that older screening methods ignored, enabling machine learning screening of candidate sorbents. This is computational materials screening, not tested full-scale capture plants.", "after": "The dataset accounts for water vapor and changes in material shape, which older computer tests ignored. This study tested the materials through computer calculations, not in full-scale carbon-removal plants."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "already_working_summary", "before": "Machine learning is being used to screen porous materials for direct air capture using large quantum-chemistry datasets. We found no source showing AI-designed sorbents deployed in commercial carbon-removal plants yet.", "after": "Machine learning helps researchers compare materials that could pull carbon dioxide directly from the air. We found no source showing AI-designed materials of this kind in commercial carbon-removal plants."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "open_for_builders.tasks[0]", "before": "Train models on Open DAC 2023 that predict not just carbon uptake but sorbent durability under humid outdoor air and repeated heating cycles.", "after": "Train AI on Open DAC 2023 to predict which materials keep trapping carbon dioxide in humid air and after repeated heating."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "open_for_builders.tasks[1]", "before": "Build open, auditable monitoring and verification tools that combine satellite and ground sensor data to estimate carbon stored in soils, forests, or enhanced rock weathering with clear uncertainty bounds.", "after": "Build open tools that combine satellite and ground sensor readings to estimate how much carbon is stored, while showing how uncertain those estimates are."}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "where_ai_wont_help.bottleneck", "before": "high energy demand, sorbent degradation, and capture cost", "after": "high energy use and materials wearing out"}
+  - {"slug": "carbon-dioxide-removal-at-scale", "field": "where_ai_wont_help.text", "before": "A 2026 study notes that large-scale solid-sorbent direct air capture remains constrained by sorbent degradation and the high cost and energy needed to heat and release captured carbon dioxide. Reaching gigatonne scale requires cheap clean energy, durable industrial hardware, verified storage, and policy or buyer demand.", "after": "A 2026 study says capturing carbon dioxide from air is limited by materials that wear out and high energy needs. Removing billions of tonnes would require cheap clean energy, durable equipment and proof that the captured carbon stays stored."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "already_working[0].what", "before": "Evaluated TREWS, a deployed machine learning early warning system for sepsis that monitored 590,736 patients in a prospective, multi-site cohort study.", "after": "Evaluated TREWS, an AI sepsis warning system, in a prospective, multi-site cohort study covering 590,736 patients."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "already_working[0].result", "before": "Among 6,877 sepsis patients flagged before antibiotics, those whose alert was confirmed by a clinician within three hours had a 3.3 percentage-point adjusted absolute reduction (18.7% relative reduction) in in-hospital mortality compared with unconfirmed alerts. This was an observational cohort study rather than a randomized trial.", "after": "Among 6,877 patients flagged before receiving antibiotics, prompt responses to alerts were linked to fewer hospital deaths. The difference was 3.3 percentage points, but this study does not prove that the alerts saved lives."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "already_working[1].what", "before": "Externally validated the widely deployed proprietary Epic Sepsis Model across 38,455 hospitalizations (27,697 patients).", "after": "Tested the widely used Epic Sepsis Model at Michigan Medicine across 38,455 hospital stays."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "already_working[1].result", "before": "In this retrospective external validation cohort study, the model achieved a low accuracy score of 0.63, missed 67% of sepsis patients (1,709 of 2,552), and triggered alerts on 18% of all hospitalized patients. This showed poor discrimination and a heavy burden of alert fatigue.", "after": "In this retrospective cohort study, the model missed 67% of patients with sepsis. It also triggered alerts for 18% of all hospitalized patients, creating a heavy burden of alarms for staff."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "already_working_summary", "before": "AI sepsis early-warning systems are deployed in hundreds of hospitals, with starkly mixed real-world results. One five-hospital prospective cohort study linked timely clinician-confirmed alerts to lower mortality, while an external validation of a widely used commercial model found poor accuracy and widespread alert fatigue.", "after": "AI alerts are used in hundreds of hospitals to detect sepsis, a dangerous reaction to infection. Results vary widely between different AI tools."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "open_for_builders.tasks[0]", "before": "Run independent, multi-hospital external validations and randomized clinical trials of open sepsis warning models that measure patient mortality and false-alarm rates, not just retrospective accuracy.", "after": "Run independent tests at several hospitals to measure whether open AI warning tools reduce deaths and avoid false alarms."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "open_for_builders.tasks[1]", "before": "Design alert interfaces that explain why a patient is flagged and integrate cleanly into nurse and doctor workflows without causing alarm fatigue.", "after": "Design alerts that explain their reasons to nurses and doctors without sending so many warnings that staff start to ignore them."}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "where_ai_wont_help.bottleneck", "before": "alert fatigue, external validation gaps, and hospital workflow staffing", "after": "too many alarms and limited hospital staff"}
+  - {"slug": "detecting-sepsis-early-enough-to-treat-it-in-hospitals", "field": "where_ai_wont_help.text", "before": "The Michigan Medicine external validation found that a widely adopted sepsis model missed 67% of sepsis cases while firing alerts for 18% of all hospitalized patients, creating severe alert fatigue. Even when an alert is accurate, saving a patient depends on nurses and doctors having the time, lab turnaround, and antibiotics to act within hours.", "after": "An external validation cohort study at Michigan Medicine found that a widely used model missed 67% of sepsis cases. It alerted on 18% of all hospitalized patients, and acting on any alert still requires staff time, quick lab tests and antibiotics."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "already_working[0].what", "before": "Evaluated Nuru, a smartphone deep learning app for diagnosing cassava viral diseases and pests directly in the field.", "after": "Evaluated Nuru, an AI smartphone app that identifies diseases and pests in cassava, a starchy root crop."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "already_working[0].result", "before": "In field testing, Nuru diagnosed cassava disease symptoms with 65% accuracy on single leaves—higher than agricultural extension agents (40% to 58%) and farmers (18% to 31%)—and reached 74% to 88% accuracy when inspecting six leaves per plant. The study measured diagnostic accuracy rather than yield or income gains.", "after": "On single leaves, Nuru was 65% accurate, compared with 40% to 58% for farm advisers and 18% to 31% for farmers. This field study measured how well it identified disease, not whether farmers grew more food."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "already_working[1].what", "before": "Trained a deep convolutional neural network on 54,306 public leaf images covering 14 crop species and 26 diseases.", "after": "Trained an AI image-recognition model on 54,306 public leaf images from 14 crops."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "already_working[1].result", "before": "On a held-out test set of images taken under controlled conditions, the model reached 99.35% accuracy. Controlled-photo accuracy is much higher than real-world field accuracy, as the Nuru field study later showed.", "after": "The model was 99.35% accurate on new images taken under controlled conditions. The later Nuru field study found much lower accuracy on real farms."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "already_working_summary", "before": "Smartphone AI apps such as PlantVillage Nuru are deployed in the field and outperformed local extension workers and farmers at spotting cassava diseases in Tanzania. Accuracy drops sharply between clean lab photos and real farms, and evidence linking app use to higher harvests remains limited.", "after": "Smartphone AI apps such as PlantVillage Nuru have been tested in Tanzanian farms, where Nuru spotted cassava diseases better than local farm advisers and farmers. AI performs much worse on real farm photos than on carefully taken lab photos, and there is limited evidence that it increases harvests."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "open_for_builders.tasks[0]", "before": "Collect and benchmark messy, in-field crop disease photos taken on low-end phones across varied lighting, local crops, and overlapping pests.", "after": "Collect photos of crop diseases taken on low-cost phones under different lighting and on different local crops, and use them to compare AI tools."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "open_for_builders.tasks[1]", "before": "Build fully offline, voice-first local-language guidance that pairs disease identification with safe, affordable local treatment advice.", "after": "Build voice-guided advice that works without internet, uses local languages and suggests safe, affordable local treatments."}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "where_ai_wont_help.bottleneck", "before": "messy field conditions, offline and local-language gaps, and access to affordable treatments", "after": "unreliable field results and costly treatments"}
+  - {"slug": "diagnosing-crop-pests-and-diseases-for-smallholder-farmers-with-smartphone-ai", "field": "where_ai_wont_help.text", "before": "While controlled lab images reached 99.35% accuracy, field testing of PlantVillage Nuru in Tanzania showed single-leaf accuracy of 65%, requiring six leaves per plant to reach 74% to 88%. Even when an app identifies a pest accurately, small-scale farmers still need smartphones, local-language offline tools, and affordable access to clean seeds or safe treatments.", "after": "The image model reached 99.35% accuracy on controlled lab images, while PlantVillage Nuru reached 65% on single leaves in Tanzanian fields. Even when an app correctly identifies a pest, small farmers still need smartphones, advice in their own language and affordable treatments."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "already_working[0].what", "before": "Built AlphaFold, a deep learning system that predicts the three-dimensional shape of proteins directly from their amino-acid sequences.", "after": "Built AlphaFold, an AI system that predicts the three-dimensional shapes of proteins."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "already_working[0].result", "before": "In the CASP14 community benchmark, AlphaFold achieved accuracy competitive with experimental lab structures in a majority of cases, overcoming a 50-year bottleneck in structural biology. It is widely used in research, though predicting a protein shape alone does not guarantee a safe, effective medicine.", "after": "In an international competition, AlphaFold usually predicted protein shapes about as well as laboratory methods could determine them. Researchers widely use it, but knowing a protein's shape does not guarantee a safe and effective medicine."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "already_working[1].what", "before": "Used predictive and generative AI to identify a fibrosis target (TNIK) and design a small-molecule drug candidate (INS018_055) for idiopathic pulmonary fibrosis.", "after": "Used AI to find a protein involved in lung scarring and design a drug that acts on it."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "already_working[1].result", "before": "The team moved from target discovery to preclinical candidate nomination in roughly 18 months and validated safety and pharmacokinetics in two Phase I trials, including a randomized, placebo-controlled trial in 78 healthy participants. Phase I tests safety, not whether the drug works in patients.", "after": "The team needed roughly 18 months to choose a drug candidate for testing in people. A randomized, double-blinded, placebo-controlled phase I clinical trial with 78 healthy participants supported its safety, but did not test whether it helps patients."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "already_working_summary", "before": "AI protein-structure prediction is in daily research use worldwide, and generative AI has produced drug candidates that reached human clinical trials faster than traditional timelines. No fully generative-AI-designed medicine has yet proven efficacy and won regulatory approval.", "after": "AI that predicts protein shapes is used daily in research worldwide, and AI-designed drug candidates have reached human trials. No medicine designed entirely by AI has yet both proven effective and received regulatory approval."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "open_for_builders.tasks[0]", "before": "Build models that predict drug concentration and selectivity in diseased versus healthy human tissues, not just lab binding potency.", "after": "Build AI models that predict whether a drug will reach diseased tissue without harming healthy tissue."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "open_for_builders.tasks[1]", "before": "Create open, standardized benchmarks for predicting human clinical toxicity and off-target effects from preclinical chemical and biological data.", "after": "Create shared tests for how well AI predicts harmful effects of drugs on people before those drugs enter human trials."}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "where_ai_wont_help.bottleneck", "before": "human biology, clinical trial failure rates, and tissue safety", "after": "most drug candidates fail in human trials"}
+  - {"slug": "discovering-new-medicines-faster-with-ai-driven-drug-design", "field": "where_ai_wont_help.text", "before": "Sun and colleagues note that 90% of clinical drug development fails, in part because preclinical optimization emphasizes lab potency while overlooking tissue exposure and safety in human bodies. Even if AI trims months from early molecule design, human clinical trials still take years and fail when biology or toxicity behaves unexpectedly.", "after": "Sun and colleagues note that 90% of drug development involving human studies fails, partly because early research overlooks how drugs behave in the human body. AI can shorten early drug design, but human trials still take years and can fail because of unexpected biological effects or harm."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[0].what", "before": "Validated a blood test combining DNA methylation sequencing with machine learning to detect cancer signals and predict where in the body the cancer started.", "after": "Validated an AI blood test by comparing DNA fragments in blood from people with cancer and people without it."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[0].result", "before": "In an independent validation set of 4,077 participants, specificity was 99.5% and overall sensitivity was 51.5%, rising from 16.8% in stage I to 90.1% in stage IV, with 88.7% accuracy for predicting cancer origin. This was a case-controlled observational study, not a screening trial showing fewer deaths.", "after": "In this prospective, case-controlled, observational study, 99.5% of people without cancer received a correctly negative result. The test detected cancer in 51.5% of people with cancer, ranging from 16.8% at stage I to 90.1% at stage IV."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[1].what", "before": "Tested the machine-learning multi-cancer blood test prospectively in 6,621 adults aged 50 or older without cancer symptoms.", "after": "Tested the AI blood test in a prospective cohort study of 6,621 adults aged 50 or older without cancer symptoms."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[1].result", "before": "A cancer signal appeared in 92 participants (1.4%), of whom 35 were diagnosed with cancer and 57 had false-positive results requiring a median of 162 days to resolve. The study showed feasibility rather than clinical benefit.", "after": "The test found a cancer signal in 92 participants, of whom 35 were diagnosed with cancer. The study showed that screening was feasible, not that it improved patients' health."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[2].what", "before": "Evaluated three annual rounds of the multi-cancer blood test added to usual care among 142,250 participants aged 50 to 77.", "after": "Evaluated three yearly rounds of the AI blood test added to usual care in the NHS-Galleri randomized controlled trial."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working[2].result", "before": "The trial did not meet its primary endpoint of reducing stage III and IV cancer diagnoses compared with usual care, even though specificity stayed at 99.50% to 99.60% and 937 participants had test-detected cancers. This shows that detecting cancer signals does not automatically reduce late-stage disease.", "after": "The trial did not achieve its main goal of reducing the number of late-stage cancer diagnoses compared with usual care. It detected cancers in 937 participants, but finding cancer signals does not automatically reduce late-stage disease."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "already_working_summary", "before": "Machine-learning blood tests can detect signals from dozens of cancer types with very high specificity, but sensitivity for stage I cancers remains low. In the large NHS-Galleri randomized trial in England, adding the test to usual care did not reduce late-stage cancer diagnoses overall.", "after": "AI blood tests rarely raise cancer alarms for people without cancer, but they miss many cancers at the earliest stage. In the large NHS-Galleri randomized trial in England, adding the test to usual care did not reduce late-stage cancer diagnoses."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "open_for_builders.tasks[0]", "before": "Improve early-stage (stage I) signal detection from cell-free DNA and blood proteins without increasing false positives.", "after": "Build AI that finds more cancers at their earliest stage without raising more false alarms."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "open_for_builders.tasks[1]", "before": "Build open, calibrated risk-stratification tools that help clinicians prioritize fast diagnostic workups for true positives and minimize long waits for false positives.", "after": "Build open tools that help doctors decide who needs urgent follow-up and shorten waiting times for people with false alarms."}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "where_ai_wont_help.bottleneck", "before": "low early-stage biological signal, trial proof of benefit, and diagnostic workup capacity", "after": "weak early signals and unproven health benefits"}
+  - {"slug": "finding-many-cancers-early-with-a-single-blood-test", "field": "where_ai_wont_help.text", "before": "The NHS-Galleri randomized trial did not meet its primary goal of cutting stage III and IV cancer diagnoses, and in PATHFINDER 62% of positive signals were false positives that still required imaging, lab tests, and a median of 162 days to resolve. Better classifiers cannot overcome scarce tumor DNA in early-stage blood or replace long randomized trials and health-system imaging capacity.", "after": "The NHS-Galleri randomized controlled trial did not achieve its main goal of reducing late-stage cancer diagnoses. In the PATHFINDER prospective cohort study, 62% of positive signals were false alarms, and checking them still took medical tests and time. Better AI cannot overcome the scarcity of cancer DNA in early-stage blood or replace long trials and medical follow-up."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "already_working[0].what", "before": "Evaluated five commercial AI chest X-ray reading programs against three registered radiologists and molecular TB tests across 23,954 participants.", "after": "Compared five commercial AI X-ray readers with three specialist doctors using images from 23,954 participants."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "already_working[0].result", "before": "All five commercial AI tools significantly outperformed the radiologists and cut required confirmatory molecular tests by 50% while keeping sensitivity above 90%, with qXR and CAD4TB meeting WHO accuracy targets. Performance dropped in adults over 60 and people with prior tuberculosis.", "after": "All five AI tools outperformed the doctors and halved the follow-up lab tests needed while still detecting over 90% of tuberculosis cases. They performed worse for adults over 60 and people who previously had tuberculosis."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "already_working[1].what", "before": "Evaluated the InferRead DR Chest AI program on 1,890 chest X-rays from an active TB case-finding study in a high-HIV and high-TB burden setting.", "after": "Evaluated the InferRead AI tool on 1,890 chest X-rays from a tuberculosis screening study in Lusaka, Zambia."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "already_working[1].result", "before": "The tool reached an overall accuracy score of 0.81, but specificity fell to 39.2% at 90.3% sensitivity, with lower accuracy among HIV-positive people and those with prior TB. The authors recommended further local training and piloting.", "after": "The tool detected 90.3% of people with tuberculosis but gave a correctly negative result to only 39.2% of people without it. The authors recommended further local training and a small trial program."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "already_working_summary", "before": "Commercial AI chest X-ray readers are deployed in TB screening programs and outperformed human radiologists in a 23,954-person evaluation in Bangladesh. Accuracy varies by population, dropping among older adults, HIV-positive people, and people with previous tuberculosis.", "after": "Commercial AI software helps read chest X-rays in tuberculosis screening programs and outperformed human doctors in a 23,954-person evaluation in Bangladesh. It works less well for older adults, people with HIV and people who previously had tuberculosis."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "open_for_builders.tasks[0]", "before": "Improve AI chest X-ray specificity in people with prior tuberculosis and people living with HIV, where false positives remain high.", "after": "Improve AI X-ray readers so they raise fewer false alarms for people with HIV or previous tuberculosis."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "open_for_builders.tasks[1]", "before": "Build open calibration tools that help national TB programs pick local score cutoffs based on their molecular-test supply and budget.", "after": "Build open tools that help countries decide which X-ray results need follow-up, based on available lab tests and budgets."}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "where_ai_wont_help.bottleneck", "before": "X-ray hardware, confirmatory lab tests, and treatment access in low-income settings", "after": "limited X-ray machines, lab tests and treatment"}
+  - {"slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays", "field": "where_ai_wont_help.text", "before": "WHO reports that over 80% of tuberculosis cases and deaths occur in low- and middle-income countries. AI software can read an X-ray in seconds, but finding and curing TB still depends on working digital X-ray machines, confirmatory molecular tests, and reliable multi-month antibiotic treatment.", "after": "The World Health Organization reports that over 80% of tuberculosis cases and deaths occur in low- and middle-income countries. AI can read an X-ray in seconds, but patients still need working X-ray machines, lab tests to confirm the disease and months of antibiotic treatment."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "already_working[0].what", "before": "Evaluated Mindspark, a personalized technology-aided after-school learning program for middle-school students, using a lottery randomized trial.", "after": "Evaluated Mindspark, an after-school learning program that adjusts lessons to each middle-school student, in a study that used a lottery to choose participants."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "already_working[0].result", "before": "Over 4.5 months, lottery winners scored 0.37 standard deviations higher in math and 0.23 standard deviations higher in Hindi than losers, with larger relative gains for academically weaker students. This was an urban after-school program in middle school, not primary-grade classroom scaling.", "after": "After 4.5 months, students who won access scored higher in math and Hindi than those who did not. The study took place after school in cities, so it does not show how the program would work in primary classrooms."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "already_working[1].result", "before": "Students gained 0.23 standard deviations in English and 0.31 standard deviations on an assessment covering English, AI knowledge, and digital skills, with the largest effects for female students and higher-performing students. This was a six-week secondary-school trial, not early-grade reading in primary schools.", "after": "Students improved in English and on a broader test covering English, AI knowledge and computer skills. Girls and students who started with higher scores gained the most, and the trial did not study younger children."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "already_working_summary", "before": "Randomized trials in India and Nigeria show that adaptive software and generative-AI tutoring can produce meaningful test-score gains in low-resource settings. Both trials were in middle or secondary grades, leaving open how well AI tools work for early-grade foundational reading and arithmetic at national scale.", "after": "Randomized trials in India and Nigeria show that learning software and AI tutoring can improve test scores in schools with limited resources. Both trials involved older students, so it remains unclear whether similar tools help young children learn basic reading and math across a whole country."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "open_for_builders.tasks[0]", "before": "Run randomized trials of offline, local-language AI reading and math tutors for early primary grades (ages 6 to 10) in low-income public schools.", "after": "Run randomized trials of offline AI reading and math tutors in local languages for children aged 6 to 10 in low-income public schools."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "open_for_builders.tasks[1]", "before": "Build low-cost teacher co-pilots that support structured lesson plans and grouping by skill level without requiring every student to have a device.", "after": "Build low-cost AI assistants that help teachers plan lessons and group students by skill level without requiring every child to have a device."}
+  - {"slug": "foundational-learning-in-low-income-countries", "field": "where_ai_wont_help.text", "before": "A 2025 survey experiment of 931 senior education officials across 35 low- and middle-income countries found that national policymakers place relatively low value on action to address foundational skills. Software cannot substitute for government commitment, trained teachers, basic electricity, or keeping structured teaching intact across whole school systems.", "after": "A 2025 survey experiment covered 931 senior education officials in 35 low- and middle-income countries. National policymakers gave relatively low priority to basic learning skills. Software cannot replace government commitment, trained teachers, reliable electricity or well-organized teaching across school systems."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "already_working[0].what", "before": "Evaluated a low-cost, battery-powered portable ultrasound device with built-in deep learning software that estimates gestational age from blind abdominal sweeps performed by novice users.", "after": "Evaluated a battery-powered ultrasound device whose built-in AI uses simple sweeps across the abdomen to estimate the stage of pregnancy."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "already_working[0].result", "before": "In this prospective diagnostic accuracy study of 400 pregnancies (14 to 27 weeks), novice users with the AI tool matched credentialed sonographers using high-specification machines, with a mean absolute error of 3.2 days versus 3.0 days. Performance was consistent across the Zambia and North Carolina cohorts.", "after": "In this prospective diagnostic accuracy study of 400 pregnancies, beginners with AI averaged 3.2 days of error versus 3.0 days for specialists. Results were similar in Zambia and North Carolina."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "already_working_summary", "before": "A prospective diagnostic accuracy study in Zambia and the United States showed that novice health workers using a low-cost AI portable ultrasound estimated gestational age as accurately as credentialed sonographers. Routine national deployment across rural antenatal clinics has not yet been demonstrated.", "after": "AI can help inexperienced health workers use low-cost portable ultrasound machines to estimate how far along a pregnancy is. We found no evidence that this approach is routinely used in rural pregnancy clinics across a whole country."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "open_for_builders.tasks[0]", "before": "Extend blind-sweep AI ultrasound models beyond gestational age to detect high-risk complications such as placenta previa, breech presentation, and multiple gestation, and validate them prospectively in rural clinics.", "after": "Extend AI ultrasound tools to detect twins and pregnancy complications, then test them on new patients in rural clinics."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "open_for_builders.tasks[1]", "before": "Build offline, low-power edge models trained on locally representative antenatal scans from low- and middle-income countries.", "after": "Build offline AI that runs on low-power devices and learns from pregnancy scans taken locally in low- and middle-income countries."}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "where_ai_wont_help.bottleneck", "before": "clinic infrastructure, device cost, workforce training, and referral care", "after": "device costs, staff training and follow-up care"}
+  - {"slug": "giving-rural-pregnant-women-access-to-ultrasound-with-ai-assisted-portable-devic", "field": "where_ai_wont_help.text", "before": "A 2026 review notes that widespread implementation of AI-assisted fetal ultrasound in low-resource settings remains constrained by infrastructure and connectivity limits, workforce training needs, and unresolved regulatory and governance issues. Even an accurate rural scan only saves lives if health systems can afford devices and refer high-risk pregnancies to staffed obstetric care.", "after": "A 2026 review says poor facilities, a need for staff training and unresolved rules limit AI ultrasound in places with few resources. An accurate scan only saves lives if clinics can afford the devices and can send high-risk pregnancies to staffed maternity care."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "already_working[0].what", "before": "Built a 30-meter resolution pan-African soil information system (iSDAsoil) using two-scale 3D ensemble machine learning trained on field soil samples and satellite data.", "after": "Combined soil samples and satellite data to build Africa-wide soil maps with details down to 30-meter squares."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "already_working[0].result", "before": "The system maps soil pH, organic carbon, nitrogen, phosphorus, potassium, and micronutrients at three soil depths across Africa, replacing coarse national maps. Map predictions still have local uncertainty compared with testing a farmer's own plot.", "after": "The maps estimate soil acidity, carbon and plant nutrients at three depths across Africa. Their predictions can still differ from the results of testing a farmer's own field."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "already_working[1].what", "before": "Combined visible and near-infrared light scanners with machine learning models such as partial least-squares regression and support vector machines to estimate soil nutrients rapidly.", "after": "Reviewed studies that use machine learning to estimate soil nutrients from the light reflected by soil."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "already_working[1].result", "before": "Because light scanners do not measure nutrients directly, machine learning models capture complex spectral patterns to improve nutrient estimation accuracy over raw readings. Accuracy still depends on careful data preprocessing to handle noise and scatter.", "after": "Machine learning improved nutrient estimates by finding patterns in the reflected light. The scanners do not measure nutrients directly, so their readings still need careful preparation before analysis."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "already_working_summary", "before": "Ensemble machine learning powers open 30-meter soil nutrient maps across Africa, and machine learning paired with portable light scanners speeds up soil nutrient estimation in studies. Turning soil estimates into higher yields still requires local calibration and affordable fertilizer.", "after": "AI creates open soil maps across Africa, and studies show it can also speed up soil testing with portable scanners. Farmers still need local checks of these estimates and affordable fertilizer to grow more food."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "open_for_builders.tasks[0]", "before": "Build lightweight calibration models that adapt low-cost portable soil scanners to local soil types with minimal wet-lab reference samples.", "after": "Build AI that adjusts low-cost portable soil scanners to local soils using only a few laboratory tests."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "open_for_builders.tasks[1]", "before": "Create local-language advisory tools that combine soil-map predictions, crop choice, and local fertilizer prices into clear, plot-level application advice.", "after": "Create tools that give farmers advice in their own language, combining soil maps, crop choices and local fertilizer prices."}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "where_ai_wont_help.bottleneck", "before": "scanner hardware cost, wet-lab calibration, and fertilizer affordability", "after": "scanner costs, local testing and fertilizer prices"}
+  - {"slug": "helping-smallholder-farmers-use-the-right-fertilizer-with-fast-low-cost-soil-tes", "field": "where_ai_wont_help.text", "before": "Visible and near-infrared scanners do not measure soil nutrients directly and remain sensitive to spectral noise and local soil variation, requiring reference lab data to stay accurate. Even with a fast soil test, small-scale farmers still need affordable access to the right fertilizer blends and credit to buy them before planting.", "after": "Light scanners do not measure soil nutrients directly, and their readings change with soil conditions, so they need laboratory results for comparison. Even with a fast soil test, small farmers need fertilizer they can afford and credit to buy it before planting."}
+  - {"slug": "long-duration-energy-storage", "field": "already_working[0].what", "before": "Used machine learning on early charge-discharge data from 124 commercial lithium-iron-phosphate battery cells to predict how many cycles each cell would last.", "after": "Used machine learning on early charging and use data from 124 commercial lithium-ion batteries to predict their lifetimes."}
+  - {"slug": "long-duration-energy-storage", "field": "already_working[0].result", "before": "Their best model predicted cycle life with 9.1% test error using only the first 100 cycles and classified cells into two lifetime groups with 4.9% error from the first 5 cycles. This was tested on short-duration lithium-ion cells in the lab, not multi-day grid storage.", "after": "Using the first 100 charging and discharging rounds, the best model predicted battery lifetime with a 9.1% error. The study tested these batteries in a lab, not systems that store grid electricity for several days."}
+  - {"slug": "long-duration-energy-storage", "field": "already_working[1].what", "before": "Combined an early lifetime-prediction model with Bayesian optimization, a method that picks the next experiment using past results, to find fast-charging protocols.", "after": "Used machine learning to choose each new fast-charging experiment based on the results of earlier tests."}
+  - {"slug": "long-duration-energy-storage", "field": "already_working[1].result", "before": "The closed-loop system identified high-cycle-life charging protocols among 224 candidates in 16 days instead of more than 500 days by exhaustive testing. It demonstrates faster battery testing in the lab rather than deployed long-duration storage.", "after": "The system found long-lasting charging methods among 224 candidates in 16 days, compared with more than 500 days for testing every method. This shows faster laboratory testing, not a working long-term storage system on the electricity grid."}
+  - {"slug": "long-duration-energy-storage", "field": "already_working_summary", "before": "Machine learning has sped up battery lifetime prediction and lab testing of charging protocols for lithium-ion cells. Direct peer-reviewed evidence of AI solving multi-day or seasonal long-duration storage in grid operation remains scarce.", "after": "Machine learning has helped predict how long lithium-ion batteries will last and sped up laboratory tests of charging methods. There is little direct evidence from peer-reviewed studies that AI has solved the problem of storing electricity for days or seasons."}
+  - {"slug": "long-duration-energy-storage", "field": "open_for_builders.tasks[0]", "before": "Adapt early-degradation and closed-loop lab optimization models to non-lithium long-duration chemistries such as iron-air, redox flow, and thermal storage.", "after": "Adapt these AI tools to other ways of storing energy for long periods, such as iron-air batteries, liquid-based batteries and stored heat."}
+  - {"slug": "long-duration-energy-storage", "field": "open_for_builders.tasks[1]", "before": "Build open grid-dispatch benchmarks that compare storage bidding and weather forecasting across multi-day wind and solar droughts.", "after": "Build open tests that compare how well AI forecasts and manages stored electricity during several days with little wind or sunlight."}
+  - {"slug": "long-duration-energy-storage", "field": "where_ai_wont_help.bottleneck", "before": "capital cost per kilowatt-hour and discharge efficiency", "after": "cost of storing energy and energy lost"}
+  - {"slug": "long-duration-energy-storage", "field": "where_ai_wont_help.text", "before": "Sepulveda and colleagues modelled decarbonized power grids and found that energy storage capacity cost and discharge efficiency are the main performance parameters that determine whether long-duration storage cuts electricity costs. Energy capacity costs must fall to $20 per kilowatt-hour or less to cut electricity costs by at least 10%, a hardware and manufacturing hurdle that software alone cannot clear.", "after": "Sepulveda and colleagues modelled electricity systems with very low carbon emissions and found that storage costs and energy losses were the main factors. Storage would need to cost $20 per kilowatt-hour or less to cut electricity costs by at least 10%. Meeting that target requires cheaper equipment and manufacturing, which software alone cannot provide."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "already_working[0].what", "before": "Built the Automated Recommendation Tool (ART), a machine learning and probabilistic modeling system that guides which engineered microbial strains to test next in synthetic biology.", "after": "Built the Automated Recommendation Tool (ART), an AI system that suggests which engineered microbes to test next."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "already_working[0].result", "before": "The authors demonstrated ART on simulated datasets and experimental metabolic-engineering projects for renewable biofuels, hop-flavored beer compounds, fatty acids, and tryptophan. It shows lab-scale strain-design guidance rather than commercial dairy-protein manufacturing.", "after": "The authors tested ART on simulated data and on laboratory projects that made fuels and other useful substances. These tests did not show that it can support commercial production of animal-free dairy proteins."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "already_working_summary", "before": "Machine learning tools can guide microbial strain engineering and fermentation process optimization in the lab. A 2026 review notes that AI cannot yet jointly optimize protein yield, proper folding, and the chemical modifications needed for complex milk proteins like caseins.", "after": "Machine learning can help laboratories choose microbes for experiments and improve fermentation, the use of microbes to make products. A 2026 review says AI cannot yet solve all the challenges of making complex milk proteins without animals."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "open_for_builders.tasks[0]", "before": "Build models that jointly optimize microbial protein yield, folding fidelity, and post-translational modifications for dairy proteins such as caseins and lactoferrin.", "after": "Build AI that helps microbes produce more milk protein while giving those proteins the right shape and chemical features."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "open_for_builders.tasks[1]", "before": "Develop open bioprocess simulation and anomaly-detection tools that help predict fermentation failure when scaling from lab flasks to industrial tanks.", "after": "Develop open AI tools that predict fermentation problems when moving production from small laboratory flasks to large factory tanks."}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "where_ai_wont_help.bottleneck", "before": "bioreactor scale-up, microbial protein-modification limits, and manufacturing cost", "after": "difficult proteins and costly factory production"}
+  - {"slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation", "field": "where_ai_wont_help.text", "before": "A 2026 review of precision-fermented milk proteins reports that while simpler whey proteins are tractable, complex proteins such as caseins and lactoferrin require chemical modifications unavailable in standard microbial hosts, and scale-up robustness and regulatory definitions remain unresolved. Software cannot build stainless-steel bioreactors or lower electricity and sugar feedstock prices.", "after": "A 2026 review found that common laboratory microbes cannot make the chemical changes needed for some complex milk proteins. It also noted unresolved problems with enlarging production and defining these products under food rules. Software cannot build factory tanks or lower the price of electricity and sugar."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "already_working[0].what", "before": "Combined physics-based subsurface flow equations with convolutional neural networks to determine fluid extraction rates that avoid dangerous over-pressurization in underground reservoirs.", "after": "Combined machine learning with models of underground fluid movement to find ways to prevent dangerous pressure buildup."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "already_working[0].result", "before": "In training and testing scenarios, the physics-informed machine learning simulator ran 400,000 times faster than the underlying physics simulator, enabling near real-time pressure management analysis. This was a computational study, not an operating commercial geothermal plant.", "after": "In computer tests, the AI simulator ran 400,000 times faster than the physics-based simulator it was compared with. This was a computational study, not a test at an operating commercial power plant."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "already_working[1].what", "before": "Trained a fully connected neural network on coupled thermo-hydro-mechanical simulations of a fractured geothermal reservoir using supercritical carbon dioxide.", "after": "Trained AI on simulations of cracked underground rock, where highly compressed carbon dioxide carries heat to the surface."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "already_working[1].result", "before": "The neural network accurately forecasted how production-well temperature changes over time from reservoir and fracture parameters. This is a numerical simulation study rather than field deployment.", "after": "The AI accurately predicted how the temperature of fluid from an underground well would change over time. This result came from computer simulations and was not tested at a power plant."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "already_working_summary", "before": "Physics-informed machine learning and neural networks can accelerate subsurface reservoir pressure and temperature simulations by orders of magnitude in research studies. We found no peer-reviewed evidence of AI driving cost breakthroughs in commercial enhanced geothermal plants.", "after": "Research studies show that machine learning can greatly speed up computer simulations of hot underground rock and fluids. We found no peer-reviewed evidence of AI producing a major cost breakthrough in commercial power plants that use this underground heat."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "open_for_builders.tasks[0]", "before": "Build and validate open machine learning models for real-time microseismic event clustering and induced-seismicity early warning at enhanced geothermal sites.", "after": "Build and test open AI tools that detect small earthquakes at underground heating sites and give early warnings."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "open_for_builders.tasks[1]", "before": "Develop multimodal models that combine satellite data, geology, and sparse well logs to estimate underground heat gradients before costly exploratory drilling.", "after": "Build AI that combines satellite images, rock information and well records to estimate underground heat before expensive drilling begins."}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "where_ai_wont_help.bottleneck", "before": "deep hard-rock drilling costs and commercial scale-up", "after": "high costs of drilling deep into rock"}
+  - {"slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems", "field": "where_ai_wont_help.text", "before": "A 2026 Nature Communications study of Europe's energy system notes that high drilling costs and uncertain cost reductions leave the future of enhanced geothermal electricity unclear, estimating that drilling costs would need to fall by roughly 60% relative to 2020 levels to become competitive in electricity markets. Cutting hard-rock drilling cost requires better drill bits, rigs, pad-drilling operations, and capital investment.", "after": "A 2026 study of Europe estimated that drilling costs must fall roughly 60% from 2020 levels for this electricity to compete. Cutting drilling costs requires better drill bits, drilling rigs and operating methods, as well as investment."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "already_working[0].what", "before": "Built EVEscape, a deep learning framework trained on historical viral sequences plus structural data to predict which mutations help viruses evade immune defenses.", "after": "Built EVEscape, an AI tool that predicts which viral changes help viruses avoid the immune system."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "already_working[0].result", "before": "Trained only on sequences available before 2020, EVEscape matched high-throughput lab scans at anticipating SARS-CoV-2 pandemic variants and generalized to influenza, HIV, Lassa, and Nipah. It is a published forecasting tool rather than a complete outbreak detection system.", "after": "Using only genetic data available before 2020, EVEscape predicted changes in the COVID-19 virus as well as large laboratory tests did. It also worked for other viruses, but it is a forecasting tool rather than a complete outbreak detection system."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "already_working_summary", "before": "Deep learning models trained on historical viral sequences can forecast immune-evading mutations before an outbreak peaks. We found no peer-reviewed evidence showing AI alone closes the global gaps in early outbreak detection or rapid response.", "after": "AI trained on past viral genetic data can predict changes that help viruses escape the body's defenses. We found no peer-reviewed evidence that AI alone can close global gaps in detecting and responding to outbreaks."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "open_for_builders.tasks[0]", "before": "Build lightweight, open-source anomaly detection models for wastewater and clinical sequencing streams that run on modest local lab hardware.", "after": "Build small, open AI tools that detect unusual wastewater or patient test results and run on basic laboratory computers."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "open_for_builders.tasks[1]", "before": "Develop automated, multilingual event-based surveillance pipelines that extract early outbreak signals from local news and hospital reports with low false-alarm rates.", "after": "Build AI that finds early signs of outbreaks in local news and hospital reports across many languages, with few false alarms."}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "where_ai_wont_help.bottleneck", "before": "local lab capacity, financing, governance, and global data sharing", "after": "limited labs, funding and sharing of data"}
+  - {"slug": "pandemic-early-detection-and-rapid-response", "field": "where_ai_wont_help.text", "before": "A 2026 pandemic preparedness review notes that strengthening global biosecurity requires decentralized genomic surveillance, sustained local laboratory capacity, and international cooperation, all constrained by financing, governance, and workforce limits. Algorithms cannot detect an outbreak if samples are never collected, sequenced, or shared across borders, nor can they manufacture vaccines and protective gear in a surge.", "after": "A 2026 review says pandemic preparedness needs widespread local testing of viral genes, lasting laboratory capacity and cooperation between countries. Money, management and worker shortages limit these efforts. AI cannot detect outbreaks when samples are never collected or shared, and it cannot manufacture vaccines or protective equipment."}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "field": "already_working_summary", "before": "We found no verified peer-reviewed evidence of AI directly reducing post-harvest spoilage in smallholder cold-storage units. Existing cold-chain machine learning studies focus mainly on export corridors or synthetic datasets rather than small-scale farms.", "after": "We found no verified peer-reviewed evidence that AI directly reduces spoilage in cold storage used by small farmers. Existing AI studies mainly cover exported food or use computer-generated data rather than data from small farms."}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "field": "open_for_builders.tasks[0]", "before": "Validate low-cost temperature-sensor and shelf-life prediction models on real smallholder solar cold rooms (moving beyond synthetic export datasets such as the 2026 Egyptian strawberry modeling study) to help operators prioritize which crates to sell first.", "after": "Test low-cost AI that predicts how long food will stay fresh in small farms' solar-powered cold rooms, helping operators decide which crates to sell first."}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "field": "open_for_builders.tasks[1]", "before": "Build simple solar-load and battery-scheduling tools that keep off-grid cold rooms within safe temperature bands during cloudy stretches.", "after": "Build simple tools that manage solar power and batteries to keep cold rooms at safe temperatures during cloudy periods."}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "field": "where_ai_wont_help.bottleneck", "before": "upfront cooling hardware cost, financing, power, and rural governance", "after": "cooling costs, unreliable power and local management"}
+  - {"slug": "preventing-post-harvest-losses-with-affordable-cold-storage-for-smallholder-farm", "field": "where_ai_wont_help.text", "before": "A 2025 review of fruit and vegetable value chains in East Africa estimates that up to 50% of nutritious fruits and vegetables are lost due to systemic constraints in governance, financing, and knowledge. AI cannot build solar-powered cold rooms, lower upfront equipment costs, or finance cooling-as-a-service for small-scale farmers.", "after": "A 2025 review estimates that East Africa loses up to 50% of its nutritious fruits and vegetables because of problems with management, funding and knowledge. AI cannot build solar-powered cold rooms, lower equipment costs or pay for cooling services for small farmers."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "already_working[0].what", "before": "Trained machine learning surrogate models on 9,387 simulated all-inorganic perovskite solar devices to identify efficiency bottlenecks and optimize device parameters.", "after": "Trained machine learning models on 9,387 simulated perovskite solar cells to find ways to improve their efficiency."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "already_working[0].result", "before": "An XGBoost model predicted simulated device performance with an R-squared score of 0.9998 and identified bulk defect density, tin-lead ratio, and carrier mobility as dominant limits. This was a simulation study rather than manufactured tandem modules.", "after": "The AI closely reproduced the simulated results and identified material flaws and other properties that limited performance. These were computer simulations, not tests of manufactured solar panels."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "already_working_summary", "before": "Machine learning surrogate models can rapidly explore simulated perovskite solar-cell designs and rank which physical parameters limit efficiency. We found no source showing AI-optimized perovskite-silicon tandem cells manufactured at commercial scale.", "after": "Machine learning can quickly explore simulated designs for solar cells made with perovskites, a family of materials that absorb sunlight. We found no source showing commercial-scale manufacturing of AI-optimized solar cells that combine perovskites with silicon."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "open_for_builders.tasks[0]", "before": "Train degradation-prediction models on real outdoor and damp-heat aging data from perovskite-silicon tandem cells, rather than idealized simulations.", "after": "Train AI on real measurements from outdoor and hot, humid conditions to predict how layered perovskite-silicon solar cells wear out."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "open_for_builders.tasks[1]", "before": "Build closed-loop experimental optimization software for high-throughput lab deposition of stable wide-bandgap perovskite layers.", "after": "Build AI that uses the results of each laboratory experiment to choose faster ways to make stable perovskite layers."}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "where_ai_wont_help.bottleneck", "before": "material instability, outdoor durability, and large-area manufacturing", "after": "unstable materials and difficult large-scale manufacturing"}
+  - {"slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells", "field": "where_ai_wont_help.text", "before": "A 2026 Nature study notes that while perovskite-silicon tandem cells can surpass silicon efficiency ceilings, the instability of wide-bandgap perovskites remains a critical barrier, with encapsulated test modules retaining 86.8% output after 1,622 hours under heat and humidity. Passing 25-year outdoor reliability tests and scaling defect-free factory lines are chemistry and manufacturing challenges.", "after": "A 2026 Nature study says solar cells combining perovskites and silicon could exceed the efficiency limits of silicon alone, but some perovskite materials remain unstable. Protected test modules in that study retained 86.8% of their output after 1,622 hours in heat and humidity. Making panels that last 25 years outdoors and manufacturing them without defects are chemistry and factory challenges."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "already_working[0].what", "before": "Tracked how machine learning material predictions translate into real laboratory cells across lithium-ion, sodium-ion, and solid-state batteries.", "after": "Tracked how AI predictions of battery materials lead to real laboratory tests, including tests of batteries that use lithium or sodium."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "already_working[0].result", "before": "At the materials level, machine learning narrowed candidate pools by orders of magnitude and delivered experimentally confirmed conductors and electrolytes, several carried into lab full cells. However, validation between predictions and experiments remains uneven, and moving from validated materials to manufacturable cells is the weakest link.", "after": "Machine learning greatly reduced the number of materials researchers needed to consider, and laboratory tests confirmed several predictions. Few of these findings have led to batteries that factories can manufacture."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "already_working[1].what", "before": "Combined a machine learning ionic-conductivity model trained on literature data with quantum-mechanics simulations to evaluate a sodium solid-state electrolyte candidate.", "after": "Combined machine learning and computer simulations to evaluate a solid material that carries charged sodium particles inside a battery."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "already_working[1].result", "before": "The hybrid workflow identified a NASICON-type sodium compound with high predicted conductivity and computed thermal and mechanical stability. This is a computational screening result rather than a tested commercial cell.", "after": "The method identified a sodium compound that was predicted to carry these particles well and remain stable under heat and pressure. This was a computer prediction, not a test of a commercial battery."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "already_working_summary", "before": "Machine learning has narrowed candidate electrode and electrolyte materials for sodium-ion and other next-generation batteries, with some lab full-cell confirmations. Moving from predicted materials to commercial sodium-ion cells remains a major gap.", "after": "Machine learning has helped researchers narrow down materials for sodium-ion and other newer batteries, and some materials have been tested in laboratory batteries. Turning these findings into commercial sodium-ion batteries remains a major challenge."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "open_for_builders.tasks[0]", "before": "Build open benchmarks that score battery ML models on full-cell cycle life and rate capability rather than single computed material properties.", "after": "Build open AI tests that judge battery materials by how long complete batteries last and how well they deliver power quickly."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "open_for_builders.tasks[1]", "before": "Train state-of-charge and state-of-health estimation models specifically on real sodium-ion cell cycling datasets, where voltage curves differ from lithium-ion cells.", "after": "Train AI to estimate sodium-ion batteries' charge and remaining life using real repeated charging and discharging data."}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "where_ai_wont_help.bottleneck", "before": "rate capability, cycling stability, and gigafactory scale-up", "after": "poor power delivery and battery wear"}
+  - {"slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries", "field": "where_ai_wont_help.text", "before": "A 2026 review in Nano-Micro Letters notes that practical applications of sodium-ion batteries remain restricted by poor rate capability and limited cycling stability. Closing the gap with mature lithium-ion supply chains requires electrode manufacturing, factory scale, and cell-level durability testing.", "after": "A 2026 review says sodium-ion batteries still struggle to deliver power quickly and wear out too soon with repeated charging. Competing with established lithium-ion batteries requires better factories and more testing of complete batteries."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "already_working[0].what", "before": "Used sensor data from 42 Afridev handpumps observed over 14 months with ensemble machine learning to forecast and detect pump failures.", "after": "Used machine learning and sensor data collected over 14 months from 42 handpumps in western Kenya to predict and detect breakdowns."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "already_working[0].result", "before": "The authors showed sensors and machine learning could raise fleet uptime from a 70% baseline to over 99% and cut estimated 10-year water costs by 7% compared with scheduled maintenance without sensors. This was a modelling study on field sensor data, not a multi-year deployed maintenance service.", "after": "The models suggested that sensors and machine learning could raise the time pumps worked from 70% to over 99%. This was a modelling study based on field sensor data, not a maintenance service tested over several years."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "already_working[1].what", "before": "Trained a long short-term memory neural network on noisy time-series sensor data to predict electronic water tap failures in advance.", "after": "Trained AI on sensor readings collected over time to predict failures of electronic water taps in advance."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "already_working[1].result", "before": "In experiments, the model predicted failures caused by abnormal events with 78.54% accuracy. The study reported prediction accuracy rather than measured gains in tap uptime or water access.", "after": "In experiments, the model predicted failures caused by unusual events with 78.54% accuracy. The study did not measure whether these predictions kept taps working longer or improved access to water."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "already_working_summary", "before": "Studies using sensor data from rural handpumps and solar-powered water taps in sub-Saharan Africa show that machine learning can forecast breakdowns before pumps fail. We found no source showing AI-driven maintenance deployed at national scale or solving sanitation and fecal waste treatment.", "after": "Studies in sub-Saharan Africa show that machine learning can use sensor data to predict breakdowns of rural water pumps and taps. We found no source showing AI-guided maintenance used across a whole country or solving problems with toilets and waste treatment."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "open_for_builders.tasks[0]", "before": "Build low-cost failure-prediction tools that run on basic mobile reports and sparse sensor logs, and test them with local repair teams to measure real uptime gains.", "after": "Build low-cost tools that predict breakdowns from mobile phone reports and limited sensor data, then test them with local repair teams."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "open_for_builders.tasks[1]", "before": "Develop open models that combine water-point records and satellite imagery to estimate contamination risk and target water-quality testing.", "after": "Build open AI that combines water-point records and satellite images to identify places where water quality should be tested."}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "where_ai_wont_help.bottleneck", "before": "ongoing financing, local repair crews, and sanitation infrastructure", "after": "lack of money for repairs and sanitation"}
+  - {"slug": "safe-drinking-water-and-sanitation-access", "field": "where_ai_wont_help.text", "before": "A 2026 study of 6,190 piped schemes and handpumps across 11 African countries found that 61% of handpumps generated no revenue in 2024, leaving little money to keep pumps working. WHO reports that in 2024 only 74% of the world's population had safely managed drinking water; predicting a breakdown only helps if funded local mechanics, spare parts, and waste-treatment facilities exist.", "after": "A 2026 study covering 6,190 water systems and handpumps in 11 African countries found that 61% of handpumps collected no revenue in 2024. The World Health Organization reports that in 2024 only 74% of the world's population had safely managed drinking water. Predicting a breakdown helps only if there is money for mechanics, spare parts and waste treatment."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "already_working[0].what", "before": "Tested an autonomous AI system that grades retinal photos for diabetic eye disease at the point of care without an eye specialist.", "after": "Tested an AI system that examines photos of the back of the eye for damage caused by diabetes, without needing an eye specialist."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "already_working[0].result", "before": "Among 900 enrolled primary care patients, the system achieved 87.2% sensitivity and 90.7% specificity, exceeding pre-specified benchmarks and leading the US Food and Drug Administration to authorize the first autonomous AI diagnostic system in medicine.", "after": "Among 900 enrolled patients, the system detected 87.2% of those with the eye disease and gave correctly negative results to 90.7% of those without it. The trial led the US Food and Drug Administration to authorize the first AI diagnostic system in medicine that works without a specialist."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "already_working[1].what", "before": "Randomized youth aged 8 to 21 with diabetes to receive either a point-of-care autonomous AI eye exam or a standard referral to an eye specialist.", "after": "Conducted a parallel randomized controlled trial comparing an AI eye exam at a diabetes clinic with the usual referral to an eye specialist."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "already_working[1].result", "before": "Within six months, 100% of the 81 youth in the autonomous AI group completed an eye exam, compared with 22% of the 83 youth given standard referrals. Follow-through with an eye specialist after an abnormal result was also higher at 64% versus 22%.", "after": "Within six months, all 81 young people offered the AI exam completed an eye exam, compared with 22% of 83 given usual referrals. After an abnormal result, 64% of the AI group saw an eye specialist, compared with 22% of the other group."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "already_working_summary", "before": "Autonomous AI eye-screening cameras are FDA-authorized and in clinical use in primary care, and a randomized trial showed they raised diabetic eye exam completion from 22% to 100% in youth. Adoption across underserved clinics and follow-up eye treatment remain uneven.", "after": "AI cameras that screen for diabetic eye disease without a specialist are authorized by US regulators and used in regular clinics. A randomized trial found these cameras raised young people's eye exam rates from 22% to 100%."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "open_for_builders.tasks[0]", "before": "Build low-cost, smartphone-compatible retinal quality-check and grading tools validated in low- and middle-income primary care clinics.", "after": "Build low-cost smartphone AI that checks and assesses eye photos, and test it in regular clinics in low- and middle-income countries."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "open_for_builders.tasks[1]", "before": "Create automated patient-navigation and reminder workflows that track whether people with positive AI eye screens actually reach an eye specialist.", "after": "Build automatic reminders and tracking tools to help people with abnormal AI eye-screening results reach an eye specialist."}
+  - {"slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a", "field": "where_ai_wont_help.text", "before": "Even in the ACCESS randomized trial where autonomous AI achieved 100% exam completion, 36% of youth with an abnormal result still did not complete follow-through with an eye care provider. Screening cameras cannot pay for clinic hardware, streamline reimbursement, or treat vision-threatening eye disease without accessible eye specialists.", "after": "In the ACCESS parallel randomized controlled trial, 36% of the AI group with abnormal results did not see an eye care provider. AI cameras cannot pay for clinic equipment or treat eye diseases that need specialist care."}

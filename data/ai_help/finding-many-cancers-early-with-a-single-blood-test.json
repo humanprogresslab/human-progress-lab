@@ -1,0 +1,91 @@
+{
+  "slug": "finding-many-cancers-early-with-a-single-blood-test",
+  "problem_title": "Finding many cancers early with a single blood test",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Klein and colleagues, CCGA Consortium, a joint research group",
+      "what": "Validated an AI blood test by comparing DNA fragments in blood from people with cancer and people without it.",
+      "result": "In this study comparing existing cancer cases with people who did not have cancer, 99.5% of people without cancer received a correctly negative result. The test detected cancer in 51.5% of people with cancer, ranging from 16.8% at stage I to 90.1% at stage IV.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "mced-klein"
+      ]
+    },
+    {
+      "who": "Schrag and colleagues, PATHFINDER study across seven US health networks",
+      "what": "Tested the AI blood test on 6,621 adults aged 50 or older without cancer symptoms, then followed them to see what happened.",
+      "result": "The test found a cancer signal in 92 participants, of whom 35 were diagnosed with cancer. The study showed that screening was feasible, not that it improved patients' health.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "mced-schrag"
+      ]
+    },
+    {
+      "who": "Neal and colleagues, NHS-Galleri trial in England.",
+      "what": "Evaluated three yearly rounds of the AI blood test added to usual care in the NHS-Galleri trial, which chose by chance who was offered the test.",
+      "result": "The trial did not achieve its main goal of reducing the number of late-stage cancer diagnoses compared with usual care. It detected cancers in 937 participants, but finding cancer signals does not automatically reduce late-stage disease.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "mced-nhsgalleri"
+      ]
+    }
+  ],
+  "already_working_summary": "AI blood tests rarely raise cancer alarms for people without cancer, but they miss many cancers at the earliest stage. In the large NHS-Galleri trial in England, adding the test to usual care did not reduce late-stage cancer diagnoses.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that finds more cancers at their earliest stage without raising more false alarms.",
+      "Build open tools that help doctors decide who needs urgent follow-up and shorten waiting times for people with false alarms."
+    ],
+    "datasets": [
+      {
+        "name": "The Cancer Genome Atlas (TCGA) via NCI Genomic Data Commons",
+        "url": "https://portal.gdc.cancer.gov/",
+        "license": "NIH Genomic Data Sharing Policy (open and controlled access)",
+        "access_notes": "Open data can be downloaded without signing in, but users must not try to identify participants and must acknowledge the data. Access to controlled data requires NIH approval through dbGaP, its database for sharing genetic data, and agreement to a data use agreement."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "weak early signals and unproven health benefits",
+    "text": "The NHS-Galleri trial did not achieve its main goal of reducing late-stage cancer diagnoses. In the PATHFINDER study, which followed adults after testing them, 62% of positive signals were false alarms, and checking them still took medical tests and time. Very small amounts of cancer DNA in early-stage blood make early detection difficult. Testing whether earlier detection improves health still requires long trials and medical follow-up.",
+    "source_ids": [
+      "mced-nhsgalleri",
+      "mced-schrag"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Large studies measure how accurately the blood test finds cancer, but the 142,250-person trial did not meet its main goal of reducing late-stage cancer diagnoses."
+  },
+  "sources": [
+    {
+      "id": "mced-klein",
+      "title": "Clinical validation of a targeted methylation-based multi-cancer early detection test using an independent validation set",
+      "authors": "Klein EA, Richards D, Cohn A, et al.",
+      "year": 2021,
+      "venue": "Annals of Oncology",
+      "doi_or_url": "https://doi.org/10.1016/j.annonc.2021.05.806",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "mced-schrag",
+      "title": "Blood-based tests for multicancer early detection (PATHFINDER): a prospective cohort study",
+      "authors": "Schrag D, Beer TM, McDonnell CH 3rd, et al.",
+      "year": 2023,
+      "venue": "The Lancet",
+      "doi_or_url": "https://doi.org/10.1016/S0140-6736(23)01700-2",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "mced-nhsgalleri",
+      "title": "Performance of a multi-cancer early detection test in the randomized controlled NHS-Galleri trial",
+      "authors": "Neal RD, Dolly S, Johnson P, et al.",
+      "year": 2026,
+      "venue": "Nature Medicine",
+      "doi_or_url": "https://doi.org/10.1038/s41591-026-04652-8",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

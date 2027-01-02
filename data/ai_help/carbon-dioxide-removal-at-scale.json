@@ -1,0 +1,63 @@
+{
+  "slug": "carbon-dioxide-removal-at-scale",
+  "problem_title": "Carbon dioxide removal at scale",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Sriram and colleagues, Meta FAIR and Georgia Tech",
+      "what": "Built a dataset on thousands of sponge-like materials that can trap carbon dioxide, and used it to support research on AI that learns patterns from data.",
+      "result": "The dataset accounts for water vapor and changes in material shape, which older computer tests ignored. This study tested the materials through computer calculations, not in full-scale carbon-removal plants.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "cdr-odac"
+      ]
+    }
+  ],
+  "already_working_summary": "AI helps researchers compare materials that could pull carbon dioxide directly from the air. We found no source showing AI-designed materials of this kind in commercial carbon-removal plants.",
+  "open_for_builders": {
+    "tasks": [
+      "Train AI on the Open DAC 2023 collection of data about materials that absorb carbon dioxide from air to predict which materials keep trapping carbon dioxide in humid air and after repeated heating.",
+      "Build open tools that combine satellite and ground sensor readings to estimate how much carbon is stored, while showing how uncertain those estimates are."
+    ],
+    "datasets": [
+      {
+        "name": "Open DAC 2023 Dataset",
+        "url": "https://doi.org/10.1021/acscentsci.3c01629",
+        "license": "CC BY 4.0",
+        "access_notes": "Users must give credit. The official documentation marks ODAC23 as deprecated and recommends ODAC25."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "high energy use and materials wearing out",
+    "text": "A 2026 study says capturing carbon dioxide from air is limited by materials that wear out and high energy needs. Removing billions of tonnes would require cheap clean energy, durable equipment and proof that the captured carbon stays stored.",
+    "source_ids": [
+      "cdr-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI accelerates computational screening of candidate capture materials, but real-world carbon removal is still bottlenecked by energy use, hardware durability, cost, and verification."
+  },
+  "sources": [
+    {
+      "id": "cdr-odac",
+      "title": "The Open DAC 2023 Dataset and Challenges for Sorbent Discovery in Direct Air Capture",
+      "authors": "Sriram A, Choi S, Yu X, et al.",
+      "year": 2024,
+      "venue": "ACS Central Science",
+      "doi_or_url": "https://doi.org/10.1021/acscentsci.3c01629",
+      "verified_via": "Europe PMC REST API + OpenAlex API, this run"
+    },
+    {
+      "id": "cdr-bot",
+      "title": "Energy-Efficient and Low-Temperature Gaseous Concentration Swing Adsorption (GCSA)-Based Regeneration Method Utilizing Hydrogen Sweep for Direct Air Capture",
+      "authors": "Thakkar H, Shareef U.",
+      "year": 2026,
+      "venue": "ACS Omega",
+      "doi_or_url": "https://doi.org/10.1021/acsomega.6c05892",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

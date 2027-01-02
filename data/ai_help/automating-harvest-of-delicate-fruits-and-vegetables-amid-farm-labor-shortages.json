@@ -1,0 +1,90 @@
+{
+  "slug": "automating-harvest-of-delicate-fruits-and-vegetables-amid-farm-labor-shortages",
+  "problem_title": "Automating harvest of delicate fruits and vegetables amid farm labor shortages",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Yu and colleagues (Computers and Electronics in Agriculture, 2019)",
+      "what": "Trained AI to find ripe strawberries and decide where a robot should pick them.",
+      "result": "On 100 test images, the AI scored 95.78% for how often its detections were correct and 95.41% for how much of the fruit it found. The study did not measure picking speed throughout a commercial growing season.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "harv-straw"
+      ]
+    },
+    {
+      "who": "Researchers publishing in Frontiers in Plant Science (2026)",
+      "what": "Built a robot with two claws and a camera that measures distance, and used AI to help it pick clusters of greenhouse tomatoes.",
+      "result": "In greenhouse tests, the robot found fruit while light changed and leaves partly covered it. It remains a research prototype.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "harv-tomato"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can find ripe strawberries and tomatoes and help guide robotic arms in tests. Robots still need to pick as quickly as people without bruising fruit on open farms.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that uses distance measurements to find fruit stems hidden behind leaves or overlapping fruit, so robots do not knock off nearby berries.",
+      "Build robot hands that sense touch and pick delicate fruit gently, as quickly as seasonal farm workers."
+    ],
+    "datasets": [
+      {
+        "name": "Comprehensive Dataset on Ripening Stages of Strawberries and Avocados: From Unripe to Rotten",
+        "url": "https://data.mendeley.com/datasets/zysvgmxcyz/1",
+        "license": "CC BY 4.0",
+        "access_notes": "Public Mendeley Data download of strawberry and avocado images at different ripeness stages, from farms and markets in Maharashtra, India. Users must give credit. The dataset page lists CC BY 4.0."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "slow picking speeds, fruit bruising and high robot costs",
+    "text": "Field tests of strawberry-picking robots found that they are slow, miss fruit, bruise fruit and cost a lot, and that changing outdoor light causes problems. Improving these robots requires better mechanical hands and lower costs; better image recognition alone cannot solve this.",
+    "source_ids": [
+      "harv-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Peer-reviewed vision and greenhouse robot studies show strong fruit detection, but commercial open-field harvesting is still held back by speed, bruising, and hardware cost."
+  },
+  "sources": [
+    {
+      "id": "harv-straw",
+      "title": "Fruit detection for strawberry harvesting robot in non-structural environment based on Mask-RCNN",
+      "authors": "Yu Y, Zhang K, Yang L, Zhang D.",
+      "year": 2019,
+      "venue": "Computers and Electronics in Agriculture.",
+      "doi_or_url": "https://doi.org/10.1016/j.compag.2019.06.001",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "harv-tomato",
+      "title": "Edge-deployable greenhouse tomato cluster harvesting robot integrating YOLOv8n-BiFPN-WIoU and ROS-based autonomous control.",
+      "authors": "Meng F, Wang Z, Wang H, Li X, Xu X, Zeng N, Wang G, Wei D, Li X, Shi Y.",
+      "year": 2026,
+      "venue": "Frontiers in plant science",
+      "doi_or_url": "https://doi.org/10.3389/fpls.2026.1926482",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "harv-bot",
+      "title": "Evaluation of a strawberry-harvesting robot in a field test",
+      "authors": "Hayashi S, Shigematsu K, Yamamoto S, Kobayashi K, Kohno Y, Kamata J, Kurita M.",
+      "year": 2010,
+      "venue": "Biosystems engineering",
+      "doi_or_url": "https://doi.org/10.1016/j.biosystemseng.2009.09.011",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "harv-ripeness",
+      "title": "Comprehensive dataset on ripening stages of strawberries and avocados: From unripe to rotten.",
+      "authors": "Kamat P, Chandekar H, Dlima L, Gite S, Pradhan B, Alamri A.",
+      "year": 2025,
+      "venue": "Data in Brief",
+      "doi_or_url": "https://doi.org/10.1016/j.dib.2025.111663",
+      "verified_via": "Europe PMC REST API, PMC12152553, CC BY; Mendeley Data page https://data.mendeley.com/datasets/zysvgmxcyz/1 lists CC BY 4.0, checked 2027-01-02"
+    }
+  ]
+}

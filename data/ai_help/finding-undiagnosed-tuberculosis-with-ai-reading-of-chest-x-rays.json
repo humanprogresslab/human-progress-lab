@@ -1,0 +1,75 @@
+{
+  "slug": "finding-undiagnosed-tuberculosis-with-ai-reading-of-chest-x-rays",
+  "problem_title": "Finding undiagnosed tuberculosis with artificial intelligence (AI) reading of chest X-rays",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Qin and colleagues, across three tuberculosis screening centres in Dhaka, Bangladesh",
+      "what": "Compared five commercial AI X-ray readers with three specialist doctors using images from 23,954 participants.",
+      "result": "All five AI tools outperformed the doctors and, when tested on these X-rays, could have halved the follow-up lab tests needed while still detecting over 90% of tuberculosis cases. Only two of the five met the World Health Organization's target for a first screening test, and the tools performed worse for adults over 60 and people who previously had tuberculosis.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "tb-qin"
+      ]
+    },
+    {
+      "who": "Researchers in Lusaka, Zambia",
+      "what": "Evaluated the InferRead AI tool on 1,890 chest X-rays from a tuberculosis screening study in Lusaka, Zambia.",
+      "result": "The tool detected 90.3% of people with tuberculosis but gave a correctly negative result to only 39.2% of people without it. The authors recommended further local training and a small trial program.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "tb-zambia"
+      ]
+    }
+  ],
+  "already_working_summary": "Commercial AI software outperformed specialist doctors when tested on chest X-rays from 23,954 people in Bangladesh. It works less well for older adults, people with HIV and people who previously had tuberculosis.",
+  "open_for_builders": {
+    "tasks": [
+      "Improve AI X-ray readers so they raise fewer false alarms for people with HIV or previous tuberculosis.",
+      "Build open tools that help countries decide which X-ray results need follow-up, based on available lab tests and budgets."
+    ],
+    "datasets": []
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "limited X-ray machines, lab tests and treatment",
+    "text": "The World Health Organization reports that over 80% of tuberculosis cases and deaths occur in low- and middle-income countries. AI can read an X-ray in seconds, but patients still need working X-ray machines, lab tests to confirm the disease and months of antibiotic treatment.",
+    "source_ids": [
+      "tb-who",
+      "tb-qin"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "strong",
+    "reason": "Large multi-product evaluations in high-burden countries show commercial AI chest X-ray tools outperform radiologists and cut confirmatory testing needs, while also documenting clear population limits."
+  },
+  "sources": [
+    {
+      "id": "tb-qin",
+      "title": "Tuberculosis detection from chest x-rays for triaging in a high tuberculosis-burden setting: an evaluation of five artificial intelligence algorithms",
+      "authors": "Qin ZZ, Ahmed S, Sarker MS, et al.",
+      "year": 2021,
+      "venue": "The Lancet Digital Health",
+      "doi_or_url": "https://doi.org/10.1016/S2589-7500(21)00116-3",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "tb-zambia",
+      "title": "Evaluating InferVision's Computer-Aided Detection (CAD) algorithm for Tuberculosis (TB) screening, Lusaka, Zambia",
+      "authors": "Somwe P, Maimbolwa M, Chiyenu K, Lumpa M, Kagujje M, Muyoyeta M.",
+      "year": 2025,
+      "venue": "PLOS Global Public Health",
+      "doi_or_url": "https://doi.org/10.1371/journal.pgph.0003955",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "tb-who",
+      "title": "Tuberculosis fact sheet",
+      "authors": "World Health Organization",
+      "year": 2025,
+      "venue": "WHO",
+      "doi_or_url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    }
+  ]
+}

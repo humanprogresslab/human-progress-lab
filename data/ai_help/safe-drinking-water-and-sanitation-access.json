@@ -1,0 +1,91 @@
+{
+  "slug": "safe-drinking-water-and-sanitation-access",
+  "problem_title": "Safe drinking water and sanitation access",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Wilson and colleagues, in western Kenya",
+      "what": "Used AI that learns patterns from data and sensor data collected over 14 months from 42 handpumps in western Kenya to predict and detect breakdowns.",
+      "result": "The models suggested that sensors and AI could raise the time pumps worked from 70% to over 99%. This was a modelling study based on field sensor data, not a maintenance service tested over several years.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wat-wilson"
+      ]
+    },
+    {
+      "who": "Researchers studying rural solar-powered water taps in Africa south of the Sahara",
+      "what": "Trained AI on sensor readings collected over time to predict failures of electronic water taps in advance.",
+      "result": "In experiments, the model predicted failures caused by unusual events with 78.54% accuracy. The study did not measure whether these predictions kept taps working longer or improved access to water.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "wat-lstm"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies in Africa south of the Sahara show that AI can use sensor data to predict breakdowns of rural water pumps and taps. We found no source showing AI-guided maintenance used across a whole country or solving problems with toilets and waste treatment.",
+  "open_for_builders": {
+    "tasks": [
+      "Build low-cost tools that predict breakdowns from mobile phone reports and limited sensor data, then test them with local repair teams.",
+      "Build open AI that combines water-point records and satellite images to identify places where water quality should be tested."
+    ],
+    "datasets": [
+      {
+        "name": "Water Point Data Exchange (WPdx)",
+        "url": "https://www.waterpointdata.org/access-data/",
+        "license": "CC BY 4.0",
+        "access_notes": "WPdx says both of its datasets are free and open to explore and download. Its agreement requires data providers to license submitted data under CC BY 4.0, which requires giving credit."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "lack of money for repairs and sanitation",
+    "text": "A 2026 study covering 6,190 water systems and handpumps in 11 African countries found that 61% of handpumps collected no revenue in 2024. The World Health Organization reports that in 2024 only 74% of the world's population had drinking water that is safe and reliably available. Predicting a breakdown helps only if there is money for mechanics, spare parts and waste treatment.",
+    "source_ids": [
+      "wat-rev",
+      "wat-who"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Field-sensor studies in Africa show AI can predict rural pump and tap failures, but real-world impact depends on maintenance funding and sanitation infrastructure that AI cannot supply."
+  },
+  "sources": [
+    {
+      "id": "wat-wilson",
+      "title": "Ensemble machine learning and forecasting can achieve 99% uptime for rural handpumps",
+      "authors": "Wilson DL, Coyle JR, Thomas EA",
+      "year": 2017,
+      "venue": "PLoS ONE",
+      "doi_or_url": "https://doi.org/10.1371/journal.pone.0188808",
+      "verified_via": "OpenAlex API, this run"
+    },
+    {
+      "id": "wat-lstm",
+      "title": "Predicting failures in electronic water taps in rural sub-Saharan African communities: an LSTM-based approach",
+      "authors": "Greeff H, Manandhar A, Thomson P, Hope R, Clifton DA",
+      "year": 2020,
+      "venue": "Water Science & Technology",
+      "doi_or_url": "https://doi.org/10.2166/wst.2020.542",
+      "verified_via": "OpenAlex API, this run"
+    },
+    {
+      "id": "wat-rev",
+      "title": "Africa's water revenue paradox",
+      "authors": "Hope R, et al.",
+      "year": 2026,
+      "venue": "Nature Communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-026-79486-6",
+      "verified_via": "OpenAlex API + Europe PMC REST API, this run"
+    },
+    {
+      "id": "wat-who",
+      "title": "Drinking-water fact sheet",
+      "authors": "World Health Organization",
+      "year": 2025,
+      "venue": "WHO",
+      "doi_or_url": "https://www.who.int/news-room/fact-sheets/detail/drinking-water",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    }
+  ]
+}

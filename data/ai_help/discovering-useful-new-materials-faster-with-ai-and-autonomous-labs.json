@@ -1,0 +1,111 @@
+{
+  "slug": "discovering-useful-new-materials-faster-with-ai-and-autonomous-labs",
+  "problem_title": "Discovering useful new materials faster with AI and autonomous labs",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Merchant and colleagues, Google DeepMind (Nature, 2023)",
+      "what": "Trained AI that learns from connections between atoms to predict which combinations of materials could form stable crystals.",
+      "result": "The AI proposed 2.2 million possible crystal structures. In 2024, independent chemists found little evidence that many were both genuinely new and practically useful.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "mat-gnome",
+        "mat-critique"
+      ]
+    },
+    {
+      "who": "Szymanski and colleagues, Lawrence Berkeley National Laboratory (Nature, 2023)",
+      "what": "Built A-Lab, a robotic laboratory that uses AI and published research to choose and run experiments that make solid materials.",
+      "result": "After a January 2026 correction, the article reports that A-Lab made 36 of 57 target materials over 17 days, and that four earlier reported successes were inconclusive. This was a research laboratory, not industrial production.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "mat-alab",
+        "mat-alab-correction",
+        "mat-alab-corrected"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can propose millions of possible crystals and help robotic laboratories make materials. Independent chemists warn that many predicted materials may not be new or useful, and making them in factories remains difficult.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that filters out predicted materials that would be too difficult or expensive to make in real laboratories.",
+      "Create open tests that compare predicted materials by how useful, safe and costly they are, not only by how stable they are."
+    ],
+    "datasets": [
+      {
+        "name": "Google DeepMind GNoME Materials Discovery dataset and code",
+        "url": "https://github.com/google-deepmind/materials_discovery",
+        "license": "Apache-2.0",
+        "access_notes": "Public GitHub repository releasing predicted stable crystal structures and code from the 2023 Nature study."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "making and testing materials, and showing they are useful",
+    "text": "A 2024 review found little evidence that many of the materials proposed by DeepMind's AI were new, credible and useful. Predicting a crystal on a computer does not make it cheap and safe to produce in a factory.",
+    "source_ids": [
+      "mat-critique"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Nature studies show AI crystal screening and robotic lab synthesis work in research settings, but independent critiques show few predicted materials have proven real-world utility."
+  },
+  "sources": [
+    {
+      "id": "mat-gnome",
+      "title": "Scaling deep learning for materials discovery.",
+      "authors": "Merchant A, Batzner S, Schoenholz SS, Aykol M, Cheon G, Cubuk ED.",
+      "year": 2023,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-023-06735-9",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "mat-alab",
+      "title": "An autonomous laboratory for the accelerated synthesis of novel materials.",
+      "authors": "Szymanski NJ, Rendy B, Fei Y, Kumar RE, He T, Milsted D, McDermott MJ, Gallant M, Cubuk ED, Merchant A, Kim H, Jain A, Bartel CJ, Persson K, Zeng Y, Ceder G.",
+      "year": 2023,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-023-06734-w",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "mat-critique",
+      "title": "Artificial Intelligence Driving Materials Discovery? Perspective on the Article: Scaling Deep Learning for Materials Discovery.",
+      "authors": "Cheetham AK, Seshadri R.",
+      "year": 2024,
+      "venue": "Chemistry of materials : a publication of the American Chemical Society",
+      "doi_or_url": "https://doi.org/10.1021/acs.chemmater.4c00643",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "mat-gnome-lic",
+      "title": "Google DeepMind Materials Discovery License",
+      "authors": "Google DeepMind",
+      "year": 2023,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/google-deepmind/materials_discovery",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE, this run (states Apache-2.0)"
+    },
+    {
+      "id": "mat-alab-correction",
+      "title": "Author Correction: An autonomous laboratory for the accelerated synthesis of inorganic materials.",
+      "authors": "Szymanski NJ, Rendy B, Fei Y, Kumar RE, He T, Milsted D, McDermott MJ, Gallant M, Cubuk ED, Merchant A, Kim H, Jain A, Bartel CJ, Persson K, Zeng Y, Ceder G.",
+      "year": 2026,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-025-09992-y",
+      "verified_via": "Crossref published 2026-01-19; Europe PMC PMC12872444; Nature correction page HTTP 200, checked 2027-01-02"
+    },
+    {
+      "id": "mat-alab-corrected",
+      "title": "An autonomous laboratory for the accelerated synthesis of inorganic materials (corrected article).",
+      "authors": "Szymanski NJ, Rendy B, Fei Y, Kumar RE, He T, Milsted D, McDermott MJ, Gallant M, Cubuk ED, Merchant A, Kim H, Jain A, Bartel CJ, Persson K, Zeng Y, Ceder G.",
+      "year": 2023,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-023-06734-w",
+      "verified_via": "Nature article page HTTP 200 on 2027-01-02; corrected abstract states 36 compounds from a set of 57 targets"
+    }
+  ]
+}

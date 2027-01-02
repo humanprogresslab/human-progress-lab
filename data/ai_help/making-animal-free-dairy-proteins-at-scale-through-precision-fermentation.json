@@ -1,0 +1,63 @@
+{
+  "slug": "making-animal-free-dairy-proteins-at-scale-through-precision-fermentation",
+  "problem_title": "Making animal-free dairy proteins at scale through precision fermentation, using microbes to make specific proteins",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Radivojević and colleagues, Lawrence Berkeley National Laboratory",
+      "what": "Built the Automated Recommendation Tool (ART), an AI system that suggests which engineered microbes to test next.",
+      "result": "The authors tested ART on computer-generated data and on laboratory projects that made fuels and other useful substances. These tests did not show that it can support commercial production of animal-free dairy proteins.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "pf-art"
+      ]
+    }
+  ],
+  "already_working_summary": "AI that learns patterns from data can help laboratories choose microbes for experiments and improve fermentation, the use of microbes to make products. A 2026 review says AI cannot yet solve all the challenges of making complex milk proteins without animals.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that helps microbes produce more milk protein while giving those proteins the right shape and chemical features.",
+      "Develop open AI tools that predict fermentation problems when moving production from small laboratory flasks to large factory tanks."
+    ],
+    "datasets": [
+      {
+        "name": "UniProtKB Protein Sequence and Functional Information Database",
+        "url": "https://www.uniprot.org/",
+        "license": "CC BY 4.0",
+        "access_notes": "Public protein database. Users must credit UniProt."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "difficult proteins and costly factory production",
+    "text": "A 2026 review found that common laboratory microbes cannot make the chemical changes needed for some complex milk proteins. It also noted unresolved problems with enlarging production and defining these products under food rules. Software cannot build factory tanks or lower the price of electricity and sugar.",
+    "source_ids": [
+      "pf-milk"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI has been demonstrated for lab-scale microbial strain engineering, but peer-reviewed evidence of AI solving industrial-scale dairy protein fermentation cost or scale-up is still limited."
+  },
+  "sources": [
+    {
+      "id": "pf-art",
+      "title": "A machine learning Automated Recommendation Tool for synthetic biology",
+      "authors": "Radivojević T, Costello Z, Workman K, Garcia Martin H",
+      "year": 2020,
+      "venue": "Nature Communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-020-18008-4",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "pf-milk",
+      "title": "Toward Rational Design of Precision-Fermented Milk Proteins: Integrating Cross-Species Selection, Post-Translational Modification, and AI Optimization",
+      "authors": "Guo Z, Ye K, Shi Z, Li J, Zhang S, Li B, Liu F.",
+      "year": 2026,
+      "venue": "Comprehensive Reviews in Food Science and Food Safety",
+      "doi_or_url": "https://doi.org/10.1111/1541-4337.70618",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

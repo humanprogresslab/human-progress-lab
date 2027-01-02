@@ -1,0 +1,63 @@
+{
+  "slug": "raising-solar-panel-efficiency-with-perovskite-silicon-tandem-cells",
+  "problem_title": "Raising solar panel efficiency with perovskite-silicon tandem cells, which stack a crystal layer on silicon",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in ChemSusChem (2026)",
+      "what": "Trained AI that learns patterns from data on 9,387 simulated perovskite solar cells to find ways to improve their efficiency.",
+      "result": "The AI closely reproduced the simulated results and identified material flaws and other properties that limited performance. These were computer simulations, not tests of manufactured solar panels.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "perov-ml"
+      ]
+    }
+  ],
+  "already_working_summary": "AI can quickly explore simulated designs for solar cells made with perovskites, a family of materials that absorb sunlight. We found no source showing commercial-scale manufacturing of AI-optimized solar cells that combine perovskites with silicon.",
+  "open_for_builders": {
+    "tasks": [
+      "Train AI on real measurements from outdoor and hot, humid conditions to predict how layered perovskite-silicon solar cells wear out.",
+      "Build AI that uses the results of each laboratory experiment to choose faster ways to make stable perovskite layers."
+    ],
+    "datasets": [
+      {
+        "name": "Perovskite Database Project",
+        "url": "https://www.perovskitedatabase.com/",
+        "license": "CC BY 4.0, unless otherwise noted",
+        "access_notes": "Users must give credit. The project's code is separately available under the MIT license."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "unstable materials and difficult large-scale manufacturing",
+    "text": "A 2026 Nature study says solar cells combining perovskites and silicon could exceed the efficiency limits of silicon alone, but some perovskite materials remain unstable. Protected test solar panels in that study retained 86.8% of their output after 1,622 hours in heat and humidity. Making panels that last 25 years outdoors and manufacturing them without defects are chemistry and factory challenges.",
+    "source_ids": [
+      "perov-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI aids computational device modeling and parameter screening, but real-world progress is bottlenecked by chemical stability, outdoor longevity, and factory scale-up."
+  },
+  "sources": [
+    {
+      "id": "perov-ml",
+      "title": "A Machine Learning Blueprint for High Efficiency All Inorganic Sn-Pb Perovskite Solar Cells",
+      "authors": "Jin Z, Lin C, Li Q, Yang S.",
+      "year": 2026,
+      "venue": "ChemSusChem",
+      "doi_or_url": "https://doi.org/10.1002/cssc.71231",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "perov-bot",
+      "title": "Perovskite/silicon tandem solar modules for automotive photovoltaics",
+      "authors": "Xu Z, Liu X, Zhang Z, Liang K, Li Y, Ren Y, Li Z, Xu J, Hou S, Tian H, Xu X, Yang H, Zhao H, Hua J, Guo T, Ren D, Chen Y, Chang G, Bi E, Xu X, Lu L, Djurišić AB, Ouyang M.",
+      "year": 2026,
+      "venue": "Nature",
+      "doi_or_url": "https://doi.org/10.1038/s41586-026-11296-8",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

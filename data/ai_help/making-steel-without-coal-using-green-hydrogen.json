@@ -1,0 +1,73 @@
+{
+  "slug": "making-steel-without-coal-using-green-hydrogen",
+  "problem_title": "Making steel without coal using green hydrogen",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Devlin and colleagues (Nature Communications, 2023)",
+      "what": "Used AI and calculations to estimate where more than 300 places around the world could make steel with hydrogen, using renewable electricity to produce that hydrogen.",
+      "result": "The study estimated that, from 2030, the most competitive places would have abundant sunlight and wind and be near high-quality iron ore. This was a planning study, not a system controlling an operating steel mill.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "steel-map"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies use AI to find places where steel could be made competitively with hydrogen produced from renewable electricity. We found no source showing AI overcoming the core energy and furnace costs of commercial coal-free steel.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that keeps hydrogen-based steel furnaces running steadily when wind and solar power change.",
+      "Build AI that predicts how lower-quality iron ore behaves in furnaces using hydrogen, so steelmakers can rely less on scarce high-quality ore."
+    ],
+    "datasets": [
+      {
+        "name": "FAIR-Chem / Open Catalyst materials simulation suite",
+        "url": "https://github.com/FAIR-Chem/fairchem",
+        "license": "MIT",
+        "access_notes": "Open-source atomic-simulation tools useful for modeling hydrogen production catalysts and iron-reduction chemistry."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "cheap clean power, high-quality iron ore and new furnaces",
+    "text": "Steel accounts for 7% of global energy-related carbon dioxide emissions, and a 2023 Nature Communications study notes that large-scale steel made with fewer emissions depends on abundant solar and wind power, suitable high-quality iron ore, and replacing long-lived coal furnaces.",
+    "source_ids": [
+      "steel-map",
+      "cement-davis"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI supports global siting and materials modeling in studies, while commercial coal-free steel is constrained by clean power, iron ore supply, and furnace capital."
+  },
+  "sources": [
+    {
+      "id": "steel-map",
+      "title": "Global green hydrogen-based steel opportunities surrounding high quality renewable energy and iron ore deposits.",
+      "authors": "Devlin A, Kossen J, Goldie-Jones H, Yang A.",
+      "year": 2023,
+      "venue": "Nature communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-023-38123-2",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "cement-davis",
+      "title": "Net-zero emissions energy systems.",
+      "authors": "Davis SJ, Lewis NS, Shaner M, Aggarwal S, Arent D, Azevedo IL, Benson SM, Bradley T, Brouwer J, Chiang YM, Clack CTM, Cohen A, Doig S, Edmonds J, Fennell P, Field CB, Hannegan B, Hodge BM, Hoffert MI, Ingersoll E, Jaramillo P, Lackner KS, Mach KJ, Mastrandrea M, Ogden J, Peterson PF, Sanchez DL, Sperling D, Stagner J, Trancik JE, Yang CJ, Caldeira K.",
+      "year": 2018,
+      "venue": "Science (New York, N.Y.)",
+      "doi_or_url": "https://doi.org/10.1126/science.aas9793",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "h2-fairchem",
+      "title": "FAIR-Chem License",
+      "authors": "Meta, Inc. and affiliates",
+      "year": null,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/FAIR-Chem/fairchem",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE.md, this run (states MIT)"
+    }
+  ]
+}

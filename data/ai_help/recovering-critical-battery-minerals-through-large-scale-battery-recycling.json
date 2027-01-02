@@ -1,0 +1,72 @@
+{
+  "slug": "recovering-critical-battery-minerals-through-large-scale-battery-recycling",
+  "problem_title": "Recovering critical battery minerals through large-scale battery recycling",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Researchers publishing in Journal of Intelligent Manufacturing (2023)",
+      "what": "Combined sensors and AI to help take apart used lithium batteries, which come in many shapes and sizes.",
+      "result": "The study showed that sensors and AI can help an automated system handle different batteries safely.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "batrec-dis"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show AI and sensors can help guide automated systems that take batteries apart and sort the parts. We found no source proving AI alone makes large-scale recycling of electric vehicle batteries profitable.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that uses cameras and X-rays to sort used batteries by the materials inside them before they are shredded.",
+      "Build AI that quickly checks whether used electric vehicle batteries can be reused to store electricity or should be recycled for their minerals."
+    ],
+    "datasets": [
+      {
+        "name": "FAIR-Chem / Open Catalyst materials simulation tools",
+        "url": "https://github.com/FAIR-Chem/fairchem",
+        "license": "MIT",
+        "access_notes": "Open-source repository useful for modeling cathode materials and chemical leaching pathways in battery recycling."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "collecting and transporting batteries, battery design and metal prices",
+    "text": "An economic study found that recycling electric vehicle batteries could lose $21.43 or earn $21.91 per kilowatt-hour of battery capacity, depending on transport distance, wages, battery design, cobalt content and the recycling method. Making battery designs more consistent and building local collection services requires changes by companies and governments.",
+    "source_ids": [
+      "batrec-econ"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Research prototypes test AI for battery disassembly and diagnostics, while commercial recycling economics remain dominated by logistics, pack design, and metal prices."
+  },
+  "sources": [
+    {
+      "id": "batrec-dis",
+      "title": "A novel disassembly process of end-of-life lithium-ion batteries enhanced by online sensing and machine learning techniques.",
+      "authors": "Lu Y, Maftouni M, Yang T, Zheng P, Young D, Kong ZJ, Li Z.",
+      "year": 2023,
+      "venue": "Journal of intelligent manufacturing",
+      "doi_or_url": "https://doi.org/10.1007/s10845-022-01936-x",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "batrec-econ",
+      "title": "Financial viability of electric vehicle lithium-ion battery recycling.",
+      "authors": "Lander L, Cleaver T, Rajaeifar MA, Nguyen-Tien V, Elliott RJR, Heidrich O, Kendrick E, Edge JS, Offer G.",
+      "year": 2021,
+      "venue": "iScience",
+      "doi_or_url": "https://doi.org/10.1016/j.isci.2021.102787",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "h2-fairchem",
+      "title": "FAIR-Chem License",
+      "authors": "Meta, Inc. and affiliates",
+      "year": null,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/FAIR-Chem/fairchem",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE.md, this run (states MIT)"
+    }
+  ]
+}

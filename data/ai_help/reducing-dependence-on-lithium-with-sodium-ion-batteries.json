@@ -1,0 +1,82 @@
+{
+  "slug": "reducing-dependence-on-lithium-with-sodium-ion-batteries",
+  "problem_title": "Reducing dependence on lithium with batteries that use sodium instead of lithium",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Authors of a review of AI for newer batteries in RSC Advances (2026)",
+      "what": "Tracked how AI predictions of battery materials lead to real laboratory tests, including tests of batteries that use lithium or sodium.",
+      "result": "AI that learns patterns from data greatly reduced the number of materials researchers needed to consider, and laboratory tests confirmed several predictions. Few of these findings have led to batteries that factories can manufacture.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "na-ml"
+      ]
+    },
+    {
+      "who": "Researchers publishing in ACS Omega (2026)",
+      "what": "Combined AI and computer simulations to evaluate a solid material that carries charged sodium particles inside a battery.",
+      "result": "The method identified a sodium compound that was predicted to carry these particles well and remain stable when heated and when physical forces act on it. This was a computer prediction, not a test of a commercial battery.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "na-sse"
+      ]
+    }
+  ],
+  "already_working_summary": "AI has helped researchers narrow down materials for sodium batteries and other newer batteries, and some materials have been tested in laboratory batteries. Turning these findings into commercial sodium batteries remains a major challenge.",
+  "open_for_builders": {
+    "tasks": [
+      "Build open AI tests that judge battery materials by how long complete batteries last and how well they deliver power quickly.",
+      "Train AI to estimate sodium batteries' charge and remaining life using real repeated charging and discharging data."
+    ],
+    "datasets": [
+      {
+        "name": "Materials Project",
+        "url": "https://next-gen.materialsproject.org/about/terms",
+        "license": "CC BY 4.0 (except GNoME-derived data, which is non-commercial, and other data with separate terms)",
+        "access_notes": "CC BY 4.0, except GNoME-derived data, which is non-commercial. Register to use Materials Project data, and give credit to the Materials Project. Some other data also have separate terms."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "poor power delivery and battery wear",
+    "text": "A 2026 review says sodium batteries still struggle to deliver power quickly and wear out too soon with repeated charging. Competing with established lithium batteries requires better factories and more testing of complete batteries. AI alone cannot build the factories needed to make these batteries.",
+    "source_ids": [
+      "na-bot",
+      "na-ml"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "AI helps screen candidate sodium-ion materials in computational and lab studies, but commercial competitiveness depends on cell durability, energy density, and manufacturing scale."
+  },
+  "sources": [
+    {
+      "id": "na-ml",
+      "title": "Beyond the prediction: tracking machine-learning discoveries from materials to full cells in next-generation batteries",
+      "authors": "Al Naim AF, Al-Yaari M, Irfan M, Khan KH.",
+      "year": 2026,
+      "venue": "RSC Advances",
+      "doi_or_url": "https://doi.org/10.1039/d6ra11054a",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "na-sse",
+      "title": "Machine Learning-Guided Ab Initio Study of Na Super Ionic Conductor-Type Na4Hf2(SiO4)3 Solid-State Electrolyte for Sodium-Ion Batteries",
+      "authors": "Sirigineedi SS, Meena S, Verma N, Kumar A.",
+      "year": 2026,
+      "venue": "ACS Omega",
+      "doi_or_url": "https://doi.org/10.1021/acsomega.5c11236",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "na-bot",
+      "title": "Ordered Mesoporous Carbon for Sodium-Ion Batteries: Addressing the Challenges of High-Rate Capability and Long-Cycle Life",
+      "authors": "Ma W, Huang P, He Y, Pichler CM, Gu D.",
+      "year": 2026,
+      "venue": "Nano-Micro Letters",
+      "doi_or_url": "https://doi.org/10.1007/s40820-026-02366-7",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

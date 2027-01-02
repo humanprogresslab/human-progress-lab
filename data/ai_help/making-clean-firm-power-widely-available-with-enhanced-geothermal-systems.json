@@ -1,0 +1,81 @@
+{
+  "slug": "making-clean-firm-power-widely-available-with-enhanced-geothermal-systems",
+  "problem_title": "Making clean around-the-clock power widely available with engineered geothermal systems",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Pachalieva and colleagues, Los Alamos National Laboratory",
+      "what": "Combined AI that learns patterns from data with models of underground fluid movement to find ways to prevent dangerous pressure buildup.",
+      "result": "In computer tests, the AI ran 400,000 times faster than the conventional computer model it was compared with. Neither was tested at an operating commercial power plant.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "egs-pach"
+      ]
+    },
+    {
+      "who": "Gudala and colleagues, publishing in ACS Omega (2024)",
+      "what": "Trained AI on simulations of cracked underground rock, where highly compressed carbon dioxide carries heat to the surface.",
+      "result": "The AI accurately predicted how the temperature of fluid from an underground well would change over time. This result came from computer simulations and was not tested at a power plant.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "egs-gudala"
+      ]
+    }
+  ],
+  "already_working_summary": "Research studies show that AI can greatly speed up computer simulations of hot underground rock and fluids. We found no peer-reviewed evidence of AI producing a major reduction in costs in commercial power plants that use this underground heat.",
+  "open_for_builders": {
+    "tasks": [
+      "Build and test open AI tools that detect small earthquakes at sites that produce electricity from underground heat and give early warnings.",
+      "Build AI that combines satellite images, rock information and well records to estimate underground heat before expensive drilling begins."
+    ],
+    "datasets": [
+      {
+        "name": "US DOE Geothermal Data Repository (GDR) / Utah FORGE Datasets",
+        "url": "https://gdr.openei.org/",
+        "license": "CC BY 4.0, unless otherwise noted",
+        "access_notes": "Free access to data from US Department of Energy geothermal projects. Users must give credit, and individual submissions may state different terms."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "high costs of drilling deep into rock",
+    "text": "A 2026 study of Europe estimated that drilling costs must fall roughly 60% from 2020 levels for this electricity to compete. Cutting drilling costs requires better drill bits, drilling rigs and operating methods, as well as investment.",
+    "source_ids": [
+      "egs-bot"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed studies show AI speeds up underground reservoir simulations, but commercial viability is dominated by deep hard-rock drilling costs and physical reservoir engineering."
+  },
+  "sources": [
+    {
+      "id": "egs-pach",
+      "title": "Physics-informed machine learning with differentiable programming for heterogeneous underground reservoir pressure management",
+      "authors": "Pachalieva A, O'Malley D, Harp DR, Viswanathan H",
+      "year": 2022,
+      "venue": "Scientific Reports",
+      "doi_or_url": "https://doi.org/10.1038/s41598-022-22832-7",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "egs-gudala",
+      "title": "Fractured Geothermal Reservoir Using CO2 as Geofluid: Numerical Analysis and Machine Learning Modeling",
+      "authors": "Gudala M, Tariq Z, Govindarajan SK, Yan B, Sun S",
+      "year": 2024,
+      "venue": "ACS Omega",
+      "doi_or_url": "https://doi.org/10.1021/acsomega.3c07215",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "egs-bot",
+      "title": "Market Integration Pathways for Enhanced Geothermal Systems in Europe",
+      "authors": "Franken L, Zeyen E, Angelidis O, Brown T, Friedrich D.",
+      "year": 2026,
+      "venue": "Nature Communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-026-77893-3",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

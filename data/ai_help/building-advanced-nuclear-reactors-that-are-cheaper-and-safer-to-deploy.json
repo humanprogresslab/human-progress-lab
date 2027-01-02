@@ -1,0 +1,100 @@
+{
+  "slug": "building-advanced-nuclear-reactors-that-are-cheaper-and-safer-to-deploy",
+  "problem_title": "Building advanced nuclear reactors that are cheaper and safer to deploy",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Lee and colleagues (ACS Applied Materials & Interfaces)",
+      "what": "Trained AI on computer simulations of atoms to predict how hot liquid salts carry heat and move inside advanced nuclear reactors.",
+      "result": "The AI let researchers simulate these salts over longer periods than are easy to test or calculate otherwise. It remains a research tool.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "nuc-molten"
+      ]
+    },
+    {
+      "who": "Jacobs and colleagues (Scientific Reports)",
+      "what": "Trained AI on 400 microscope photos of reactor metals exposed to radiation, showing over 34,000 tiny holes caused by that radiation.",
+      "result": "The AI estimated how much the metals had swollen, with an average error of 0.30 percentage points when tested on images left out of its training. It has not replaced safety checks by people at operating plants.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "nuc-swelling"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can speed up computer tests of liquids used in advanced reactors and help examine microscope photos of metals exposed to radiation. We found no source showing AI controlling advanced nuclear reactors in commercial operation.",
+  "open_for_builders": {
+    "tasks": [
+      "Build AI that detects problems and explains its warnings clearly enough for nuclear safety officials to check.",
+      "Build AI that combines lessons from data with knowledge of how reactors work, so it remains reliable when sensor readings are scarce or change over time."
+    ],
+    "datasets": [
+      {
+        "name": "OpenMC open-source reactor physics and nuclear data suite",
+        "url": "https://github.com/openmc-dev/openmc",
+        "license": "MIT",
+        "access_notes": "Public GitHub repository with reactor simulation tools and links to standard nuclear cross-section data libraries."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "limited safety data, strict licensing and costly construction",
+    "text": "A 2023 review notes that a lack of experimental data and the difficulty of explaining how AI reaches its answers limit the use of AI in nuclear reactors. Even with better software, the US Department of Energy says there are still major risks in developing advanced small nuclear reactors and getting them approved, and that putting them to use in the US requires government support.",
+    "source_ids": [
+      "nuc-review",
+      "nuc-doe"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed studies show lab and simulation gains for reactor materials, but real-world deployment in licensed reactors faces strict safety review and data limits."
+  },
+  "sources": [
+    {
+      "id": "nuc-molten",
+      "title": "Thermodynamic and Transport Properties of LiF and FLiBe Molten Salts with Deep Learning Potentials.",
+      "authors": "Rodriguez A, Lam S, Hu M.",
+      "year": 2021,
+      "venue": "ACS applied materials & interfaces",
+      "doi_or_url": "https://doi.org/10.1021/acsami.1c17942",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "nuc-swelling",
+      "title": "Materials swelling revealed through automated semantic segmentation of cavities in electron microscopy images.",
+      "authors": "Jacobs R, Patki P, Lynch MJ, Chen S, Morgan D, Field KG.",
+      "year": 2023,
+      "venue": "Scientific reports",
+      "doi_or_url": "https://doi.org/10.1038/s41598-023-32454-2",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "nuc-review",
+      "title": "A review of the application of artificial intelligence to nuclear reactors: Where we are and what's next.",
+      "authors": "Huang Q, Peng S, Deng J, Zeng H, Zhang Z, Liu Y, Yuan P.",
+      "year": 2023,
+      "venue": "Heliyon",
+      "doi_or_url": "https://doi.org/10.1016/j.heliyon.2023.e13883",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "nuc-doe",
+      "title": "Advanced Small Modular Reactors (SMRs)",
+      "authors": "U.S. Department of Energy, Office of Nuclear Energy",
+      "year": null,
+      "venue": "U.S. Department of Energy",
+      "doi_or_url": "https://www.energy.gov/ne/advanced-small-modular-reactors-smrs",
+      "verified_via": "HTTP 200 via httpFetch, this run"
+    },
+    {
+      "id": "nuc-openmc",
+      "title": "OpenMC License",
+      "authors": "MIT, UChicago Argonne LLC, and OpenMC contributors",
+      "year": 2026,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/openmc-dev/openmc",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE, this run (states MIT)"
+    }
+  ]
+}

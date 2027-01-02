@@ -1,0 +1,72 @@
+{
+  "slug": "screening-people-with-diabetes-for-eye-disease-in-primary-care-with-autonomous-a",
+  "problem_title": "Screening people with diabetes for eye disease in primary care with autonomous artificial intelligence (AI)",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Abràmoff and colleagues, main trial used for regulatory approval, across US clinics for everyday medical care",
+      "what": "Tested an AI system that examines photos of the back of the eye for damage caused by diabetes, without needing an eye specialist.",
+      "result": "Among 900 enrolled patients, the system detected 87.2% of those with the eye disease and gave correctly negative results to 90.7% of those without it. The trial led the US Food and Drug Administration to authorize the first AI diagnostic system in medicine that works without a specialist.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "dr-abramoff"
+      ]
+    },
+    {
+      "who": "Wolf and colleagues, ACCESS trial at a US center for children and young people with diabetes.",
+      "what": "Compared an AI eye exam at a diabetes clinic with the usual referral to an eye specialist, choosing by chance which young people received each.",
+      "result": "Within six months, all 81 young people offered the AI exam completed an eye exam, compared with 22% of 83 given usual referrals. After an abnormal result, 64% of the AI group saw an eye specialist, compared with 22% of the other group.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "dr-wolf"
+      ]
+    }
+  ],
+  "already_working_summary": "AI cameras that screen for diabetic eye disease without a specialist are authorized by US regulators. A trial found that young people offered these cameras were much more likely to complete an eye exam: 100%, compared with 22% of those given usual referrals.",
+  "open_for_builders": {
+    "tasks": [
+      "Build low-cost smartphone AI that checks and assesses eye photos, and test it in regular clinics in low- and middle-income countries.",
+      "Build automatic reminders and tracking tools to help people with abnormal AI eye-screening results reach an eye specialist."
+    ],
+    "datasets": [
+      {
+        "name": "EyePACS / Kaggle Diabetic Retinopathy Detection Dataset",
+        "url": "https://www.kaggle.com/c/diabetic-retinopathy-detection",
+        "license": "Subject to Competition Rules; use limited to the purpose and duration of the competition",
+        "access_notes": "Users must sign in to Kaggle and accept the competition rules to see the data. The rules limit use to the purpose and duration of the competition unless the competition website permits otherwise, grant no general license to the data, and prohibit sharing the data outside Kaggle."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "getting clinics to use the cameras, camera costs, and follow-up care from specialists",
+    "text": "In the ACCESS trial, 36% of the AI group with abnormal results did not see an eye care provider. AI cameras cannot pay for clinic equipment or treat eye diseases that need specialist care.",
+    "source_ids": [
+      "dr-wolf"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "A trial used for regulatory approval and a trial that assigned young people by chance show the cameras can find diabetic eye disease and raise completed eye exams, but the cited sources do not show routine clinic use or lasting health benefits."
+  },
+  "sources": [
+    {
+      "id": "dr-abramoff",
+      "title": "Pivotal trial of an autonomous AI-based diagnostic system for detection of diabetic retinopathy in primary care offices",
+      "authors": "Abràmoff MD, Lavin PT, Birch M, Shah N, Folk JC",
+      "year": 2018,
+      "venue": "npj Digital Medicine",
+      "doi_or_url": "https://doi.org/10.1038/s41746-018-0040-6",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "dr-wolf",
+      "title": "Autonomous artificial intelligence increases screening and follow-up for diabetic retinopathy in youth: the ACCESS randomized control trial",
+      "authors": "Wolf RM, Channa R, Liu TYA, et al.",
+      "year": 2024,
+      "venue": "Nature Communications",
+      "doi_or_url": "https://doi.org/10.1038/s41467-023-44676-z",
+      "verified_via": "Europe PMC REST API, this run"
+    }
+  ]
+}

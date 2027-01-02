@@ -1,0 +1,90 @@
+{
+  "slug": "removing-weeds-without-herbicides-or-hand-labor-using-ai-laser-weeding-robots",
+  "problem_title": "Removing weeds without herbicides or hand labor using AI laser-weeding robots",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Carbon Robotics",
+      "what": "Sells LaserWeeder G2 machines that use cameras and AI to identify crops and destroy weeds with lasers, without weed-killing chemicals.",
+      "result": "Carbon Robotics reports up to 80% lower weed-control costs compared with traditional methods. These figures come from the company and have not been independently checked.",
+      "evidence_label": "In use today",
+      "source_ids": [
+        "weed-carbon"
+      ]
+    },
+    {
+      "who": "Zhu and colleagues (Frontiers in Plant Science, 2022)",
+      "what": "Built a robot that uses AI to tell weeds from young corn plants and destroys the weeds with a laser.",
+      "result": "Moving at 0.2 meters per second on flat ground, the robot detected 92.45% of young corn plants and 88.94% of weeds in field tests.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "weed-laser"
+      ]
+    }
+  ],
+  "already_working_summary": "Farms can buy AI laser machines that destroy weeds, and field studies show that AI can tell crops from weeds when robots move slowly. There are few independent studies of these machines' costs on farms over long periods.",
+  "open_for_builders": {
+    "tasks": [
+      "Train AI to identify weeds reliably in dust, mud and changing outdoor light, across crops grown in different regions.",
+      "Build AI that can identify weeds using cheaper equipment, so smaller farms can afford these robots."
+    ],
+    "datasets": [
+      {
+        "name": "DeepWeeds multi-class weed image dataset",
+        "url": "https://github.com/AlexOlsen/DeepWeeds",
+        "license": "Apache-2.0",
+        "access_notes": "Open GitHub repository and dataset of 17,509 labeled field images across eight weed species for training weed-classification models."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "slow speeds and uneven fields",
+    "text": "Research robots still move slowly on flat ground, at 0.2 meters per second in the 2022 corn-field test. Robots still need to handle uneven fields and work faster.",
+    "source_ids": [
+      "weed-laser"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "some",
+    "reason": "Commercial laser weeders are in real-world farm use and peer-reviewed field studies confirm vision-guided weeding, but cost-saving claims are mostly vendor-reported."
+  },
+  "sources": [
+    {
+      "id": "weed-carbon",
+      "title": "Carbon Robotics LaserWeeder G2",
+      "authors": "Carbon Robotics",
+      "year": null,
+      "venue": "Carbon Robotics",
+      "doi_or_url": "https://carbonrobotics.com/",
+      "verified_via": "HTTP 200 via curl, this run"
+    },
+    {
+      "id": "weed-laser",
+      "title": "YOLOX-based blue laser weeding robot in corn field.",
+      "authors": "Zhu H, Zhang Y, Mu D, Bai L, Zhuang H, Li H.",
+      "year": 2022,
+      "venue": "Frontiers in plant science",
+      "doi_or_url": "https://doi.org/10.3389/fpls.2022.1017803",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "weed-review",
+      "title": "Review of Weed Detection Methods Based on Computer Vision.",
+      "authors": "Wu Z, Chen Y, Zhao B, Kang X, Ding Y.",
+      "year": 2021,
+      "venue": "Sensors (Basel, Switzerland)",
+      "doi_or_url": "https://doi.org/10.3390/s21113647",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "weed-deepweeds-lic",
+      "title": "DeepWeeds License",
+      "authors": "Olsen A, et al.",
+      "year": 2019,
+      "venue": "GitHub",
+      "doi_or_url": "https://github.com/AlexOlsen/DeepWeeds",
+      "verified_via": "HTTP 200 via raw.githubusercontent.com LICENSE, this run (states Apache-2.0)"
+    }
+  ]
+}

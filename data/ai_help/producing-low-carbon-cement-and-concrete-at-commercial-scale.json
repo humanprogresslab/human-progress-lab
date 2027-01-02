@@ -1,0 +1,72 @@
+{
+  "slug": "producing-low-carbon-cement-and-concrete-at-commercial-scale",
+  "problem_title": "Producing low-carbon cement and concrete at commercial scale",
+  "status": "draft",
+  "last_reviewed": "2026-12-31",
+  "already_working": [
+    {
+      "who": "Ahmad and colleagues (Materials, 2021)",
+      "what": "Trained AI on test results to predict the strength of concrete made with lower-carbon substitutes for some cement, including ash from coal power plants and waste from steel factories.",
+      "result": "The best AI closely predicted the strength measured in laboratory tests, helping researchers choose which mixtures to make and test.",
+      "evidence_label": "Shown in studies",
+      "source_ids": [
+        "cement-ml"
+      ]
+    }
+  ],
+  "already_working_summary": "Studies show that AI can predict the strength of lower-carbon concrete mixes before slower physical tests in which concrete hardens. Commercial cement plants and building rules remain the main obstacles to wider use.",
+  "open_for_builders": {
+    "tasks": [
+      "Build open AI that helps choose concrete mixtures for strength, durability, locally available materials and climate impact.",
+      "Train AI on sensor readings from concrete plants to reduce the use of more cement than needed."
+    ],
+    "datasets": [
+      {
+        "name": "UCI Concrete Compressive Strength Dataset",
+        "url": "https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength",
+        "license": "CC-BY 4.0",
+        "access_notes": "Open benchmark of 1,030 concrete mixes with ingredient proportions (including fly ash and blast-furnace slag), curing age, and compressive strength."
+      }
+    ]
+  },
+  "where_ai_wont_help": {
+    "bottleneck": "replacing cement furnaces, building rules and high costs",
+    "text": "Davis and colleagues note that cement production is hard to make cleaner because demand is growing rapidly while factories and furnaces last for decades. Updating building rules, paying for new furnaces and capturing carbon dioxide released while making cement require government action and money, not just better software.",
+    "source_ids": [
+      "cement-davis"
+    ]
+  },
+  "evidence_strength": {
+    "rating": "little",
+    "reason": "Peer-reviewed studies show AI predicts concrete mix strength well in lab datasets, while industrial-scale decarbonization is governed by kilns, codes, and capital."
+  },
+  "sources": [
+    {
+      "id": "cement-ml",
+      "title": "Application of Advanced Machine Learning Approaches to Predict the Compressive Strength of Concrete Containing Supplementary Cementitious Materials.",
+      "authors": "Ahmad W, Ahmad A, Ostrowski KA, Aslam F, Joyklad P, Zajdel P.",
+      "year": 2021,
+      "venue": "Materials (Basel, Switzerland)",
+      "doi_or_url": "https://doi.org/10.3390/ma14195762",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "cement-davis",
+      "title": "Net-zero emissions energy systems.",
+      "authors": "Davis SJ, Lewis NS, Shaner M, Aggarwal S, Arent D, Azevedo IL, Benson SM, Bradley T, Brouwer J, Chiang YM, Clack CTM, Cohen A, Doig S, Edmonds J, Fennell P, Field CB, Hannegan B, Hodge BM, Hoffert MI, Ingersoll E, Jaramillo P, Lackner KS, Mach KJ, Mastrandrea M, Ogden J, Peterson PF, Sanchez DL, Sperling D, Stagner J, Trancik JE, Yang CJ, Caldeira K.",
+      "year": 2018,
+      "venue": "Science (New York, N.Y.)",
+      "doi_or_url": "https://doi.org/10.1126/science.aas9793",
+      "verified_via": "Europe PMC REST API, this run"
+    },
+    {
+      "id": "cement-uci",
+      "title": "Concrete Compressive Strength Dataset",
+      "authors": "Yeh IC",
+      "year": 1998,
+      "venue": "UCI Machine Learning Repository",
+      "doi_or_url": "https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength",
+      "verified_via": "HTTP 200 via httpFetch, this run (states Creative Commons Attribution 4.0)"
+    }
+  ]
+}

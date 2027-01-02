@@ -123,10 +123,19 @@ def load_glossary():
     return data
 
 
+AI_HELP_RE = re.compile(
+    r'<section class="ai-help detail-section" id="ai-help".*?</section>',
+    re.S,
+)
+
+
 def visible_text(html: str) -> str:
     # Related titles belong to other catalog pages. Later batches clean those
     # pages; this check covers only the page's own copy.
     html = RELATED_RE.sub(" ", html)
+    # Approved "Where AI can help" copy is shown as written from Research JSON.
+    # The cleaned-page scan covers the catalog copy around that section.
+    html = AI_HELP_RE.sub(" ", html)
     html = strip_verbatim_research(html)
     parser = _VisibleText()
     parser.feed(html)
