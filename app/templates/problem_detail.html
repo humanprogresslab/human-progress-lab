@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m %}
+{% block extra_stylesheets %}{% if whos_investing %}<link rel="stylesheet" href="{{ url_for('static', filename='whos-investing.css') }}">{% endif %}{% endblock %}
 {% block title %}{{ problem.title }}{% endblock %}
 {% block meta_description %}{{ share.description }}{% endblock %}
 {% block og_title %}{{ share.title }}{% endblock %}
@@ -165,6 +166,9 @@
       <h2 class="framing-title">{{ why_heading or "Why it matters" }}</h2>
       <div class="description">{{ why_it_matters }}</div>
     </section>
+    {% endif -%}
+    {%- if whos_investing %}
+    {% include "_whos_investing.html" %}
     {% endif %}
 
     <section class="bottleneck-section detail-section" id="bottleneck" aria-labelledby="bottleneck-heading">

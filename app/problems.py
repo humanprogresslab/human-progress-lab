@@ -571,10 +571,12 @@ def problem_detail(problem_ref):
 
     from .open_roles import maybe_record_pilot_page_view, problem_opportunities_context
     from .ai_help import find_task, section_for_problem
+    from .whos_investing import section_for_problem as whos_investing_section
 
     opportunities_ctx = problem_opportunities_context(problem)
     maybe_record_pilot_page_view(problem, box_visible=bool(opportunities_ctx.get("opportunities")))
     ai_help = section_for_problem(problem)
+    whos_investing = whos_investing_section(problem)
     active_ai_task = find_task(ai_help, (request.args.get("ai_task") or "").strip())
     from .threads import load_thread_draft
 
@@ -605,7 +607,7 @@ def problem_detail(problem_ref):
     return render_template(
         "problem_detail.html",
         problem=problem, notes=notes, counts=counts, total_notes=sum(counts.values()),
-        ai_help=ai_help, active_ai_task=active_ai_task,
+        ai_help=ai_help, active_ai_task=active_ai_task, whos_investing=whos_investing,
         thread_draft=draft, map_country=map_country,
         **opportunities_ctx,
         overview=overview, why_it_matters=why_it_matters, why_heading=why_heading,
